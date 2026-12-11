@@ -161,3 +161,5 @@ body.ingame .phase{display:flex}
 #bar::-webkit-scrollbar{display:none}
 #bar button{flex:0 0 auto}
 .phase .sell{pointer-events:auto;background:rgba(60,20,15,.88);color:#ffd0c0;border-color:#ff8a6a}
+#bldCnt{flex:0 0 auto;align-self:center;font:700 12px var(--f);font-style:normal;color:#e9dcb8;padding:0 4px;white-space:nowrap}
+#bldCnt.full{color:#ff8a6a}

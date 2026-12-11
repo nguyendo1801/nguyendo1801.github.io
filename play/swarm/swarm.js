@@ -47,12 +47,12 @@ const TX = {
     gCombo3: '<b>Team Combo</b>: if the two elements came from <b>different players</b>, the reaction does <b>×1.6</b> damage. Reaction damage also grows as the game goes on, so combos matter most against late bosses.',
     gCoop: ['Send the invite link; both of you play the same map in real time.', '<b>XP and level are shared</b>: a gem picked by either of you levels up both. Each player picks their own skill.', 'Split the elements: one takes Frost, the other Fire or Shock, and every reaction becomes a Team Combo.', '<b>Co-op skills</b> only show up in a 2-player game: Lightning Tether, Guardian Aura, Battle Link, Hunter\'s Mark, Field Medic. They are stronger the closer you play together.', 'If your partner falls, stand inside the dashed ring around them for 3 s to revive them. If both fall, the game is over.', 'An arrow at the edge of the screen points to your partner. With two players, enemies and bosses are tougher.'],
     gFoesH: 'Enemies', gBossH: 'Bosses',
-    pickHero: 'Choose your hero', sell: 'Sell +{n} 🪙', joinedWait: 'Connected to the room. Waiting for the host to come back to the game page…', mateAway: '{p} left the game page for a moment. Waiting…', roomCode: 'Room code', codeIn: 'Room code', joinCode: 'Join', invited: 'You are invited to room {c}. Pick a hero, then press Join the game.',
+    pickHero: 'Choose your hero', capTip: 'Your buildings / how many you may have. You get 2 more slots every wave; Land Deeds in the shop add 4.', sell: 'Sell +{n} 🪙', joinedWait: 'Connected to the room. Waiting for the host to come back to the game page…', mateAway: '{p} left the game page for a moment. Waiting…', roomCode: 'Room code', codeIn: 'Room code', joinCode: 'Join', invited: 'You are invited to room {c}. Pick a hero, then press Join the game.',
     natErr: 'Still cannot connect. If your friend switched to another app, ask them to come back to the game page. If it still fails, one of your networks blocks direct connections (common on mobile data): try both on the same Wi-Fi.',
     shopBtn: '🛒 Shop', shopT: 'Shop', team: 'team', owned: 'owned {n}/{m}', buy: 'Buy', soldOut: 'Max', shopNote: 'Team items help both players; whoever buys pays.',
     gShopH: 'Shop (build breaks)', waveLbl: 'Wave {n}', calmBtn: 'Calm Charm', calmLeft: '{n} waves left', calmOn: 'Calm Charm: enemies {c} levels weaker ({n} waves incl. this one)', calmBan: 'THE SWARM CALMS DOWN', bossLeft: 'Beat the boss!', buildLbl: '🔨 Build', ready: 'Ready', readyN: 'Ready ({a}/{b})', buildTip: 'Build break: the swarm pulled back. Build and upgrade, then press Ready.', waveBan: 'WAVE {n}', buildBan: 'BUILD TIME  +{n} 🪙', maxed: 'MAX',
     gHeroes: 'Pick a hero in the lobby. Each one plays differently; in a 2-player game each of you picks your own.',
-    gBuild: ['Enemies drop <b>🪙 gold</b>, whoever picks it up keeps it, and every build break gives everyone a bonus.', 'Tap a building on the <b>build bar</b> (or the number keys) to place it where you stand. Stand <b>on</b> one of your own buildings and press the same button to <b>upgrade</b> it (up to level 3: more HP, more damage, more range). The button shows ⬆ and the price.', 'Buildings are tough and grow stronger every wave. <b>Spiked walls</b> hurt whatever chews on them, so a wall line in front of towers is a killing zone. Walls also <b>block enemy shots</b>, so hide behind them from spitters and bosses. Leave a gap and make the swarm come through it.', 'Stand on one of your buildings and press <b>♻️ Sell</b> (or X) to tear it down and get <b>60%</b> of what you paid back, so you can rebuild your base somewhere else.', 'Every build break <b>repairs all buildings</b> and refills traps. The Engineer also repairs buildings near them during a wave.', 'Put <b>element buildings</b> together for combo traps: a Frost Totem beside a Fire Pit shatters what walks by. If you and your partner build different elements, the reactions are <b>Team Combos</b>. Bosses hit buildings hard, and slams wreck them. Up to 30 buildings each.'],
+    gBuild: ['Enemies drop <b>🪙 gold</b>, whoever picks it up keeps it, and every build break gives everyone a bonus.', 'Tap a building on the <b>build bar</b> (or the number keys) to place it where you stand. Stand <b>on</b> one of your own buildings and press the same button to <b>upgrade</b> it (up to level 6; each level costs more: more HP, more damage, more range). The button shows ⬆ and the price.', 'Buildings are tough and grow stronger every wave. <b>Spiked walls</b> hurt whatever chews on them, so a wall line in front of towers is a killing zone. Walls also <b>block enemy shots</b>, so hide behind them from spitters and bosses. Leave a gap and make the swarm come through it.', 'Stand on one of your buildings and press <b>♻️ Sell</b> (or X) to tear it down and get <b>60%</b> of what you paid back, so you can rebuild your base somewhere else.', 'Every build break <b>repairs all buildings</b> and refills traps. The Engineer also repairs buildings near them during a wave.', 'Put <b>element buildings</b> together for combo traps: a Frost Totem beside a Fire Pit shatters what walks by. If you and your partner build different elements, the reactions are <b>Team Combos</b>. Bosses hit buildings hard, and slams wreck them. Each player starts with room for 8 buildings and gets 2 more every wave; Land Deeds in the shop add 4 more.'],
   },
   vi: {
     tagline: 'Chọn nhân vật và xem bạn trụ được bao nhiêu đợt quái, một mình hoặc cùng bạn. Nhân vật tự bắn; giữa các đợt thì xây căn cứ.',
@@ -75,12 +75,12 @@ const TX = {
     gCombo3: '<b>Combo Đồng Đội</b>: nếu hai nguyên tố đến từ <b>hai người khác nhau</b>, phản ứng gây sát thương <b>×1,6</b>. Sát thương phản ứng còn tăng dần theo thời gian, nên combo rất quan trọng khi đánh boss cuối.',
     gCoop: ['Gửi link mời; cả hai chơi cùng một bản đồ, thời gian thực.', '<b>Kinh nghiệm và cấp là chung</b>: ai nhặt ngọc thì cả hai cùng lên cấp. Mỗi người tự chọn kỹ năng của mình.', 'Chia nguyên tố: một người lấy Băng, người kia lấy Lửa hoặc Điện, thì mọi phản ứng đều là Combo Đồng Đội.', '<b>Kỹ năng phối hợp</b> chỉ xuất hiện khi chơi đôi: Dây Sét Nối, Hào Quang Hộ Vệ, Liên Kết Chiến Đấu, Dấu Săn, Cứu Thương. Đứng càng gần nhau càng mạnh.', 'Nếu đồng đội bị hạ, đứng trong vòng nét đứt quanh họ 3 giây để hồi sinh. Cả hai cùng bị hạ là thua.', 'Mũi tên ở mép màn hình chỉ vị trí đồng đội. Chơi đôi thì quái và boss trâu hơn.'],
     gFoesH: 'Quái', gBossH: 'Boss',
-    pickHero: 'Chọn nhân vật', sell: 'Phá bỏ +{n} 🪙', joinedWait: 'Đã nối được với phòng. Đang chờ chủ phòng quay lại trang game…', mateAway: '{p} vừa rời trang game một lúc. Đang chờ…', roomCode: 'Mã phòng', codeIn: 'Mã phòng', joinCode: 'Vào', invited: 'Bạn được mời vào phòng {c}. Chọn nhân vật rồi bấm Vào ván.',
+    pickHero: 'Chọn nhân vật', capTip: 'Số công trình của bạn / số tối đa. Mỗi đợt được thêm 2 chỗ; Giấy Phép Đất trong cửa hàng cho thêm 4.', sell: 'Phá bỏ +{n} 🪙', joinedWait: 'Đã nối được với phòng. Đang chờ chủ phòng quay lại trang game…', mateAway: '{p} vừa rời trang game một lúc. Đang chờ…', roomCode: 'Mã phòng', codeIn: 'Mã phòng', joinCode: 'Vào', invited: 'Bạn được mời vào phòng {c}. Chọn nhân vật rồi bấm Vào ván.',
     natErr: 'Vẫn chưa nối được. Nếu bạn kia đang mở app khác, nhờ họ quay lại trang game. Nếu vẫn không được thì mạng của một trong hai người chặn kết nối trực tiếp (hay gặp với 4G): thử cho cả hai dùng chung một wifi.',
     shopBtn: '🛒 Cửa hàng', shopT: 'Cửa hàng', team: 'cả đội', owned: 'đã có {n}/{m}', buy: 'Mua', soldOut: 'Tối đa', shopNote: 'Món của cả đội có tác dụng cho cả hai người; ai mua người đó trả.',
     gShopH: 'Cửa hàng (giờ nghỉ)', waveLbl: 'Đợt {n}', calmBtn: 'Bùa Xoa Dịu', calmLeft: 'còn {n} đợt', calmOn: 'Bùa Xoa Dịu: quái yếu đi {c} cấp (còn {n} đợt, tính cả đợt này)', calmBan: 'BẦY QUÁI DỊU XUỐNG', bossLeft: 'Hạ boss đi!', buildLbl: '🔨 Xây', ready: 'Sẵn sàng', readyN: 'Sẵn sàng ({a}/{b})', buildTip: 'Giờ nghỉ để xây: bầy quái đã rút. Xây và nâng cấp, rồi bấm Sẵn sàng.', waveBan: 'ĐỢT {n}', buildBan: 'GIỜ XÂY DỰNG  +{n} 🪙', maxed: 'TỐI ĐA',
     gHeroes: 'Chọn nhân vật ở sảnh. Mỗi nhân vật chơi một kiểu; chơi đôi thì mỗi người tự chọn.',
-    gBuild: ['Quái rơi <b>🪙 vàng</b>, ai nhặt thì của người đó, và mỗi giờ nghỉ ai cũng được thưởng thêm.', 'Bấm vào công trình trên <b>thanh xây</b> (hoặc phím số) để đặt ngay chỗ bạn đứng. Đứng <b>đè lên</b> công trình của mình rồi bấm lại nút cùng loại để <b>nâng cấp</b> (tối đa cấp 3: nhiều máu hơn, mạnh hơn, tầm rộng hơn). Nút sẽ hiện ⬆ và giá.', 'Công trình rất trâu và mạnh dần theo từng đợt. <b>Tường gai</b> đâm con quái nào đang gặm nó, nên một hàng tường trước tháp canh là vùng tử địa. Tường còn <b>chặn đạn của quái</b>, nên nấp sau tường để tránh quái phun độc và boss. Chừa một khe hở để bầy quái phải chen qua đó.', 'Đứng lên công trình của mình và bấm <b>♻️ Phá bỏ</b> (hoặc phím X) để dỡ nó và lấy lại <b>60%</b> số vàng đã bỏ ra, để dời căn cứ sang chỗ khác.', 'Mỗi giờ nghỉ <b>sửa đầy mọi công trình</b> và nạp lại bẫy. Kỹ Sư còn sửa công trình gần mình ngay trong trận.', 'Đặt các <b>công trình nguyên tố</b> cạnh nhau làm bẫy combo: Cột Băng cạnh Hố Lửa sẽ làm vỡ băng mọi con đi qua. Nếu bạn và đồng đội xây nguyên tố khác nhau thì phản ứng là <b>Combo Đồng Đội</b>. Boss đánh công trình rất đau, cú đập đất phá nát chúng. Mỗi người tối đa 30 công trình.'],
+    gBuild: ['Quái rơi <b>🪙 vàng</b>, ai nhặt thì của người đó, và mỗi giờ nghỉ ai cũng được thưởng thêm.', 'Bấm vào công trình trên <b>thanh xây</b> (hoặc phím số) để đặt ngay chỗ bạn đứng. Đứng <b>đè lên</b> công trình của mình rồi bấm lại nút cùng loại để <b>nâng cấp</b> (tối đa cấp 6, cấp càng cao càng đắt: nhiều máu hơn, mạnh hơn, tầm rộng hơn). Nút sẽ hiện ⬆ và giá.', 'Công trình rất trâu và mạnh dần theo từng đợt. <b>Tường gai</b> đâm con quái nào đang gặm nó, nên một hàng tường trước tháp canh là vùng tử địa. Tường còn <b>chặn đạn của quái</b>, nên nấp sau tường để tránh quái phun độc và boss. Chừa một khe hở để bầy quái phải chen qua đó.', 'Đứng lên công trình của mình và bấm <b>♻️ Phá bỏ</b> (hoặc phím X) để dỡ nó và lấy lại <b>60%</b> số vàng đã bỏ ra, để dời căn cứ sang chỗ khác.', 'Mỗi giờ nghỉ <b>sửa đầy mọi công trình</b> và nạp lại bẫy. Kỹ Sư còn sửa công trình gần mình ngay trong trận.', 'Đặt các <b>công trình nguyên tố</b> cạnh nhau làm bẫy combo: Cột Băng cạnh Hố Lửa sẽ làm vỡ băng mọi con đi qua. Nếu bạn và đồng đội xây nguyên tố khác nhau thì phản ứng là <b>Combo Đồng Đội</b>. Boss đánh công trình rất đau, cú đập đất phá nát chúng. Mỗi người lúc đầu được xây 8 công trình, mỗi đợt thêm 2 chỗ; Giấy Phép Đất trong cửa hàng cho thêm 4 chỗ.'],
   },
 };
 let LANG = 'en';
@@ -179,10 +179,12 @@ const HNAME = {
 const ITEMS = {
   calm:  { ic: '😌', team: 1 },
   time:  { ic: '⏳', team: 1 },
-  book:  { ic: '📜', team: 1 },
-  power: { ic: '💪', max: 5 },
-  heart: { ic: '❤️', max: 5 },
-  fort:  { ic: '🏰', max: 3 },
+  book:  { ic: '📖', team: 1 },
+  land:  { ic: '📜', max: 10 },
+  power: { ic: '💪', max: 10 },
+  heart: { ic: '❤️', max: 10 },
+  fort:  { ic: '🏰', max: 8 },
+  rate:  { ic: '⚙️', max: 8 },
   die:   { ic: '🎲', max: 9 },
 };
 const IKEYS = Object.keys(ITEMS);
@@ -194,12 +196,12 @@ function itemInfo(k, c) {
     case 'time': return { cost: 15, n: c.xt, max: 2, ok: c.xt < 2 };
     case 'book': return { cost: 30 + 5 * c.lv, n: c.bk, max: 1, ok: !c.bk };
     case 'die': return { cost: 20, n: c.rr, max: 9, ok: c.rr < 9 };
-    default: return { cost: { power: 50, heart: 40, fort: 60 }[k] * (n + 1), n, max: ITEMS[k].max, ok: n < ITEMS[k].max };
+    default: return { cost: { power: 50, heart: 40, fort: 60, land: 40, rate: 70 }[k] * (n + 1), n, max: ITEMS[k].max, ok: n < ITEMS[k].max };
   }
 }
 const INAME = {
-  en: { calm: ['Calm Charm', 'For the next 2 waves enemies are 3 levels weaker and the difficulty pauses. Afterwards it picks up where it was.'], time: ['Hourglass', '+15 s to this build break (twice per break).'], book: ['Tome of Lessons', 'The team levels up right away: everyone picks a skill. Once per break.'], power: ['Strength Tonic', 'You deal 15% more damage, for the rest of the game.'], heart: ['Iron Heart', '+20 max HP for the rest of the game.'], fort: ['Fortify', 'All your buildings get 25% more HP, now and later.'], die: ['Lucky Die', '+1 reroll for skill picks.'] },
-  vi: { calm: ['Bùa Xoa Dịu', '2 đợt tiếp theo quái yếu đi 3 cấp và độ khó đứng yên. Hết bùa thì quái tính tiếp từ mức cũ.'], time: ['Đồng Hồ Cát', '+15 giây cho giờ nghỉ này (2 lần mỗi giờ nghỉ).'], book: ['Sách Kinh Nghiệm', 'Cả đội lên cấp ngay: mỗi người chọn một kỹ năng. Một lần mỗi giờ nghỉ.'], power: ['Thuốc Sức Mạnh', 'Bạn gây thêm 15% sát thương, tới hết ván.'], heart: ['Tim Sắt', '+20 máu tối đa, tới hết ván.'], fort: ['Gia Cố', 'Mọi công trình của bạn thêm 25% máu, cả cái xây sau.'], die: ['Xúc Xắc May Mắn', '+1 lượt đổi lựa chọn kỹ năng.'] },
+  en: { calm: ['Calm Charm', 'For the next 2 waves enemies are 3 levels weaker and the difficulty pauses. Afterwards it picks up where it was.'], time: ['Hourglass', '+15 s to this build break (twice per break).'], book: ['Tome of Lessons', 'The team levels up right away: everyone picks a skill. Once per break.'], land: ['Land Deed', '+4 building slots for you, for the rest of the game.'], rate: ['Turret Oil', 'All your buildings attack 12% faster (stacks).'], power: ['Strength Tonic', 'You deal 15% more damage, for the rest of the game.'], heart: ['Iron Heart', '+20 max HP for the rest of the game.'], fort: ['Fortify', 'All your buildings get 25% more HP, now and later.'], die: ['Lucky Die', '+1 reroll for skill picks.'] },
+  vi: { calm: ['Bùa Xoa Dịu', '2 đợt tiếp theo quái yếu đi 3 cấp và độ khó đứng yên. Hết bùa thì quái tính tiếp từ mức cũ.'], time: ['Đồng Hồ Cát', '+15 giây cho giờ nghỉ này (2 lần mỗi giờ nghỉ).'], book: ['Sách Kinh Nghiệm', 'Cả đội lên cấp ngay: mỗi người chọn một kỹ năng. Một lần mỗi giờ nghỉ.'], land: ['Giấy Phép Đất', '+4 chỗ xây cho bạn, tới hết ván.'], rate: ['Dầu Máy', 'Mọi công trình của bạn đánh nhanh hơn 12% (cộng dồn).'], power: ['Thuốc Sức Mạnh', 'Bạn gây thêm 15% sát thương, tới hết ván.'], heart: ['Tim Sắt', '+20 máu tối đa, tới hết ván.'], fort: ['Gia Cố', 'Mọi công trình của bạn thêm 25% máu, cả cái xây sau.'], die: ['Xúc Xắc May Mắn', '+1 lượt đổi lựa chọn kỹ năng.'] },
 };
 const heroOf = p => HERO[p && p.hero] || HERO.ranger;
 function statsOf(sk, hk, it) {
@@ -268,7 +270,9 @@ const BLD = {
   heal:   { ic: '💚', cost: 35, hp: 220, r: 15, solid: 1 },
   gold:   { ic: '⛏️', cost: 50, hp: 260, r: 17, solid: 1 },
 };
-const BKEYS = Object.keys(BLD), MAX_BLD = 30, LVLM = [1, 1, 1.7, 2.5];
+const BKEYS = Object.keys(BLD), MAX_LV = 6, LVLM = [1, 1, 1.7, 2.5, 3.4, 4.4, 5.6];
+// how many buildings each player may have: grows every wave, and Land Deeds add more
+const bldCap = (wave, it) => 8 + 2 * Math.max(0, wave + 1) + 4 * ((it && it.land) || 0);
 const bCost = (k, hk) => Math.max(1, Math.round(BLD[k].cost * (HERO[hk] && HERO[hk].bCost || 1)));
 const BNAME = {
   en: { cannon: ['Cannon', 'Slow, long-range shells that blow up a whole group (range 380).'], zap: ['Lightning Rod', 'Zaps a chain of 3 enemies (+1 per level) and gives them ⚡ Shock.'], mine: ['Land Mine', 'Explodes once when an enemy steps on it, hurting everything nearby. Place them in the gap of your walls.'], banner: ['War Banner', 'Heroes near it deal 15% more damage and shoot 15% faster (+10% per level).'], gold: ['Gold Mine', 'Gives its owner gold at every build break (more per level and later on). Pays for itself in about 4 waves.'], wall: ['Spiked Wall', 'Very tough. Blocks enemies, and spikes hurt the ones chewing on it. Line them up to make a corridor.'], tower: ['Watchtower', 'Shoots piercing bolts at enemies within 330. The main damage of a base.'], trap: ['Shock Trap', 'Zaps up to 4 enemies standing on it and gives them ⚡ Shock. 30 uses, refilled every break.'], frost: ['Frost Totem', 'Every 2 s, hurts and ❄ Chills all enemies around it.'], pit: ['Fire Pit', 'Sets enemies walking through it on 🔥 Burn.'], heal: ['Healing Totem', 'Heals heroes standing near it.'] },
@@ -523,8 +527,9 @@ function step(dt) {
   // buildings (strength grows with the wave, the building's level and the Engineer bonus)
   const wv = S.D * .8;
   for (const s of S.structs) {
-    s.cd -= dt; s.fl = Math.max(0, s.fl - dt);
-    const own = S.players[s.o], bd = LVLM[s.lv] * (own && HERO[own.hero].bDmg || 1);
+    const own = S.players[s.o];
+    s.cd -= dt * (1 + .12 * (own && own.it.rate || 0)); s.fl = Math.max(0, s.fl - dt);
+    const bd = LVLM[s.lv] * (own && HERO[own.hero].bDmg || 1);
     if (!fight && s.k !== 'heal') continue;
     if (s.k === 'tower' && s.cd <= 0) { const tg = nearest(s.x, s.y, 330); if (tg) { s.cd = .5 / (1 + .25 * (s.lv - 1)); s.a = Math.atan2(tg.y - s.y + 26, tg.x - s.x); S.bullets.push({ x: s.x, y: s.y - 26, vx: Math.cos(s.a) * 560, vy: Math.sin(s.a) * 560, dmg: (12 + 3 * wv) * bd, crit: false, pierce: s.lv, bounce: 0, life: .7, hit: new Set(), o: s.o, mk: 0, sm: 1 }); } else s.cd = .2; }
     else if (s.k === 'trap' && s.cd <= 0) { let n = 0; near(s.x, s.y, s.r + 30, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (s.r + e.r) ** 2) { if (n++ < 4) { fx({ k: 'z', x1: r1(s.x), y1: r1(s.y), x2: r1(e.x), y2: r1(e.y) }); hurt(e, bd * (20 + 6 * wv), false, s.o); applyEl(e, 's', s.o); } } }); if (n) { s.cd = .7; s.uses = Math.max(0, s.uses - 1); } else s.cd = .1; if (!s.uses) s.cd = 1e9; }
@@ -727,7 +732,7 @@ function scaleBld(s) { const own = S.players[s.o], f = s.hp / (s.mh || 1); s.mh 
 // the building of yours you stand on (any kind), for selling
 const ownAt = (structs, i, x, y) => { let best = null, bd = 30 * 30; for (const s of structs) if (s.o === i) { const d = (s.x - x) ** 2 + (s.y - y + 6) ** 2; if (d < bd) { bd = d; best = s; } } return best; };
 // gold back for a building: 60% of what was paid (placing it plus its upgrades)
-const refundOf = (s, hk) => Math.floor(.6 * bCost(s.k, hk) * (1 + (s.lv >= 2 ? 1 : 0) + (s.lv >= 3 ? 2 : 0)));
+const refundOf = (s, hk) => Math.floor(.6 * bCost(s.k, hk) * (1 + s.lv * (s.lv - 1) / 2));   // placing (1x) + upgrades (1x, 2x, 3x…)
 function sell(i) {
   const p = S.players[i]; if (!p || p.down || S.phase !== 'play' || S.paused) return;
   const s = ownAt(S.structs, i, p.x, p.y); if (!s) return;
@@ -738,11 +743,11 @@ const upTarget = (structs, i, x, y, k) => { let best = null, bd = 30 * 30; for (
 function build(i, k) {
   const p = S.players[i], B = BLD[k]; if (!p || !B || p.down || S.phase !== 'play' || S.paused) return;
   const up = upTarget(S.structs, i, p.x, p.y, k), cost = bCost(k, p.hero) * (up ? up.lv : 1);
-  if (up && up.lv >= 3) return;
+  if (up && up.lv >= MAX_LV) return;
+  if (!up && S.structs.filter(s => s.o === i).length >= bldCap(S.wave, p.it)) return;
   if (p.gold < cost) return;
   p.gold -= cost;
   if (up) { up.lv++; up.hp = up.mh; scaleBld(up); up.hp = up.mh; if (k === 'trap') up.uses = B.uses * up.lv; fx({ k: 'up', x: r1(up.x), y: r1(up.y), i }); return; }
-  const mine = S.structs.filter(s => s.o === i); if (mine.length >= MAX_BLD) S.structs.splice(S.structs.indexOf(mine[0]), 1);
   const s = { id: SID++, k, lv: 1, x: p.x, y: p.y + 6, o: i, hp: 1, mh: 1, r: B.r, cd: .3, uses: B.uses || 0, a: 0, fl: 0 };
   scaleBld(s); s.hp = s.mh; S.structs.push(s);
   fx({ k: 'bd', x: r1(p.x), y: r1(p.y + 6), i });
@@ -1091,7 +1096,7 @@ function render(view, meIdx) {
 /* ------------------------------------------------------------------ HUD + overlays */
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 let lastOffers = '', lastEnd = '', lastBar = '';
-$('#bar').innerHTML = BKEYS.map((k, i) => `<button type="button" data-k="${k}"><span>${BLD[k].ic}</span><b>${BLD[k].cost}</b><kbd>${i < 9 ? i + 1 : i === 9 ? 0 : '-'}</kbd></button>`).join('');
+$('#bar').innerHTML = '<i id="bldCnt"></i>' + BKEYS.map((k, i) => `<button type="button" data-k="${k}"><span>${BLD[k].ic}</span><b>${BLD[k].cost}</b><kbd>${i < 9 ? i + 1 : i === 9 ? 0 : '-'}</kbd></button>`).join('');
 $('#readyBtn').onclick = () => act({ t: 'ready' });
 $('#sellBtn').onclick = () => act({ t: 'sell' });
 $('#sellBtn').onpointerdown = e => e.stopPropagation();
@@ -1131,9 +1136,10 @@ function hud(view, meIdx) {
   const ups = BKEYS.map(k => upTarget(view.structs, meIdx, p.x, p.y, k));
   const sb = $('#sellBtn'), own = view.ph === 'play' && !p.dn ? ownAt(view.structs, meIdx, p.x, p.y) : null; sb.hidden = !own;
   if (own) { const t = '♻️ ' + U('sell', { n: refundOf(own, p.h) }); if (sb.textContent !== t) sb.textContent = t; }
-  const bsig = (p.gd | 0) + LANG + (p.dn ? 'd' : '') + ups.map(u => u ? u.id + ':' + u.lv : '-').join();
-  if (bsig !== lastBar) { lastBar = bsig; $('#bar').querySelectorAll('button').forEach((b, j) => { const k = b.dataset.k, u = ups[j], c = bCost(k, p.h) * (u ? u.lv : 1), mx = u && u.lv >= 3;
-    b.querySelector('b').textContent = mx ? U('maxed') : (u ? '⬆' : '') + c; b.classList.toggle('up', !!u); b.disabled = p.dn || mx || (p.gd | 0) < c; b.title = BNAME[LANG][k][0] + ' · ' + BNAME[LANG][k][1]; }); }
+  const nMine = view.structs.filter(s => s.o === meIdx).length, cap = bldCap(view.wv, p.it);
+  const bsig = (p.gd | 0) + LANG + (p.dn ? 'd' : '') + nMine + '/' + cap + ups.map(u => u ? u.id + ':' + u.lv : '-').join();
+  if (bsig !== lastBar) { lastBar = bsig; const bc = $('#bldCnt'); bc.textContent = `🏗️ ${nMine}/${cap}`; bc.classList.toggle('full', nMine >= cap); bc.title = U('capTip'); $('#bar').querySelectorAll('button').forEach((b, j) => { const k = b.dataset.k, u = ups[j], c = bCost(k, p.h) * (u ? u.lv : 1), mx = u && u.lv >= MAX_LV, full = !u && nMine >= cap;
+    b.querySelector('b').textContent = mx ? U('maxed') : (u ? '⬆' : '') + c; b.classList.toggle('up', !!u); b.disabled = p.dn || mx || full || (p.gd | 0) < c; b.title = BNAME[LANG][k][0] + ' · ' + BNAME[LANG][k][1]; }); }
   $('#boss').hidden = view.bh < 0; if (view.bh >= 0) { $('#bossFill').style.width = (100 * view.bh).toFixed(1) + '%'; $('#bossName').textContent = FOES[LANG][view.bn] ? FOES[LANG][view.bn][0] : U('boss'); }
   const mate = view.P.find((q, i) => i !== meIdx), mt = $('#mate');
   let ms = ''; if (mate && conn && lastSeen && Date.now() - lastSeen > 4000) ms = U('mateAway', { p: mate.n }); else if (p.dn && mate) ms = U('youDown', { p: mate.n }); else if (mate && mate.dn) ms = U('down', { p: mate.n }); else if (mateLeft) ms = U('mateLeft', { p: mateLeft });
@@ -1181,7 +1187,7 @@ function buildGuide() {
   let h = '';
   if (gTab === 0) h = `<ul>${UL('gBasics').map(s => `<li>${s}</li>`).join('')}</ul>`;
   else if (gTab === 1) h = `<p>${U('gHeroes')}</p><div class="gcards">${HKEYS.map(k => heroCard(k)).join('')}</div>`;
-  else if (gTab === 2) h = `<ul>${UL('gBuild').map(s => `<li>${s}</li>`).join('')}</ul><div class="gcards">${BKEYS.map(k => `<div class="card bld"><span class="ic">${BLD[k].ic}</span><span><span class="tags"><span>🪙 ${BLD[k].cost} · ⬆ ${BLD[k].cost} · ⬆ ${BLD[k].cost * 2}</span></span><h3>${esc(BNAME[LANG][k][0])}</h3><p>${esc(BNAME[LANG][k][1])}</p></span></div>`).join('')}</div>`
+  else if (gTab === 2) h = `<ul>${UL('gBuild').map(s => `<li>${s}</li>`).join('')}</ul><div class="gcards">${BKEYS.map(k => `<div class="card bld"><span class="ic">${BLD[k].ic}</span><span><span class="tags"><span>🪙 ${BLD[k].cost} · ⬆ ${BLD[k].cost}, ${BLD[k].cost * 2}, ${BLD[k].cost * 3}…</span></span><h3>${esc(BNAME[LANG][k][0])}</h3><p>${esc(BNAME[LANG][k][1])}</p></span></div>`).join('')}</div>`
     + `<h4>${U('gShopH')}</h4><p>${U('shopNote')}</p><div class="gcards">${IKEYS.map(k => `<div class="card bld"><span class="ic">${ITEMS[k].ic}</span><span>${ITEMS[k].team ? `<span class="tags"><span class="tg-coop">${U('team')}</span></span>` : ''}<h3>${esc(INAME[LANG][k][0])}</h3><p>${esc(INAME[LANG][k][1])}</p></span></div>`).join('')}</div>`;
   else if (gTab === 3) { const G = UL('gGroups'); h = Object.keys(G).map(g => `<h4>${G[g]}</h4><div class="gcards">${KEYS.filter(k => SK[k].g === g).map(k => cardHTML(k, 1, false)).join('')}</div>`).join(''); }
   else if (gTab === 4) h = `<p>${U('gCombo1')}</p><ul>${UL('gEls').map(s => `<li>${s}</li>`).join('')}</ul><p>${U('gCombo2')}</p><ul class="rx">${UL('gRx').map(s => `<li>${s}</li>`).join('')}</ul><p class="team">${U('gCombo3')}</p>`;
