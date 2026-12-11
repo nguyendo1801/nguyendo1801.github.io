@@ -5,9 +5,15 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const PREFIX = 'swarmduo-v1-';
-const TAU = Math.PI * 2, WIN_T = 480, MAX_E = 240, SEND_MS = 50;
-const BOSSES = [[90, ['king']], [180, ['queen']], [270, ['golem']], [360, ['twinA', 'twinB']], [435, ['titan']]];
-const RINGS = [130, 315, 400];
+const TAU = Math.PI * 2, MAX_E = 240, SEND_MS = 50;
+// between waves there is a build break with no new enemies
+// endless waves; bosses on every 3rd wave, a surround event on every 4th
+const BOSS_CYCLE = [['king'], ['queen'], ['golem'], ['twinA', 'twinB'], ['titan']];
+const waveDur = n => Math.min(70, 45 + 3 * n);
+const waveBoss = n => n % 3 === 2 ? BOSS_CYCLE[((n - 2) / 3) % BOSS_CYCLE.length] : null;
+const CALM_CUT = 3, CALM_WAVES = 2, CALM_MAX = 6;
+const calmCost = D => Math.round(30 + 12 * D);
+const BREAK_T = 25, PREP_T = 15;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r1 = v => Math.round(v);
@@ -18,50 +24,54 @@ function segD2(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, l = d
 /* ------------------------------------------------------------------ text */
 const TX = {
   en: {
-    tagline: 'Hold out for 8 minutes against the swarm, alone or with a friend. Your hero shoots by itself: you move, collect gems, pick skills, and combine them with your partner.',
+    tagline: 'Pick a hero and see how many waves of the swarm you can hold off, alone or with a friend. Your hero shoots by itself; between waves you build a base.',
     yourName: 'Your name', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
     roomReady: 'Room ready', roomSub: 'Send this link to a friend and keep this page open. The game starts when they open it.', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your friend', soloInstead: 'Play solo instead',
     full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', waitHost: 'The room is not answering yet. Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
-    quick: ['<b>Move</b> by dragging anywhere on the screen, or with WASD / arrow keys. Your hero <b>shoots by itself</b>.', 'Grab <b>green gems</b>, level up, pick 1 of 3 skills. Survive <b>8:00</b>: a new boss arrives every 1:30.', 'Spend <b>🪙 gold</b> on walls, towers and element traps (build bar, keys 1 to 6). With a friend, mix <b>different elements</b> for Team Combos.'],
+    quick: ['<b>Move</b> by dragging anywhere on the screen, or with WASD / arrow keys. Your hero <b>shoots by itself</b>.', 'Pick a <b>hero</b>. Grab <b>green gems</b>, level up, pick 1 of 3 skills. Waves never end and get <b>slowly</b> harder; a boss comes every 3rd wave.', 'Between waves you get a <b>build break</b>: spend <b>🪙 gold</b> on walls, towers and traps, and stand on one and press its button again to <b>upgrade</b> it.'],
     pickTitle: 'Level up! Choose a skill', pickSub: 'Level {n}', waitMate: 'Waiting for {p} to choose…', reroll: 'Reroll ({n}/2)', select: 'Pick', newSkill: 'NEW', maxLv: 'max {n}',
     mateHas: '{p} has:', comboTip: 'Tip: take a different element (❄ 🔥 ⚡) than your partner. When two players\' elements meet on one enemy, it is a Team Combo: ×1.6 damage.',
     paused: 'Paused', pausedBy: 'Paused by {p}', resume: 'Resume', quit: 'Leave', again: 'Play again', close: 'Got it',
-    win: 'You survived!', lose: 'The swarm got you', endSub: 'Time {t} · level {l} · {k} enemies · {c} combos ({tc} team)', boss: 'BOSS', ring: 'SURROUNDED!',
+    win: 'You survived!', lose: 'The swarm got you', endSub: 'Wave {w} (best {b}) · level {l} · {k} enemies · {c} combos ({tc} team)', boss: 'BOSS', ring: 'SURROUNDED!',
     down: '{p} is down! Stand next to them to revive.', mateLeft: '{p} left. You are on your own now.', youDown: 'You are down. Wait for {p} to revive you.',
     rx: ['SHATTER', 'FREEZE', 'OVERLOAD'], team: 'TEAM ',
     tags: { bullet: 'Bullet', deploy: 'Deployable', weapon: 'Weapon', passive: 'Passive', chill: '❄ Chill', burn: '🔥 Burn', shock: '⚡ Shock', coop: '🤝 Co-op only' },
-    gTitle: 'How to play', gTabs: ['Basics', 'Build', 'Skills', 'Combos', 'Co-op', 'Enemies'],
-    gBasics: ['<b>Move</b>: drag anywhere on the screen (a joystick appears under your finger), or use WASD / arrow keys. That is the only control.', 'Your hero <b>aims and shoots by itself</b> at the nearest enemy. Your job is to stay out of the crowd.', '<b>Green gems</b> are XP. On each level up, choose <b>1 of 3 skills</b>. Every skill can level up several times (the dots on the card). You get 2 rerolls a game.', '<b>Pink hearts</b> heal 30 HP. Enemies with a <b>gold glow</b> are elite: tough, but they drop a lot of XP.', 'Survive until the clock hits <b>0:00</b> (8 minutes). A different <b>boss</b> arrives every 1:30, and sometimes the swarm <b>surrounds</b> you.', 'Pause with the ❚❚ button, or P / Esc.'],
+    gTitle: 'How to play', gTabs: ['Basics', 'Heroes', 'Build', 'Skills', 'Combos', 'Co-op', 'Enemies'],
+    gBasics: ['<b>Move</b>: drag anywhere on the screen (a joystick appears under your finger), or use WASD / arrow keys. That is the only control.', 'Your hero <b>aims and shoots by itself</b> at the nearest enemy. Your job is to stay out of the crowd.', '<b>Green gems</b> are XP. On each level up, choose <b>1 of 3 skills</b>. Every skill can level up several times (the dots on the card). You get 2 rerolls a game.', '<b>Pink hearts</b> heal 30 HP. Enemies with a <b>gold glow</b> are elite: tough, but they drop a lot of XP.', 'Waves <b>never end</b>: each one is a little harder than the last. See how far you get (your best wave is saved).', 'Between waves there is a <b>25-second build break</b>: no enemies, your buildings are repaired, downed partners get up, and everyone gets bonus gold. Press <b>Ready</b> to start the next wave early.', 'Every <b>3rd wave</b> brings a boss; that wave only ends once the boss is down. Every 4th wave the swarm <b>surrounds</b> you.', 'In a build break you can buy a <b>😌 Calm Charm</b>: for the next 2 waves enemies are 3 levels weaker, and the difficulty does not rise. When it wears off, the swarm picks up from the level it had before the charm. Buying more adds waves; the price grows with the difficulty.', 'Pause with the ❚❚ button, or P / Esc.'],
     gGroups: { bullet: 'Your gun', elem: 'Elements', deploy: 'Helpers', passive: 'Body', coop: 'Co-op only (2 players)' },
     gCombo1: 'Some skills put an <b>element</b> on enemies for 3 seconds:', gEls: ['<b>❄ Chill</b> slows the enemy. From: Frost Nova.', '<b>🔥 Burn</b> hurts over time. From: Cluck Bomb, Fire Trail.', '<b>⚡ Shock</b>. From: Storm Drone, Lightning Tether.'],
     gCombo2: 'If an enemy that has one element is hit by a <b>different</b> one, the two react:', gRx: ['<b>❄ + 🔥 Shatter</b>: a big hit on that enemy.', '<b>❄ + ⚡ Freeze</b>: the enemy cannot move for 1.6 s, plus damage.', '<b>🔥 + ⚡ Overload</b>: an explosion that hits every enemy around.'],
     gCombo3: '<b>Team Combo</b>: if the two elements came from <b>different players</b>, the reaction does <b>×1.6</b> damage. Reaction damage also grows as the game goes on, so combos matter most against late bosses.',
     gCoop: ['Send the invite link; both of you play the same map in real time.', '<b>XP and level are shared</b>: a gem picked by either of you levels up both. Each player picks their own skill.', 'Split the elements: one takes Frost, the other Fire or Shock, and every reaction becomes a Team Combo.', '<b>Co-op skills</b> only show up in a 2-player game: Lightning Tether, Guardian Aura, Battle Link, Hunter\'s Mark, Field Medic. They are stronger the closer you play together.', 'If your partner falls, stand inside the dashed ring around them for 3 s to revive them. If both fall, the game is over.', 'An arrow at the edge of the screen points to your partner. With two players, enemies and bosses are tougher.'],
     gFoesH: 'Enemies', gBossH: 'Bosses',
-    gBuild: ['Enemies drop <b>🪙 gold</b>. Whoever picks it up keeps it. You start with 15.', 'Tap a building on the <b>build bar</b> (or press keys <b>1 to 6</b>) to place it where you are standing.', '<b>Walls</b> stop enemies until they chew through. Build a line or a funnel, then fight at the gap.', 'Put <b>element buildings</b> next to each other to make a combo trap: a Frost Totem beside a Fire Pit shatters everything that walks by. If you and your partner build different elements, the reactions count as <b>Team Combos</b>.', 'Bosses smash buildings fast, and the Stone Golem\'s slams wreck them. Each player can have up to 24 buildings.'],
+    pickHero: 'Choose your hero', waveLbl: 'Wave {n}', calmBtn: 'Calm Charm', calmLeft: '{n} waves left', calmOn: 'Calm Charm: enemies {c} levels weaker ({n} waves incl. this one)', calmBan: 'THE SWARM CALMS DOWN', bossLeft: 'Beat the boss!', buildLbl: '🔨 Build', ready: 'Ready', readyN: 'Ready ({a}/{b})', buildTip: 'Build break: the swarm pulled back. Build and upgrade, then press Ready.', waveBan: 'WAVE {n}', buildBan: 'BUILD TIME  +{n} 🪙', maxed: 'MAX',
+    gHeroes: 'Pick a hero in the lobby. Each one plays differently; in a 2-player game each of you picks your own.',
+    gBuild: ['Enemies drop <b>🪙 gold</b>, whoever picks it up keeps it, and every build break gives everyone a bonus.', 'Tap a building on the <b>build bar</b> (or the number keys) to place it where you stand. Stand <b>on</b> one of your own buildings and press the same button to <b>upgrade</b> it (up to level 3: more HP, more damage, more range). The button shows ⬆ and the price.', 'Buildings are tough and grow stronger every wave. <b>Spiked walls</b> hurt whatever chews on them, so a wall line in front of towers is a killing zone. Walls also <b>block enemy shots</b>, so hide behind them from spitters and bosses. Leave a gap and make the swarm come through it.', 'Every build break <b>repairs all buildings</b> and refills traps. The Engineer also repairs buildings near them during a wave.', 'Put <b>element buildings</b> together for combo traps: a Frost Totem beside a Fire Pit shatters what walks by. If you and your partner build different elements, the reactions are <b>Team Combos</b>. Bosses hit buildings hard, and slams wreck them. Up to 30 buildings each.'],
   },
   vi: {
-    tagline: 'Cầm cự 8 phút trước bầy quái, một mình hoặc cùng bạn. Nhân vật tự bắn: bạn di chuyển, nhặt ngọc, chọn kỹ năng và phối hợp với đồng đội.',
+    tagline: 'Chọn nhân vật và xem bạn trụ được bao nhiêu đợt quái, một mình hoặc cùng bạn. Nhân vật tự bắn; giữa các đợt thì xây căn cứ.',
     yourName: 'Tên của bạn', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link này cho bạn và giữ nguyên trang này. Họ mở link là ván bắt đầu.', copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', waiting: 'Đang chờ bạn vào', soloInstead: 'Chơi một mình thôi',
     full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', waitHost: 'Phòng chưa trả lời. Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
-    quick: ['<b>Di chuyển</b> bằng cách kéo ngón tay ở bất kỳ đâu, hoặc WASD / phím mũi tên. Nhân vật <b>tự bắn</b>.', 'Nhặt <b>ngọc xanh</b>, lên cấp, chọn 1 trong 3 kỹ năng. Sống sót <b>8:00</b>: cứ 1:30 lại có boss mới.', 'Tiêu <b>🪙 vàng</b> để xây tường, tháp và bẫy nguyên tố (thanh xây, phím 1 đến 6). Chơi đôi thì kết hợp <b>nguyên tố khác nhau</b> để ra Combo Đồng Đội.'],
+    quick: ['<b>Di chuyển</b> bằng cách kéo ngón tay ở bất kỳ đâu, hoặc WASD / phím mũi tên. Nhân vật <b>tự bắn</b>.', 'Chọn <b>nhân vật</b>. Nhặt <b>ngọc xanh</b>, lên cấp, chọn 1 trong 3 kỹ năng. Đợt quái vô tận và khó lên <b>từ từ</b>; cứ 3 đợt có một boss.', 'Giữa các đợt có <b>giờ nghỉ để xây</b>: tiêu <b>🪙 vàng</b> xây tường, tháp, bẫy; đứng đè lên công trình và bấm lại nút cùng loại để <b>nâng cấp</b>.'],
     pickTitle: 'Lên cấp! Chọn kỹ năng', pickSub: 'Cấp {n}', waitMate: 'Đang chờ {p} chọn…', reroll: 'Đổi lựa chọn ({n}/2)', select: 'Chọn', newSkill: 'MỚI', maxLv: 'tối đa {n}',
     mateHas: '{p} đang có:', comboTip: 'Mẹo: chọn nguyên tố (❄ 🔥 ⚡) khác đồng đội. Khi nguyên tố của hai người gặp nhau trên một con quái là Combo Đồng Đội: sát thương ×1,6.',
     paused: 'Tạm dừng', pausedBy: '{p} đã tạm dừng', resume: 'Chơi tiếp', quit: 'Thoát', again: 'Chơi lại', close: 'Đã hiểu',
-    win: 'Sống sót thành công!', lose: 'Bầy quái đã thắng', endSub: 'Thời gian {t} · cấp {l} · {k} quái · {c} combo ({tc} đồng đội)', boss: 'BOSS', ring: 'BỊ BAO VÂY!',
+    win: 'Sống sót thành công!', lose: 'Bầy quái đã thắng', endSub: 'Đợt {w} (kỷ lục {b}) · cấp {l} · {k} quái · {c} combo ({tc} đồng đội)', boss: 'BOSS', ring: 'BỊ BAO VÂY!',
     down: '{p} bị hạ! Đứng cạnh để hồi sinh.', mateLeft: '{p} đã rời đi. Giờ bạn chiến một mình.', youDown: 'Bạn bị hạ. Chờ {p} tới hồi sinh.',
     rx: ['VỠ BĂNG', 'ĐÓNG BĂNG', 'QUÁ TẢI'], team: 'ĐỒNG ĐỘI · ',
     tags: { bullet: 'Đạn', deploy: 'Triển khai', weapon: 'Vũ khí', passive: 'Bị động', chill: '❄ Lạnh', burn: '🔥 Cháy', shock: '⚡ Điện', coop: '🤝 Chỉ khi chơi đôi' },
-    gTitle: 'Hướng dẫn', gTabs: ['Cơ bản', 'Xây dựng', 'Kỹ năng', 'Combo', 'Chơi đôi', 'Quái & Boss'],
-    gBasics: ['<b>Di chuyển</b>: kéo ngón tay ở bất kỳ đâu trên màn hình (cần điều khiển hiện ra dưới ngón tay), hoặc WASD / phím mũi tên. Chỉ cần vậy thôi.', 'Nhân vật <b>tự ngắm và tự bắn</b> quái gần nhất. Việc của bạn là né khỏi đám đông.', '<b>Ngọc xanh</b> là kinh nghiệm. Mỗi lần lên cấp, chọn <b>1 trong 3 kỹ năng</b>. Mỗi kỹ năng nâng được nhiều cấp (các chấm trên thẻ). Mỗi ván có 2 lần đổi lựa chọn.', '<b>Trái tim hồng</b> hồi 30 máu. Quái có <b>viền vàng</b> là quái tinh anh: trâu hơn nhưng rơi nhiều kinh nghiệm.', 'Sống sót tới khi đồng hồ về <b>0:00</b> (8 phút). Cứ 1:30 lại có một <b>boss</b> khác, và thỉnh thoảng bầy quái sẽ <b>bao vây</b> bạn.', 'Tạm dừng bằng nút ❚❚, hoặc phím P / Esc.'],
+    gTitle: 'Hướng dẫn', gTabs: ['Cơ bản', 'Nhân vật', 'Xây dựng', 'Kỹ năng', 'Combo', 'Chơi đôi', 'Quái & Boss'],
+    gBasics: ['<b>Di chuyển</b>: kéo ngón tay ở bất kỳ đâu trên màn hình (cần điều khiển hiện ra dưới ngón tay), hoặc WASD / phím mũi tên. Chỉ cần vậy thôi.', 'Nhân vật <b>tự ngắm và tự bắn</b> quái gần nhất. Việc của bạn là né khỏi đám đông.', '<b>Ngọc xanh</b> là kinh nghiệm. Mỗi lần lên cấp, chọn <b>1 trong 3 kỹ năng</b>. Mỗi kỹ năng nâng được nhiều cấp (các chấm trên thẻ). Mỗi ván có 2 lần đổi lựa chọn.', '<b>Trái tim hồng</b> hồi 30 máu. Quái có <b>viền vàng</b> là quái tinh anh: trâu hơn nhưng rơi nhiều kinh nghiệm.', 'Đợt quái <b>vô tận</b>: đợt sau khó hơn đợt trước một chút. Xem bạn đi được bao xa (đợt cao nhất được lưu lại).', 'Giữa các đợt có <b>25 giây nghỉ để xây</b>: không có quái, công trình được sửa đầy, đồng đội bị hạ tự đứng dậy, mỗi người được thưởng vàng. Bấm <b>Sẵn sàng</b> để vào đợt sau sớm hơn.', 'Cứ <b>3 đợt</b> có một boss; đợt đó chỉ kết thúc khi boss bị hạ. Cứ 4 đợt bầy quái sẽ <b>bao vây</b> bạn.', 'Trong giờ nghỉ có thể mua <b>😌 Bùa Xoa Dịu</b>: 2 đợt tiếp theo quái yếu đi 3 cấp và độ khó không tăng. Hết bùa, quái quay lại đúng mức trước khi dùng bùa. Mua thêm thì cộng thêm đợt; giá tăng theo độ khó.', 'Tạm dừng bằng nút ❚❚, hoặc phím P / Esc.'],
     gGroups: { bullet: 'Súng của bạn', elem: 'Nguyên tố', deploy: 'Trợ thủ', passive: 'Cơ thể', coop: 'Chỉ khi chơi đôi' },
     gCombo1: 'Một số kỹ năng gắn <b>nguyên tố</b> lên quái trong 3 giây:', gEls: ['<b>❄ Lạnh</b> làm quái chậm lại. Từ: Vụ Nổ Băng.', '<b>🔥 Cháy</b> gây sát thương theo thời gian. Từ: Bom Gà, Vệt Lửa.', '<b>⚡ Điện</b>. Từ: Drone Sấm Sét, Dây Sét Nối.'],
     gCombo2: 'Nếu quái đang dính một nguyên tố mà bị trúng nguyên tố <b>khác</b>, hai cái sẽ phản ứng:', gRx: ['<b>❄ + 🔥 Vỡ Băng</b>: một đòn cực mạnh lên con quái đó.', '<b>❄ + ⚡ Đóng Băng</b>: quái đứng yên 1,6 giây, kèm sát thương.', '<b>🔥 + ⚡ Quá Tải</b>: nổ tung, trúng mọi con quái xung quanh.'],
     gCombo3: '<b>Combo Đồng Đội</b>: nếu hai nguyên tố đến từ <b>hai người khác nhau</b>, phản ứng gây sát thương <b>×1,6</b>. Sát thương phản ứng còn tăng dần theo thời gian, nên combo rất quan trọng khi đánh boss cuối.',
     gCoop: ['Gửi link mời; cả hai chơi cùng một bản đồ, thời gian thực.', '<b>Kinh nghiệm và cấp là chung</b>: ai nhặt ngọc thì cả hai cùng lên cấp. Mỗi người tự chọn kỹ năng của mình.', 'Chia nguyên tố: một người lấy Băng, người kia lấy Lửa hoặc Điện, thì mọi phản ứng đều là Combo Đồng Đội.', '<b>Kỹ năng phối hợp</b> chỉ xuất hiện khi chơi đôi: Dây Sét Nối, Hào Quang Hộ Vệ, Liên Kết Chiến Đấu, Dấu Săn, Cứu Thương. Đứng càng gần nhau càng mạnh.', 'Nếu đồng đội bị hạ, đứng trong vòng nét đứt quanh họ 3 giây để hồi sinh. Cả hai cùng bị hạ là thua.', 'Mũi tên ở mép màn hình chỉ vị trí đồng đội. Chơi đôi thì quái và boss trâu hơn.'],
     gFoesH: 'Quái', gBossH: 'Boss',
-    gBuild: ['Quái rơi <b>🪙 vàng</b>. Ai nhặt thì của người đó. Mỗi người bắt đầu với 15 vàng.', 'Bấm vào công trình trên <b>thanh xây</b> (hoặc phím <b>1 đến 6</b>) để đặt ngay chỗ bạn đứng.', '<b>Tường</b> chặn quái tới khi chúng gặm vỡ. Xây thành hàng hoặc thành phễu, rồi đánh ở chỗ hở.', 'Đặt các <b>công trình nguyên tố</b> cạnh nhau để làm bẫy combo: Cột Băng cạnh Hố Lửa sẽ làm vỡ băng mọi con đi qua. Nếu bạn và đồng đội xây hai nguyên tố khác nhau thì phản ứng tính là <b>Combo Đồng Đội</b>.', 'Boss phá công trình rất nhanh, cú đập đất của Người Đá còn san bằng chúng. Mỗi người có tối đa 24 công trình.'],
+    pickHero: 'Chọn nhân vật', waveLbl: 'Đợt {n}', calmBtn: 'Bùa Xoa Dịu', calmLeft: 'còn {n} đợt', calmOn: 'Bùa Xoa Dịu: quái yếu đi {c} cấp (còn {n} đợt, tính cả đợt này)', calmBan: 'BẦY QUÁI DỊU XUỐNG', bossLeft: 'Hạ boss đi!', buildLbl: '🔨 Xây', ready: 'Sẵn sàng', readyN: 'Sẵn sàng ({a}/{b})', buildTip: 'Giờ nghỉ để xây: bầy quái đã rút. Xây và nâng cấp, rồi bấm Sẵn sàng.', waveBan: 'ĐỢT {n}', buildBan: 'GIỜ XÂY DỰNG  +{n} 🪙', maxed: 'TỐI ĐA',
+    gHeroes: 'Chọn nhân vật ở sảnh. Mỗi nhân vật chơi một kiểu; chơi đôi thì mỗi người tự chọn.',
+    gBuild: ['Quái rơi <b>🪙 vàng</b>, ai nhặt thì của người đó, và mỗi giờ nghỉ ai cũng được thưởng thêm.', 'Bấm vào công trình trên <b>thanh xây</b> (hoặc phím số) để đặt ngay chỗ bạn đứng. Đứng <b>đè lên</b> công trình của mình rồi bấm lại nút cùng loại để <b>nâng cấp</b> (tối đa cấp 3: nhiều máu hơn, mạnh hơn, tầm rộng hơn). Nút sẽ hiện ⬆ và giá.', 'Công trình rất trâu và mạnh dần theo từng đợt. <b>Tường gai</b> đâm con quái nào đang gặm nó, nên một hàng tường trước tháp canh là vùng tử địa. Tường còn <b>chặn đạn của quái</b>, nên nấp sau tường để tránh quái phun độc và boss. Chừa một khe hở để bầy quái phải chen qua đó.', 'Mỗi giờ nghỉ <b>sửa đầy mọi công trình</b> và nạp lại bẫy. Kỹ Sư còn sửa công trình gần mình ngay trong trận.', 'Đặt các <b>công trình nguyên tố</b> cạnh nhau làm bẫy combo: Cột Băng cạnh Hố Lửa sẽ làm vỡ băng mọi con đi qua. Nếu bạn và đồng đội xây nguyên tố khác nhau thì phản ứng là <b>Combo Đồng Đội</b>. Boss đánh công trình rất đau, cú đập đất phá nát chúng. Mỗi người tối đa 30 công trình.'],
   },
 };
 let LANG = 'en';
@@ -141,10 +151,26 @@ function skillDesc(k, n) {      // n = the level this pick gives
   }
   return '';
 }
-function statsOf(sk) {
-  const L = k => sk[k] || 0;
-  return { dmg: 10 * (1 + .25 * L('heavy')), rate: 2.3 * (1 + .2 * L('rapid')), shots: 1 + L('multi'), pierce: L('pierce'), bounce: L('bounce'), crit: .1 * L('crit'),
-    spd: 155 * (1 + .1 * L('boots')), mag: 85 * (1 + .4 * L('magnet')), mh: 100 + 25 * L('vital') };
+/* ------------------------------------------------------------------ heroes */
+const HERO = {
+  ranger:   { ic: '🏹', c: ['#7ac74f', '#3f7a26'], start: { multi: 1 }, rate: 1.15 },
+  engineer: { ic: '🔧', c: ['#ffc23d', '#a8770f'], start: {}, dmg: .9, gold: 70, bCost: .75, bHp: 1.5, bDmg: 1.35, repair: 1 },
+  frost:    { ic: '❄️', c: ['#7fd3ff', '#2f7fb0'], start: { nova: 1 }, mh: 85, chill: 5 },
+  pyro:     { ic: '🔥', c: ['#ff6a3d', '#a82a10'], start: { trail: 1 }, burn: 1.6 },
+  knight:   { ic: '🛡️', c: ['#b8bec8', '#6b717c'], start: { orbit: 1 }, mh: 150, dr: .82, spd: .92 },
+  storm:    { ic: '⚡', c: ['#b28cff', '#5c3aa8'], start: { drone: 1 }, rx: 1.35 },
+  medic:    { ic: '⛑️', c: ['#f4f4f4', '#c43a3a'], start: {}, regen: 1.5, aura: 2.5, revive: 1.8 },
+};
+const HKEYS = Object.keys(HERO);
+const HNAME = {
+  en: { ranger: ['Ranger', 'Shoots 15% faster. Starts with Split Shot.'], engineer: ['Engineer', 'Buildings cost 25% less, have 50% more HP and hit 35% harder. Repairs buildings nearby. Starts with 70 gold.'], frost: ['Frost Mage', 'Chill lasts 5 s instead of 3. Starts with Frost Nova. Less HP.'], pyro: ['Pyro', 'Burn does 60% more damage. Starts with Fire Trail.'], knight: ['Knight', '150 HP and takes 18% less damage, but a bit slower. Starts with Orbit Saws.'], storm: ['Stormcaller', 'Element combos you set off hit 35% harder. Starts with Storm Drone.'], medic: ['Medic', 'Heals 1.5 HP/s, heals a partner nearby 2.5 HP/s, and revives 80% faster.'] },
+  vi: { ranger: ['Xạ Thủ', 'Bắn nhanh hơn 15%. Khởi đầu với Đạn Chùm.'], engineer: ['Kỹ Sư', 'Công trình rẻ hơn 25%, máu nhiều hơn 50%, đánh mạnh hơn 35%. Tự sửa công trình gần đó. Khởi đầu với 70 vàng.'], frost: ['Pháp Sư Băng', 'Hiệu ứng Lạnh kéo dài 5 giây thay vì 3. Khởi đầu với Vụ Nổ Băng. Ít máu hơn.'], pyro: ['Hoả Sư', 'Cháy gây thêm 60% sát thương. Khởi đầu với Vệt Lửa.'], knight: ['Hiệp Sĩ', '150 máu, chịu ít hơn 18% sát thương, nhưng chậm hơn chút. Khởi đầu với Lưỡi Cưa Xoay.'], storm: ['Pháp Sư Sấm', 'Combo nguyên tố bạn kích hoạt mạnh hơn 35%. Khởi đầu với Drone Sấm Sét.'], medic: ['Y Sĩ', 'Tự hồi 1,5 máu/giây, hồi 2,5 máu/giây cho đồng đội đứng gần, hồi sinh nhanh hơn 80%.'] },
+};
+const heroOf = p => HERO[p && p.hero] || HERO.ranger;
+function statsOf(sk, hk) {
+  const L = k => sk[k] || 0, H = HERO[hk] || HERO.ranger;
+  return { dmg: 10 * (1 + .25 * L('heavy')) * (H.dmg || 1), rate: 2.3 * (1 + .2 * L('rapid')) * (H.rate || 1), shots: 1 + L('multi'), pierce: L('pierce'), bounce: L('bounce'), crit: .1 * L('crit'),
+    spd: 155 * (1 + .1 * L('boots')) * (H.spd || 1), mag: 85 * (1 + .4 * L('magnet')), mh: (H.mh || 100) + 25 * L('vital') };
 }
 
 /* ------------------------------------------------------------------ enemies */
@@ -195,28 +221,30 @@ const bossKey = ty => ty === 'twinA' || ty === 'twinB' ? 'twins' : ty;
 
 /* ------------------------------------------------------------------ buildings (bought with gold, placed where you stand) */
 const BLD = {
-  wall:  { ic: '🧱', cost: 8, hp: 180, r: 18, solid: 1 },
-  tower: { ic: '🏹', cost: 25, hp: 120, r: 16, solid: 1 },
-  trap:  { ic: '⚡', cost: 12, r: 34, uses: 10 },
-  frost: { ic: '❄️', cost: 18, hp: 100, r: 15, solid: 1 },
-  pit:   { ic: '🔥', cost: 12, r: 38, life: 20 },
-  heal:  { ic: '💚', cost: 30, hp: 80, r: 15, solid: 1, life: 25 },
+  wall:  { ic: '🧱', cost: 10, hp: 520, r: 20, solid: 1 },
+  tower: { ic: '🗼', cost: 30, hp: 300, r: 16, solid: 1 },
+  trap:  { ic: '⚡', cost: 15, r: 34, uses: 30 },
+  frost: { ic: '❄️', cost: 25, hp: 260, r: 15, solid: 1 },
+  pit:   { ic: '🔥', cost: 15, r: 38 },
+  heal:  { ic: '💚', cost: 35, hp: 220, r: 15, solid: 1 },
 };
-const BKEYS = Object.keys(BLD), MAX_BLD = 24;
+const BKEYS = Object.keys(BLD), MAX_BLD = 30, LVLM = [1, 1, 1.7, 2.5];
+const bCost = (k, hk) => Math.max(1, Math.round(BLD[k].cost * (HERO[hk] && HERO[hk].bCost || 1)));
 const BNAME = {
-  en: { wall: ['Wall', 'Blocks enemies until they chew through it. Make a corridor and they come one by one.'], tower: ['Watchtower', 'Shoots the nearest enemy. Gets stronger with your level.'], trap: ['Shock Trap', 'Zaps enemies that step on it and gives them ⚡ Shock. 10 uses.'], frost: ['Frost Totem', 'Every 2 s, ❄ Chills all enemies around it.'], pit: ['Fire Pit', 'Sets enemies walking through it on 🔥 Burn. Lasts 20 s.'], heal: ['Healing Totem', 'Heals heroes standing near it, 5 HP/s. Lasts 25 s.'] },
-  vi: { wall: ['Tường', 'Chặn quái tới khi chúng gặm vỡ. Xếp thành lối hẹp để quái phải vào từng con.'], tower: ['Tháp Canh', 'Bắn quái gần nhất. Mạnh lên theo cấp của bạn.'], trap: ['Bẫy Điện', 'Giật quái giẫm lên và gắn ⚡ Điện. Dùng được 10 lần.'], frost: ['Cột Băng', 'Mỗi 2 giây, gắn ❄ Lạnh lên mọi quái xung quanh.'], pit: ['Hố Lửa', 'Quái đi qua bị 🔥 Cháy. Tồn tại 20 giây.'], heal: ['Cột Hồi Máu', 'Hồi 5 máu/giây cho người đứng gần. Tồn tại 25 giây.'] },
+  en: { wall: ['Spiked Wall', 'Very tough. Blocks enemies, and spikes hurt the ones chewing on it. Line them up to make a corridor.'], tower: ['Watchtower', 'Shoots piercing bolts at enemies within 330. The main damage of a base.'], trap: ['Shock Trap', 'Zaps up to 4 enemies standing on it and gives them ⚡ Shock. 30 uses, refilled every break.'], frost: ['Frost Totem', 'Every 2 s, hurts and ❄ Chills all enemies around it.'], pit: ['Fire Pit', 'Sets enemies walking through it on 🔥 Burn.'], heal: ['Healing Totem', 'Heals heroes standing near it.'] },
+  vi: { wall: ['Tường Gai', 'Rất trâu. Chặn quái, và gai đâm con nào đang gặm nó. Xếp thành hàng để tạo lối hẹp.'], tower: ['Tháp Canh', 'Bắn tên xuyên thấu vào quái trong tầm 330. Nguồn sát thương chính của căn cứ.'], trap: ['Bẫy Điện', 'Giật tối đa 4 quái đứng trên bẫy và gắn ⚡ Điện. 30 lần dùng, nạp lại mỗi lần nghỉ.'], frost: ['Cột Băng', 'Mỗi 2 giây, gây sát thương và gắn ❄ Lạnh lên mọi quái xung quanh.'], pit: ['Hố Lửa', 'Quái đi qua bị 🔥 Cháy.'], heal: ['Cột Hồi Máu', 'Hồi máu cho người đứng gần.'] },
 };
 
 /* ------------------------------------------------------------------ simulation (host / solo only) */
 let S = null, EID = 1, SID = 1;
-function newPlayer(i, name) {
-  const p = { i, name, x: i ? 40 : -40, y: 0, a: 0, sk: {}, hp: 100, down: false, rv: 0, fcd: .4, dcd: 1, ncd: 3, bcd: 2, lcd: 2, tcd: 1, trT: 0, teT: 0, offers: null, picked: true, rerolls: 2, hurtT: 0, moving: false, dr: 1, gold: 15 };
-  p.st = statsOf(p.sk); p.hp = p.st.mh; return p;
+function newPlayer(i, name, hero) {
+  const p = { i, name, x: i ? 40 : -40, y: 0, a: 0, sk: {}, hp: 100, down: false, rv: 0, fcd: .4, dcd: 1, ncd: 3, bcd: 2, lcd: 2, tcd: 1, trT: 0, teT: 0, offers: null, picked: true, rerolls: 2, hurtT: 0, moving: false, dr: 1, gold: 20, hero: HERO[hero] ? hero : 'ranger', rgT: 0 };
+  Object.assign(p.sk, heroOf(p).start); p.gold = heroOf(p).gold || 40;
+  p.st = statsOf(p.sk, p.hero); p.hp = p.st.mh; return p;
 }
-function newGame(names) {
-  S = { t: 0, phase: 'play', paused: null, lvl: 1, xp: 0, need: need(1), pending: 0, kills: 0, combos: 0, tc: 0, spawnAcc: 0, bossDone: BOSSES.map(() => false), ringDone: RINGS.map(() => false),
-    players: names.map((n, i) => newPlayer(i, n)), enemies: [], bullets: [], gems: [], eb: [], bombs: [], slams: [], turrets: [], patches: [], structs: [], spawnQ: [], ptk: 0, linkOn: false, fxOut: [] };
+function newGame(list) {   // list of { n: name, h: hero }
+  S = { t: 0, ct: 0, phase: 'play', paused: null, lvl: 1, xp: 0, need: need(1), pending: 0, kills: 0, combos: 0, tc: 0, spawnAcc: 0, wave: -1, wp: 'build', wt: PREP_T, ready: [], ringDone: false, D: 0, calm: 0, calmOn: false, bossMul: 1, best: 0,
+    players: list.map((o, i) => newPlayer(i, o.n, o.h)), enemies: [], bullets: [], gems: [], eb: [], bombs: [], slams: [], turrets: [], patches: [], structs: [], spawnQ: [], ptk: 0, linkOn: false, fxOut: [] };
   EID = 1; SID = 1; fxAll = []; nums = []; banners = [];
 }
 const need = l => Math.round(4 + l * 4 + l * l * .5);
@@ -226,19 +254,19 @@ const coop = () => S.players.length > 1;
 
 function make(ty, x, y, elite) {
   const T = ET[ty];
-  const hp = T.boss ? T.hp * (coop() ? 1.45 : 1) : T.hp * (1 + S.t / 100) * (coop() ? 1.5 : 1) * (elite ? 4 : 1);
+  const hp = T.boss ? T.hp * (coop() ? 1.45 : 1) * S.bossMul : T.hp * (1 + S.ct / 100) * (coop() ? 1.5 : 1) * (elite ? 4 : 1);
   return { id: EID++, ty, x, y, hp, mh: hp, spd: T.spd * rnd(.9, 1.1) * (elite ? .9 : 1), r: T.r * (elite ? 1.35 : 1), dmg: T.dmg * (elite ? 1.3 : 1), xp: T.xp * (elite ? 6 : 1), el: elite ? 1 : 0,
     boss: T.boss ? 1 : 0, fl: 0, sawT: 0, a1: rnd(1.5, 3), a2: 4, mode: 0, mt: 0, ang: rnd(0, TAU), rot: 0, lx: 0, ly: 0, st: { c: 0, b: 0, s: 0 }, so: { c: -1, b: -1, s: -1 }, bd: 0, btk: 0, stun: 0, mk: 0, mko: -1, mkp: 0 };
 }
 function spawn(ty, dist) {
   const ps = alive(); if (!ps.length) return null;
   const p = ps[Math.floor(Math.random() * ps.length)], a = rnd(0, TAU), d = dist || rnd(520, 640);
-  const elite = !ET[ty].boss && S.t > 120 && Math.random() < .035;
+  const elite = !ET[ty].boss && S.ct > 110 && Math.random() < .035;
   const e = make(ty, p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, elite);
   S.enemies.push(e); return e;
 }
 function pickType() {
-  const t = S.t, w = { walker: 10, runner: t > 40 ? 4 + t / 60 : 0, slime: t > 70 ? 2.5 + t / 140 : 0, spitter: t > 110 ? 2 + t / 150 : 0, bomber: t > 140 ? 2 + t / 160 : 0,
+  const t = S.ct, w = { walker: 10, runner: t > 40 ? 4 + t / 60 : 0, slime: t > 70 ? 2.5 + t / 140 : 0, spitter: t > 110 ? 2 + t / 150 : 0, bomber: t > 140 ? 2 + t / 160 : 0,
     charger: t > 180 ? 1.5 + t / 200 : 0, brute: t > 200 ? 1.5 + t / 140 : 0, healer: t > 230 ? 1 + t / 300 : 0, ghost: t > 260 ? 1.5 + t / 200 : 0 };
   let sum = 0; for (const k in w) sum += w[k]; let r = Math.random() * sum;
   for (const k in w) { r -= w[k]; if (r <= 0) return k; } return 'walker';
@@ -281,11 +309,11 @@ function kill(e, src) {
 function applyEl(e, k, o, pow) {
   if (e.hp <= 0) return;
   for (const j of ['c', 'b', 's']) if (j !== k && e.st[j] > S.t) { react(e, k, j, o, e.so[j]); e.st[j] = 0; e.st[k] = 0; return; }
-  e.st[k] = S.t + 3; e.so[k] = o; if (k === 'b') e.bd = Math.max(e.bd, pow || 6);
+  const H = heroOf(S.players[o]); e.st[k] = S.t + (k === 'c' && H.chill ? H.chill : 3); e.so[k] = o; if (k === 'b') e.bd = Math.max(e.bd, (pow || 6) * (H.burn || 1));
 }
 function react(e, k1, k2, o1, o2) {
   const pair = [k1, k2].sort().join(''), kind = pair === 'bc' ? 0 : pair === 'cs' ? 1 : 2;
-  const team = coop() && o1 >= 0 && o2 >= 0 && o1 !== o2, R = (28 + S.t / 3.2) * (team ? 1.6 : 1);
+  const team = coop() && o1 >= 0 && o2 >= 0 && o1 !== o2, R = (28 + S.ct / 3.2) * (team ? 1.6 : 1) * (heroOf(S.players[o1]).rx || 1);
   S.combos++; if (team) S.tc++;
   fx({ k: 'rx', x: r1(e.x), y: r1(e.y), r: kind, tm: team ? 1 : 0 });
   if (kind === 0) hurt(e, R * 2.2, false, o1);
@@ -293,7 +321,7 @@ function react(e, k1, k2, o1, o2) {
   else { const x = e.x, y = e.y; near(x, y, 120, q => { const d = Math.hypot(q.x - x, q.y - y); if (d < 85 + q.r) { if (!q.boss && d > 0) { q.x += (q.x - x) / d * 30; q.y += (q.y - y) / d * 30; } hurt(q, R * .9, false, o1); } }); }
 }
 function hitP(p, amt) {
-  if (p.down) return; p.hp -= amt * p.dr;
+  if (p.down) return; p.hp -= amt * p.dr * (heroOf(p).dr || 1);
   if (p.hurtT <= 0) { p.hurtT = .35; fx({ k: 'h', i: p.i }); }
 }
 function orb(x, y, a, sp, dmg, c = 1, r = 7) { S.eb.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 4.5, dmg, c, r }); }
@@ -304,12 +332,19 @@ function summon(e, ty, n, rad) { for (let i = 0; i < n; i++) { const a = i * TAU
 function step(dt) {
   if (!S || S.phase !== 'play' || S.paused) return;
   S.t += dt;
-  const T = S.t, dsc = 1 + T / 360;
-  // spawning, bosses and ring events
-  S.spawnAcc += dt * Math.min(15, 1.3 + T / 22);
-  while (S.spawnAcc >= 1) { S.spawnAcc--; if (S.enemies.length < MAX_E) spawn(pickType()); }
-  BOSSES.forEach(([bt, tys], i) => { if (!S.bossDone[i] && T >= bt) { S.bossDone[i] = true; tys.forEach(ty => spawn(ty, 480)); fx({ k: 'ban', s: 'boss', n: bossKey(tys[0]) }); } });
-  RINGS.forEach((rt, i) => { if (!S.ringDone[i] && T >= rt) { S.ringDone[i] = true; fx({ k: 'ban', s: 'ring' }); for (const p of alive()) for (let j = 0; j < 26; j++) { const a = j * TAU / 26; S.spawnQ.push(make(rt < 250 ? 'walker' : 'runner', p.x + Math.cos(a) * 360, p.y + Math.sin(a) * 360)); } } });
+  const T = S.t, CT = S.ct, dsc = 1 + CT / 300, fight = S.wp === 'fight';
+  S.wt -= dt;
+  if (fight) {
+    // difficulty: level of the wave (lowered while the Calm Charm works) plus a slow ramp inside the wave
+    S.ct = 30 * (S.calmOn ? Math.max(0, S.D - CALM_CUT) : S.D) + .25 * Math.min(waveDur(S.wave), waveDur(S.wave) - S.wt);
+    const bossUp = S.enemies.some(e => e.boss);
+    // spawning (slower once the clock is out and only the boss is left)
+    S.spawnAcc += dt * Math.min(13, 1.4 + CT / 26) * (S.wt > 0 ? 1 : .35);
+    while (S.spawnAcc >= 1) { S.spawnAcc--; if (S.enemies.length < MAX_E) spawn(pickType()); }
+    if (S.wave % 4 === 3 && !S.ringDone && S.wt < waveDur(S.wave) / 2) { S.ringDone = true; fx({ k: 'ban', s: 'ring' }); for (const p of alive()) for (let j = 0; j < 26; j++) { const a = j * TAU / 26; S.spawnQ.push(make(S.wave < 4 ? 'walker' : 'runner', p.x + Math.cos(a) * 360, p.y + Math.sin(a) * 360)); } }
+    if (S.wt < -100 && bossUp) S.enemies = S.enemies.filter(e => !e.boss);   // a boss nobody fights leaves eventually
+    if (S.wt <= 0 && !S.enemies.some(e => e.boss)) startBreak();
+  } else if (S.wt <= 0 || (S.players.every((p, i) => S.ready[i] || p.down) && S.ready.some(Boolean))) startWave(S.wave + 1);
   buildGrid();
   const ps = S.players, live = alive();
   // co-op bonds: guard aura, battle link
@@ -439,21 +474,25 @@ function step(dt) {
     }
   }
   S.bombs = S.bombs.filter(b => !b.done);
-  // buildings
+  // buildings (strength grows with the wave, the building's level and the Engineer bonus)
+  const wv = S.D * .8;
   for (const s of S.structs) {
     s.cd -= dt; s.fl = Math.max(0, s.fl - dt);
-    if (s.k === 'tower' && s.cd <= 0) { const tg = nearest(s.x, s.y, 300); if (tg) { s.cd = .55; s.a = Math.atan2(tg.y - s.y + 18, tg.x - s.x); S.bullets.push({ x: s.x, y: s.y - 18, vx: Math.cos(s.a) * 520, vy: Math.sin(s.a) * 520, dmg: 8 + 1.2 * S.lvl, crit: false, pierce: 0, bounce: 0, life: .75, hit: new Set(), o: s.o, mk: 0, sm: 1 }); } else s.cd = .2; }
-    else if (s.k === 'trap' && s.cd <= 0) { let n = 0; near(s.x, s.y, s.r + 30, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (s.r + e.r) ** 2) { if (n++ < 4) { fx({ k: 'z', x1: r1(s.x), y1: r1(s.y), x2: r1(e.x), y2: r1(e.y) }); hurt(e, 22 + T / 10, false, s.o); applyEl(e, 's', s.o); } } }); if (n) { s.cd = .8; s.uses--; if (s.uses <= 0) s.hp = 0; } else s.cd = .1; }
-    else if (s.k === 'frost' && s.cd <= 0) { s.cd = 2; fx({ k: 'v', x: r1(s.x), y: r1(s.y), r: 120 }); near(s.x, s.y, 130, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (120 + e.r) ** 2) { hurt(e, 6 + T / 30, false, s.o); applyEl(e, 'c', s.o); } }); }
-    else if (s.k === 'pit' && s.cd <= 0) { s.cd = .3; near(s.x, s.y, s.r + 30, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (s.r + e.r) ** 2) applyEl(e, 'b', s.o, 8 + T / 25); }); }
-    else if (s.k === 'heal') for (const p of live) if ((p.x - s.x) ** 2 + (p.y - s.y) ** 2 < 120 * 120) p.hp = Math.min(p.st.mh, p.hp + 5 * dt);
-    if (s.until && T > s.until) s.hp = 0;
+    const own = S.players[s.o], bd = LVLM[s.lv] * (own && HERO[own.hero].bDmg || 1);
+    if (!fight && s.k !== 'heal') continue;
+    if (s.k === 'tower' && s.cd <= 0) { const tg = nearest(s.x, s.y, 330); if (tg) { s.cd = .5 / (1 + .25 * (s.lv - 1)); s.a = Math.atan2(tg.y - s.y + 26, tg.x - s.x); S.bullets.push({ x: s.x, y: s.y - 26, vx: Math.cos(s.a) * 560, vy: Math.sin(s.a) * 560, dmg: (12 + 3 * wv) * bd, crit: false, pierce: s.lv, bounce: 0, life: .7, hit: new Set(), o: s.o, mk: 0, sm: 1 }); } else s.cd = .2; }
+    else if (s.k === 'trap' && s.cd <= 0) { let n = 0; near(s.x, s.y, s.r + 30, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (s.r + e.r) ** 2) { if (n++ < 4) { fx({ k: 'z', x1: r1(s.x), y1: r1(s.y), x2: r1(e.x), y2: r1(e.y) }); hurt(e, bd * (20 + 6 * wv), false, s.o); applyEl(e, 's', s.o); } } }); if (n) { s.cd = .7; s.uses = Math.max(0, s.uses - 1); } else s.cd = .1; if (!s.uses) s.cd = 1e9; }
+    else if (s.k === 'frost' && s.cd <= 0) { const R = 120 + 20 * (s.lv - 1); s.cd = 2; fx({ k: 'v', x: r1(s.x), y: r1(s.y), r: R }); near(s.x, s.y, R + 10, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (R + e.r) ** 2) { hurt(e, bd * (6 + 2 * wv), false, s.o); applyEl(e, 'c', s.o); } }); }
+    else if (s.k === 'pit' && s.cd <= 0) { const R = 38 + 6 * (s.lv - 1); s.cd = .3; near(s.x, s.y, R + 30, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (R + e.r) ** 2) applyEl(e, 'b', s.o, bd * (8 + 3 * wv)); }); }
+    else if (s.k === 'heal') for (const p of live) if ((p.x - s.x) ** 2 + (p.y - s.y) ** 2 < 130 * 130) p.hp = Math.min(p.st.mh, p.hp + 4 * s.lv * dt);
   }
+  // Engineer: repairs buildings nearby
+  for (const p of live) if (heroOf(p).repair) for (const s of S.structs) if (s.hp < s.mh && (s.x - p.x) ** 2 + (s.y - p.y) ** 2 < 150 * 150) s.hp = Math.min(s.mh, s.hp + s.mh * .04 * dt);
   for (const s of S.structs) if (s.hp <= 0) fx({ k: 'bx', x: r1(s.x), y: r1(s.y), k2: s.k });
   S.structs = S.structs.filter(s => s.hp > 0);
   const solids = S.structs.filter(s => BLD[s.k].solid);
   // boss ground slams
-  for (const s of S.slams) { s.t -= dt; if (s.t <= 0 && !s.done) { s.done = true; fx({ k: 'b', x: r1(s.x), y: r1(s.y), r: s.r, big: 1 }); for (const p of live) if ((p.x - s.x) ** 2 + (p.y - s.y) ** 2 < s.r * s.r) hitP(p, s.dmg * dsc); for (const b of solids) if ((b.x - s.x) ** 2 + (b.y - s.y) ** 2 < s.r * s.r) b.hp -= s.dmg * 3; } }
+  for (const s of S.slams) { s.t -= dt; if (s.t <= 0 && !s.done) { s.done = true; fx({ k: 'b', x: r1(s.x), y: r1(s.y), r: s.r, big: 1 }); for (const p of live) if ((p.x - s.x) ** 2 + (p.y - s.y) ** 2 < s.r * s.r) hitP(p, s.dmg * dsc); for (const b of solids) if ((b.x - s.x) ** 2 + (b.y - s.y) ** 2 < s.r * s.r) b.hp -= s.dmg * 4; } }
   S.slams = S.slams.filter(s => !s.done);
   // bullets
   for (const b of S.bullets) {
@@ -538,11 +577,13 @@ function step(dt) {
     // keep a little apart from neighbours
     near(e.x, e.y, e.r * 2, o => { if (o === e) return; const dx = e.x - o.x, dy = e.y - o.y, dd = dx * dx + dy * dy, m = e.r + o.r; if (dd > 0 && dd < m * m) { const k = (m - Math.sqrt(dd)) / Math.sqrt(dd) * (e.boss ? .05 : .25); e.x += dx * k; e.y += dy * k; } });
     // solid buildings block the way; enemies chew through them
-    for (const b of solids) { const dx = e.x - b.x, dy = e.y - b.y, m = e.r + b.r; if (dx * dx + dy * dy < m * m) { const dd = Math.sqrt(dx * dx + dy * dy) || 1; e.x = b.x + dx / dd * m; e.y = b.y + dy / dd * m; if (e.stun <= T) { b.hp -= e.dmg * dt * (e.boss ? 4 : 1) * 1.2; b.fl = .1; } } }
+    for (const b of solids) { const dx = e.x - b.x, dy = e.y - b.y, m = e.r + b.r; if (dx * dx + dy * dy < m * m) { const dd = Math.sqrt(dx * dx + dy * dy) || 1; e.x = b.x + dx / dd * m; e.y = b.y + dy / dd * m; if (e.stun <= T) { b.hp -= e.dmg * dt * (e.boss ? 2.5 : .6); b.fl = .1; } if (b.k === 'wall') { e.thT = (e.thT || 0) - dt; if (e.thT <= 0) { e.thT = .5; const own = S.players[b.o]; hurt(e, .5 * (6 + 3 * wv) * LVLM[b.lv] * (own && HERO[own.hero].bDmg || 1), false, b.o); } } } }
     // touching a hero hurts
     if (e.stun <= T) for (const p of live) { const m = e.r + 13; if ((p.x - e.x) ** 2 + (p.y - e.y) ** 2 < m * m) hitP(p, e.dmg * dsc * dt); }
     // drop far stragglers; new ones spawn nearer
     if (d > 1100 && !e.boss) e.hp = -1;
+    // a boss left far behind catches up
+    if (e.boss && d > 760) { fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); const a = Math.atan2(e.y - tg.y, e.x - tg.x); e.x = tg.x + Math.cos(a) * 380; e.y = tg.y + Math.sin(a) * 380; fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); }
   }
   S.enemies = S.enemies.filter(e => e.hp > 0);
   for (const e of S.spawnQ) if (S.enemies.length < MAX_E + 40) S.enemies.push(e);
@@ -550,6 +591,8 @@ function step(dt) {
   // enemy shots
   for (const b of S.eb) {
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    for (const w of solids) if ((w.x - b.x) ** 2 + (w.y - b.y) ** 2 < (w.r + b.r) ** 2) { w.hp -= b.dmg; w.fl = .1; b.life = 0; break; }
+    if (b.life <= 0) continue;
     for (const p of live) if ((p.x - b.x) ** 2 + (p.y - b.y) ** 2 < (12 + b.r) ** 2) { hitP(p, b.dmg); b.life = 0; }
   }
   S.eb = S.eb.filter(b => b.life > 0);
@@ -570,6 +613,8 @@ function step(dt) {
   }
   S.gems = S.gems.filter(g => !g.got);
   if (S.gems.length > 180) { const g = S.gems.filter(x => !x.heal && !x.coin).slice(0, 40); if (g.length > 1) { const v = g.reduce((s, x) => s + x.v, 0), set = new Set(g); S.gems = S.gems.filter(x => !set.has(x)); S.gems.push({ x: g[0].x, y: g[0].y, v, big: 1 }); } }
+  // hero passives: Medic regeneration and aura
+  for (const p of live) { const H = heroOf(p); if (H.regen) p.hp = Math.min(p.st.mh, p.hp + H.regen * dt); if (H.aura) for (const q of live) if (q !== p && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < 220 * 220) q.hp = Math.min(q.st.mh, q.hp + H.aura * dt); }
   // downs and revives
   for (const p of ps) {
     if (!p.down && p.hp <= 0) { p.hp = 0; p.down = true; p.rv = 0; fx({ k: 'dn', i: p.i }); }
@@ -577,24 +622,57 @@ function step(dt) {
       const mate = ps.find(q => q !== p && !q.down);
       if (mate && (mate.x - p.x) ** 2 + (mate.y - p.y) ** 2 < 60 * 60) {
         const M = mate.sk.medic ? medicOf(mate.sk.medic) : null;
-        p.rv += dt / 3 * (M ? M.speed : 1);
+        p.rv += dt / 3 * (M ? M.speed : 1) * (heroOf(mate).revive || 1);
         if (p.rv >= 1) {
-          p.down = false; p.hp = p.st.mh * (M ? M.hp : .5); p.rv = 0; fx({ k: 'rv', i: p.i });
+          p.down = false; p.hp = p.st.mh * Math.max(M ? M.hp : .5, heroOf(mate).revive ? .7 : 0); p.rv = 0; fx({ k: 'rv', i: p.i });
           if (M) { fx({ k: 'v', x: r1(p.x), y: r1(p.y), r: 170, g: 1 }); mate.hp = Math.min(mate.st.mh, mate.hp + 20); near(p.x, p.y, 180, e => { const dd = Math.hypot(e.x - p.x, e.y - p.y) || 1; if (dd < 170 + e.r) { if (!e.boss) { e.x += (e.x - p.x) / dd * 90; e.y += (e.y - p.y) / dd * 90; } hurt(e, M.pulse, false, mate.i); } }); }
         }
       } else p.rv = Math.max(0, p.rv - dt / 6);
     }
   }
-  if (!alive().length) { S.phase = 'over'; S.res = 'lose'; fx({ k: 'end' }); return; }
-  if (T >= WIN_T) { S.phase = 'over'; S.res = 'win'; S.enemies.forEach(e => fx({ k: 'd', x: r1(e.x), y: r1(e.y), t: ETN.indexOf(e.ty) })); S.enemies = []; S.eb = []; fx({ k: 'end' }); return; }
+  if (!alive().length) return endGame('lose');
   if (S.pending > 0) startPick();
 }
+function endGame(res) {
+  S.phase = 'over'; S.res = res;
+  try { const b = +localStorage.getItem('sd-best') || 0; S.best = Math.max(b, S.wave + 1); localStorage.setItem('sd-best', S.best); } catch (e) {}
+  if (res === 'win') { S.enemies.forEach(e => fx({ k: 'd', x: r1(e.x), y: r1(e.y), t: ETN.indexOf(e.ty) })); S.enemies = []; S.eb = []; }
+  fx({ k: 'end' });
+}
+function startWave(n) {
+  // the level only rises on waves without the Calm Charm, so after it wears off the swarm picks up where it was
+  if (S.calm > 0) { S.calm--; S.calmOn = true; } else { S.calmOn = false; if (n > 0) S.D++; }
+  S.wave = n; S.wp = 'fight'; S.wt = waveDur(n); S.ready = []; S.ringDone = false;
+  S.ct = 30 * (S.calmOn ? Math.max(0, S.D - CALM_CUT) : S.D);
+  fx({ k: 'ban', s: 'wave', n: n + 1 });
+  const B = waveBoss(n); if (B) { S.bossMul = (1 + Math.floor((n - 2) / 15) * .6) * (1 + .06 * (S.ct / 30)); B.forEach(ty => spawn(ty, 480)); fx({ k: 'ban', s: 'boss', n: bossKey(B[0]) }); }
+}
+function startBreak() {
+  S.wp = 'build'; S.wt = BREAK_T; S.ready = [];
+  // the swarm pulls back: leftover enemies leave (no XP), shots vanish
+  S.enemies.forEach(e => { if (!e.boss) fx({ k: 'd', x: r1(e.x), y: r1(e.y), t: ETN.indexOf(e.ty) }); }); S.enemies = []; S.eb = []; S.slams = []; S.spawnQ = [];
+  const bonus = 25 + 6 * (S.wave + 1);
+  for (const p of S.players) { p.gold += bonus; if (p.down) { p.down = false; p.rv = 0; p.hp = p.st.mh * .4; fx({ k: 'rv', i: p.i }); } else p.hp = Math.min(p.st.mh, p.hp + p.st.mh * .3); }
+  for (const s of S.structs) { scaleBld(s); s.hp = s.mh; if (s.k === 'trap') { s.uses = BLD.trap.uses * s.lv; s.cd = 0; } }
+  fx({ k: 'ban', s: 'build', n: bonus });
+}
+function buyCalm(i) {
+  const p = S.players[i], c = calmCost(S.D); if (!p || S.phase !== 'play' || S.wp !== 'build' || S.calm >= CALM_MAX || p.gold < c) return;
+  p.gold -= c; S.calm = Math.min(CALM_MAX, S.calm + CALM_WAVES); fx({ k: 'calm', i });
+}
+function scaleBld(s) { const own = S.players[s.o], f = s.hp / (s.mh || 1); s.mh = (BLD[s.k].hp || 1) * (1 + .25 * S.D) * LVLM[s.lv] * (own && HERO[own.hero].bHp || 1); s.hp = s.mh * f; }
+// the building of this kind that you would upgrade by pressing its button
+const upTarget = (structs, i, x, y, k) => { let best = null, bd = 30 * 30; for (const s of structs) if (s.o === i && s.k === k) { const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; best = s; } } return best; };
 function build(i, k) {
-  const p = S.players[i], B = BLD[k]; if (!p || !B || p.down || S.phase !== 'play' || S.paused || p.gold < B.cost) return;
-  p.gold -= B.cost;
+  const p = S.players[i], B = BLD[k]; if (!p || !B || p.down || S.phase !== 'play' || S.paused) return;
+  const up = upTarget(S.structs, i, p.x, p.y, k), cost = bCost(k, p.hero) * (up ? up.lv : 1);
+  if (up && up.lv >= 3) return;
+  if (p.gold < cost) return;
+  p.gold -= cost;
+  if (up) { up.lv++; up.hp = up.mh; scaleBld(up); up.hp = up.mh; if (k === 'trap') up.uses = B.uses * up.lv; fx({ k: 'up', x: r1(up.x), y: r1(up.y), i }); return; }
   const mine = S.structs.filter(s => s.o === i); if (mine.length >= MAX_BLD) S.structs.splice(S.structs.indexOf(mine[0]), 1);
-  const hp = (B.hp || 1) * (1 + S.t / 240);
-  S.structs.push({ id: SID++, k, x: p.x, y: p.y + 6, o: i, hp, mh: hp, r: B.r, cd: .3, uses: B.uses || 0, until: B.life ? S.t + B.life : 0, a: 0, fl: 0 });
+  const s = { id: SID++, k, lv: 1, x: p.x, y: p.y + 6, o: i, hp: 1, mh: 1, r: B.r, cd: .3, uses: B.uses || 0, a: 0, fl: 0 };
+  scaleBld(s); s.hp = s.mh; S.structs.push(s);
   fx({ k: 'bd', x: r1(p.x), y: r1(p.y + 6), i });
 }
 function rollOffers(p) {
@@ -605,7 +683,7 @@ function rollOffers(p) {
 function startPick() { S.phase = 'pick'; S.players.forEach(p => { p.offers = rollOffers(p); p.picked = !p.offers.length; }); fx({ k: 'lv' }); }
 function choose(i, k) {
   const p = S.players[i]; if (!p || S.phase !== 'pick' || p.picked || !p.offers || !p.offers.includes(k)) return;
-  p.sk[k] = (p.sk[k] || 0) + 1; p.st = statsOf(p.sk); if (k === 'vital') p.hp = Math.min(p.st.mh, p.hp + 25);
+  p.sk[k] = (p.sk[k] || 0) + 1; p.st = statsOf(p.sk, p.hero); if (k === 'vital') p.hp = Math.min(p.st.mh, p.hp + 25);
   p.picked = true; p.offers = null;
   if (S.players.every(q => q.picked)) { S.pending--; if (S.pending > 0) startPick(); else S.phase = 'play'; }
 }
@@ -630,13 +708,13 @@ function snap(forI) {
   for (const b of S.bombs) { const k = b.t / b.dur; BM.push(r1(b.x0 + (b.x1 - b.x0) * k), r1(b.y0 + (b.y1 - b.y0) * k), r1(Math.sin(k * Math.PI) * 60)); }
   for (const u of S.turrets) TU.push(r1(u.x), r1(u.y), u.o, +u.a.toFixed(2));
   for (const f of S.patches) PT.push(r1(f.x), r1(f.y));
-  for (const s of S.structs) ST.push(s.id, BKEYS.indexOf(s.k), r1(s.x), r1(s.y), r1(s.hp / s.mh * 20), s.o, +s.a.toFixed(2), s.fl > 0 ? 1 : 0);
-  return Object.assign({ t: 's', T: +S.t.toFixed(2), ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0,
-    P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, n: p.name, spd: p.st.spd, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold })),
+  for (const s of S.structs) ST.push(s.id, BKEYS.indexOf(s.k), r1(s.x), r1(s.y), r1(s.hp / s.mh * 20), s.o, +s.a.toFixed(2), s.fl > 0 ? 1 : 0, s.lv, s.k === 'trap' ? s.uses : 0);
+  return Object.assign({ t: 's', T: +S.t.toFixed(2), ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: +S.wt.toFixed(1), cm: S.calm, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
+    P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, n: p.name, spd: p.st.spd, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold, h: p.hero })),
     E, B, G, EB, BM, TU, PT, ST, FX: S.fxOut }, bossInfo());
 }
 function decode(m) {
-  const v = { T: m.T, ph: m.ph, pz: m.pz, lv: m.lv, xp: m.xp, nd: m.nd, k: m.k, cb: m.cb, tc: m.tc, res: m.res, bh: m.bh, bn: m.bn, ln: m.ln, P: m.P.map(p => Object.assign(p, { moving: !!p.mv })), enemies: [], bullets: [], gems: [], eb: [], bombs: [], turrets: [], patches: [], structs: [] };
+  const v = { T: m.T, ph: m.ph, pz: m.pz, lv: m.lv, xp: m.xp, nd: m.nd, k: m.k, cb: m.cb, tc: m.tc, res: m.res, bh: m.bh, bn: m.bn, ln: m.ln, wv: m.wv, wp: m.wp, wt: m.wt, cm: m.cm, co: m.co, cc: m.cc, bst: m.bst, rd: m.rd, P: m.P.map(p => Object.assign(p, { moving: !!p.mv })), enemies: [], bullets: [], gems: [], eb: [], bombs: [], turrets: [], patches: [], structs: [] };
   for (let i = 0; i < m.E.length; i += 8) { const ty = ETN[m.E[i + 1]], bits = m.E[i + 6]; v.enemies.push({ id: m.E[i], ty, x: m.E[i + 2], y: m.E[i + 3], hp: m.E[i + 4], mh: 20, fl: m.E[i + 5], bits, dir: m.E[i + 7], r: ET[ty].r * (bits & 32 ? 1.35 : 1), boss: ET[ty].boss }); }
   for (let i = 0; i < m.B.length; i += 5) v.bullets.push({ x: m.B[i], y: m.B[i + 1], vx: m.B[i + 2], vy: m.B[i + 3], sm: m.B[i + 4] });
   for (let i = 0; i < m.G.length; i += 3) v.gems.push({ x: m.G[i], y: m.G[i + 1], heal: m.G[i + 2] === 2, big: m.G[i + 2] === 1, coin: m.G[i + 2] === 3 });
@@ -644,12 +722,12 @@ function decode(m) {
   for (let i = 0; i < m.BM.length; i += 3) v.bombs.push({ x: m.BM[i], y: m.BM[i + 1], h: m.BM[i + 2] });
   for (let i = 0; i < m.TU.length; i += 4) v.turrets.push({ x: m.TU[i], y: m.TU[i + 1], o: m.TU[i + 2], a: m.TU[i + 3] });
   for (let i = 0; i < m.PT.length; i += 2) v.patches.push({ x: m.PT[i], y: m.PT[i + 1] });
-  for (let i = 0; i < m.ST.length; i += 8) v.structs.push({ id: m.ST[i], k: BKEYS[m.ST[i + 1]], x: m.ST[i + 2], y: m.ST[i + 3], hp: m.ST[i + 4], mh: 20, o: m.ST[i + 5], a: m.ST[i + 6], fl: m.ST[i + 7] });
+  for (let i = 0; i < m.ST.length; i += 10) v.structs.push({ id: m.ST[i], k: BKEYS[m.ST[i + 1]], x: m.ST[i + 2], y: m.ST[i + 3], hp: m.ST[i + 4], mh: 20, o: m.ST[i + 5], a: m.ST[i + 6], fl: m.ST[i + 7], lv: m.ST[i + 8], uses: m.ST[i + 9] });
   return v;
 }
 function hostView() {
-  return Object.assign({ T: S.t, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res, ln: S.linkOn ? 1 : 0,
-    P: S.players.map(p => ({ x: p.x, y: p.y, hp: p.hp, mh: p.st.mh, dn: p.down ? 1 : 0, rv: p.rv, a: p.a, sk: p.sk, n: p.name, spd: p.st.spd, pk: p.picked ? 1 : 0, of: p.offers, rr: p.rerolls, moving: p.moving, gd: p.gold })),
+  return Object.assign({ T: S.t, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: S.wt, cm: S.calm, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
+    P: S.players.map(p => ({ x: p.x, y: p.y, hp: p.hp, mh: p.st.mh, dn: p.down ? 1 : 0, rv: p.rv, a: p.a, sk: p.sk, n: p.name, spd: p.st.spd, pk: p.picked ? 1 : 0, of: p.offers, rr: p.rerolls, moving: p.moving, gd: p.gold, h: p.hero })),
     enemies: S.enemies, bullets: S.bullets, gems: S.gems, eb: S.eb, turrets: S.turrets, patches: S.patches, structs: S.structs,
     bombs: S.bombs.map(b => { const k = b.t / b.dur; return { x: b.x0 + (b.x1 - b.x0) * k, y: b.y0 + (b.y1 - b.y0) * k, h: Math.sin(k * Math.PI) * 60 }; }) }, bossInfo());
 }
@@ -730,7 +808,9 @@ function addFx(o) {
     case 'lv': [523, 659, 784].forEach((f, i) => tone(f, .18, 'triangle', .06, 1, i * .08)); break;
     case 'dn': tone(220, .5, 'sawtooth', .06, .4); break;
     case 'rv': [440, 660, 880].forEach((f, i) => tone(f, .14, 'sine', .06, 1, i * .07)); break;
-    case 'ban': banners.push({ s: o.s === 'boss' ? '⚠ ' + FOES[LANG][o.n][0].toUpperCase() + ' ⚠' : '⚠ ' + U('ring') + ' ⚠', t0: now }); if (o.s === 'boss') { noise(1.2, .4); tone(70, 1.2, 'sawtooth', .08, .7); } else tone(220, .6, 'square', .04, 1.5); break;
+    case 'calm': [784, 659, 523, 392].forEach((f, j) => tone(f, .22, 'sine', .05, 1, j * .09)); banners.push({ s: '😌 ' + U('calmBan'), c: '#9fd8ff', t0: now }); break;
+    case 'up': burst(o.x, o.y - 10, 16, ['#ffd23f', '#fff', '#7dff9a'], 40, 160, .6, 4); [523, 784, 1047].forEach((f, j) => tone(f, .1, 'square', .035, 1, j * .05)); break;
+    case 'ban': banners.push({ s: o.s === 'boss' ? '⚠ ' + FOES[LANG][o.n][0].toUpperCase() + ' ⚠' : o.s === 'wave' ? U('waveBan', { n: o.n }) : o.s === 'build' ? U('buildBan', { n: o.n }) : '⚠ ' + U('ring') + ' ⚠', c: o.s === 'build' ? '#7dff9a' : o.s === 'wave' ? '#ffd23f' : '#ff4d4d', t0: now }); if (o.s === 'wave') [392, 523].forEach((f, j) => tone(f, .2, 'square', .05, 1, j * .12)); if (o.s === 'build') [659, 523, 784].forEach((f, j) => tone(f, .15, 'triangle', .05, 1, j * .1)); if (o.s === 'boss') { noise(1.2, .4); tone(70, 1.2, 'sawtooth', .08, .7); } else tone(220, .6, 'square', .04, 1.5); break;
   }
 }
 
@@ -794,9 +874,10 @@ function drawEnemy(e, t, now) {
   ctx.restore();
 }
 function drawHero(p, i, t, isMe) {
-  const [c1, c2] = PCOL[i];
+  const H = HERO[p.h] || HERO.ranger, [c1, c2] = H.c;
   ctx.save(); ctx.translate(p.x, p.y);
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(0, 14, 15, 5); ctx.fill();
+  if (!p.dn) { ctx.strokeStyle = PCOL[i][0]; ctx.lineWidth = 2.5; ell(0, 14, 17, 6); ctx.stroke(); }
   if (p.dn) { ctx.rotate(Math.PI / 2); ctx.globalAlpha = .6; }
   const st = p.dn ? 0 : Math.sin(t * 14) * (p.moving ? 2.5 : 0);
   ctx.lineWidth = 2.5; ctx.strokeStyle = '#141008';
@@ -804,11 +885,12 @@ function drawHero(p, i, t, isMe) {
   ctx.fillStyle = c1; ctx.beginPath(); ctx.roundRect(-13, -14, 26, 25, 8); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#20242c'; ctx.beginPath(); ctx.roundRect(-9, -9, 18, 9, 4); ctx.fill();
   ctx.fillStyle = '#7ff0ff'; ctx.fillRect(-6, -7, 5, 3);
+  drawHat(p.h, t);
   ctx.save(); ctx.rotate(p.a); ctx.fillStyle = '#3a3f4a'; ctx.fillRect(8, -3, 16, 6); ctx.strokeRect(8, -3, 16, 6); ctx.restore();
   ctx.globalAlpha = 1; ctx.restore();
   ctx.save(); ctx.translate(p.x, p.y);
-  ctx.font = '700 11px "Baloo 2",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = isMe ? '#fff' : '#cfe8ff'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3;
-  ctx.strokeText(p.n, 0, -22); ctx.fillText(p.n, 0, -22);
+  ctx.font = '700 11px "Baloo 2",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = PCOL[i][0]; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 3;
+  ctx.strokeText(p.n, 0, -40); ctx.fillText(p.n, 0, -40);
   ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(-16, 19, 32, 4); ctx.fillStyle = '#ff5d5d'; ctx.fillRect(-16, 19, 32 * clamp(p.hp / p.mh, 0, 1), 4);
   if (p.dn) { ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 30, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#7dff9a'; ctx.beginPath(); ctx.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + TAU * p.rv); ctx.stroke(); ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(125,255,154,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 60, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
   ctx.restore();
@@ -825,8 +907,22 @@ function drawBld(b, now) {
   else if (b.k === 'pit') { const f = .6 + .3 * Math.sin(now * 10 + b.id); ctx.fillStyle = '#2a1a10'; ell(0, 0, 38, 21); ctx.fill(); ctx.strokeStyle = oc; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = `rgba(255,100,20,${f})`; ell(0, 0, 30, 16); ctx.fill(); ctx.fillStyle = `rgba(255,220,80,${f})`; for (let i = 0; i < 4; i++) { const x = -18 + i * 12, h = 10 + 8 * Math.sin(now * 12 + i * 1.7 + b.id); ctx.beginPath(); ctx.moveTo(x - 4, 2); ctx.quadraticCurveTo(x, -h, x + 4, 2); ctx.fill(); } }
   else { const col = b.k === 'frost' ? '#9fe4ff' : '#7dff9a'; ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(0, 10, 14, 5); ctx.fill(); ctx.fillStyle = '#6b5a45'; ctx.beginPath(); ctx.roundRect(-7, -20, 14, 30, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 12; ctx.beginPath(); if (b.k === 'frost') { ctx.moveTo(0, -38); ctx.lineTo(9, -26); ctx.lineTo(0, -16); ctx.lineTo(-9, -26); } else { ctx.arc(-4, -30, 6, 0, TAU); ctx.arc(4, -30, 6, 0, TAU); ctx.moveTo(-10, -28); ctx.lineTo(0, -16); ctx.lineTo(10, -28); } ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.stroke(); ctx.fillStyle = oc; ctx.fillRect(-7, 4, 14, 3); if (b.k === 'heal') { ctx.strokeStyle = `rgba(125,255,154,${.15 + .1 * Math.sin(now * 3)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 120, 0, TAU); ctx.stroke(); } }
   if (b.fl) { ctx.globalAlpha = .5; ctx.fillStyle = '#fff'; ctx.fillRect(-18, -30, 36, 40); ctx.globalAlpha = 1; }
+  if (b.lv > 1) { ctx.font = '800 11px "Baloo 2",sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const st = '★'.repeat(b.lv - 1); ctx.strokeText(st, 0, b.k === 'trap' || b.k === 'pit' ? -14 : -40); ctx.fillStyle = '#ffd23f'; ctx.fillText(st, 0, b.k === 'trap' || b.k === 'pit' ? -14 : -40); }
+  if (b.k === 'trap' && b.uses === 0) { ctx.globalAlpha = .6; ctx.fillStyle = '#000'; ell(0, 0, 34, 19); ctx.fill(); ctx.globalAlpha = 1; }
   if (BLD[b.k].hp && b.hp < b.mh) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(-16, 14, 32, 4); ctx.fillStyle = '#ffd23f'; ctx.fillRect(-16, 14, 32 * clamp(b.hp / b.mh, 0, 1), 4); }
   ctx.restore();
+}
+function drawHat(h, t) {
+  ctx.lineWidth = 2; ctx.strokeStyle = '#141008';
+  switch (h) {
+    case 'ranger': ctx.fillStyle = '#2f5e1c'; ctx.beginPath(); ctx.moveTo(-14, -10); ctx.quadraticCurveTo(0, -26, 14, -10); ctx.lineTo(10, -13); ctx.quadraticCurveTo(0, -20, -10, -13); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#c94'; ctx.fillRect(10, -24, 3, 12); break;
+    case 'engineer': ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, -13, 12, Math.PI, 0); ctx.fill(); ctx.stroke(); ctx.fillRect(-15, -14, 30, 3); ctx.strokeRect(-15, -14, 30, 3); ctx.fillStyle = '#a8770f'; ctx.fillRect(-1.5, -24, 3, 10); break;
+    case 'frost': ctx.fillStyle = '#2f7fb0'; ctx.beginPath(); ctx.moveTo(-13, -12); ctx.lineTo(3, -36); ctx.lineTo(13, -12); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e8f8ff'; ctx.beginPath(); ctx.arc(3, -36, 3, 0, TAU); ctx.fill(); break;
+    case 'pyro': for (let k = 0; k < 3; k++) { ctx.fillStyle = k === 1 ? '#ffd23f' : '#ff6a1a'; const x = (k - 1) * 7, hh = 12 + 4 * Math.sin(t * 12 + k * 2); ctx.beginPath(); ctx.moveTo(x - 5, -12); ctx.quadraticCurveTo(x, -12 - hh * 1.6, x + 5, -12); ctx.fill(); } break;
+    case 'knight': ctx.fillStyle = '#8b929c'; ctx.beginPath(); ctx.arc(0, -12, 13, Math.PI, 0); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#d33'; ctx.beginPath(); ctx.moveTo(0, -25); ctx.quadraticCurveTo(10, -34, 14, -22); ctx.quadraticCurveTo(6, -26, 0, -22); ctx.fill(); break;
+    case 'storm': ctx.fillStyle = '#5c3aa8'; ctx.beginPath(); ctx.moveTo(-15, -11); ctx.lineTo(15, -11); ctx.lineTo(6, -16); ctx.lineTo(-2, -32); ctx.lineTo(-6, -16); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.moveTo(0, -27); ctx.lineTo(-3, -20); ctx.lineTo(1, -20); ctx.lineTo(-2, -14); ctx.lineTo(4, -22); ctx.lineTo(0, -22); ctx.closePath(); ctx.fill(); break;
+    case 'medic': ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-11, -22, 22, 10, 4); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#d33'; ctx.fillRect(-1.5, -21, 3, 8); ctx.fillRect(-4, -18.5, 8, 3); break;
+  }
 }
 function bolt(x1, y1, x2, y2, seed, jag = 18, n = 7) {
   let s = seed; const rnd2 = () => (s = (s * 9301 + 49297) % 233280) / 233280;
@@ -901,13 +997,15 @@ function render(view, meIdx) {
   });
   const hk = now - hurtFlash; if (hk < .3) { const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,0,0,${.35 * (1 - hk / .3)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   banners = banners.filter(b => now - b.t0 < 2.6);
-  banners.forEach((b, j) => { const bk = now - b.t0; ctx.globalAlpha = Math.min(1, (2.6 - bk) * 2) * (.65 + .35 * Math.sin(bk * 12)); ctx.font = `800 ${Math.min(46, W / 11)}px "Baloo 2",sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = '#000'; const y = H * .33 + j * 54; ctx.strokeText(b.s, W / 2, y); ctx.fillStyle = '#ff4d4d'; ctx.fillText(b.s, W / 2, y); ctx.globalAlpha = 1; });
+  banners.forEach((b, j) => { const bk = now - b.t0; ctx.globalAlpha = Math.min(1, (2.6 - bk) * 2) * (.65 + .35 * Math.sin(bk * 12)); ctx.font = `800 ${Math.min(46, W / 11)}px "Baloo 2",sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = '#000'; const y = H * .33 + j * 54; ctx.strokeText(b.s, W / 2, y); ctx.fillStyle = b.c || '#ff4d4d'; ctx.fillText(b.s, W / 2, y); ctx.globalAlpha = 1; });
 }
 
 /* ------------------------------------------------------------------ HUD + overlays */
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 let lastOffers = '', lastEnd = '', lastBar = '';
 $('#bar').innerHTML = BKEYS.map((k, i) => `<button type="button" data-k="${k}"><span>${BLD[k].ic}</span><b>${BLD[k].cost}</b><kbd>${i + 1}</kbd></button>`).join('');
+$('#readyBtn').onclick = () => act({ t: 'ready' });
+$('#calmBtn').onclick = () => act({ t: 'calm' });
 $('#bar').querySelectorAll('button').forEach(b => { b.onpointerdown = e => { e.stopPropagation(); }; b.onclick = () => act({ t: 'build', k: b.dataset.k }); });
 const tagHTML = k => SK[k].tags.map(g => `<span class="tg-${g}">${UL('tags')[g]}</span>`).join('');
 function cardHTML(k, lv, button) {
@@ -918,9 +1016,20 @@ function hud(view, meIdx) {
   const p = view.P[meIdx];
   $('#xpFill').style.width = (100 * view.xp / view.nd).toFixed(1) + '%'; $('#lvl').textContent = view.lv;
   $('#hpFill').style.width = (100 * clamp(p.hp / p.mh, 0, 1)).toFixed(1) + '%'; $('#hpTxt').textContent = `${Math.max(0, Math.ceil(p.hp))}/${p.mh}`;
-  $('#clock').textContent = mmss(Math.max(0, WIN_T - view.T)); $('#kills').textContent = view.k; $('#gold').textContent = p.gd | 0;
-  const bsig = (p.gd | 0) + LANG + (p.dn ? 'd' : '');
-  if (bsig !== lastBar) { lastBar = bsig; $('#bar').querySelectorAll('button').forEach(b => { const B = BLD[b.dataset.k]; b.disabled = p.dn || (p.gd | 0) < B.cost; b.title = BNAME[LANG][b.dataset.k][0] + ' · ' + BNAME[LANG][b.dataset.k][1]; }); }
+  const fightP = view.wp === 'fight';
+  $('#clock').textContent = fightP ? U('waveLbl', { n: view.wv + 1 }) + ' · ' + (view.wt > 0 ? mmss(view.wt) : U('bossLeft')) : U('buildLbl') + ' ' + mmss(Math.max(0, view.wt));
+  $('#clock').classList.toggle('build', !fightP);
+  $('#kills').textContent = view.k; $('#gold').textContent = p.gd | 0;
+  const rb = $('#readyBtn'), tip = $('#phaseTip'), cb = $('#calmBtn'); rb.hidden = cb.hidden = fightP || view.ph !== 'play';
+  tip.hidden = view.ph !== 'play' || (fightP && !view.co);
+  if (fightP && view.co) tip.textContent = '😌 ' + U('calmOn', { c: CALM_CUT, n: view.cm + 1 });
+  if (!fightP) { cb.disabled = p.dn || (p.gd | 0) < view.cc || view.cm >= CALM_MAX; cb.innerHTML = `😌 ${esc(U('calmBtn'))} · 🪙${view.cc}` + (view.cm ? ` <small>(${esc(U('calmLeft', { n: view.cm }))})</small>` : ''); }
+  if (!fightP) { const n = (view.rd || []).filter(Boolean).length; rb.textContent = (view.rd && view.rd[meIdx] ? '✔ ' : '▶ ') + (view.P.length > 1 ? U('readyN', { a: n, b: view.P.length }) : U('ready')); rb.classList.toggle('on', !!(view.rd && view.rd[meIdx])); tip.textContent = U('buildTip'); }
+  // build bar: price, or upgrade price when standing next to your own building of that kind
+  const ups = BKEYS.map(k => upTarget(view.structs, meIdx, p.x, p.y, k));
+  const bsig = (p.gd | 0) + LANG + (p.dn ? 'd' : '') + ups.map(u => u ? u.id + ':' + u.lv : '-').join();
+  if (bsig !== lastBar) { lastBar = bsig; $('#bar').querySelectorAll('button').forEach((b, j) => { const k = b.dataset.k, u = ups[j], c = bCost(k, p.h) * (u ? u.lv : 1), mx = u && u.lv >= 3;
+    b.querySelector('b').textContent = mx ? U('maxed') : (u ? '⬆' : '') + c; b.classList.toggle('up', !!u); b.disabled = p.dn || mx || (p.gd | 0) < c; b.title = BNAME[LANG][k][0] + ' · ' + BNAME[LANG][k][1]; }); }
   $('#boss').hidden = view.bh < 0; if (view.bh >= 0) { $('#bossFill').style.width = (100 * view.bh).toFixed(1) + '%'; $('#bossName').textContent = FOES[LANG][view.bn] ? FOES[LANG][view.bn][0] : U('boss'); }
   const mate = view.P.find((q, i) => i !== meIdx), mt = $('#mate');
   let ms = ''; if (p.dn && mate) ms = U('youDown', { p: mate.n }); else if (mate && mate.dn) ms = U('down', { p: mate.n }); else if (mateLeft) ms = U('mateLeft', { p: mateLeft });
@@ -952,7 +1061,7 @@ function hud(view, meIdx) {
   const over = view.ph === 'over'; $('#endPane').hidden = !over;
   if (over) {
     const sig = JSON.stringify([view.res, view.k, LANG]);
-    if (sig !== lastEnd) { lastEnd = sig; $('#endTitle').textContent = view.res === 'win' ? '🏆 ' + U('win') : '💀 ' + U('lose'); $('#endSub').textContent = U('endSub', { t: mmss(view.T), l: view.lv, k: view.k, c: view.cb || 0, tc: view.tc || 0 }); $('#endBuild').innerHTML = buildHTML(p.sk); if (view.res === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .07, 1, i * .12)); }
+    if (sig !== lastEnd) { lastEnd = sig; $('#endTitle').textContent = view.res === 'win' ? '🏆 ' + U('win') : '💀 ' + U('lose'); $('#endSub').textContent = U('endSub', { b: view.bst || 0, w: Math.max(0, view.wv + 1), l: view.lv, k: view.k, c: view.cb || 0, tc: view.tc || 0 }); $('#endBuild').innerHTML = buildHTML(p.sk); if (view.res === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .07, 1, i * .12)); }
   } else lastEnd = '';
 }
 const buildHTML = sk => Object.keys(sk).map(k => `<span>${SK[k].ic} ${esc(skillName(k))} <b>${sk[k]}</b></span>`).join('');
@@ -960,16 +1069,18 @@ const buildHTML = sk => Object.keys(sk).map(k => `<span>${SK[k].ic} ${esc(skillN
 /* ------------------------------------------------------------------ guide */
 let gTab = 0;
 function foeRow(k, boss) { const L = LOOK[k === 'twins' ? 'twinA' : k], f = FOES[LANG][k]; return `<li><i class="dot" style="background:${L.b};border-color:${L.d}${boss ? ';width:22px;height:22px' : ''}"></i><span><b>${esc(f[0])}</b> ${esc(f[1])}</span></li>`; }
+const heroCard = (k, sel) => `<${sel ? 'button type="button"' : 'div'} class="card hero ${sel && k === myHero ? 'sel' : ''}" data-h="${k}" style="--hc:${HERO[k].c[0]};--hd:${HERO[k].c[1]}"><span class="ic">${HERO[k].ic}</span><span><h3>${esc(HNAME[LANG][k][0])}</h3><p>${esc(HNAME[LANG][k][1])}</p></span></${sel ? 'button' : 'div'}>`;
 function buildGuide() {
   $('#gTitle').textContent = U('gTitle');
   $('#gTabs').innerHTML = UL('gTabs').map((s, i) => `<button type="button" class="${i === gTab ? 'on' : ''}" data-i="${i}">${s}</button>`).join('');
   $('#gTabs').querySelectorAll('button').forEach(b => b.onclick = () => { gTab = +b.dataset.i; buildGuide(); });
   let h = '';
   if (gTab === 0) h = `<ul>${UL('gBasics').map(s => `<li>${s}</li>`).join('')}</ul>`;
-  else if (gTab === 1) h = `<ul>${UL('gBuild').map(s => `<li>${s}</li>`).join('')}</ul><div class="gcards">${BKEYS.map(k => `<div class="card bld"><span class="ic">${BLD[k].ic}</span><span><span class="tags"><span>🪙 ${BLD[k].cost}</span></span><h3>${esc(BNAME[LANG][k][0])}</h3><p>${esc(BNAME[LANG][k][1])}</p></span></div>`).join('')}</div>`;
-  else if (gTab === 2) { const G = UL('gGroups'); h = Object.keys(G).map(g => `<h4>${G[g]}</h4><div class="gcards">${KEYS.filter(k => SK[k].g === g).map(k => cardHTML(k, 1, false)).join('')}</div>`).join(''); }
-  else if (gTab === 3) h = `<p>${U('gCombo1')}</p><ul>${UL('gEls').map(s => `<li>${s}</li>`).join('')}</ul><p>${U('gCombo2')}</p><ul class="rx">${UL('gRx').map(s => `<li>${s}</li>`).join('')}</ul><p class="team">${U('gCombo3')}</p>`;
-  else if (gTab === 4) h = `<ul>${UL('gCoop').map(s => `<li>${s}</li>`).join('')}</ul><div class="gcards">${KEYS.filter(k => SK[k].co).map(k => cardHTML(k, 1, false)).join('')}</div>`;
+  else if (gTab === 1) h = `<p>${U('gHeroes')}</p><div class="gcards">${HKEYS.map(k => heroCard(k)).join('')}</div>`;
+  else if (gTab === 2) h = `<ul>${UL('gBuild').map(s => `<li>${s}</li>`).join('')}</ul><div class="gcards">${BKEYS.map(k => `<div class="card bld"><span class="ic">${BLD[k].ic}</span><span><span class="tags"><span>🪙 ${BLD[k].cost} · ⬆ ${BLD[k].cost} · ⬆ ${BLD[k].cost * 2}</span></span><h3>${esc(BNAME[LANG][k][0])}</h3><p>${esc(BNAME[LANG][k][1])}</p></span></div>`).join('')}</div>`;
+  else if (gTab === 3) { const G = UL('gGroups'); h = Object.keys(G).map(g => `<h4>${G[g]}</h4><div class="gcards">${KEYS.filter(k => SK[k].g === g).map(k => cardHTML(k, 1, false)).join('')}</div>`).join(''); }
+  else if (gTab === 4) h = `<p>${U('gCombo1')}</p><ul>${UL('gEls').map(s => `<li>${s}</li>`).join('')}</ul><p>${U('gCombo2')}</p><ul class="rx">${UL('gRx').map(s => `<li>${s}</li>`).join('')}</ul><p class="team">${U('gCombo3')}</p>`;
+  else if (gTab === 5) h = `<ul>${UL('gCoop').map(s => `<li>${s}</li>`).join('')}</ul><div class="gcards">${KEYS.filter(k => SK[k].co).map(k => cardHTML(k, 1, false)).join('')}</div>`;
   else h = `<h4>${U('gFoesH')}</h4><ul class="foes">${['walker', 'runner', 'slime', 'spitter', 'bomber', 'charger', 'brute', 'healer', 'ghost'].map(k => foeRow(k)).join('')}</ul><h4>${U('gBossH')}</h4><ul class="foes">${['king', 'queen', 'golem', 'twins', 'titan'].map(k => foeRow(k, 1)).join('')}</ul>`;
   $('#gBody').innerHTML = h; $('#gClose').textContent = U('close');
 }
@@ -995,12 +1106,16 @@ function hostAct(i, a) {
   if (a.t === 'pick') choose(i, a.k);
   else if (a.t === 'reroll') reroll(i);
   else if (a.t === 'build') build(i, a.k);
+  else if (a.t === 'calm') buyCalm(i);
+  else if (a.t === 'ready') { if (S.wp === 'build') S.ready[i] = !S.ready[i]; }
   else if (a.t === 'pause') { if (S.phase === 'play') S.paused = S.paused ? null : S.players[i].name; }
-  else if (a.t === 'again') { if (S.phase === 'over') { newGame(S.players.map(p => p.name)); lastEnd = ''; } }
+  else if (a.t === 'again') { if (S.phase === 'over') { newGame(S.players.map(p => ({ n: p.name, h: p.hero }))); lastEnd = ''; } }
 }
 const playing = () => !$('#hud').hidden;
 
 /* ------------------------------------------------------------------ networking */
+let myHero = 'ranger';
+try { myHero = HERO[localStorage.getItem('sd-hero')] ? localStorage.getItem('sd-hero') : 'ranger'; } catch (e) {}
 let peer = null, conn = null, role = null, myName = 'Player', mateLeft = '', lastSeen = 0, guestLost = null;
 let G = { prev: null, cur: null, at: 0, me: null, sendT: 0 };
 function show(id) { ['sLobby', 'sWait'].forEach(s => { $('#' + s).hidden = s !== id; }); const game = id === 'game'; $('#hud').hidden = !game; document.body.classList.toggle('ingame', game); if (!game) { $('#pick').hidden = $('#pausePane').hidden = $('#endPane').hidden = true; } }
@@ -1008,7 +1123,7 @@ let lobbyKey = null, lobbyArgs = null, lobbyErr = false;
 function lobbyMsg(k, err, a) { lobbyKey = k; lobbyErr = !!err; lobbyArgs = a; const m = $('#lobbyMsg'); m.textContent = k ? U(k, a) : ''; m.classList.toggle('err', lobbyErr); }
 function reset() { try { conn && conn.close(); peer && peer.destroy(); } catch (e) {} peer = conn = null; S = null; lastSeen = 0; guestLost = null; G = { prev: null, cur: null, at: 0, me: null, sendT: 0 }; mateLeft = ''; }
 
-function startSolo() { reset(); role = 'solo'; newGame([myName]); show('game'); }
+function startSolo() { reset(); role = 'solo'; newGame([{ n: myName, h: myHero }]); show('game'); }
 function host() {
   reset(); role = 'host'; lobbyMsg('connecting');
   const id = PREFIX + Math.random().toString(36).slice(2, 10), me = peer = new Peer(id, { debug: 1 });
@@ -1019,7 +1134,7 @@ function host() {
     c.on('data', d => {
       if (!d || c !== conn) return;
       lastSeen = Date.now();
-      if (d.t === 'join') { mateLeft = ''; newGame([myName, clean(d.name)]); show('game'); }
+      if (d.t === 'join') { mateLeft = ''; newGame([{ n: myName, h: myHero }, { n: clean(d.name), h: HERO[d.hero] ? d.hero : 'ranger' }]); show('game'); }
       else if (d.t === 'pos' && S && S.players[1]) { S.players[1].net = { x: +d.x || 0, y: +d.y || 0 }; S.players[1].moving = !!d.m; }
       else if (d.t === 'act') hostAct(1, d.a || {});
     });
@@ -1044,7 +1159,7 @@ function join(room) {
     try { conn && conn.close(); } catch (e) {}
     const c = conn = me.connect(id, { reliable: true });
     const stuck = setTimeout(() => { if (c === conn && !c.open) again(); }, 12000);
-    c.on('open', () => { clearTimeout(stuck); c.send({ t: 'join', name: myName }); });
+    c.on('open', () => { clearTimeout(stuck); c.send({ t: 'join', name: myName, hero: myHero }); });
     c.on('data', d => {
       if (!d || c !== conn) return;
       lastSeen = Date.now();
@@ -1110,7 +1225,12 @@ requestAnimationFrame(frame);
 const q = new URLSearchParams(location.search);
 try { $('#name').value = localStorage.getItem('mm-name') || ''; } catch (e) {}
 function readName() { myName = clean($('#name').value); try { localStorage.setItem('mm-name', myName); } catch (e) {} audio(); }
+function buildHeroes() {
+  const box = $('#heroes'); box.innerHTML = `<label>${esc(U('pickHero'))}</label><div class="hgrid">${HKEYS.map(k => `<button type="button" class="hbtn ${k === myHero ? 'sel' : ''}" data-h="${k}" style="--hc:${HERO[k].c[0]}"><span>${HERO[k].ic}</span><b>${esc(HNAME[LANG][k][0])}</b></button>`).join('')}</div><p class="hdesc">${esc(HNAME[LANG][myHero][1])}</p>`;
+  box.querySelectorAll('.hbtn').forEach(b => b.onclick = () => { myHero = b.dataset.h; try { localStorage.setItem('sd-hero', myHero); } catch (e) {} buildHeroes(); });
+}
 function buildLobby() {
+  buildHeroes();
   const b = $('#lobbyBtns'); b.innerHTML = '';
   const add = (k, cls, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = U(k); x.onclick = () => { readName(); fn(); }; b.appendChild(x); };
   const room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12);

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Swarm Duo · play with Nguyen Do</title>
-<meta name="description" content="Swarm Duo: a co-op survival shooter for one or two players. Hold out for eight minutes against the swarm: pick skills, build walls and traps, and set off element combos with a friend. Runs in the browser.">
+<meta name="description" content="Swarm Duo: a co-op survival shooter for one or two players. Pick a hero and hold out against endless waves of the swarm: pick skills, build and upgrade a base between waves, and set off element combos with a friend. Runs in the browser.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14170f">
 <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/play/swarm/swarm.css?v=2">
+<link rel="stylesheet" href="/play/swarm/swarm.css?v=3">
 </head>
 <body>
 <canvas id="cv" aria-label="Game field"></canvas>
@@ -23,6 +23,7 @@
     <p class="sub" data-t="tagline"></p>
     <label for="name" data-t="yourName"></label>
     <input id="name" maxlength="14" autocomplete="nickname">
+    <div class="heroes" id="heroes"></div>
     <div class="btns" id="lobbyBtns"></div>
     <p class="msg" id="lobbyMsg" role="status"></p>
     <div class="how" id="how"></div>
@@ -50,6 +51,7 @@
   <div class="boss" id="boss" hidden><span id="bossName"></span><i id="bossFill"></i></div>
   <div class="mate" id="mate" hidden></div>
 </div>
+<div class="phase" id="phase"><p id="phaseTip" hidden></p><button class="btn ghost calm" id="calmBtn" type="button" hidden></button><button class="btn big ready" id="readyBtn" type="button" hidden></button></div>
 <div id="bar" aria-label="Build"></div>
 <div id="stick" hidden><i></i></div>
 
@@ -85,6 +87,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="/play/swarm/swarm.js?v=2"></script>
+<script src="/play/swarm/swarm.js?v=3"></script>
 </body>
 </html>

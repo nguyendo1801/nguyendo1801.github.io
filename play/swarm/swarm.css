@@ -111,3 +111,26 @@ body:not(.ingame) #bar{display:none}
 .foes{list-style:none;padding:0!important}.foes li{display:flex;gap:10px;align-items:flex-start}
 .foes .dot{flex:none;width:16px;height:16px;border-radius:50%;border:3px solid;margin-top:3px}
 @media (max-width:420px){#bar button{width:44px;height:48px}#bar{gap:4px;padding:4px}}
+
+/* hero picker */
+.heroes{margin:10px 0 4px}
+.heroes label{display:block}
+.hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.hbtn{display:flex;flex-direction:column;align-items:center;padding:6px 2px 4px;border-radius:12px;border:2px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);color:inherit;font:inherit;cursor:pointer;line-height:1.1}
+.hbtn span{font-size:1.45rem}
+.hbtn b{font-size:.72rem;font-weight:700}
+.hbtn.sel{border-color:var(--hc);background:color-mix(in srgb,var(--hc) 28%,transparent)}
+.hdesc{margin:8px 0 0;font-size:.85rem;min-height:2.6em;opacity:.9}
+.card.hero{border-color:var(--hc);background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 30%,#1c2414),#1c2414)}
+/* wave and build phase */
+.clock.build{color:#7dff9a}
+.phase{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:6px;z-index:6;pointer-events:none;width:min(92vw,420px)}
+body.ingame .phase{display:flex}
+.phase p{margin:0;padding:5px 12px;border-radius:10px;background:rgba(0,0,0,.6);color:#dff7d0;font-size:.85rem;text-align:center}
+.phase .ready{pointer-events:auto;min-width:190px}
+.phase .ready.on{background:linear-gradient(180deg,#7dde5c,#3d8f3a);box-shadow:0 5px 0 #1f5a1c;color:#fff}
+#bar button.up{border-color:#ffd23f;box-shadow:0 0 10px rgba(255,210,63,.45)}
+#bar button.up b{color:#ffd23f}
+.phase .calm{pointer-events:auto;background:rgba(20,40,60,.85);color:#cdeaff;border-color:#7fc6ff}
+.phase .calm:disabled{opacity:.5}
+.phase .calm small{opacity:.8;font-weight:600}
