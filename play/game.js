@@ -313,16 +313,20 @@ function host(id, asNguyen) {
     $('#shareBtn').hidden = !navigator.share;
     waitMsg(asNguyen ? 'waitVisitor' : 'waitFriend'); applyLang(); show('sWait');
   });
-  peer.on('connection', c => {
-    if (conn && conn.open) { c.on('open', () => { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); }); return; }
-    conn = c;
+  const onGuest = c => {
+    // the same friend may reach us both directly and through the relay: use whichever they talk on
+    if (conn && conn.open && conn.peer !== c.peer) { c.on('open', () => { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); }); return; }
+    if (!conn || !conn.open) conn = c;
     c.on('data', d => {
-      if (!d || c !== conn) return;
+      if (!d) return;
+      if (c !== conn) { if (conn && conn.open && conn.peer !== c.peer) return; conn = c; }
       if (d.t === 'join') { lastEv = EVN; newGame([myName, clean(d.name)], Math.random() < .5 ? 0 : 1); show('sGame'); sync(); }
       else if (d.t === 'act') act(1, d.a);
     });
     c.on('close', () => { if (c !== conn) return; conn = null; S = null; V = null; clearTimeout(timer); waitMsg('oppLeftWait'); show('sWait'); });
-  });
+  };
+  peer.on('connection', onGuest);
+  relayHub(peer, 'mm1', onGuest);
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
   peer.on('error', e => {
     // Our own room id is still held by the old connection (after a reload or switching apps): wait for the
@@ -342,15 +346,18 @@ function join(id, failKey) {
   const alive = () => peer === me && !me.destroyed;
   const fail = (k, a) => { if (!alive()) return; clearTimeout(retry); clearTimeout(to); reset(); show('sLobby'); lobbyMsg(k || failKey, true, a); buildLobby(); };
   const to = setTimeout(() => fail(), LIMIT);
-  const again = (m) => { if (!alive() || joined) return; if (Date.now() - t0 > LIMIT - 3000) return fail(stuckN ? 'natErr' : null); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
-  function attempt() {
-    if (!alive() || joined) return;
-    try { conn && conn.close(); } catch (e) {}
-    const c = conn = me.connect(id, { reliable: true });
-    // the room answered but the two browsers cannot reach each other: usually a strict network
-    const stuck = setTimeout(() => { if (c === conn && !c.open) { stuckN++; again(); } }, 12000);
-    const pc = c.peerConnection; if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (pc.iceConnectionState === 'failed' && c === conn && !c.open) { clearTimeout(stuck); stuckN = Math.max(2, stuckN + 1); again('natErr'); } });
-    c.on('open', () => { clearTimeout(stuck); lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName }); });
+  const again = (m) => { if (!alive() || joined || conn && conn.open) return; if (Date.now() - t0 > LIMIT - 3000) return fail(stuckN ? 'natErr' : null); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
+  // If the direct link does not open in a few seconds, also try through the relay; whichever opens first is used.
+  let hub = null, rc = null;
+  const useRelay = () => {
+    if (!alive() || joined || rc && !rc._closed) return;
+    hub = hub || relayHub(me, 'mm1'); const c = rc = hub.dial(id); bindGuest(c);
+  };
+  function bindGuest(c) {
+    c.on('open', () => {
+      if (conn && conn.open && conn !== c) { c.close(); return; }
+      conn = c; lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName });
+    });
     c.on('data', d => {
       if (!d || c !== conn) return;
       if (d.t === 'busy') fail('full');
@@ -359,7 +366,18 @@ function join(id, failKey) {
         render(d.v);
       }
     });
-    c.on('close', () => { if (c !== conn || !alive()) return; if (joined) { reset(); show('sLobby'); lobbyMsg('leftGame', true); buildLobby(); } else again(); });
+    c.on('close', () => { if (c !== conn || !alive()) return; if (joined) { reset(); show('sLobby'); lobbyMsg('leftGame', true); buildLobby(); } else { if (c === rc) rc = null; again(); } });
+  }
+  function attempt() {
+    if (!alive() || joined || conn && conn.open) return;
+    try { conn && !conn.relay && conn.close(); } catch (e) {}
+    const c = conn = me.connect(id, { reliable: true });
+    setTimeout(() => { if (!c.open) useRelay(); }, 5000);
+    // the room answered but the two browsers cannot reach each other: usually a strict network
+    const stuck = setTimeout(() => { if (c === conn && !c.open) { stuckN++; again(); } }, 12000);
+    const pc = c.peerConnection; if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (pc.iceConnectionState === 'failed' && c === conn && !c.open) { clearTimeout(stuck); stuckN = Math.max(2, stuckN + 1); again('natErr'); } });
+    c.on('open', () => clearTimeout(stuck));
+    bindGuest(c);
   }
   me.on('open', attempt);
   me.on('disconnected', () => { try { if (alive()) me.reconnect(); } catch (e) {} });

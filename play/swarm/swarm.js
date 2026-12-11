@@ -9,6 +9,7 @@ const PREFIX = 'swarmduo-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const TURN = [];
 const PEER_OPTS = { debug: 1, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ...TURN] } };
 const TAU = Math.PI * 2, MAX_E = 240, SEND_MS = 50;
+const sendMs = () => conn && conn.relay ? 110 : SEND_MS;   // the relay goes through a shared server: send less often
 // between waves there is a build break with no new enemies
 // endless waves; bosses on every 3rd wave, a surround event on every 4th
 const BOSS_CYCLE = [['king'], ['queen'], ['golem'], ['twinA', 'twinB'], ['titan']];
@@ -1328,18 +1329,23 @@ function host(want) {
   reset(); role = 'host'; hostCode = code; if (!again) { holdN = 0; lobbyMsg('connecting'); }
   const id = PREFIX + code, me = peer = new Peer(id, PEER_OPTS);
   me.on('open', pid => { knownCodes.add(code); holdN = 0; keepCode(code); $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; $('#shareBtn').hidden = !navigator.share; lobbyMsg(null); show('sWait'); });
-  me.on('connection', c => {
-    if (conn && conn.open || S) { c.on('open', () => { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); }); return; }
-    conn = c;
+  const onGuest = c => {
+    // the same friend may reach us both directly and through the relay: use whichever they talk on
+    const same = conn && conn.peer === c.peer;
+    if ((conn && conn.open || S) && !same) { c.on('open', () => { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); }); return; }
+    if (!conn || !conn.open) conn = c;
     c.on('data', d => {
-      if (!d || c !== conn) return;
+      if (!d) return;
+      if (c !== conn) { if (!conn || conn.peer !== c.peer) return; conn = c; }
       lastSeen = Date.now();
       if (d.t === 'join') { mateLeft = ''; newGame([{ n: myName, h: myHero }, { n: clean(d.name), h: HERO[d.hero] ? d.hero : 'ranger' }]); show('game'); try { c.send(snap(1)); S.fxOut = []; } catch (e) {} }
       else if (d.t === 'pos' && S && S.players[1]) { S.players[1].net = { x: +d.x || 0, y: +d.y || 0 }; S.players[1].moving = !!d.m; }
       else if (d.t === 'act') hostAct(1, d.a || {});
     });
     c.on('close', () => dropGuest(c));
-  });
+  };
+  me.on('connection', onGuest);
+  relayHub(me, 'sd1', onGuest);
   me.on('disconnected', () => { try { if (!me.destroyed) me.reconnect(); } catch (e) {} });
   me.on('error', e => {
     if (e.type === 'unavailable-id' && peer === me) {
@@ -1366,15 +1372,29 @@ function join(room) {
   const id = PREFIX + room.toLowerCase(), me = peer = new Peer(PEER_OPTS), t0 = Date.now(); let joined = false, retry = null, stuckN = 0;
   const ok = () => peer === me && !me.destroyed;
   const fail = (k, a) => { if (!ok()) return; clearTimeout(retry); reset(); role = null; show('sLobby'); lobbyMsg(k, true, a); buildLobby(); };
-  const again = (m) => { if (!ok() || joined) return; if (Date.now() - t0 > 600000) return fail(stuckN ? 'natErr' : 'roomClosed'); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
+  const again = (m) => { if (!ok() || joined || conn && conn.open) return; if (Date.now() - t0 > 600000) return fail(stuckN ? 'natErr' : 'roomClosed'); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
+  // If the direct link does not open in a few seconds, also try through the relay; whichever opens first is used.
+  let hub = null, rc = null;
+  const useRelay = () => {
+    if (!ok() || joined || rc && !rc._closed) return;
+    hub = hub || relayHub(me, 'sd1'); const c = rc = hub.dial(id); bindGuest(c);
+  };
   function attempt() {
-    if (!ok() || joined) return;
-    try { conn && conn.close(); } catch (e) {}
+    if (!ok() || joined || conn && conn.open) return;
+    try { conn && !conn.relay && conn.close(); } catch (e) {}
     const c = conn = me.connect(id, { reliable: true });
+    setTimeout(() => { if (!c.open) useRelay(); }, 5000);
     // the room answered but the two browsers cannot reach each other: usually a strict network
     const stuck = setTimeout(() => { if (c === conn && !c.open) { stuckN++; again(); } }, 12000);
     const pc = c.peerConnection; if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (pc.iceConnectionState === 'failed' && c === conn && !c.open) { clearTimeout(stuck); stuckN = Math.max(2, stuckN + 1); again('natErr'); } });
-    c.on('open', () => { clearTimeout(stuck); lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName, hero: myHero }); });
+    c.on('open', () => clearTimeout(stuck));
+    bindGuest(c);
+  }
+  function bindGuest(c) {
+    c.on('open', () => {
+      if (conn && conn.open && conn !== c) { c.close(); return; }
+      conn = c; lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName, hero: myHero });
+    });
     c.on('data', d => {
       if (!d || c !== conn) return;
       lastSeen = Date.now();
@@ -1388,7 +1408,7 @@ function join(room) {
         (d.FX || []).forEach(addFx);
       }
     });
-    c.on('close', () => { if (c !== conn || !ok()) return; if (joined) fail('hostLeft'); else again(); });
+    c.on('close', () => { if (c !== conn || !ok()) return; if (joined) fail('hostLeft'); else { if (c === rc) rc = null; again(); } });
   }
   me.on('open', attempt);
   me.on('error', e => { if (!ok()) return; if (!joined && ['peer-unavailable', 'network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type)) return again(); if (!joined) fail('netErr', { e: e.type }); });
@@ -1415,7 +1435,7 @@ function frame(now) {
   if (role === 'solo' || role === 'host') {
     if (!S) return;
     step(dt);
-    if (role === 'host' && conn && conn.open && now - G.sendT > SEND_MS) { G.sendT = now; try { conn.send(snap(1)); } catch (e) {} S.fxOut = []; }
+    if (role === 'host' && conn && conn.open && now - G.sendT > sendMs()) { G.sendT = now; try { conn.send(snap(1)); } catch (e) {} S.fxOut = []; }
     else if (!conn) S.fxOut = [];
     const v = hostView(); V = { me: 0 }; render(v, 0); hud(v, 0);
   } else if (role === 'guest' && G.cur) {
@@ -1423,9 +1443,9 @@ function frame(now) {
     // move my own hero right away
     const iv = input(), canMove = cur.ph === 'play' && !cur.pz && !mine.dn;
     if (canMove) { G.me.x += iv.x * mine.spd * dt; G.me.y += iv.y * mine.spd * dt; }
-    if (now - G.sendT > SEND_MS && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0 }); }
+    if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0 }); }
     // blend other things between the last two snapshots
-    const k = clamp((now - G.at) / SEND_MS, 0, 1.5), pm = new Map(prev.enemies.map(e => [e.id, e]));
+    const k = clamp((now - G.at) / sendMs(), 0, 1.5), pm = new Map(prev.enemies.map(e => [e.id, e]));
     const lerp = (a, b) => a + (b - a) * Math.min(k, 1);
     const view = Object.assign({}, cur, {
       enemies: cur.enemies.map(e => { const o = pm.get(e.id); return o ? Object.assign({}, e, { x: lerp(o.x, e.x), y: lerp(o.y, e.y), dir: e.x < o.x ? -1 : 1 }) : e; }),
