@@ -216,3 +216,10 @@ dialog .x{position:sticky;top:0;float:right;background:rgba(255,255,255,.1);bord
   .table{padding:16px 10px;border-radius:22px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+
+/* room code, join by code */
+.code{margin:10px 0 4px;text-align:center}
+.code span{display:block;font-size:.85rem;opacity:.8}
+.code b{display:block;font-size:2.6rem;letter-spacing:.35em;padding-left:.35em;line-height:1.1}
+.codejoin{display:flex;gap:6px;width:100%;justify-content:center}
+.codejoin input{width:9em;text-transform:uppercase;letter-spacing:.2em;text-align:center;font:inherit;font-weight:800;padding:8px;border-radius:12px;border:1px solid currentColor;background:transparent;color:inherit}

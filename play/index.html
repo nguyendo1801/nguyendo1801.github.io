@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Geist:wght@400..800&family=Luckiest+Guy&display=swap">
-<link rel="stylesheet" href="/play/game.css?v=4">
+<link rel="stylesheet" href="/play/game.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -43,6 +43,7 @@
       <div class="hero-art small" aria-hidden="true" id="waitArt"></div>
       <h1 id="waitTitle">Room ready</h1>
       <p class="sub" id="waitSub">Send this link to a friend. The game starts as soon as they open it.</p>
+      <p class="code" id="codeBox"><span id="roomCodeLbl">Room code</span><b id="roomCode">····</b></p>
       <div class="invite">
         <input id="invite" readonly aria-label="Invite link">
         <button class="btn" type="button" id="copyBtn">Copy link</button>
@@ -94,6 +95,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="/play/art.js?v=2"></script>
-<script src="/play/game.js?v=4"></script>
+<script src="/play/game.js?v=5"></script>
 </body>
 </html>

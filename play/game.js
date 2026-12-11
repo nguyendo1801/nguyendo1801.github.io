@@ -5,7 +5,11 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const PREFIX = 'meowmines-v2-';
-const NGUYEN = PREFIX + 'nguyendo1801';             // fixed room used by "Play with me"
+const NGUYEN = PREFIX + 'nguyendo1801';
+const CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789', newCode = () => Array.from({ length: 4 }, () => CODE_AB[Math.floor(Math.random() * CODE_AB.length)]).join('');
+// STUN finds a direct path; a TURN relay is needed when both networks are strict (mobile data).
+const TURN = [];
+const PEER_OPTS = { debug: 1, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ...TURN] } };             // fixed room used by "Play with me"
 const NOPE_WIN = 5000, QUICK_WIN = 1500;            // response window with / without a Nope in hand
 const KINDS = ['mine', 'defuse', 'attack', 'skip', 'favor', 'shuffle', 'future', 'nope', 'c1', 'c2', 'c3', 'c4', 'c5'];
 const ACTIONS = ['attack', 'skip', 'favor', 'shuffle', 'future'];
@@ -30,7 +34,9 @@ const TX = {
     ui: {
       lobbySub: 'A two-player card game of cats and one very unstable mine. Draw, dodge, and let your friend blow up first.',
       yourName: 'Your name', namePh: 'Player', join: 'Join the game', withN: 'Play with Nguyen', online: 'Go online as Nguyen', create: 'Create a room',
-      connecting: 'Connecting…', roomReady: 'Room ready', roomSub: 'Send this link to a friend and keep this page open. The game starts as soon as they open it.', waitHost: 'The room is not answering yet. Still trying… (on a phone, the host must come back to the game page)',
+      connecting: 'Connecting…', roomCode: 'Room code', codeIn: 'Room code', joinCode: 'Join', joinedWait: 'Connected to the room. Waiting for the game to start…',
+      natErr: 'Still cannot connect. If your friend switched to another app, ask them to come back to the game page. If it still fails, one of your networks blocks direct connections (common on mobile data): try both on the same Wi-Fi.',
+      roomReady: 'Room ready', roomSub: 'Send the link (or tell them the code) and keep this page open. The game starts as soon as they join.', waitHost: 'The room is not answering yet. Still trying… (on a phone, the host must come back to the game page)',
       cardInfo: 'What does it do?', cardInfoHint: 'Hover over or tap any card to see what it does.', allCards: 'All cards',
       youOnline: 'You are online', onlineSub: 'Visitors who press "Play with me" on your homepage will join this game. Keep this tab open.',
       waitFriend: 'Waiting for your friend', waitVisitor: 'Waiting for a visitor', oppLeftWait: 'Your opponent left. Waiting for someone new',
@@ -89,7 +95,9 @@ const TX = {
     ui: {
       lobbySub: 'Game bài 2 người với một bầy mèo và một quả bom rất dễ nổ. Rút bài, né bom, để bạn mình nổ trước.',
       yourName: 'Tên của bạn', namePh: 'Người chơi', join: 'Vào ván', withN: 'Chơi với Nguyên', online: 'Online với tư cách Nguyên', create: 'Tạo phòng',
-      connecting: 'Đang kết nối…', roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link này cho bạn và giữ nguyên trang này. Họ mở link là ván bắt đầu ngay.', waitHost: 'Phòng chưa trả lời. Vẫn đang thử lại… (nếu chủ phòng dùng điện thoại, họ cần quay lại trang game)',
+      connecting: 'Đang kết nối…', roomCode: 'Mã phòng', codeIn: 'Mã phòng', joinCode: 'Vào', joinedWait: 'Đã nối được với phòng. Đang chờ ván bắt đầu…',
+      natErr: 'Vẫn chưa nối được. Nếu bạn kia đang mở app khác, nhờ họ quay lại trang game. Nếu vẫn không được thì mạng của một trong hai người chặn kết nối trực tiếp (hay gặp với 4G): thử cho cả hai dùng chung một wifi.',
+      roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link (hoặc đọc mã phòng) cho bạn và giữ nguyên trang này. Họ vào là ván bắt đầu ngay.', waitHost: 'Phòng chưa trả lời. Vẫn đang thử lại… (nếu chủ phòng dùng điện thoại, họ cần quay lại trang game)',
       cardInfo: 'Lá này làm gì?', cardInfoHint: 'Rê chuột hoặc chạm vào lá bài bất kỳ để xem tác dụng.', allCards: 'Tất cả các lá',
       youOnline: 'Bạn đang online', onlineSub: 'Ai bấm "Play with me" trên trang chủ của bạn sẽ vào ván này. Đừng đóng tab.',
       waitFriend: 'Đang chờ bạn vào', waitVisitor: 'Đang chờ khách', oppLeftWait: 'Đối thủ đã rời đi. Đang chờ người mới',
@@ -293,8 +301,9 @@ let hostArgs = null;
 function host(id, asNguyen) {
   reset(); role = 'host'; hostArgs = [id, asNguyen]; waitKind = asNguyen ? 'nguyen' : 'friend';
   lobbyMsg('connecting');
-  peer = new Peer(id, { debug: 1 });
+  peer = new Peer(id, PEER_OPTS);
   peer.on('open', pid => {
+    const code = pid.slice(PREFIX.length); $('#codeBox').hidden = asNguyen; $('#roomCode').textContent = code.toUpperCase();
     $('#invite').value = asNguyen ? location.origin + '/play/?with=nguyen' : location.origin + '/play/?room=' + encodeURIComponent(pid.slice(PREFIX.length));
     $('#shareBtn').hidden = !navigator.share;
     waitMsg(asNguyen ? 'waitVisitor' : 'waitFriend'); applyLang(); show('sWait');
@@ -311,6 +320,7 @@ function host(id, asNguyen) {
   });
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
   peer.on('error', e => {
+    if (e.type === 'unavailable-id' && !asNguyen) return host(PREFIX + newCode(), false);
     if (e.type === 'unavailable-id') { reset(); show('sLobby'); lobbyMsg(asNguyen ? 'takenN' : 'takenRoom', true); }
     else if (['network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type)) setTimeout(() => { if (peer && !peer.destroyed && peer.disconnected) try { peer.reconnect(); } catch (x) {} }, 2000);
     else if (e.type !== 'peer-unavailable') lobbyMsg('netErr', true, { e: e.type });
@@ -319,18 +329,20 @@ function host(id, asNguyen) {
 function join(id, failKey) {
   reset(); role = 'guest';
   lobbyMsg('connecting');
-  const me = peer = new Peer({ debug: 1 });
-  const t0 = Date.now(), LIMIT = 90000; let joined = false, retry = null;
+  const me = peer = new Peer(PEER_OPTS);
+  const t0 = Date.now(), LIMIT = 120000; let joined = false, retry = null, stuckN = 0;
   const alive = () => peer === me && !me.destroyed;
   const fail = (k, a) => { if (!alive()) return; clearTimeout(retry); clearTimeout(to); reset(); show('sLobby'); lobbyMsg(k || failKey, true, a); buildLobby(); };
   const to = setTimeout(() => fail(), LIMIT);
-  const again = () => { if (!alive() || joined) return; if (Date.now() - t0 > LIMIT - 3000) return fail(); lobbyMsg('waitHost'); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
+  const again = (m) => { if (!alive() || joined) return; if (Date.now() - t0 > LIMIT - 3000) return fail(stuckN ? 'natErr' : null); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
   function attempt() {
     if (!alive() || joined) return;
     try { conn && conn.close(); } catch (e) {}
     const c = conn = me.connect(id, { reliable: true });
-    const stuck = setTimeout(() => { if (c === conn && !c.open) again(); }, 12000);   // no answer: try again
-    c.on('open', () => { clearTimeout(stuck); c.send({ t: 'join', name: myName }); });
+    // the room answered but the two browsers cannot reach each other: usually a strict network
+    const stuck = setTimeout(() => { if (c === conn && !c.open) { stuckN++; again(); } }, 12000);
+    const pc = c.peerConnection; if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (pc.iceConnectionState === 'failed' && c === conn && !c.open) { clearTimeout(stuck); stuckN = Math.max(2, stuckN + 1); again('natErr'); } });
+    c.on('open', () => { clearTimeout(stuck); lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName }); });
     c.on('data', d => {
       if (!d || c !== conn) return;
       if (d.t === 'busy') fail('full');
@@ -655,6 +667,7 @@ function applyLang() {
   $('label[for=name]').textContent = U('yourName'); $('#name').placeholder = U('namePh');
   const asN = waitKind === 'nguyen';
   $('#waitTitle').textContent = U(asN ? 'youOnline' : 'roomReady'); $('#waitSub').textContent = U(asN ? 'onlineSub' : 'roomSub');
+  $('#roomCodeLbl').textContent = U('roomCode');
   $('#copyBtn').textContent = U('copy'); $('#shareBtn').textContent = U('share'); $('#waitMsg').textContent = U(waitKey);
   $('.side .tt').textContent = U('tableTalk'); drawInfo();
   if (lobbyKey) lobbyMsg(lobbyKey, lobbyErr, lobbyArgs);
@@ -747,10 +760,12 @@ function buildLobby() {
   const b = $('#lobbyBtns'); b.innerHTML = '';
   const add = (k, cls, fn) => { const x = document.createElement('button'); x.className = 'btn ' + cls; x.type = 'button'; x.textContent = U(k); x.onclick = () => { readName(); fn(); }; b.appendChild(x); };
   const room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12);
-  if (room) add('join', 'big', () => join(PREFIX + room, 'roomClosed'));
+  if (room) add('join', 'big', () => join(PREFIX + room.toLowerCase(), 'roomClosed'));
   if (q.get('with') === 'nguyen') add('withN', 'big', () => join(NGUYEN, 'nOffline'));
   if (q.get('host') === 'nguyen') add('online', 'big', () => host(NGUYEN, true));
-  add('create', room || q.get('with') || q.get('host') ? 'ghost' : 'big', () => host(PREFIX + Math.random().toString(36).slice(2, 10), false));
+  add('create', room || q.get('with') || q.get('host') ? 'ghost' : 'big', () => host(PREFIX + newCode(), false));
+  if (!room) { const f = document.createElement('form'); f.className = 'codejoin'; f.innerHTML = `<input maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${U('codeIn')}" aria-label="${U('codeIn')}"><button class="btn" type="submit">${U('joinCode')}</button>`;
+    f.onsubmit = e => { e.preventDefault(); const c = f.querySelector('input').value.replace(/[^a-z0-9]/gi, '').toLowerCase(); if (c.length >= 4) { readName(); join(PREFIX + c, 'roomClosed'); } }; b.appendChild(f); }
   const h = document.createElement('button'); h.className = 'btn ghost'; h.type = 'button'; h.textContent = U('howTo'); h.onclick = openRules; b.appendChild(h);
   $('#quick').innerHTML = `<b>${U('quickH')}</b><ol>${[1, 2, 3].map(i => `<li>${U('quick' + i)}</li>`).join('')}</ol>`;
 }
