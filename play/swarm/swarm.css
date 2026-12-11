@@ -160,3 +160,4 @@ body.ingame .phase{display:flex}
 #bar{max-width:calc(100vw - 12px);overflow-x:auto;scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
 #bar button{flex:0 0 auto}
+.phase .sell{pointer-events:auto;background:rgba(60,20,15,.88);color:#ffd0c0;border-color:#ff8a6a}
