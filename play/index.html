@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Geist:wght@400..800&family=Luckiest+Guy&display=swap">
-<link rel="stylesheet" href="/play/game.css?v=3">
+<link rel="stylesheet" href="/play/game.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -34,6 +34,7 @@
       <input id="name" maxlength="16" autocomplete="nickname" placeholder="Player">
       <div class="btns" id="lobbyBtns"></div>
       <p class="msg" id="lobbyMsg" role="status"></p>
+      <div class="quick" id="quick"></div>
     </div>
   </section>
 
@@ -89,23 +90,10 @@
 
 <div id="fx" aria-hidden="true"></div>
 
-<dialog id="rules">
-  <h2>How to play</h2>
-  <p>One <b>Meow Mine</b> is hidden in the deck. On your turn, play as many cards as you like (or none), then <b>draw one card</b> to end your turn. Draw the mine and you lose, unless you have a <b>Defuse</b>: then you survive and secretly put the mine back anywhere in the deck.</p>
-  <p>Each player starts with 7 cards plus 1 Defuse. Two more Defuses are shuffled into the deck.</p>
-  <div class="rule-cards" id="ruleCards"></div>
-  <h3>Combos</h3>
-  <ul>
-    <li><b>Two of a kind</b>: take a random card from your opponent.</li>
-    <li><b>Three of a kind</b>: name a card. If your opponent has it, they must give it to you.</li>
-    <li><b>Five different cards</b>: take any card from the discard pile.</li>
-  </ul>
-  <p>Any card or combo (except Defuse and the Mine) can be stopped with a <b>Nope</b>, and a Nope can be Noped back.</p>
-  <form method="dialog"><button class="btn">Let's play</button></form>
-</dialog>
+<dialog id="rules" aria-label="How to play"></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="/play/art.js?v=2"></script>
-<script src="/play/game.js?v=3"></script>
+<script src="/play/game.js?v=4"></script>
 </body>
 </html>

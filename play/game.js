@@ -61,7 +61,7 @@ const TX = {
       rulesIntro: 'One <b>Meow Mine</b> is hidden in the deck. On your turn, play as many cards as you like (or none), then <b>draw one card</b> to end your turn. Draw the Mine and you lose, unless you have a <b>Defuse</b>: then you survive and secretly put the Mine back anywhere in the deck.',
       rulesSetup: 'Each player starts with 7 cards plus 1 Defuse. Two more Defuses and the Mine are shuffled into the deck.',
       combos: 'Combos', rulesNope: 'Any card or combo except a Defuse can be stopped with a <b>Nope</b>, and a Nope can be Noped back. When a card is played, the other player gets a few seconds to Nope it.',
-      letsPlay: "Let's play",
+      letsPlay: "Let's play", howTo: 'How to play', quickH: 'New here? In 10 seconds:', quick1: 'On your turn, play any cards you want, then draw 1 card from the deck.', quick2: 'Draw the Meow Mine without a Defuse and you lose.', quick3: 'Use your cards to skip, attack, peek at the deck and steal, so your friend draws the Mine first.',
     },
     log: {
       start: 'New game! {p} goes first.', drew: '{p} drew a card.', youDrew: 'You drew {k}.',
@@ -120,7 +120,7 @@ const TX = {
       rulesIntro: 'Trong chồng bài có giấu 1 lá <b>Bom Mèo</b>. Đến lượt, bạn đánh bao nhiêu lá cũng được (hoặc không đánh), rồi <b>rút 1 lá</b> để kết thúc lượt. Rút phải Bom là thua, trừ khi bạn có <b>Gỡ Bom</b>: khi đó bạn sống sót và bí mật nhét Bom lại vào bất kỳ chỗ nào trong chồng bài.',
       rulesSetup: 'Mỗi người bắt đầu với 7 lá và 1 lá Gỡ Bom. Hai lá Gỡ Bom nữa và quả Bom được xáo vào chồng bài.',
       combos: 'Combo', rulesNope: 'Mọi lá bài hay combo (trừ Gỡ Bom) đều có thể bị <b>Chặn</b>, và lá Chặn cũng có thể bị Chặn lại. Khi một lá được đánh, người kia có vài giây để Chặn.',
-      letsPlay: 'Chơi thôi',
+      letsPlay: 'Chơi thôi', howTo: 'Cách chơi', quickH: 'Mới chơi? Đọc 10 giây:', quick1: 'Đến lượt, đánh bao nhiêu lá tuỳ thích, rồi rút 1 lá từ chồng bài.', quick2: 'Rút phải Bom Mèo mà không có Gỡ Bom là thua.', quick3: 'Dùng bài để bỏ lượt, tấn công, xem trước và cướp bài, sao cho bạn mình rút trúng Bom trước.',
     },
     log: {
       start: 'Ván mới! {p} đi trước.', drew: '{p} rút 1 lá.', youDrew: 'Bạn rút được {k}.',
@@ -279,7 +279,10 @@ function sync() {
 /* ------------------------------------------------------------------ networking */
 let peer = null, conn = null, role = null, myName = 'Player';
 const send = a => { if (role === 'host') act(0, a); else if (conn && conn.open) conn.send({ t: 'act', a }); };
-function show(id) { ['sLobby', 'sWait', 'sGame'].forEach(s => { $('#' + s).hidden = s !== id; }); }
+function show(id) {
+  ['sLobby', 'sWait', 'sGame'].forEach(s => { $('#' + s).hidden = s !== id; });
+  if (id === 'sGame') { let seen = false; try { seen = localStorage.getItem('mm-rules') === '1'; localStorage.setItem('mm-rules', '1'); } catch (e) {} if (!seen) setTimeout(openRules, 900); }
+}
 let lobbyKey = null, lobbyArgs = null, lobbyErr = false;
 function lobbyMsg(k, err, a) { lobbyKey = k; lobbyErr = !!err; lobbyArgs = a; const m = $('#lobbyMsg'); m.textContent = k ? U(k, a) : ''; m.classList.toggle('err', lobbyErr); }
 function reset() { try { conn && conn.close(); peer && peer.destroy(); } catch (e) {} peer = conn = null; S = null; V = null; clearTimeout(timer); }
@@ -661,14 +664,73 @@ function applyLang() {
   $('#discard').dataset.id = '';
   if (V) render(V);
 }
+const RULES = {
+  en: {
+    title: 'How to play', tabs: ['Basics', 'The cards', 'Combos & Nope', 'Tips'],
+    goal: '<b>Goal:</b> be the last player who has not blown up. One <b>Meow Mine</b> is hidden in the deck. Whoever draws it without a <b>Defuse</b> loses.',
+    setupH: 'Setup (done for you)',
+    setup: ['Each player gets 7 random cards plus 1 Defuse.', 'Two more Defuses and the Meow Mine are shuffled into the deck.', 'A random player goes first.'],
+    turnH: 'Your turn, step by step',
+    turn: ['<b>Play cards</b> (optional). Play as many as you like, one after another, or none at all. Tap a card to select it, then press <b>Play</b>.', '<b>Draw one card</b> from the deck to end your turn. Tap the deck.', 'That card goes into your hand. If it is the <b>Meow Mine</b>, see below.'],
+    mineH: 'If you draw the Meow Mine',
+    mine: ['If you have a <b>Defuse</b>, it is used automatically. You survive, then you choose where to hide the Mine in the deck: on top, at the bottom, anywhere in between, or at random. Your opponent does not see where.', 'If you have no Defuse: <b>BOOM</b>, you lose the game.'],
+    rememberH: 'Remember',
+    remember: ['Cards you play never end your turn, except <b>Attack</b> and <b>Skip</b>. Drawing a card is what ends a normal turn.', 'Your opponent cannot see your cards, and you cannot see theirs. The number next to their name is how many cards they hold.', 'The number on the deck is how many cards are left in it.'],
+    cardsIntro: 'There are 53 cards. Here is what each one does. During a game, hover over or tap any card to read it in the panel on the right.',
+    comboIntro: 'Cat cards do nothing alone. Play them in a set to steal. Any matching cards work for pairs and threes, even action cards, but cats are what they are for.',
+    combo: [['Two of a kind', 'Take a random card from your opponent. You cannot see what you get until it arrives.'], ['Three of a kind', 'Name any card. If your opponent has one, they must give it to you. If not, you get nothing.'], ['Five different cards', 'Look through the discard pile and take any card you like.']],
+    howCombo: 'To play a combo, tap all the cards of the set so they are lifted, then press <b>Play</b>.',
+    nopeH: 'Nope',
+    nope: ['When a card or combo is played, the other player has a few seconds to answer. A yellow bar shows the time left.', 'If they have a <b>Nope</b>, they can press <b>NOPE!</b> to cancel it. The cancelled card stays in the discard pile.', 'A Nope can be Noped back, and so on. If the number of Nopes is even, the card happens after all.', 'A Nope cannot stop a Defuse or the Meow Mine.'],
+    attackH: 'Attack, in detail',
+    attack: 'Attack ends your turn without drawing, and your opponent must take <b>2 turns</b> in a row. If you were attacked and you Attack back, your remaining turns are added on: they must take 2 more.',
+    tips: ['Keep your Defuse safe. Without it, the Mine ends your game.', 'After you defuse, hide the Mine near the top. Your opponent is likely to draw it next.', 'Use <b>See the Future</b> before drawing. If the Mine is on top, play Skip, Attack or Shuffle instead of drawing.', 'Save a <b>Nope</b> for an Attack or a steal that would hurt.', 'When few cards are left in the deck, the Mine is close. Play carefully.', 'Steal with a pair when your opponent may be holding a Defuse.'],
+    play: "Got it, let's play",
+  },
+  vi: {
+    title: 'Cách chơi', tabs: ['Cơ bản', 'Các lá bài', 'Combo & Chặn', 'Mẹo'],
+    goal: '<b>Mục tiêu:</b> là người cuối cùng chưa bị nổ. Trong chồng bài có giấu 1 lá <b>Bom Mèo</b>. Ai rút phải mà không có <b>Gỡ Bom</b> thì thua.',
+    setupH: 'Chuẩn bị (máy tự làm)',
+    setup: ['Mỗi người được chia ngẫu nhiên 7 lá và 1 lá Gỡ Bom.', 'Hai lá Gỡ Bom nữa và quả Bom Mèo được xáo vào chồng bài.', 'Chọn ngẫu nhiên người đi trước.'],
+    turnH: 'Một lượt chơi, từng bước',
+    turn: ['<b>Đánh bài</b> (không bắt buộc). Đánh bao nhiêu lá cũng được, lần lượt từng lá, hoặc không đánh lá nào. Chạm vào lá để chọn, rồi bấm <b>Đánh</b>.', '<b>Rút 1 lá</b> từ chồng bài để kết thúc lượt. Chạm vào chồng bài.', 'Lá vừa rút vào tay bạn. Nếu đó là <b>Bom Mèo</b>, xem bên dưới.'],
+    mineH: 'Nếu rút phải Bom Mèo',
+    mine: ['Nếu có <b>Gỡ Bom</b>, lá này được dùng tự động. Bạn sống sót, rồi chọn chỗ giấu Bom lại vào chồng bài: trên cùng, dưới cùng, ở giữa bất kỳ chỗ nào, hoặc ngẫu nhiên. Đối thủ không thấy bạn giấu ở đâu.', 'Nếu không có Gỡ Bom: <b>BÙM</b>, bạn thua.'],
+    rememberH: 'Nhớ rằng',
+    remember: ['Đánh bài không làm hết lượt, trừ <b>Tấn Công</b> và <b>Bỏ Lượt</b>. Bình thường phải rút 1 lá mới hết lượt.', 'Đối thủ không thấy bài của bạn, bạn cũng không thấy bài của họ. Con số cạnh tên họ là số lá họ đang cầm.', 'Con số trên chồng bài là số lá còn lại.'],
+    cardsIntro: 'Bộ bài có 53 lá. Dưới đây là tác dụng của từng lá. Trong ván, rê chuột hoặc chạm vào lá bất kỳ để đọc tác dụng ở ô bên phải.',
+    comboIntro: 'Lá mèo đánh một mình thì không có tác dụng. Đánh theo bộ để cướp bài. Đôi và bộ ba chỉ cần các lá giống nhau, kể cả lá hành động, nhưng lá mèo sinh ra là để dùng cho việc này.',
+    combo: [['Đôi giống nhau', 'Cướp ngẫu nhiên 1 lá của đối thủ. Bạn chỉ biết đó là lá gì khi nó về tay.'], ['Bộ ba giống nhau', 'Gọi tên 1 lá bất kỳ. Nếu đối thủ có, họ phải đưa cho bạn. Nếu không có, bạn không được gì.'], ['Năm lá khác nhau', 'Xem chồng bài đã đánh và lấy 1 lá tuỳ ý.']],
+    howCombo: 'Muốn đánh combo, chạm vào tất cả các lá trong bộ cho chúng nhô lên, rồi bấm <b>Đánh</b>.',
+    nopeH: 'Chặn',
+    nope: ['Khi một lá hay combo được đánh, người kia có vài giây để phản ứng. Thanh màu vàng cho biết thời gian còn lại.', 'Nếu có lá <b>Chặn!</b>, họ bấm <b>CHẶN!</b> để huỷ lá đó. Lá bị huỷ vẫn nằm trong chồng bài đã đánh.', 'Lá Chặn cũng có thể bị Chặn lại, cứ thế tiếp. Nếu tổng số lần Chặn là số chẵn thì lá bài ban đầu vẫn có tác dụng.', 'Không thể Chặn lá Gỡ Bom hay Bom Mèo.'],
+    attackH: 'Tấn Công, chi tiết',
+    attack: 'Tấn Công kết thúc lượt của bạn mà không phải rút bài, và đối thủ phải đi <b>2 lượt</b> liên tiếp. Nếu bạn đang bị tấn công mà Tấn Công lại, số lượt còn lại của bạn cộng dồn sang: họ phải đi thêm 2 lượt nữa.',
+    tips: ['Giữ kỹ lá Gỡ Bom. Mất nó là Bom có thể kết thúc ván của bạn.', 'Gỡ bom xong, hãy giấu Bom gần trên cùng. Khả năng cao đối thủ sẽ rút trúng.', 'Dùng <b>Tiên Tri</b> trước khi rút. Nếu Bom nằm trên cùng, đánh Bỏ Lượt, Tấn Công hoặc Xáo Bài thay vì rút.', 'Để dành lá <b>Chặn!</b> cho một đòn Tấn Công hay cú cướp bài nguy hiểm.', 'Khi chồng bài còn ít lá, Bom đang ở rất gần. Chơi cẩn thận.', 'Cướp bài bằng một đôi khi đối thủ có thể đang giữ Gỡ Bom.'],
+    play: 'Hiểu rồi, chơi thôi',
+  },
+};
+let ruleTab = 0;
 function buildRules() {
-  $('#rules').innerHTML = `<h2>${U('rulesTitle')}</h2><p>${U('rulesIntro')}</p><p>${U('rulesSetup')}</p>
-    <div class="rule-cards">${['mine', 'defuse', 'attack', 'skip', 'favor', 'shuffle', 'future', 'nope', 'c1'].map(k => cardHTML(k)).join('')}</div>
-    <h3>${U('combos')}</h3><ul><li>${U('comboPair')}</li><li>${U('comboTriple')}</li><li>${U('comboFive')}</li></ul><p>${U('rulesNope')}</p>
-    <form method="dialog"><button class="btn big">${U('letsPlay')}</button></form>`;
+  const R = RULES[LANG], li = a => a.map(x => `<li>${x}</li>`).join('');
+  const body = [
+    `<p class="goal">${R.goal}</p><h3>${R.setupH}</h3><ul>${li(R.setup)}</ul><h3>${R.turnH}</h3><ol class="steps">${li(R.turn)}</ol>
+     <h3>${R.mineH}</h3><div class="mine-row">${cardHTML('mine', 'mini')}<ul>${li(R.mine)}</ul></div><h3>${R.rememberH}</h3><ul>${li(R.remember)}</ul>`,
+    `<p>${R.cardsIntro}</p><div class="rule-cards">${KINDS.map(k => `<figure>${cardHTML(k)}<figcaption>×${COUNT[k]}</figcaption></figure>`).join('')}</div>`,
+    `<p>${R.comboIntro}</p><div class="combos">${R.combo.map(([h, t], i) => `<div class="combo"><div class="mini-fan">${(i === 0 ? ['c1', 'c1'] : i === 1 ? ['c3', 'c3', 'c3'] : ['c1', 'c2', 'c3', 'c4', 'c5']).map(k => cardHTML(k, 'mini')).join('')}</div><b>${h}</b><p>${t}</p></div>`).join('')}</div>
+     <p>${R.howCombo}</p><h3>${R.nopeH}</h3><div class="mine-row">${cardHTML('nope', 'mini')}<ul>${li(R.nope)}</ul></div><h3>${R.attackH}</h3><div class="mine-row">${cardHTML('attack', 'mini')}<p>${R.attack}</p></div>`,
+    `<ul class="tips">${li(R.tips)}</ul>`,
+  ];
+  $('#rules').innerHTML = `<button class="x" type="button" aria-label="Close" onclick="this.closest('dialog').close()">✕</button><h2>${R.title}</h2>
+    <div class="rtabs" role="tablist">${R.tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === ruleTab}" data-i="${i}">${t}</button>`).join('')}</div>
+    <div class="rbody">${body[ruleTab]}</div>
+    <div class="rnav">${ruleTab < 3 ? `<button class="btn ghost" type="button" id="rNext">${R.tabs[ruleTab + 1]} →</button>` : ''}<form method="dialog"><button class="btn big">${R.play}</button></form></div>`;
+  $('#rules').querySelectorAll('.rtabs button').forEach(b => b.onclick = () => { ruleTab = +b.dataset.i; buildRules(); $('#rules .rbody').scrollTop = 0; });
+  const n = $('#rNext'); if (n) n.onclick = () => { ruleTab++; buildRules(); };
 }
+function openRules() { ruleTab = 0; buildRules(); if (!$('#rules').open) $('#rules').showModal(); }
 $('#langBtn').onclick = () => { LANG = LANG === 'en' ? 'vi' : 'en'; try { localStorage.setItem('mm-lang', LANG); } catch (e) {} applyLang(); };
-$('#rulesBtn').onclick = () => $('#rules').showModal();
+$('#rulesBtn').onclick = openRules;
 const setSound = () => { $('#soundBtn').textContent = soundOn ? '🔊' : '🔇'; $('#soundBtn').setAttribute('aria-pressed', soundOn); };
 $('#soundBtn').onclick = () => { soundOn = !soundOn; try { localStorage.setItem('mm-sound', soundOn ? 'on' : 'off'); } catch (e) {} setSound(); };
 $('#playBtn').onclick = playSelected;
@@ -689,6 +751,8 @@ function buildLobby() {
   if (q.get('with') === 'nguyen') add('withN', 'big', () => join(NGUYEN, 'nOffline'));
   if (q.get('host') === 'nguyen') add('online', 'big', () => host(NGUYEN, true));
   add('create', room || q.get('with') || q.get('host') ? 'ghost' : 'big', () => host(PREFIX + Math.random().toString(36).slice(2, 10), false));
+  const h = document.createElement('button'); h.className = 'btn ghost'; h.type = 'button'; h.textContent = U('howTo'); h.onclick = openRules; b.appendChild(h);
+  $('#quick').innerHTML = `<b>${U('quickH')}</b><ol>${[1, 2, 3].map(i => `<li>${U('quick' + i)}</li>`).join('')}</ol>`;
 }
 setSound(); applyLang();
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
