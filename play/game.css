@@ -69,7 +69,7 @@ input:focus{outline:2px solid var(--hot);outline-offset:1px}
 .cardback::after{content:'🐾';position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.26)}
 
 /* game layout */
-.game{display:grid;grid-template-columns:1fr 280px;gap:18px;align-items:start}
+.game{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
 .board{display:grid;gap:14px;min-width:0}
 .seat .who{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
 .ava{width:40px;height:40px;border-radius:50%;background:#fffaf0;border:3px solid var(--hot);overflow:hidden;display:grid;place-items:center}
@@ -126,12 +126,25 @@ input:focus{outline:2px solid var(--hot);outline-offset:1px}
 .desc b{color:#fff}
 .btn.play{background:var(--grad);color:#fff;font:400 18px/1 var(--disp);letter-spacing:.04em;padding:13px 24px;box-shadow:0 5px 0 #7a1d3a}
 .btn.play:disabled{box-shadow:none}
-.side{position:sticky;top:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
 .side h2{font:400 18px var(--disp);letter-spacing:.04em;margin:0 0 8px}
-.log{list-style:none;margin:0;padding:0;font-size:13.5px;color:var(--mute);max-height:62vh;overflow:auto}
+.log{list-style:none;margin:0;padding:0;font-size:13.5px;color:var(--mute);max-height:26vh;overflow:auto}
 .log li{padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
 .log li:last-child{color:#fff}
 .log li.me{color:#ffd8a8}
+.info{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.info h3{font:400 20px/1.1 var(--disp);letter-spacing:.03em;margin:0 0 6px;color:#fff}
+.info p{margin:0 0 6px;font-size:14px;color:#efe3f0}
+.info .hint{font-size:13px;color:var(--mute)}
+.info-focus{display:flex;gap:12px;align-items:flex-start;margin:4px 0 6px;animation:fadein .2s}
+.info-focus .card{--cw:96px}
+.info .gl-h{font-size:15px;margin:12px 0 6px;color:var(--mute)}
+.guide{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:34vh;overflow:auto}
+.guide li{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.35;color:var(--mute);padding:5px 6px;border-radius:10px;cursor:default}
+.guide li b{color:#fff}.guide li i{font-style:normal;color:var(--dim)}
+.guide li:hover,.guide li.on{background:rgba(255,255,255,.07)}
+.guide .gi{flex:none;width:34px;height:34px;border-radius:8px;background:#fffaf0;border:2px solid var(--c);display:grid;place-items:center;overflow:hidden}
+.guide .gi svg{width:115%;height:115%}
 
 /* effects */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
@@ -171,7 +184,7 @@ dialog ul{padding-left:18px}
 
 @media (max-width:980px){
   .game{grid-template-columns:1fr}
-  .side{position:static}.log{max-height:180px}
+  .side{position:static;max-height:none}.log{max-height:180px}
 }
 @media (max-width:600px){
   :root{--cw:84px}

@@ -30,7 +30,8 @@ const TX = {
     ui: {
       lobbySub: 'A two-player card game of cats and one very unstable mine. Draw, dodge, and let your friend blow up first.',
       yourName: 'Your name', namePh: 'Player', join: 'Join the game', withN: 'Play with Nguyen', online: 'Go online as Nguyen', create: 'Create a room',
-      connecting: 'Connecting…', roomReady: 'Room ready', roomSub: 'Send this link to a friend. The game starts as soon as they open it.',
+      connecting: 'Connecting…', roomReady: 'Room ready', roomSub: 'Send this link to a friend and keep this page open. The game starts as soon as they open it.', waitHost: 'The room is not answering yet. Still trying… (on a phone, the host must come back to the game page)',
+      cardInfo: 'What does it do?', cardInfoHint: 'Hover over or tap any card to see what it does.', allCards: 'All cards',
       youOnline: 'You are online', onlineSub: 'Visitors who press "Play with me" on your homepage will join this game. Keep this tab open.',
       waitFriend: 'Waiting for your friend', waitVisitor: 'Waiting for a visitor', oppLeftWait: 'Your opponent left. Waiting for someone new',
       copy: 'Copy link', copied: 'Copied!', share: 'Share…', rules: 'Rules',
@@ -88,7 +89,8 @@ const TX = {
     ui: {
       lobbySub: 'Game bài 2 người với một bầy mèo và một quả bom rất dễ nổ. Rút bài, né bom, để bạn mình nổ trước.',
       yourName: 'Tên của bạn', namePh: 'Người chơi', join: 'Vào ván', withN: 'Chơi với Nguyên', online: 'Online với tư cách Nguyên', create: 'Tạo phòng',
-      connecting: 'Đang kết nối…', roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link này cho bạn. Họ mở link là ván bắt đầu ngay.',
+      connecting: 'Đang kết nối…', roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link này cho bạn và giữ nguyên trang này. Họ mở link là ván bắt đầu ngay.', waitHost: 'Phòng chưa trả lời. Vẫn đang thử lại… (nếu chủ phòng dùng điện thoại, họ cần quay lại trang game)',
+      cardInfo: 'Lá này làm gì?', cardInfoHint: 'Rê chuột hoặc chạm vào lá bài bất kỳ để xem tác dụng.', allCards: 'Tất cả các lá',
       youOnline: 'Bạn đang online', onlineSub: 'Ai bấm "Play with me" trên trang chủ của bạn sẽ vào ván này. Đừng đóng tab.',
       waitFriend: 'Đang chờ bạn vào', waitVisitor: 'Đang chờ khách', oppLeftWait: 'Đối thủ đã rời đi. Đang chờ người mới',
       copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', rules: 'Luật chơi',
@@ -284,8 +286,9 @@ function reset() { try { conn && conn.close(); peer && peer.destroy(); } catch (
 let waitKind = 'friend', waitKey = 'waitFriend';
 function waitMsg(k) { waitKey = k; $('#waitMsg').textContent = U(k); }
 
+let hostArgs = null;
 function host(id, asNguyen) {
-  reset(); role = 'host'; waitKind = asNguyen ? 'nguyen' : 'friend';
+  reset(); role = 'host'; hostArgs = [id, asNguyen]; waitKind = asNguyen ? 'nguyen' : 'friend';
   lobbyMsg('connecting');
   peer = new Peer(id, { debug: 1 });
   peer.on('open', pid => {
@@ -306,27 +309,50 @@ function host(id, asNguyen) {
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
   peer.on('error', e => {
     if (e.type === 'unavailable-id') { reset(); show('sLobby'); lobbyMsg(asNguyen ? 'takenN' : 'takenRoom', true); }
+    else if (['network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type)) setTimeout(() => { if (peer && !peer.destroyed && peer.disconnected) try { peer.reconnect(); } catch (x) {} }, 2000);
     else if (e.type !== 'peer-unavailable') lobbyMsg('netErr', true, { e: e.type });
   });
 }
 function join(id, failKey) {
   reset(); role = 'guest';
   lobbyMsg('connecting');
-  peer = new Peer({ debug: 1 });
-  const fail = (k, a) => { reset(); show('sLobby'); lobbyMsg(k || failKey, true, a); buildLobby(); };
-  const to = setTimeout(() => fail(), 15000);
-  peer.on('open', () => {
-    conn = peer.connect(id, { reliable: true });
-    conn.on('open', () => conn.send({ t: 'join', name: myName }));
-    conn.on('data', d => {
-      if (!d) return;
-      if (d.t === 'busy') { clearTimeout(to); fail('full'); }
-      else if (d.t === 'state') { clearTimeout(to); if (!$('#sGame').hidden) render(d.v); else { show('sGame'); lastEv = Math.max(0, ...d.v.ev.map(e => e.n)) - 1; render(d.v); } }
+  const me = peer = new Peer({ debug: 1 });
+  const t0 = Date.now(), LIMIT = 90000; let joined = false, retry = null;
+  const alive = () => peer === me && !me.destroyed;
+  const fail = (k, a) => { if (!alive()) return; clearTimeout(retry); clearTimeout(to); reset(); show('sLobby'); lobbyMsg(k || failKey, true, a); buildLobby(); };
+  const to = setTimeout(() => fail(), LIMIT);
+  const again = () => { if (!alive() || joined) return; if (Date.now() - t0 > LIMIT - 3000) return fail(); lobbyMsg('waitHost'); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
+  function attempt() {
+    if (!alive() || joined) return;
+    try { conn && conn.close(); } catch (e) {}
+    const c = conn = me.connect(id, { reliable: true });
+    const stuck = setTimeout(() => { if (c === conn && !c.open) again(); }, 12000);   // no answer: try again
+    c.on('open', () => { clearTimeout(stuck); c.send({ t: 'join', name: myName }); });
+    c.on('data', d => {
+      if (!d || c !== conn) return;
+      if (d.t === 'busy') fail('full');
+      else if (d.t === 'state') {
+        if (!joined) { joined = true; clearTimeout(to); clearTimeout(retry); show('sGame'); lastEv = Math.max(0, ...d.v.ev.map(e => e.n)) - 1; }
+        render(d.v);
+      }
     });
-    conn.on('close', () => { if (role !== 'guest') return; reset(); show('sLobby'); lobbyMsg('leftGame', true); buildLobby(); });
+    c.on('close', () => { if (c !== conn || !alive()) return; if (joined) { reset(); show('sLobby'); lobbyMsg('leftGame', true); buildLobby(); } else again(); });
+  }
+  me.on('open', attempt);
+  me.on('disconnected', () => { try { if (alive()) me.reconnect(); } catch (e) {} });
+  me.on('error', e => {
+    if (!alive()) return;
+    if (e.type === 'peer-unavailable' && !joined) return again();        // host page not online yet (or switched apps): keep trying
+    if (['network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type) && !joined) return again();
+    if (!joined) fail('netErr', { e: e.type });
   });
-  peer.on('error', e => { clearTimeout(to); fail(e.type === 'peer-unavailable' ? failKey : 'netErr', { e: e.type }); });
 }
+// A phone browser freezes a page in the background, and the room drops off the signalling server.
+// When the host comes back, reconnect (or reclaim the same room id) so the friend's retries can get through.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || role !== 'host' || !peer || conn) return;
+  if (peer.destroyed && hostArgs) host(...hostArgs); else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+});
 
 /* ------------------------------------------------------------------ sound (tiny WebAudio synth) */
 let AC = null, soundOn = true;
@@ -445,6 +471,7 @@ function pick(c) {
   if (!c) return;
   if (V.phase === 'favor' && V.actor === V.you) { send({ t: 'give', id: c.id }); return; }
   if (sel.includes(c.id)) sel = sel.filter(x => x !== c.id); else sel.push(c.id);
+  setInfo(c.k);
   if (sel.length > 5) sel = [c.id];
   naming = false; render(V);
 }
@@ -513,6 +540,26 @@ setInterval(() => {
   const b = document.getElementById('tbar'); if (!b || !V || !V.pending) return;
   b.style.transform = `scaleX(${Math.max(0, (pendUntil - Date.now()) / pendTotal)})`;
 }, 50);
+
+/* ------------------------------------------------------------------ card info panel */
+let infoK = null;
+const COUNT = { mine: 1, defuse: 6, attack: 4, skip: 4, favor: 4, shuffle: 4, future: 5, nope: 5, c1: 4, c2: 4, c3: 4, c4: 4, c5: 4 };
+function drawInfo() {
+  const box = $('#info'); if (!box) return;
+  let html = `<h2>${U('cardInfo')}</h2>`;
+  if (infoK) {
+    let extra = infoK === 'nope' ? U('notAlone') : infoK === 'defuse' ? U('defuseAuto') : '';
+    html += `<div class="info-focus">${cardHTML(infoK, 'mini')}<div><h3>${esc(CN(infoK))}</h3><p>${esc(CD(infoK))}</p>${extra ? `<p class="hint">${esc(extra)}</p>` : ''}</div></div>`;
+  } else html += `<p class="hint">${U('cardInfoHint')}</p>`;
+  html += `<h3 class="gl-h">${U('allCards')}</h3><ul class="guide">${KINDS.map(k => `<li class="${k === infoK ? 'on' : ''}" data-k="${k}"><span class="gi k-${k}">${ART.svg(k)}</span><span><b>${esc(CN(k))}</b> <i>×${COUNT[k]}</i><br>${esc(CD(k))}</span></li>`).join('')}</ul>`;
+  box.innerHTML = html;
+}
+function setInfo(k) { if (k && k !== infoK && KINDS.includes(k)) { infoK = k; drawInfo(); } }
+document.addEventListener('mouseover', e => {
+  const c = e.target.closest && e.target.closest('#sGame .card, #info .guide li'); if (!c) return;
+  const m = c.dataset.k || (c.className.match(/\bk-(\w+)/) || [])[1]; setInfo(m);
+});
+document.addEventListener('focusin', e => { const c = e.target.closest && e.target.closest('#sGame .card'); if (c) setInfo((c.className.match(/\bk-(\w+)/) || [])[1]); });
 
 /* ------------------------------------------------------------------ effects */
 const fx = $('#fx');
@@ -606,7 +653,7 @@ function applyLang() {
   const asN = waitKind === 'nguyen';
   $('#waitTitle').textContent = U(asN ? 'youOnline' : 'roomReady'); $('#waitSub').textContent = U(asN ? 'onlineSub' : 'roomSub');
   $('#copyBtn').textContent = U('copy'); $('#shareBtn').textContent = U('share'); $('#waitMsg').textContent = U(waitKey);
-  $('.side h2').textContent = U('tableTalk');
+  $('.side .tt').textContent = U('tableTalk'); drawInfo();
   if (lobbyKey) lobbyMsg(lobbyKey, lobbyErr, lobbyArgs);
   buildLobby(); buildRules();
   $('#heroArt').innerHTML = ['nope', 'mine', 'defuse'].map((k, i) => cardHTML(k, 'mini', `style="--r:${(i - 1) * 12}deg;--y:${i === 1 ? -10 : 6}px"`)).join('');
@@ -645,5 +692,5 @@ function buildLobby() {
 }
 setSound(); applyLang();
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__mm = { get V() { return V; }, fx: e => playEv(e, V) };      // for debugging in the console
+window.__mm = { get V() { return V; }, get peer() { return peer; }, fx: e => playEv(e, V) };      // for debugging in the console
 })();
