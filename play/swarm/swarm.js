@@ -33,7 +33,7 @@ const TX = {
     tagline: 'Pick a hero and see how many waves of the swarm you can hold off, alone or with a friend. Your hero shoots by itself; between waves you build a base.',
     yourName: 'Your name', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
     roomReady: 'Room ready', roomSub: 'Send the link (or tell them the code) and keep this page open. The game starts when they join.', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your friend', soloInstead: 'Play solo instead',
-    full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', waitHost: 'The room is not answering yet. Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
+    full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', holdRoom: 'Getting room {c} back… (a few seconds)', waitHost: 'The room is not answering yet. Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
     quick: ['<b>Move</b> by dragging anywhere on the screen, or with WASD / arrow keys. Your hero <b>shoots by itself</b>.', 'Pick a <b>hero</b>. Grab <b>green gems</b>, level up, pick 1 of 3 skills. Waves never end and get <b>slowly</b> harder; a boss comes every 3rd wave.', 'Between waves you get a <b>build break</b>: spend <b>🪙 gold</b> on walls, towers and traps, and stand on one and press its button again to <b>upgrade</b> it.'],
     pickTitle: 'Level up! Choose a skill', pickSub: 'Level {n}', waitMate: 'Waiting for {p} to choose…', reroll: 'Reroll ({n}/2)', select: 'Pick', newSkill: 'NEW', maxLv: 'max {n}',
     mateHas: '{p} has:', comboTip: 'Tip: take a different element (❄ 🔥 ⚡) than your partner. When two players\' elements meet on one enemy, it is a Team Combo: ×1.6 damage.',
@@ -61,7 +61,7 @@ const TX = {
     tagline: 'Chọn nhân vật và xem bạn trụ được bao nhiêu đợt quái, một mình hoặc cùng bạn. Nhân vật tự bắn; giữa các đợt thì xây căn cứ.',
     yourName: 'Tên của bạn', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link (hoặc đọc mã phòng) cho bạn và giữ nguyên trang này. Họ vào là ván bắt đầu.', copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', waiting: 'Đang chờ bạn vào', soloInstead: 'Chơi một mình thôi',
-    full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', waitHost: 'Phòng chưa trả lời. Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
+    full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', waitHost: 'Phòng chưa trả lời. Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
     quick: ['<b>Di chuyển</b> bằng cách kéo ngón tay ở bất kỳ đâu, hoặc WASD / phím mũi tên. Nhân vật <b>tự bắn</b>.', 'Chọn <b>nhân vật</b>. Nhặt <b>ngọc xanh</b>, lên cấp, chọn 1 trong 3 kỹ năng. Đợt quái vô tận và khó lên <b>từ từ</b>; cứ 3 đợt có một boss.', 'Giữa các đợt có <b>giờ nghỉ để xây</b>: tiêu <b>🪙 vàng</b> xây tường, tháp, bẫy; đứng đè lên công trình và bấm lại nút cùng loại để <b>nâng cấp</b>.'],
     pickTitle: 'Lên cấp! Chọn kỹ năng', pickSub: 'Cấp {n}', waitMate: 'Đang chờ {p} chọn…', reroll: 'Đổi lựa chọn ({n}/2)', select: 'Chọn', newSkill: 'MỚI', maxLv: 'tối đa {n}',
     mateHas: '{p} đang có:', comboTip: 'Mẹo: chọn nguyên tố (❄ 🔥 ⚡) khác đồng đội. Khi nguyên tố của hai người gặp nhau trên một con quái là Combo Đồng Đội: sát thương ×1,6.',
@@ -1317,10 +1317,17 @@ function lobbyMsg(k, err, a) { lobbyKey = k; lobbyErr = !!err; lobbyArgs = a; co
 function reset() { try { conn && conn.close(); peer && peer.destroy(); } catch (e) {} peer = conn = null; S = null; lastSeen = 0; guestLost = null; G = { prev: null, cur: null, at: 0, me: null, sendT: 0 }; mateLeft = ''; }
 
 function startSolo() { reset(); role = 'solo'; newGame([{ n: myName, h: myHero }]); show('game'); }
-function host() {
-  reset(); role = 'host'; lobbyMsg('connecting');
-  const code = Array.from({ length: 4 }, () => CODE_AB[Math.floor(Math.random() * CODE_AB.length)]).join(''), id = PREFIX + code, me = peer = new Peer(id, PEER_OPTS);
-  me.on('open', pid => { $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; $('#shareBtn').hidden = !navigator.share; lobbyMsg(null); show('sWait'); });
+// The room code is kept for 3 hours, so a reload (or the phone killing the tab) keeps the link you already sent working.
+function savedCode() { try { const r = JSON.parse(localStorage.getItem('sd-room') || 'null'); if (r && Date.now() - r.t < 3 * 3600e3 && /^[a-z0-9]{4}$/.test(r.c)) return r.c; } catch (e) {} return null; }
+function keepCode(c) { try { localStorage.setItem('sd-room', JSON.stringify({ c, t: Date.now() })); } catch (e) {} }
+let hostCode = null, holdN = 0;
+const knownCodes = new Set();
+function host(want) {
+  const code = want || savedCode() || Array.from({ length: 4 }, () => CODE_AB[Math.floor(Math.random() * CODE_AB.length)]).join('');
+  const again = code === hostCode;
+  reset(); role = 'host'; hostCode = code; if (!again) { holdN = 0; lobbyMsg('connecting'); }
+  const id = PREFIX + code, me = peer = new Peer(id, PEER_OPTS);
+  me.on('open', pid => { knownCodes.add(code); holdN = 0; keepCode(code); $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; $('#shareBtn').hidden = !navigator.share; lobbyMsg(null); show('sWait'); });
   me.on('connection', c => {
     if (conn && conn.open || S) { c.on('open', () => { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); }); return; }
     conn = c;
@@ -1334,19 +1341,32 @@ function host() {
     c.on('close', () => dropGuest(c));
   });
   me.on('disconnected', () => { try { if (!me.destroyed) me.reconnect(); } catch (e) {} });
-  me.on('error', e => { if (e.type === 'unavailable-id' && peer === me) { try { me.destroy(); } catch (x) {} return host(); } if (e.type !== 'peer-unavailable') lobbyMsg('netErr', true, { e: e.type }); });
+  me.on('error', e => {
+    if (e.type === 'unavailable-id' && peer === me) {
+      try { me.destroy(); } catch (x) {}
+      // our own room is still held by the old connection: wait for it instead of making a new code
+      if ((knownCodes.has(code) || code === savedCode()) && holdN < 25) { holdN++; lobbyMsg('holdRoom', false, { c: code.toUpperCase() }); return setTimeout(() => { if (role === 'host' && hostCode === code) host(code); }, 3000); }
+      try { localStorage.removeItem('sd-room'); } catch (x) {} hostCode = null; return host();
+    } if (e.type !== 'peer-unavailable') lobbyMsg('netErr', true, { e: e.type }); });
 }
 function dropGuest(c) {
   if (c !== conn) return; conn = null; try { c.close(); } catch (e) {}
   if (S && S.players[1]) { mateLeft = S.players[1].name; S.players.splice(1, 1); if (S.phase === 'pick' && S.players.every(q => q.picked)) { S.pending--; S.phase = S.pending > 0 ? (startPick(), 'pick') : 'play'; } }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && role === 'host' && peer && !conn && peer.disconnected && !peer.destroyed) try { peer.reconnect(); } catch (e) {} });
+function hostWatch() {
+  if (role !== 'host' || !hostCode || conn && conn.open) return;
+  if (!peer || peer.destroyed) { if (knownCodes.has(hostCode)) host(hostCode); }
+  else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) hostWatch(); });
+window.addEventListener('pageshow', hostWatch);
+setInterval(hostWatch, 5000);
 function join(room) {
   reset(); role = 'guest'; lobbyMsg('connecting');
   const id = PREFIX + room.toLowerCase(), me = peer = new Peer(PEER_OPTS), t0 = Date.now(); let joined = false, retry = null, stuckN = 0;
   const ok = () => peer === me && !me.destroyed;
   const fail = (k, a) => { if (!ok()) return; clearTimeout(retry); reset(); role = null; show('sLobby'); lobbyMsg(k, true, a); buildLobby(); };
-  const again = (m) => { if (!ok() || joined) return; if (Date.now() - t0 > 120000) return fail(stuckN ? 'natErr' : 'roomClosed'); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
+  const again = (m) => { if (!ok() || joined) return; if (Date.now() - t0 > 600000) return fail(stuckN ? 'natErr' : 'roomClosed'); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
   function attempt() {
     if (!ok() || joined) return;
     try { conn && conn.close(); } catch (e) {}
@@ -1433,7 +1453,7 @@ function buildLobby() {
   const room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12);
   if (room) { add('join', 'big', () => join(room)); if (!$('#lobbyMsg').textContent) lobbyMsg('invited', false, { c: room.toUpperCase() }); }
   add('solo', room ? 'ghost' : 'big', startSolo);
-  if (!room) add('create', 'ghost', host);
+  if (!room) add('create', 'ghost', () => host());
   if (!room) { const f = document.createElement('form'); f.className = 'codejoin'; f.innerHTML = `<input id="codeIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(U('codeIn'))}" aria-label="${esc(U('codeIn'))}"><button class="btn" type="submit">${esc(U('joinCode'))}</button>`;
     f.onsubmit = e => { e.preventDefault(); const c = f.querySelector('input').value.replace(/[^a-z0-9]/gi, '').toLowerCase(); if (c.length >= 4) { readName(); join(c); } }; b.appendChild(f); }
   const g = document.createElement('button'); g.type = 'button'; g.className = 'btn ghost'; g.textContent = U('guideBtn'); g.onclick = () => openGuide(0); b.appendChild(g);

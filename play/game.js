@@ -43,7 +43,7 @@ const TX = {
       copy: 'Copy link', copied: 'Copied!', share: 'Share…', rules: 'Rules',
       nOffline: "Nguyen isn't online right now. Create a room and send the link to a friend instead.",
       roomClosed: 'That room is closed. Ask your friend for a new link, or create your own room.',
-      full: 'That game is full right now. Try again later or create your own room.', takenN: 'Another tab is already online as Nguyen.', takenRoom: 'That room code is taken. Try again.',
+      full: 'That game is full right now. Try again later or create your own room.', takenN: 'Another tab is already online as Nguyen.', takenRoom: 'That room code is taken. Try again.', holdRoom: 'Getting room {c} back… (a few seconds)',
       netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.',
       leftGame: 'The game ended because the other player left.',
       you: 'you', cards: '{n} cards', yourTurn: 'your turn', theirTurn: 'their turn', turnsX: '×{n}',
@@ -104,7 +104,7 @@ const TX = {
       copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', rules: 'Luật chơi',
       nOffline: 'Nguyên đang không online. Hãy tạo phòng rồi gửi link cho bạn bè.',
       roomClosed: 'Phòng này đã đóng. Xin bạn link mới hoặc tự tạo phòng.',
-      full: 'Ván này đang đủ người. Thử lại sau hoặc tự tạo phòng.', takenN: 'Đã có một tab khác online với tư cách Nguyên.', takenRoom: 'Mã phòng bị trùng. Thử lại nhé.',
+      full: 'Ván này đang đủ người. Thử lại sau hoặc tự tạo phòng.', takenN: 'Đã có một tab khác online với tư cách Nguyên.', takenRoom: 'Mã phòng bị trùng. Thử lại nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)',
       netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.',
       leftGame: 'Ván đã kết thúc vì người chơi kia rời đi.',
       you: 'bạn', cards: '{n} lá', yourTurn: 'lượt của bạn', theirTurn: 'lượt đối thủ', turnsX: '×{n}',
@@ -297,13 +297,18 @@ function reset() { try { conn && conn.close(); peer && peer.destroy(); } catch (
 let waitKind = 'friend', waitKey = 'waitFriend';
 function waitMsg(k) { waitKey = k; $('#waitMsg').textContent = U(k); }
 
-let hostArgs = null;
+// The room code is kept for 3 hours, so a reload (or the phone killing the tab) keeps the link you already sent working.
+function savedCode() { try { const r = JSON.parse(localStorage.getItem('mm-room') || 'null'); if (r && Date.now() - r.t < 3 * 3600e3 && /^[a-z0-9]{4}$/.test(r.c)) return r.c; } catch (e) {} return null; }
+function keepCode(c) { try { localStorage.setItem('mm-room', JSON.stringify({ c, t: Date.now() })); } catch (e) {} }
+let hostArgs = null, holdN = 0;
+const knownIds = new Set();
 function host(id, asNguyen) {
-  reset(); role = 'host'; hostArgs = [id, asNguyen]; waitKind = asNguyen ? 'nguyen' : 'friend';
-  lobbyMsg('connecting');
+  const again = hostArgs && hostArgs[0] === id;
+  reset(); role = 'host'; hostArgs = [id, asNguyen]; waitKind = asNguyen ? 'nguyen' : 'friend'; if (!again) holdN = 0;
+  if (!again) lobbyMsg('connecting');
   peer = new Peer(id, PEER_OPTS);
   peer.on('open', pid => {
-    const code = pid.slice(PREFIX.length); $('#codeBox').hidden = asNguyen; $('#roomCode').textContent = code.toUpperCase();
+    const code = pid.slice(PREFIX.length); knownIds.add(pid); holdN = 0; if (!asNguyen) keepCode(code); $('#codeBox').hidden = asNguyen; $('#roomCode').textContent = code.toUpperCase();
     $('#invite').value = asNguyen ? location.origin + '/play/?with=nguyen' : location.origin + '/play/?room=' + encodeURIComponent(pid.slice(PREFIX.length));
     $('#shareBtn').hidden = !navigator.share;
     waitMsg(asNguyen ? 'waitVisitor' : 'waitFriend'); applyLang(); show('sWait');
@@ -320,8 +325,11 @@ function host(id, asNguyen) {
   });
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
   peer.on('error', e => {
+    // Our own room id is still held by the old connection (after a reload or switching apps): wait for the
+    // server to let it go instead of making a new code, which would break the link the friend already has.
+    if (e.type === 'unavailable-id' && !asNguyen && (knownIds.has(id) || id === PREFIX + savedCode()) && holdN < 25) { holdN++; lobbyMsg('holdRoom', false, { c: id.slice(PREFIX.length).toUpperCase() }); return setTimeout(() => { if (hostArgs && hostArgs[0] === id && role === 'host') host(id, false); }, 3000); }
     if (e.type === 'unavailable-id' && !asNguyen) return host(PREFIX + newCode(), false);
-    if (e.type === 'unavailable-id') { reset(); show('sLobby'); lobbyMsg(asNguyen ? 'takenN' : 'takenRoom', true); }
+    if (e.type === 'unavailable-id') { reset(); role = null; show('sLobby'); lobbyMsg(asNguyen ? 'takenN' : 'takenRoom', true); }
     else if (['network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type)) setTimeout(() => { if (peer && !peer.destroyed && peer.disconnected) try { peer.reconnect(); } catch (x) {} }, 2000);
     else if (e.type !== 'peer-unavailable') lobbyMsg('netErr', true, { e: e.type });
   });
@@ -330,7 +338,7 @@ function join(id, failKey) {
   reset(); role = 'guest';
   lobbyMsg('connecting');
   const me = peer = new Peer(PEER_OPTS);
-  const t0 = Date.now(), LIMIT = 120000; let joined = false, retry = null, stuckN = 0;
+  const t0 = Date.now(), LIMIT = 600000; let joined = false, retry = null, stuckN = 0;
   const alive = () => peer === me && !me.destroyed;
   const fail = (k, a) => { if (!alive()) return; clearTimeout(retry); clearTimeout(to); reset(); show('sLobby'); lobbyMsg(k || failKey, true, a); buildLobby(); };
   const to = setTimeout(() => fail(), LIMIT);
@@ -364,10 +372,14 @@ function join(id, failKey) {
 }
 // A phone browser freezes a page in the background, and the room drops off the signalling server.
 // When the host comes back, reconnect (or reclaim the same room id) so the friend's retries can get through.
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden || role !== 'host' || !peer || conn) return;
-  if (peer.destroyed && hostArgs) host(...hostArgs); else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
-});
+function hostWatch() {
+  if (role !== 'host' || !hostArgs || conn && conn.open) return;
+  if (!peer || peer.destroyed) { if (knownIds.has(hostArgs[0])) host(...hostArgs); }
+  else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) hostWatch(); });
+window.addEventListener('pageshow', hostWatch);
+setInterval(hostWatch, 5000);
 
 /* ------------------------------------------------------------------ sound (tiny WebAudio synth) */
 let AC = null, soundOn = true;
@@ -763,7 +775,7 @@ function buildLobby() {
   if (room) add('join', 'big', () => join(PREFIX + room.toLowerCase(), 'roomClosed'));
   if (q.get('with') === 'nguyen') add('withN', 'big', () => join(NGUYEN, 'nOffline'));
   if (q.get('host') === 'nguyen') add('online', 'big', () => host(NGUYEN, true));
-  add('create', room || q.get('with') || q.get('host') ? 'ghost' : 'big', () => host(PREFIX + newCode(), false));
+  add('create', room || q.get('with') || q.get('host') ? 'ghost' : 'big', () => host(PREFIX + (savedCode() || newCode()), false));
   if (!room) { const f = document.createElement('form'); f.className = 'codejoin'; f.innerHTML = `<input maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${U('codeIn')}" aria-label="${U('codeIn')}"><button class="btn" type="submit">${U('joinCode')}</button>`;
     f.onsubmit = e => { e.preventDefault(); const c = f.querySelector('input').value.replace(/[^a-z0-9]/gi, '').toLowerCase(); if (c.length >= 4) { readName(); join(PREFIX + c, 'roomClosed'); } }; b.appendChild(f); }
   const h = document.createElement('button'); h.className = 'btn ghost'; h.type = 'button'; h.textContent = U('howTo'); h.onclick = openRules; b.appendChild(h);
