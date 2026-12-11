@@ -220,6 +220,7 @@ html:not(.js) .cmp-play{display:none}
 /* hobbies */
 .hob-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 .hob-sub{margin:0}
+.hob-cards{display:grid;gap:14px}
 .hob-card{border:1px solid var(--line);border-radius:6px;padding:16px 18px}
 .hob-card h3{margin:0 0 4px}
 .hob-card p{margin:0 0 10px;font-size:.95rem}
