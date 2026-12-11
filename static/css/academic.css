@@ -12,6 +12,7 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 var(--sans);text-rendering:optimizeLegibility}
 img,video,canvas{max-width:100%}
+img,video{height:auto}
 a{color:var(--acc);text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:3px}
 b,strong{color:var(--ink);font-weight:600}
@@ -129,7 +130,7 @@ section,footer.ft{padding:44px 0 8px;scroll-margin-top:64px}
 .cmp-play{font:500 .78rem var(--mono);border:1px solid var(--line2);background:#fff;color:var(--ink);padding:4px 10px;border-radius:4px;cursor:pointer}
 .cmp-play:hover{border-color:var(--acc);color:var(--acc)}
 html:not(.js) .cmp-play{display:none}
-.hp-media{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:start}
+.hp-media{display:grid;grid-template-columns:1fr;gap:22px}
 .hp-media figure{margin:0}
 .hp-vid video{width:100%;border-radius:6px;display:block;background:#0e1530;aspect-ratio:1200/450}
 .hp-media figcaption{font-size:.82rem;color:var(--mute);margin-top:6px;font-family:var(--sans)}
