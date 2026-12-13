@@ -306,7 +306,7 @@ function host(id, asNguyen) {
   const again = hostArgs && hostArgs[0] === id;
   reset(); role = 'host'; hostArgs = [id, asNguyen]; waitKind = asNguyen ? 'nguyen' : 'friend'; if (!again) holdN = 0;
   if (!again) lobbyMsg('connecting');
-  peer = new Peer(id, PEER_OPTS); const me = peer;
+  peer = new DualPeer(id, PEER_OPTS); const me = peer;
   peer.on('open', pid => {
     const code = pid.slice(PREFIX.length); knownIds.add(pid); holdN = 0; netN = 0; if (!asNguyen) keepCode(code); $('#codeBox').hidden = asNguyen; $('#roomCode').textContent = code.toUpperCase();
     $('#invite').value = asNguyen ? location.origin + '/play/?with=nguyen' : location.origin + '/play/?room=' + encodeURIComponent(pid.slice(PREFIX.length));
@@ -342,7 +342,7 @@ function host(id, asNguyen) {
 function join(id, failKey) {
   reset(); role = 'guest';
   lobbyMsg('connecting');
-  const me = peer = new Peer(PEER_OPTS);
+  const me = peer = new DualPeer(PEER_OPTS);
   const t0 = Date.now(), LIMIT = 600000; let joined = false, retry = null, stuckN = 0;
   const alive = () => peer === me && !me.destroyed;
   const fail = (k, a) => { if (!alive()) return; clearTimeout(retry); clearTimeout(to); reset(); show('sLobby'); lobbyMsg(k || failKey, true, a); buildLobby(); };
@@ -374,7 +374,7 @@ function join(id, failKey) {
     if (me.disconnected) return again();
     try { conn && !conn.relay && conn.close(); } catch (e) {}
     const c = conn = me.connect(id, { reliable: true });
-    setTimeout(() => { if (!c.open) useRelay(); }, 5000);
+    setTimeout(() => { if (!c.open) useRelay(); }, 14000);
     // the room answered but the two browsers cannot reach each other: usually a strict network
     const stuck = setTimeout(() => { if (c === conn && !c.open) { stuckN++; again(); } }, 12000);
     const pc = c.peerConnection; if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (pc.iceConnectionState === 'failed' && c === conn && !c.open) { clearTimeout(stuck); stuckN = Math.max(2, stuckN + 1); again('natErr'); } });

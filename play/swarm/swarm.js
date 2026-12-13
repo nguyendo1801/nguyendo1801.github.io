@@ -505,6 +505,7 @@ function healP(p, amt) {
 }
 function hitP(p, amt) {
   if (p.down || p.ivT > S.t) return;     // dashing: nothing hurts
+  if (p.i === 1 && role === 'host' && lastSeen && Date.now() - lastSeen > 2500) return;     // we cannot hear the friend: they cannot move or dodge either
   if (p.shOn && amt >= 4) { p.shOn = false; p.shT = shieldOf(p.sk.shield).cd; fx({ k: 'v', x: r1(p.x), y: r1(p.y), r: 40 }); return; }
   p.hp -= amt * p.dr * (heroOf(p).dr || 1);
   if (p.hurtT <= 0) { p.hurtT = .35; fx({ k: 'h', i: p.i }); }
@@ -1042,7 +1043,7 @@ function snap(forI) {
   for (const u of S.turrets) TU.push(r1(u.x), r1(u.y), u.o, +u.a.toFixed(2));
   for (const f of S.patches) PT.push(r1(f.x), r1(f.y));
   for (const s of S.structs) ST.push(s.id, BKEYS.indexOf(s.k), r1(s.x), r1(s.y), r1(s.hp / s.mh * 20), s.o, +s.a.toFixed(2), s.fl > 0 ? 1 : 0, s.lv, s.k === 'trap' ? s.uses : 0);
-  return Object.assign({ t: 's', T: +S.t.toFixed(2), pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: +S.wt.toFixed(1), cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
+  return Object.assign({ t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, T: +S.t.toFixed(2), pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: +S.wt.toFixed(1), cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
     P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: +(p.dc || 0).toFixed(1), wc: +(p.wc || 0).toFixed(1), iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold, h: p.hero, it: p.it })),
     E, B, G, EB, BM, TU, PT, ST, UN, FX: S.fxOut }, bossInfo());
 }
@@ -1522,10 +1523,12 @@ function hud(view, meIdx) {
   cb.textContent = U('shopBtn'); cb.classList.toggle('on', shopOpen); $('#shop').hidden = !shopOpen;
   if (shopOpen) {
     const c = { D: view.D || 0, lv: view.lv, xt: view.xt || 0, bk: view.bk || 0, cm: view.cm || 0, it: p.it || {}, rr: p.rr || 0 };
-    const rows = IKEYS.map(k => [k, itemInfo(k, c)]), sig = LANG + (p.gd | 0) + (p.dn ? 'd' : '') + JSON.stringify(rows);
+    const rows = IKEYS.map(k => [k, itemInfo(k, c)]), sig = LANG + JSON.stringify(rows);
     if (sig !== lastShop) { lastShop = sig;
       $('#shopList').innerHTML = rows.map(([k, f]) => { const nm = INAME[LANG][k];
-        return `<div class="item"><span class="ic">${ITEMS[k].ic}</span><span class="tx"><b>${esc(nm[0])}</b>${ITEMS[k].team ? ` <i class="tm">${esc(U('team'))}</i>` : ''}${f.n ? ` <i>${esc(U('owned', { n: f.n, m: f.max }))}</i>` : ''}<small>${esc(nm[1])}</small></span><button type="button" class="btn" data-i="${k}" ${!f.ok || p.dn || (p.gd | 0) < f.cost ? 'disabled' : ''}>${f.ok ? '🪙' + f.cost : esc(U('soldOut'))}</button></div>`; }).join(''); }
+        return `<div class="item"><span class="ic">${ITEMS[k].ic}</span><span class="tx"><b>${esc(nm[0])}</b>${ITEMS[k].team ? ` <i class="tm">${esc(U('team'))}</i>` : ''}${f.n ? ` <i>${esc(U('owned', { n: f.n, m: f.max }))}</i>` : ''}<small>${esc(nm[1])}</small></span><button type="button" class="btn" data-i="${k}">${f.ok ? '🪙' + f.cost : esc(U('soldOut'))}</button></div>`; }).join(''); }
+    const byK = Object.fromEntries(rows);
+    for (const b of $('#shopList').querySelectorAll('button[data-i]')) { const f = byK[b.dataset.i], off = !f || !f.ok || !!p.dn || (p.gd | 0) < f.cost; if (b.disabled !== off) b.disabled = off; }
   }
   if (!fightP) { const n = (view.rd || []).filter(Boolean).length; rb.textContent = (view.rd && view.rd[meIdx] ? '✔ ' : '▶ ') + (view.P.length > 1 ? U('readyN', { a: n, b: view.P.length }) : U('ready')); rb.classList.toggle('on', !!(view.rd && view.rd[meIdx])); tip.textContent = U('buildTip'); }
   // build bar: price, or upgrade price when standing next to your own building of that kind
@@ -1553,18 +1556,21 @@ function hud(view, meIdx) {
   $('#pick').hidden = !pickOn;
   if (pickOn) {
     { const t = U('pickSub', { n: view.lv }) + (view.pt > 0 && !p.pk ? ' · ' + U('autoPick', { s: view.pt }) : ''); const el = $('#pickSub'); if (el.textContent !== t) el.textContent = t; }
-    const sig = JSON.stringify([p.of, p.pk, p.rr, LANG, view.lv, mate && mate.sk]);
+    // rebuilding the cards under a finger loses the tap, so only rebuild when our own offer changes
+    const msig = JSON.stringify([LANG, mate && mate.sk]), pm = $('#pickMate');
+    if (msig !== pm._s) { pm._s = msig;
+      if (mate) { const ks = Object.keys(mate.sk); pm.hidden = false; pm.innerHTML = `<b>${esc(U('mateHas', { p: mate.n }))}</b> ${ks.length ? ks.map(k => `<span title="${esc(skillName(k))}">${SK[k].ic}<sub>${mate.sk[k]}</sub></span>`).join(' ') : '–'}<br><small>${esc(U('comboTip'))}</small>`; }
+      else pm.hidden = true; }
+    const sig = JSON.stringify([p.of, p.pk, LANG, view.lv, p.pk ? view.P.map(q => q.pk) : 0]);
+    { const rb = $('#rerollBtn'), t = '🎲 ' + U('reroll', { n: p.rr }); if (rb.textContent !== t) rb.textContent = t; rb.disabled = p.rr <= 0; }
     if (sig !== lastOffers) {
       lastOffers = sig;
-      const pm = $('#pickMate');
-      if (mate) { const ks = Object.keys(mate.sk); pm.hidden = false; pm.innerHTML = `<b>${esc(U('mateHas', { p: mate.n }))}</b> ${ks.length ? ks.map(k => `<span title="${esc(skillName(k))}">${SK[k].ic}<sub>${mate.sk[k]}</sub></span>`).join(' ') : '–'}<br><small>${esc(U('comboTip'))}</small>`; }
-      else pm.hidden = true;
       const box = $('#cards');
       if (p.pk || !p.of) { const w = view.P.find(q => !q.pk); box.innerHTML = `<p class="pick-sub">${w ? esc(U('waitMate', { p: w.n })) : ''}</p>`; $('#rerollBtn').hidden = true; }
       else {
         box.innerHTML = p.of.map(k => cardHTML(k, (p.sk[k] || 0) + 1, true)).join('');
         box.querySelectorAll('.card').forEach(c => c.onclick = () => { act({ t: 'pick', k: c.dataset.k }); });
-        const rb = $('#rerollBtn'); rb.hidden = false; rb.textContent = '🎲 ' + U('reroll', { n: p.rr }); rb.disabled = p.rr <= 0;
+        $('#rerollBtn').hidden = false;
       }
     }
   } else lastOffers = '';
@@ -1614,7 +1620,7 @@ function togglePause() { if (!playing()) return; act({ t: 'pause' }); }
 
 /* ------------------------------------------------------------------ actions (local or over the wire) */
 function act(a) {
-  if (role === 'guest') { if (conn && conn.open) conn.send({ t: 'act', a }); return; }
+  if (role === 'guest') { const q = { n: ++actSeq, a, at: performance.now(), t0: performance.now() }; actQ.push(q); if (actQ.length > 30) actQ.shift(); if (conn && conn.open) try { conn.send({ t: 'act', n: q.n, a }); } catch (e) {} return; }
   hostAct(0, a);
 }
 function hostAct(i, a) {
@@ -1637,6 +1643,8 @@ const playing = () => !$('#hud').hidden;
 /* ------------------------------------------------------------------ networking */
 let myHero = 'ranger';
 try { myHero = HERO[localStorage.getItem('sd-hero')] ? localStorage.getItem('sd-hero') : 'ranger'; } catch (e) {}
+// guest actions are numbered and sent again until the host's snapshot says it got them (ak)
+let actQ = [], actSeq = 0, hostSeq = -1;
 let peer = null, conn = null, role = null, myName = 'Player', mateLeft = '', lastSeen = 0, guestLost = null;
 let G = { prev: null, cur: null, at: 0, me: null, sendT: 0 };
 function show(id) { ['sLobby', 'sWait'].forEach(s => { $('#' + s).hidden = s !== id; }); const game = id === 'game'; $('#hud').hidden = !game; document.body.classList.toggle('ingame', game); if (!game) { $('#pick').hidden = $('#pausePane').hidden = $('#endPane').hidden = true; } }
@@ -1684,7 +1692,7 @@ function host(want) {
   const again = code === hostCode;
   const keep = again && role === 'host' && S ? { S, EID, SID } : null;     // the connection died mid-game: keep playing while the room comes back
   reset(); role = 'host'; hostCode = code; if (keep) { S = keep.S; EID = keep.EID; SID = keep.SID; } if (!again) { holdN = 0; lobbyMsg('connecting'); }
-  const id = PREFIX + code, me = peer = new Peer(id, PEER_OPTS);
+  const id = PREFIX + code, me = peer = new DualPeer(id, PEER_OPTS);
   me.on('open', pid => { knownCodes.add(code); holdN = 0; netN = 0; keepCode(code); if (resumeData) { const r = resumeData; resumeData = null; installRun(r); $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; lobbyMsg(null); show('game'); return; } if (S) { lobbyMsg(null); return; } $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; $('#shareBtn').hidden = !navigator.share; lobbyMsg(null); show('sWait'); });
   const onGuest = c => {
     // the same friend may reach us both directly and through the relay: use whichever they talk on
@@ -1696,6 +1704,7 @@ function host(want) {
       if (!d) return;
       if (c !== conn) { if (!conn || conn.peer !== c.peer) return; conn = c; }
       lastSeen = Date.now();
+      if (d.t === 'join') hostSeq = typeof d.n0 === 'number' ? d.n0 : -1;     // actions are taken in order from here
       if (d.t === 'join' && S && S.players.length === 1) {      // back into the running game: the seat they left (or a fresh hero)
         const host0 = S.players[0], q = S.parked || newPlayer(1, clean(d.name), HERO[d.hero] ? d.hero : 'ranger');
         S.parked = null; mateLeft = ''; q.i = 1; q.name = clean(d.name); q.x = host0.x + 40; q.y = host0.y; q.net = null; q.picked = true; q.offers = null;
@@ -1704,7 +1713,7 @@ function host(want) {
         try { c.send(snap(1)); S.fxOut = []; } catch (e) {}
       } else if (d.t === 'join') { mateLeft = ''; newGame([{ n: myName, h: myHero }, { n: clean(d.name), h: HERO[d.hero] ? d.hero : 'ranger' }]); show('game'); try { c.send(snap(1)); S.fxOut = []; } catch (e) {} }
       else if (d.t === 'pos' && S && S.players[1]) { S.players[1].net = { x: +d.x || 0, y: +d.y || 0 }; S.players[1].moving = !!d.m; }
-      else if (d.t === 'act') hostAct(1, d.a || {});
+      else if (d.t === 'act') { if (d.n == null) hostAct(1, d.a || {}); else if (hostSeq < 0 || d.n === hostSeq + 1) { hostSeq = d.n; hostAct(1, d.a || {}); } else if (d.n > hostSeq + 1) { /* an earlier one went missing: it comes again first */ } }
     });
     c.on('close', () => dropGuest(c));
   };
@@ -1737,7 +1746,7 @@ setInterval(hostWatch, 5000);
 function rejoin(room) { reset(); role = null; show('sLobby'); buildLobby(); join(room); lobbyMsg('rejoining'); }
 function join(room) {
   reset(); role = 'guest'; lobbyMsg('connecting');
-  const id = PREFIX + room.toLowerCase(), me = peer = new Peer(PEER_OPTS), t0 = Date.now(); let joined = false, retry = null, stuckN = 0;
+  const id = PREFIX + room.toLowerCase(), me = peer = new DualPeer(PEER_OPTS), t0 = Date.now(); let joined = false, retry = null, stuckN = 0;
   const ok = () => peer === me && !me.destroyed;
   const fail = (k, a) => { if (!ok()) return; clearTimeout(retry); reset(); role = null; show('sLobby'); lobbyMsg(k, true, a); buildLobby(); };
   const again = (m) => { if (!ok() || joined || conn && conn.open) return; if (Date.now() - t0 > 600000) return fail(stuckN ? 'natErr' : 'roomClosed'); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
@@ -1752,7 +1761,7 @@ function join(room) {
     if (me.disconnected) return again();     // off the server for now: calmReconnect brings it back
     try { conn && !conn.relay && conn.close(); } catch (e) {}
     const c = conn = me.connect(id, { reliable: true });
-    setTimeout(() => { if (!c.open) useRelay(); }, 5000);
+    setTimeout(() => { if (!c.open) useRelay(); }, 14000);     // last resort: the PeerJS server (it limits traffic); mqnet's own relay comes first
     // the room answered but the two browsers cannot reach each other: usually a strict network
     const stuck = setTimeout(() => { if (c === conn && !c.open) { stuckN++; again(); } }, 12000);
     const pc = c.peerConnection; if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (pc.iceConnectionState === 'failed' && c === conn && !c.open) { clearTimeout(stuck); stuckN = Math.max(2, stuckN + 1); again('natErr'); } });
@@ -1762,13 +1771,17 @@ function join(room) {
   function bindGuest(c) {
     c.on('open', () => {
       if (conn && conn.open && conn !== c) { c.close(); return; }
-      conn = c; lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName, hero: myHero });
+      conn = c; lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName, hero: myHero, n0: actQ.length ? actQ[0].n - 1 : actSeq });
     });
     c.on('data', d => {
       if (!d || c !== conn) return;
       lastSeen = Date.now();
       if (d.t === 'busy') return fail('full');
       if (d.t === 's') {
+        if (d.ak != null) actQ = actQ.filter(q => q.n > d.ak);
+        // we get the game but the host has not heard us for 4 s: the link works one way only, so make a new one
+        // (after coming back from the background the host hears us again within a moment, so wait 3 s more first)
+        if (joined && d.hq >= 40) { const tn = performance.now(); c._hq0 = c._hq0 || tn; if (tn - c._hq0 > 3000 && !c._oneWay) { c._oneWay = true; console.warn('one-way link, reconnecting'); try { c.close(); } catch (e) {} return; } } else c._hq0 = 0;
         if (!joined) { joined = true; gNet = 0; clearTimeout(retry); lobbyMsg(null); show('game'); try { localStorage.setItem('sd-last', JSON.stringify({ c: room.toLowerCase(), t: Date.now() })); } catch (e) {} guestLost = () => rejoin(room); }
         const v = decode(d);
         const mine = v.P[1];
@@ -1818,7 +1831,9 @@ function frame(now) {
     const iv = input(), canMove = cur.ph === 'play' && !cur.pz && !mine.dn;
     if (canMove) { G.me.x += iv.x * mine.spd * dt; G.me.y += iv.y * mine.spd * dt; }
     if (G.dv && G.dv.t > 0) { const s = Math.min(dt, G.dv.t); G.me.x += G.dv.x * s; G.me.y += G.dv.y * s; G.dv.t -= s; if (G.dv.t <= 0) G.sendT = 0; }
-    if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0 }); }
+    if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0 });
+      actQ = actQ.filter(q => now - q.t0 < 5000);     // too old to still mean it
+      for (const q of actQ) if (now - q.at > 500) { q.at = now; conn.send({ t: 'act', n: q.n, a: q.a }); } }
     // blend other things between the last two snapshots
     const k = clamp((now - G.at) / sendMs(), 0, 1.5), pm = new Map(prev.enemies.map(e => [e.id, e]));
     const lerp = (a, b) => a + (b - a) * Math.min(k, 1);
