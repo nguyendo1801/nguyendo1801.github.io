@@ -64,7 +64,7 @@ const TX = {
     quick4: '<b>💨 Dash</b> (Space) and <b>💥 Shockwave</b> (E, or the round buttons) save you when the swarm closes in.',
     gDash: '<b>💨 Dash</b> (Space, or the round button on the right): a quick dodge the way you move (backwards if you stand still). For a moment <b>nothing can hurt you</b>, so dash through a charge, a slam, a crack or a ring of shots. Ready again after 5 s.',
     gWave: '<b>💥 Shockwave</b> (E): throws enemies around you back, stuns them for a moment and wipes out the enemy shots near you. Save it for when you are surrounded. Ready again after 16 s.',
-    gQuake: '<b>⚠ Earthquakes</b> strike at random from wave 3. Cracks glow on the ground (one right under each hero), then burst: they hurt heroes, enemies and buildings. Step out, or dash. Lure the swarm into them: a crack takes almost half the HP of a normal enemy.',
+    gQuake: '<b>⚠ Earthquakes</b> strike at random from wave 3. Cracks glow on the ground (one right under each hero), then burst: they hurt heroes, enemies and buildings. Step out, or dash. Lure the swarm into them: a crack takes almost half the HP of a normal enemy. Buildings only get shaken: usually 8–25% of their HP, rarely up to half, and a quake never knocks one down.',
     gDread: '<b>☠ Dreads</b> show up at random from wave 4 (two at a time later on): huge enemies with a red ring and a very long HP bar. A red arrow at the edge of the screen shows where they are. Raging Dreads are fast, Spore Dreads fire rings of spores, Brood Dreads keep calling bats. They tear through walls but drop lots of gold and XP, and every third volley of your gun goes to a Dread nearby.',
     gWallAggro: 'Enemies <b>go for Spiked Walls first</b>: any enemy that comes near a wall attacks the wall instead of you (bosses, Wisps and Menders do not care). Put walls in front of your towers as bait, and the swarm stands still in the line of fire.',
     gHeroes: 'Pick a hero in the lobby. Each one plays differently; in a 2-player game each of you picks your own.',
@@ -101,7 +101,7 @@ const TX = {
     quick4: '<b>💨 Lướt</b> (Space) và <b>💥 Sóng Chấn</b> (E, hoặc hai nút tròn) cứu bạn khi bị quái vây.',
     gDash: '<b>💨 Lướt</b> (Space, hoặc nút tròn bên phải): lướt nhanh theo hướng đang đi (đứng yên thì lùi lại). Trong chốc lát <b>không gì làm bạn mất máu</b>, nên lướt xuyên qua cú húc, cú đập đất, vết nứt hay vòng đạn. Hồi lại sau 5 giây.',
     gWave: '<b>💥 Sóng Chấn</b> (E): hất quái quanh bạn ra xa, làm chúng choáng một lúc và xoá sạch đạn quái ở gần. Để dành lúc bị vây. Hồi lại sau 16 giây.',
-    gQuake: '<b>⚠ Động đất</b> xảy ra ngẫu nhiên từ đợt 3. Vết nứt sáng lên trên mặt đất (luôn có một vết ngay dưới chân mỗi người), rồi phun lên: trúng cả người, quái và công trình. Chạy ra hoặc lướt đi. Dụ bầy quái vào đó: mỗi vết nứt lấy gần nửa máu một con quái thường.',
+    gQuake: '<b>⚠ Động đất</b> xảy ra ngẫu nhiên từ đợt 3. Vết nứt sáng lên trên mặt đất (luôn có một vết ngay dưới chân mỗi người), rồi phun lên: trúng cả người, quái và công trình. Chạy ra hoặc lướt đi. Dụ bầy quái vào đó: mỗi vết nứt lấy gần nửa máu một con quái thường. Công trình chỉ bị rung: thường mất 8–25% máu, hiếm lắm mới mất tới một nửa, và động đất không bao giờ làm sập công trình.',
     gDread: '<b>☠ Hung Thần</b> xuất hiện ngẫu nhiên từ đợt 4 (về sau có thể 2 con cùng lúc): quái khổng lồ có vòng đỏ và thanh máu rất dài. Mũi tên đỏ ở mép màn hình chỉ chỗ của chúng. Hung Thần Cuồng Nộ chạy rất nhanh, Hung Thần Bào Tử bắn vòng bào tử, Hung Thần Đẻ Quân liên tục gọi dơi. Chúng phá tường rất nhanh nhưng rơi nhiều vàng và kinh nghiệm, và cứ 3 loạt đạn thì súng của bạn bắn 1 loạt vào Hung Thần ở gần.',
     gWallAggro: 'Quái <b>ưu tiên đánh Tường Gai trước</b>: con nào đi tới gần tường sẽ lao vào đập tường thay vì đuổi bạn (trừ boss, Ma Trơi và Thầy Lang). Đặt tường trước tháp làm mồi, bầy quái sẽ đứng yên ngay trong tầm bắn.',
     gHeroes: 'Chọn nhân vật ở sảnh. Mỗi nhân vật chơi một kiểu; chơi đôi thì mỗi người tự chọn.',
@@ -529,8 +529,11 @@ function pulse(i) {
   S.eb = S.eb.filter(b => (b.x - p.x) ** 2 + (b.y - p.y) ** 2 > R * R);
 }
 // earthquake: glowing cracks around each hero (one right underneath), then they burst and hurt everything on them
-function crack(x, y, r, t) { S.slams.push({ x, y, r, t, dmg: 24, q: 1 }); fx({ k: 'w', x: r1(x), y: r1(y), r: r1(r), d: t, q: 1 }); }
+function crack(x, y, r, t) { S.slams.push({ x, y, r, t, dmg: 24, q: S.qn || 1 }); fx({ k: 'w', x: r1(x), y: r1(y), r: r1(r), d: t, q: 1 }); }
+// a quake takes 8-25% of a building's max HP, rarely (1 in 10) 30-50%; never more, and never knocks it down
+const quakeHit = () => Math.random() < .1 ? rnd(.3, .5) : rnd(.08, .25);
 function quake() {
+  S.qn = (S.qn || 1) + 1;     // which quake: a building is shaken once per quake
   fx({ k: 'ban', s: 'quake' }); fx({ k: 'qk', d: 3.6 });
   for (const p of alive()) {
     crack(p.x, p.y, 85, 1.7);
@@ -752,7 +755,7 @@ function step(dt) {
   S.structs = S.structs.filter(s => s.hp > 0);
   const solids = S.structs.filter(s => BLD[s.k].solid); buildSG(solids);
   // boss ground slams
-  for (const s of S.slams) { s.t -= dt; if (s.t <= 0 && !s.done) { s.done = true; fx({ k: 'b', x: r1(s.x), y: r1(s.y), r: s.r, big: 1, q: s.q ? 1 : 0 }); for (const p of live) if ((p.x - s.x) ** 2 + (p.y - s.y) ** 2 < s.r * s.r) hitP(p, s.dmg * dsc); nearS(s.x, s.y, s.r + 24, b => { if ((b.x - s.x) ** 2 + (b.y - s.y) ** 2 < s.r * s.r) { b.hp -= s.q ? b.mh * .3 : s.bd || s.dmg * 4; b.fl = .1; } });
+  for (const s of S.slams) { s.t -= dt; if (s.t <= 0 && !s.done) { s.done = true; fx({ k: 'b', x: r1(s.x), y: r1(s.y), r: s.r, big: 1, q: s.q ? 1 : 0 }); for (const p of live) if ((p.x - s.x) ** 2 + (p.y - s.y) ** 2 < s.r * s.r) hitP(p, s.dmg * dsc); nearS(s.x, s.y, s.r + 24, b => { if ((b.x - s.x) ** 2 + (b.y - s.y) ** 2 < s.r * s.r) { if (s.q) { if (b.qn !== s.q) { b.qn = s.q; b.hp = Math.max(1, b.hp - b.mh * quakeHit()); b.fl = .1; } } else { b.hp -= s.bd || s.dmg * 4; b.fl = .1; } } });
       if (s.q) near(s.x, s.y, s.r + 60, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (s.r + e.r) ** 2) { hurt(e, e.mh * (e.boss ? .03 : e.ch ? .1 : .45) + 20, false, -1); if (!e.boss) e.stun = Math.max(e.stun, T + .8); } }); } }
   S.slams = S.slams.filter(s => !s.done);
   // bullets
