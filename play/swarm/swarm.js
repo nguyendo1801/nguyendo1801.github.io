@@ -8,7 +8,10 @@ const PREFIX = 'swarmduo-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 // STUN finds a direct path; a TURN relay is needed when both networks are strict (mobile data).
 const TURN = [];
 const PEER_OPTS = { debug: 1, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ...TURN] } };
-const TAU = Math.PI * 2, MAX_E = 240, SEND_MS = 50;
+const TAU = Math.PI * 2, SEND_MS = 50;
+// the swarm keeps growing: more enemies at once every wave (capped so phones keep up)
+const maxE = () => Math.min(420, 230 + 8 * (S ? S.D : 0));
+const DASH_CD = 5, DASH_T = .14, DASH_V = 1100, WAVE_CD = 16, WALL_R = 210;
 const sendMs = () => conn && conn.relay ? 110 : SEND_MS;   // the relay goes through a shared server: send less often
 // between waves there is a build break with no new enemies
 // endless waves; bosses on every 3rd wave, a surround event on every 4th
@@ -55,6 +58,15 @@ const TX = {
     natErr: 'Still cannot connect. If your friend switched to another app, ask them to come back to the game page. If it still fails, one of your networks blocks direct connections (common on mobile data): try both on the same Wi-Fi.',
     shopBtn: '🛒 Shop', shopT: 'Shop', team: 'team', owned: 'owned {n}/{m}', buy: 'Buy', soldOut: 'Max', shopNote: 'Team items help both players; whoever buys pays.',
     gShopH: 'Shop (build breaks)', waveLbl: 'Wave {n}', calmBtn: 'Calm Charm', calmLeft: '{n} waves left', calmOn: 'Charm: enemies as weak as {c} waves earlier ({n} waves incl. this one)', calmBan: 'THE SWARM CALMS DOWN', bossLeft: 'Beat the boss!', buildLbl: '🔨 Build', ready: 'Ready', readyN: 'Ready ({a}/{b})', buildTip: 'Build break: the swarm pulled back. Build and upgrade, then press Ready.', waveBan: 'WAVE {n}', buildBan: 'BUILD TIME  +{n} 🪙', maxed: 'MAX',
+    upAll: '⬆ Upgrade all ({n}) · 🪙 {c}', upAllTip: 'Raises each of your buildings by one level. Short on gold? The cheapest ones go first.',
+    gLvl: 'A building’s level shows in its color: <b style="color:#3fbf5a">green 2</b>, <b style="color:#2f8fe8">blue 3</b>, <b style="color:#a35cf0">purple 4</b>, <b style="color:#ef4a3a">red 5</b>, and at level 6 (max) it is <b style="color:#ffd23f">plated in gold</b>. In the build break, <b>⬆ Upgrade all</b> raises every building you own by one level (cheapest first if gold runs short).',
+    quakeBan: 'EARTHQUAKE!', champ: ['RAGING DREAD', 'SPORE DREAD', 'BROOD DREAD'], dashT: 'Dash (Space): a quick dodge, nothing can hurt you for a moment. Every 5 s.', waveT: 'Shockwave (E): throws enemies back, stuns them and wipes enemy shots around you. Every 16 s.', fxAuto: '✨ Effects: auto', fxLow: '✨ Effects: low',
+    quick4: '<b>💨 Dash</b> (Space) and <b>💥 Shockwave</b> (E, or the round buttons) save you when the swarm closes in.',
+    gDash: '<b>💨 Dash</b> (Space, or the round button on the right): a quick dodge the way you move (backwards if you stand still). For a moment <b>nothing can hurt you</b>, so dash through a charge, a slam, a crack or a ring of shots. Ready again after 5 s.',
+    gWave: '<b>💥 Shockwave</b> (E): throws enemies around you back, stuns them for a moment and wipes out the enemy shots near you. Save it for when you are surrounded. Ready again after 16 s.',
+    gQuake: '<b>⚠ Earthquakes</b> strike at random from wave 3. Cracks glow on the ground (one right under each hero), then burst: they hurt heroes, enemies and buildings. Step out, or dash. Lure the swarm into them: a crack takes almost half the HP of a normal enemy.',
+    gDread: '<b>☠ Dreads</b> show up at random from wave 4 (two at a time later on): huge enemies with a red ring and a very long HP bar. A red arrow at the edge of the screen shows where they are. Raging Dreads are fast, Spore Dreads fire rings of spores, Brood Dreads keep calling bats. They tear through walls but drop lots of gold and XP, and every third volley of your gun goes to a Dread nearby.',
+    gWallAggro: 'Enemies <b>go for Spiked Walls first</b>: any enemy that comes near a wall attacks the wall instead of you (bosses, Wisps and Menders do not care). Put walls in front of your towers as bait, and the swarm stands still in the line of fire.',
     gHeroes: 'Pick a hero in the lobby. Each one plays differently; in a 2-player game each of you picks your own.',
     gBuild: ['Enemies drop <b>🪙 gold</b>, whoever picks it up keeps it, and every build break gives everyone a bonus.', 'Tap a building on the <b>build bar</b> (or the number keys) to place it where you stand. Stand <b>on</b> one of your own buildings and press the same button to <b>upgrade</b> it (up to level 6; each level costs more: more HP, more damage, more range). The button shows ⬆ and the price.', 'Buildings are tough and grow stronger every wave. <b>Spiked walls</b> hurt whatever chews on them, so a wall line in front of towers is a killing zone. Walls also <b>block enemy shots</b>, so hide behind them from spitters and bosses. Leave a gap and make the swarm come through it.', 'Stand on one of your buildings and press <b>♻️ Sell</b> (or X) to tear it down and get <b>60%</b> of what you paid back, so you can rebuild your base somewhere else.', 'Every build break <b>repairs all buildings</b> and refills traps. The Engineer also repairs buildings near them during a wave.', 'Put <b>element buildings</b> together for combo traps: a Frost Totem beside a Fire Pit shatters what walks by. If you and your partner build different elements, the reactions are <b>Team Combos</b>. Bosses hit buildings hard, and slams wreck them. Each player starts with room for 8 buildings and gets 2 more every wave; Land Deeds in the shop add 4 more.'],
   },
@@ -83,6 +95,15 @@ const TX = {
     natErr: 'Vẫn chưa nối được. Nếu bạn kia đang mở app khác, nhờ họ quay lại trang game. Nếu vẫn không được thì mạng của một trong hai người chặn kết nối trực tiếp (hay gặp với 4G): thử cho cả hai dùng chung một wifi.',
     shopBtn: '🛒 Cửa hàng', shopT: 'Cửa hàng', team: 'cả đội', owned: 'đã có {n}/{m}', buy: 'Mua', soldOut: 'Tối đa', shopNote: 'Món của cả đội có tác dụng cho cả hai người; ai mua người đó trả.',
     gShopH: 'Cửa hàng (giờ nghỉ)', waveLbl: 'Đợt {n}', calmBtn: 'Bùa Xoa Dịu', calmLeft: 'còn {n} đợt', calmOn: 'Bùa: quái yếu như {c} đợt trước (còn {n} đợt, tính cả đợt này)', calmBan: 'BẦY QUÁI DỊU XUỐNG', bossLeft: 'Hạ boss đi!', buildLbl: '🔨 Xây', ready: 'Sẵn sàng', readyN: 'Sẵn sàng ({a}/{b})', buildTip: 'Giờ nghỉ để xây: bầy quái đã rút. Xây và nâng cấp, rồi bấm Sẵn sàng.', waveBan: 'ĐỢT {n}', buildBan: 'GIỜ XÂY DỰNG  +{n} 🪙', maxed: 'TỐI ĐA',
+    upAll: '⬆ Nâng cấp tất cả ({n}) · 🪙 {c}', upAllTip: 'Nâng mỗi công trình của bạn lên 1 cấp. Thiếu vàng thì nâng cái rẻ trước.',
+    gLvl: 'Cấp của công trình hiện bằng màu: <b style="color:#3fbf5a">xanh lá cấp 2</b>, <b style="color:#2f8fe8">xanh dương cấp 3</b>, <b style="color:#a35cf0">tím cấp 4</b>, <b style="color:#ef4a3a">đỏ cấp 5</b>, và cấp 6 (tối đa) thì <b style="color:#ffd23f">dát vàng</b>. Trong giờ nghỉ, nút <b>⬆ Nâng cấp tất cả</b> nâng mọi công trình của bạn lên 1 cấp (thiếu vàng thì nâng cái rẻ trước).',
+    quakeBan: 'ĐỘNG ĐẤT!', champ: ['HUNG THẦN CUỒNG NỘ', 'HUNG THẦN BÀO TỬ', 'HUNG THẦN ĐẺ QUÂN'], dashT: 'Lướt (Space): né nhanh, không mất máu trong chốc lát. Hồi 5 giây.', waveT: 'Sóng Chấn (E): hất quái ra xa, làm choáng và xoá đạn quái quanh bạn. Hồi 16 giây.', fxAuto: '✨ Hiệu ứng: tự động', fxLow: '✨ Hiệu ứng: ít',
+    quick4: '<b>💨 Lướt</b> (Space) và <b>💥 Sóng Chấn</b> (E, hoặc hai nút tròn) cứu bạn khi bị quái vây.',
+    gDash: '<b>💨 Lướt</b> (Space, hoặc nút tròn bên phải): lướt nhanh theo hướng đang đi (đứng yên thì lùi lại). Trong chốc lát <b>không gì làm bạn mất máu</b>, nên lướt xuyên qua cú húc, cú đập đất, vết nứt hay vòng đạn. Hồi lại sau 5 giây.',
+    gWave: '<b>💥 Sóng Chấn</b> (E): hất quái quanh bạn ra xa, làm chúng choáng một lúc và xoá sạch đạn quái ở gần. Để dành lúc bị vây. Hồi lại sau 16 giây.',
+    gQuake: '<b>⚠ Động đất</b> xảy ra ngẫu nhiên từ đợt 3. Vết nứt sáng lên trên mặt đất (luôn có một vết ngay dưới chân mỗi người), rồi phun lên: trúng cả người, quái và công trình. Chạy ra hoặc lướt đi. Dụ bầy quái vào đó: mỗi vết nứt lấy gần nửa máu một con quái thường.',
+    gDread: '<b>☠ Hung Thần</b> xuất hiện ngẫu nhiên từ đợt 4 (về sau có thể 2 con cùng lúc): quái khổng lồ có vòng đỏ và thanh máu rất dài. Mũi tên đỏ ở mép màn hình chỉ chỗ của chúng. Hung Thần Cuồng Nộ chạy rất nhanh, Hung Thần Bào Tử bắn vòng bào tử, Hung Thần Đẻ Quân liên tục gọi dơi. Chúng phá tường rất nhanh nhưng rơi nhiều vàng và kinh nghiệm, và cứ 3 loạt đạn thì súng của bạn bắn 1 loạt vào Hung Thần ở gần.',
+    gWallAggro: 'Quái <b>ưu tiên đánh Tường Gai trước</b>: con nào đi tới gần tường sẽ lao vào đập tường thay vì đuổi bạn (trừ boss, Ma Trơi và Thầy Lang). Đặt tường trước tháp làm mồi, bầy quái sẽ đứng yên ngay trong tầm bắn.',
     gHeroes: 'Chọn nhân vật ở sảnh. Mỗi nhân vật chơi một kiểu; chơi đôi thì mỗi người tự chọn.',
     gBuild: ['Quái rơi <b>🪙 vàng</b>, ai nhặt thì của người đó, và mỗi giờ nghỉ ai cũng được thưởng thêm.', 'Bấm vào công trình trên <b>thanh xây</b> (hoặc phím số) để đặt ngay chỗ bạn đứng. Đứng <b>đè lên</b> công trình của mình rồi bấm lại nút cùng loại để <b>nâng cấp</b> (tối đa cấp 6, cấp càng cao càng đắt: nhiều máu hơn, mạnh hơn, tầm rộng hơn). Nút sẽ hiện ⬆ và giá.', 'Công trình rất trâu và mạnh dần theo từng đợt. <b>Tường gai</b> đâm con quái nào đang gặm nó, nên một hàng tường trước tháp canh là vùng tử địa. Tường còn <b>chặn đạn của quái</b>, nên nấp sau tường để tránh quái phun độc và boss. Chừa một khe hở để bầy quái phải chen qua đó.', 'Đứng lên công trình của mình và bấm <b>♻️ Phá bỏ</b> (hoặc phím X) để dỡ nó và lấy lại <b>60%</b> số vàng đã bỏ ra, để dời căn cứ sang chỗ khác.', 'Mỗi giờ nghỉ <b>sửa đầy mọi công trình</b> và nạp lại bẫy. Kỹ Sư còn sửa công trình gần mình ngay trong trận.', 'Đặt các <b>công trình nguyên tố</b> cạnh nhau làm bẫy combo: Cột Băng cạnh Hố Lửa sẽ làm vỡ băng mọi con đi qua. Nếu bạn và đồng đội xây nguyên tố khác nhau thì phản ứng là <b>Combo Đồng Đội</b>. Boss đánh công trình rất đau, cú đập đất phá nát chúng. Mỗi người lúc đầu được xây 8 công trình, mỗi đợt thêm 2 chỗ; Giấy Phép Đất trong cửa hàng cho thêm 4 chỗ.'],
   },
@@ -270,6 +291,10 @@ const ET = {
   twinA:   { hp: 3800, spd: 70, r: 30, dmg: 30, xp: 35, boss: 1 },
   twinB:   { hp: 3800, spd: 70, r: 30, dmg: 30, xp: 35, boss: 1 },
   titan:   { hp: 12000, spd: 42, r: 56, dmg: 45, xp: 80, boss: 1 },
+  shield:  { hp: 110, spd: 42, r: 18, dmg: 14, xp: 4 },
+  sapper:  { hp: 90, spd: 50, r: 16, dmg: 10, xp: 4 },
+  sniper:  { hp: 18, spd: 55, r: 12, dmg: 6, xp: 3 },
+  mortar:  { hp: 26, spd: 40, r: 14, dmg: 6, xp: 3 },
 };
 const ETN = Object.keys(ET);
 const LOOK = {
@@ -289,11 +314,23 @@ const LOOK = {
   twinA:   { b: '#ff5a3d', d: '#9a1f14', ghost: 1, brow: 1, flame: 1 },
   twinB:   { b: '#3d8bff', d: '#143e9a', ghost: 1, brow: 1, flame: 1 },
   titan:   { b: '#6a32a0', d: '#2d1047', horns: 1, crown: 1, brow: 1, spikes: 1 },
+  shield:  { b: '#5b7c99', d: '#34506a', legs: 1, brow: 1, shield: 1 },
+  sapper:  { b: '#c9783a', d: '#7d4519', legs: 1, helm: 1, hammer: 1 },
+  sniper:  { b: '#8b6bb8', d: '#4f3a75', legs: 1, gun: 1 },
+  mortar:  { b: '#7d8a4a', d: '#4a5428', legs: 1, tube: 1 },
 };
 const FOES = {
   en: { walker: ['Grub', 'Slow, and there are many of them.'], runner: ['Dart Bat', 'Fast and fragile.'], slime: ['Jelly', 'Splits into 3 small jellies when it dies.'], mini: ['Jellylet', 'Tiny and quick.'], spitter: ['Spitter', 'Keeps its distance and spits purple balls.'], bomber: ['Boomer', 'Runs at you, flashes, then explodes. It hurts other enemies too.'], charger: ['Rammer', 'Stops, glows red, then charges in a straight line. Step aside.'], brute: ['Brute', 'Slow and very tough.'], healer: ['Mender', 'Heals the enemies around it. Kill it first.'], ghost: ['Wisp', 'Teleports next to you every few seconds.'],
+    shield: ['Shieldbearer', 'Very tough and slow. Its shield blocks 80% of bullet damage from the front. Counter: hit it from the side or behind (towers at an angle, your partner), use blasts, elements and combos, or stun it (💥 Shockwave, Freeze) so it drops the shield.'],
+    sapper: ['Wrecker', 'Tough, and walks straight to your buildings, breaking them 8 times faster than others. Counter: kill it on the way with mines, traps and towers, or meet it yourself.'],
+    sniper: ['Sniper', 'Stays far behind the swarm. A red line shows where it aims; a second later a heavy shot flies along it. Counter: step off the line or 💨 dash; walls block the shot. Very fragile: run at it and it backs away.'],
+    mortar: ['Mortar', 'Stays back and lobs heavy shells at your buildings (or at you); a red circle shows where one lands. Counter: leave the circle, and hunt it down, it is fragile, even when it hides behind Shieldbearers.'],
     king: ['Grub King', '1:30. Calls Grubs around itself and dashes.'], queen: ['Spore Queen', '3:00. Fires rings of spores and spawns Jellies.'], golem: ['Stone Golem', '4:30. Slams the ground where you stand: leave the red circle.'], twins: ['Twin Wisps', '6:00. Two bosses: one circles and shoots, one dashes. Kill one and the other gets angry.'], titan: ['Swarm Titan', '7:15. Everything at once: spore rings, slams, summons and dashes.'] },
   vi: { walker: ['Ấu Trùng', 'Chậm nhưng rất đông.'], runner: ['Dơi Lao', 'Nhanh và yếu.'], slime: ['Thạch', 'Chết thì tách ra 3 con thạch nhỏ.'], mini: ['Thạch Con', 'Nhỏ và nhanh.'], spitter: ['Kẻ Phun', 'Đứng xa và phun cầu tím.'], bomber: ['Bom Chạy', 'Lao tới, nhấp nháy, rồi nổ. Nổ trúng cả quái khác.'], charger: ['Tê Giác', 'Đứng lại, đỏ lên, rồi húc thẳng một đường. Né sang bên.'], brute: ['Đô Vật', 'Chậm và rất trâu.'], healer: ['Thầy Lang', 'Hồi máu cho quái xung quanh. Hạ nó trước.'], ghost: ['Ma Trơi', 'Cứ vài giây lại dịch chuyển tới cạnh bạn.'],
+    shield: ['Khiên Thủ', 'Rất trâu, chậm. Khiên chặn 80% sát thương đạn bắn từ phía trước. Khắc chế: đánh từ bên hông hay phía sau (tháp đặt lệch góc, đồng đội), dùng vụ nổ, nguyên tố, combo, hoặc làm choáng (💥 Sóng Chấn, Đóng Băng) để nó hạ khiên.'],
+    sapper: ['Kẻ Phá Thành', 'Trâu, đi thẳng tới công trình và phá nhanh gấp 8 lần quái khác. Khắc chế: hạ nó trên đường tới bằng mìn, bẫy, tháp, hoặc tự ra chặn.'],
+    sniper: ['Xạ Thủ Quái', 'Đứng tít phía sau bầy quái. Tia đỏ cho thấy nó đang ngắm; một giây sau một phát đạn nặng bay dọc tia đó. Khắc chế: bước khỏi tia hoặc 💨 lướt; tường chặn được đạn. Rất yếu máu: lao tới là nó lùi.'],
+    mortar: ['Pháo Quái', 'Đứng xa và bắn đạn pháo nặng vào công trình (hoặc vào bạn); vòng đỏ cho thấy chỗ đạn rơi. Khắc chế: chạy khỏi vòng, và săn nó, nó yếu máu, kể cả khi núp sau Khiên Thủ.'],
     king: ['Vua Ấu Trùng', '1:30. Gọi Ấu Trùng quanh mình và lao tới.'], queen: ['Nữ Hoàng Bào Tử', '3:00. Bắn vòng bào tử và đẻ ra Thạch.'], golem: ['Người Đá', '4:30. Đập đất chỗ bạn đứng: chạy khỏi vòng đỏ.'], twins: ['Song Hồn', '6:00. Hai boss: một con bay vòng và bắn, một con lao tới. Hạ một con thì con kia nổi điên.'], titan: ['Chúa Bầy', '7:15. Đủ mọi chiêu: vòng bào tử, đập đất, gọi quân và lao tới.'] },
 };
 const bossKey = ty => ty === 'twinA' || ty === 'twinB' ? 'twins' : ty;
@@ -317,14 +354,14 @@ const BKEYS = Object.keys(BLD), MAX_LV = 6, LVLM = [1, 1, 1.7, 2.5, 3.4, 4.4, 5.
 const bldCap = (wave, it) => 8 + 2 * Math.max(0, wave + 1) + 4 * ((it && it.land) || 0);
 const bCost = (k, hk) => Math.max(1, Math.round(BLD[k].cost * (HERO[hk] && HERO[hk].bCost || 1)));
 const BNAME = {
-  en: { cannon: ['Cannon', 'Slow, long-range shells that blow up a whole group (range 380).'], zap: ['Lightning Rod', 'Zaps a chain of 3 enemies (+1 per level) and gives them ⚡ Shock.'], mine: ['Land Mine', 'Explodes once when an enemy steps on it, hurting everything nearby. Place them in the gap of your walls.'], banner: ['War Banner', 'Heroes near it deal 15% more damage and shoot 15% faster (+10% per level).'], gold: ['Gold Mine', 'Gives its owner gold at every build break (more per level and later on). Pays for itself in about 4 waves.'], wall: ['Spiked Wall', 'Very tough. Blocks enemies, and spikes hurt the ones chewing on it. Line them up to make a corridor.'], tower: ['Watchtower', 'Shoots piercing bolts at enemies within 330. The main damage of a base.'], trap: ['Shock Trap', 'Zaps up to 4 enemies standing on it and gives them ⚡ Shock. 30 uses, refilled every break.'], frost: ['Frost Totem', 'Every 2 s, hurts and ❄ Chills all enemies around it.'], pit: ['Fire Pit', 'Sets enemies walking through it on 🔥 Burn.'], heal: ['Healing Totem', 'Heals heroes standing near it.'] },
-  vi: { cannon: ['Pháo', 'Bắn đạn pháo chậm, tầm xa (380), nổ trúng cả đám quái.'], zap: ['Cột Thu Lôi', 'Phóng sét lan qua 3 con quái (+1 mỗi cấp) và gắn ⚡ Điện.'], mine: ['Mìn', 'Nổ một lần khi quái giẫm lên, gây sát thương lớn xung quanh. Đặt ở khe hở giữa các bức tường.'], banner: ['Cờ Chiến', 'Người chơi đứng gần được +15% sát thương và tốc độ bắn (+10% mỗi cấp).'], gold: ['Mỏ Vàng', 'Mỗi giờ nghỉ cho chủ nhân thêm vàng (cấp càng cao, càng về sau càng nhiều). Khoảng 4 đợt là hoàn vốn.'], wall: ['Tường Gai', 'Rất trâu. Chặn quái, và gai đâm con nào đang gặm nó. Xếp thành hàng để tạo lối hẹp.'], tower: ['Tháp Canh', 'Bắn tên xuyên thấu vào quái trong tầm 330. Nguồn sát thương chính của căn cứ.'], trap: ['Bẫy Điện', 'Giật tối đa 4 quái đứng trên bẫy và gắn ⚡ Điện. 30 lần dùng, nạp lại mỗi lần nghỉ.'], frost: ['Cột Băng', 'Mỗi 2 giây, gây sát thương và gắn ❄ Lạnh lên mọi quái xung quanh.'], pit: ['Hố Lửa', 'Quái đi qua bị 🔥 Cháy.'], heal: ['Cột Hồi Máu', 'Hồi máu cho người đứng gần.'] },
+  en: { cannon: ['Cannon', 'Slow, long-range shells that blow up a whole group (range 380).'], zap: ['Lightning Rod', 'Zaps a chain of 3 enemies (+1 per level) and gives them ⚡ Shock.'], mine: ['Land Mine', 'Explodes once when an enemy steps on it, hurting everything nearby. Place them in the gap of your walls.'], banner: ['War Banner', 'Heroes near it deal 15% more damage and shoot 15% faster (+10% per level).'], gold: ['Gold Mine', 'Gives its owner gold at every build break (more per level and later on). Pays for itself in about 4 waves.'], wall: ['Spiked Wall', 'Very tough. Enemies nearby attack it before you, and its spikes hurt them. Use walls as bait in front of your towers.'], tower: ['Watchtower', 'Shoots piercing bolts at enemies within 330. The main damage of a base.'], trap: ['Shock Trap', 'Zaps up to 4 enemies standing on it and gives them ⚡ Shock. 30 uses, refilled every break.'], frost: ['Frost Totem', 'Every 2 s, hurts and ❄ Chills all enemies around it.'], pit: ['Fire Pit', 'Sets enemies walking through it on 🔥 Burn.'], heal: ['Healing Totem', 'Heals heroes standing near it.'] },
+  vi: { cannon: ['Pháo', 'Bắn đạn pháo chậm, tầm xa (380), nổ trúng cả đám quái.'], zap: ['Cột Thu Lôi', 'Phóng sét lan qua 3 con quái (+1 mỗi cấp) và gắn ⚡ Điện.'], mine: ['Mìn', 'Nổ một lần khi quái giẫm lên, gây sát thương lớn xung quanh. Đặt ở khe hở giữa các bức tường.'], banner: ['Cờ Chiến', 'Người chơi đứng gần được +15% sát thương và tốc độ bắn (+10% mỗi cấp).'], gold: ['Mỏ Vàng', 'Mỗi giờ nghỉ cho chủ nhân thêm vàng (cấp càng cao, càng về sau càng nhiều). Khoảng 4 đợt là hoàn vốn.'], wall: ['Tường Gai', 'Rất trâu. Quái ở gần sẽ lao vào đánh tường trước bạn, và gai đâm lại chúng. Đặt trước tháp làm mồi nhử.'], tower: ['Tháp Canh', 'Bắn tên xuyên thấu vào quái trong tầm 330. Nguồn sát thương chính của căn cứ.'], trap: ['Bẫy Điện', 'Giật tối đa 4 quái đứng trên bẫy và gắn ⚡ Điện. 30 lần dùng, nạp lại mỗi lần nghỉ.'], frost: ['Cột Băng', 'Mỗi 2 giây, gây sát thương và gắn ❄ Lạnh lên mọi quái xung quanh.'], pit: ['Hố Lửa', 'Quái đi qua bị 🔥 Cháy.'], heal: ['Cột Hồi Máu', 'Hồi máu cho người đứng gần.'] },
 };
 
 /* ------------------------------------------------------------------ simulation (host / solo only) */
 let S = null, EID = 1, SID = 1;
 function newPlayer(i, name, hero) {
-  const p = { i, name, x: i ? 40 : -40, y: 0, a: 0, sk: {}, hp: 100, down: false, rv: 0, fcd: .4, dcd: 1, ncd: 3, bcd: 2, lcd: 2, tcd: 1, trT: 0, teT: 0, offers: null, picked: true, rerolls: 2, hurtT: 0, moving: false, dr: 1, gold: 20, hero: HERO[hero] ? hero : 'ranger', rgT: 0, it: {} };
+  const p = { i, name, x: i ? 40 : -40, y: 0, a: 0, sk: {}, hp: 100, down: false, rv: 0, fcd: .4, dcd: 1, ncd: 3, bcd: 2, lcd: 2, tcd: 1, trT: 0, teT: 0, offers: null, picked: true, rerolls: 2, hurtT: 0, moving: false, dc: 0, wc: 0, ivT: 0, dT: 0, dr: 1, gold: 20, hero: HERO[hero] ? hero : 'ranger', rgT: 0, it: {} };
   Object.assign(p.sk, heroOf(p).start); p.gold = heroOf(p).gold || 40;
   p.st = statsOf(p.sk, p.hero, p.it); p.hp = p.st.mh; return p;
 }
@@ -352,13 +389,22 @@ function spawn(ty, dist) {
   const e = make(ty, p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, elite);
   S.enemies.push(e); return e;
 }
+function squad(ty) {
+  const e = spawn(ty); if (!e || ty !== 'shield' || S.ct < 200 || Math.random() > .5) return;
+  let p = null, bd = 1e12; for (const q of alive()) { const d = (q.x - e.x) ** 2 + (q.y - e.y) ** 2; if (d < bd) { bd = d; p = q; } }
+  const d = Math.sqrt(bd) || 1; S.enemies.push(make(Math.random() < .5 ? 'sniper' : 'mortar', e.x + (e.x - p.x) / d * 150, e.y + (e.y - p.y) / d * 150));
+}
 function pickType() {
   const t = S.ct, w = { walker: 10, runner: t > 40 ? 4 + t / 60 : 0, slime: t > 70 ? 2.5 + t / 140 : 0, spitter: t > 110 ? 2 + t / 150 : 0, bomber: t > 140 ? 2 + t / 160 : 0,
-    charger: t > 180 ? 1.5 + t / 200 : 0, brute: t > 200 ? 1.5 + t / 140 : 0, healer: t > 230 ? 1 + t / 300 : 0, ghost: t > 260 ? 1.5 + t / 200 : 0 };
+    charger: t > 180 ? 1.5 + t / 200 : 0, brute: t > 200 ? 1.5 + t / 140 : 0, healer: t > 230 ? 1 + t / 300 : 0, ghost: t > 260 ? 1.5 + t / 200 : 0,
+    shield: t > 150 ? 1.5 + t / 220 : 0, sapper: t > 170 ? 1 + t / 260 : 0, sniper: t > 200 ? 1 + t / 260 : 0, mortar: t > 230 ? .8 + t / 300 : 0 };
   let sum = 0; for (const k in w) sum += w[k]; let r = Math.random() * sum;
   for (const k in w) { r -= w[k]; if (r <= 0) return k; } return 'walker';
 }
 // spatial hash for enemy lookups
+let SG = new Map(); const SC = 96;     // solid buildings by cell, rebuilt every frame
+function buildSG(solids) { SG = new Map(); for (const b of solids) { const k = key(Math.floor(b.x / SC), Math.floor(b.y / SC)); let a = SG.get(k); if (!a) SG.set(k, a = []); a.push(b); } }
+function nearS(x, y, r, f) { const x0 = Math.floor((x - r) / SC), x1 = Math.floor((x + r) / SC), y0 = Math.floor((y - r) / SC), y1 = Math.floor((y + r) / SC); for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) { const a = SG.get(key(cx, cy)); if (a) for (const b of a) if (b.hp > 0) f(b); } }
 let GRID = new Map(); const CELL = 64;
 const key = (cx, cy) => cx * 73856093 ^ cy * 19349663;
 function buildGrid() { GRID = new Map(); for (const e of S.enemies) { const k = key(Math.floor(e.x / CELL), Math.floor(e.y / CELL)); let a = GRID.get(k); if (!a) GRID.set(k, a = []); a.push(e); } }
@@ -379,12 +425,13 @@ function hurt(e, dmg, crit, src) {
   if (e.hp <= 0) return;
   if (src != null && src >= 0 && e.mk > S.t && e.mko !== src) dmg *= 1 + e.mkp;
   e.hp -= dmg; e.fl = .1;
-  if (crit || Math.random() < .4) fx({ k: 'n', x: r1(e.x), y: r1(e.y - e.r), d: r1(dmg), c: crit ? 1 : 0 });
+  if ((crit || Math.random() < .4) && S.nn++ < 8) fx({ k: 'n', x: r1(e.x), y: r1(e.y - e.r), d: r1(dmg), c: crit ? 1 : 0 });
   if (e.hp <= 0) kill(e, src);
 }
 function kill(e, src) {
-  S.kills++; fx({ k: 'd', x: r1(e.x), y: r1(e.y), t: ETN.indexOf(e.ty), b: e.boss });
+  S.kills++; fx({ k: 'd', x: r1(e.x), y: r1(e.y), t: ETN.indexOf(e.ty), b: e.boss || e.ch ? 1 : 0 });
   if (e.boss) { for (let i = 0; i < 16; i++) S.gems.push({ x: e.x + rnd(-50, 50), y: e.y + rnd(-50, 50), v: Math.ceil(e.xp / 8), big: 1 }); S.gems.push({ x: e.x, y: e.y + 20, v: 0, heal: 1 }, { x: e.x + 20, y: e.y, v: 0, heal: 1 }); }
+  else if (e.ch) { for (let i = 0; i < 6; i++) S.gems.push({ x: e.x + rnd(-30, 30), y: e.y + rnd(-30, 30), v: Math.ceil(e.xp / 6), big: 1 }); S.gems.push({ x: e.x, y: e.y + 16, v: 0, heal: 1 }, { x: e.x + 14, y: e.y - 8, v: 25 + 5 * S.D, coin: 1 }); }
   else S.gems.push({ x: e.x, y: e.y, v: e.xp, big: e.el ? 1 : 0 });
   if (Math.random() < (e.el ? .4 : .012)) S.gems.push({ x: e.x + 8, y: e.y, v: 0, heal: 1 });
   if (Math.random() < (e.boss || e.el ? 1 : .3)) S.gems.push({ x: e.x - 8, y: e.y + 4, v: e.boss ? 30 : e.el ? 8 : 1, coin: 1 });
@@ -412,7 +459,7 @@ function healP(p, amt) {
   const mate = S.players.find(q => q !== p && !q.down); if (mate && p.sk.share) mate.hp = Math.min(mate.st.mh, mate.hp + amt * shareOf(p.sk.share).pct);
 }
 function hitP(p, amt) {
-  if (p.down) return;
+  if (p.down || p.ivT > S.t) return;     // dashing: nothing hurts
   if (p.shOn && amt >= 4) { p.shOn = false; p.shT = shieldOf(p.sk.shield).cd; fx({ k: 'v', x: r1(p.x), y: r1(p.y), r: 40 }); return; }
   p.hp -= amt * p.dr * (heroOf(p).dr || 1);
   if (p.hurtT <= 0) { p.hurtT = .35; fx({ k: 'h', i: p.i }); }
@@ -420,11 +467,43 @@ function hitP(p, amt) {
 function orb(x, y, a, sp, dmg, c = 1, r = 7) { S.eb.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 4.5, dmg, c, r }); }
 function slam(x, y, r, dmg) { S.slams.push({ x, y, r, t: 1.1, dmg }); fx({ k: 'w', x: r1(x), y: r1(y), r, d: 1.1 }); }
 function ring(e, n, sp, dmg, c) { e.rot += .27; for (let i = 0; i < n; i++) orb(e.x, e.y, e.rot + i * TAU / n, sp, dmg, c); }
+function dash(i, dx, dy) {
+  const p = S.players[i]; if (!p || p.down || S.phase !== 'play' || S.paused || p.dc > 0) return;
+  p.dc = DASH_CD; p.ivT = S.t + .4;
+  if (i === 0) { let m = Math.hypot(dx, dy); if (m < .1) { dx = -Math.cos(p.a); dy = -Math.sin(p.a); m = 1; } p.dvx = dx / m * DASH_V; p.dvy = dy / m * DASH_V; p.dT = DASH_T; }
+  else p.dashT = S.t + .5;     // the guest moves itself; the host follows its position quickly
+  fx({ k: 'dash', i, x: r1(p.x), y: r1(p.y) });
+}
+function pulse(i) {
+  const p = S.players[i]; if (!p || p.down || S.phase !== 'play' || S.paused || p.wc > 0) return;
+  p.wc = WAVE_CD; const R = 175, T = S.t;
+  fx({ k: 'v', x: r1(p.x), y: r1(p.y), r: R, g: 2 });
+  near(p.x, p.y, R + 60, e => { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > R + e.r) return; if (!e.boss) { const push = e.ch ? 50 : 130; e.x += dx / d * push; e.y += dy / d * push; e.stun = Math.max(e.stun, T + (e.ch ? .6 : 1.3)); } hurt(e, 15 + 4 * S.D, false, i); });
+  S.eb = S.eb.filter(b => (b.x - p.x) ** 2 + (b.y - p.y) ** 2 > R * R);
+}
+// earthquake: glowing cracks around each hero (one right underneath), then they burst and hurt everything on them
+function crack(x, y, r, t) { S.slams.push({ x, y, r, t, dmg: 24, q: 1 }); fx({ k: 'w', x: r1(x), y: r1(y), r: r1(r), d: t, q: 1 }); }
+function quake() {
+  fx({ k: 'ban', s: 'quake' }); fx({ k: 'qk', d: 3.6 });
+  for (const p of alive()) {
+    crack(p.x, p.y, 85, 1.7);
+    for (let j = 0, n = 4 + Math.min(4, S.D >> 2); j < n; j++) { const a = rnd(0, TAU), d = rnd(100, 320); crack(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, rnd(70, 105), 1.3 + j * .3); }
+  }
+}
+// Dread: a rare, huge champion (1 rage: fast, 2 spore: shoots rings, 3 brood: calls bats)
+function champ() {
+  const ps = alive(); if (!ps.length) return;
+  let ty = pickType(); if (!['walker', 'runner', 'slime', 'charger', 'brute'].includes(ty)) ty = 'brute';
+  const p = ps[Math.floor(Math.random() * ps.length)], a = rnd(0, TAU), e = make(ty, p.x + Math.cos(a) * 560, p.y + Math.sin(a) * 560);
+  e.ch = 1 + Math.floor(Math.random() * 3);
+  e.hp = e.mh = e.mh * 22; e.r *= 1.8; e.dmg *= 1.8; e.xp *= 30; e.spd *= e.ch === 1 ? 1.45 : .8; e.cT = 2;
+  S.enemies.push(e); fx({ k: 'ban', s: 'champ', n: e.ch });
+}
 function summon(e, ty, n, rad) { for (let i = 0; i < n; i++) { const a = i * TAU / n; S.spawnQ.push(make(ty, e.x + Math.cos(a) * rad, e.y + Math.sin(a) * rad)); } }
 
 function step(dt) {
   if (!S || S.phase !== 'play' || S.paused) return;
-  S.t += dt;
+  S.t += dt; S.nn = 0;
   const T = S.t, CT = S.ct, dsc = (1.05 + CT / 260) * (1 + (CT / 30) ** 2 / 600), fight = S.wp === 'fight';
   if (!(S.wp === 'build' && S.parked)) S.wt -= dt;     // the build break waits for a player who dropped (or went to bed)
   if (fight) {
@@ -432,9 +511,11 @@ function step(dt) {
     S.ct = 30 * (S.calmOn ? Math.max(0, S.D - S.cut) : S.D) + .25 * Math.min(waveDur(S.wave), waveDur(S.wave) - S.wt);
     const bossUp = S.enemies.some(e => e.boss);
     // spawning (slower once the clock is out and only the boss is left)
-    S.spawnAcc += dt * Math.min(13, 1.4 + CT / 26) * (S.wt > 0 ? 1 : .35);
-    while (S.spawnAcc >= 1) { S.spawnAcc--; if (S.enemies.length < MAX_E) spawn(pickType()); }
-    if (S.wave % 4 === 3 && !S.ringDone && S.wt < waveDur(S.wave) / 2) { S.ringDone = true; fx({ k: 'ban', s: 'ring' }); for (const p of alive()) for (let j = 0; j < 26; j++) { const a = j * TAU / 26; S.spawnQ.push(make(S.wave < 4 ? 'walker' : 'runner', p.x + Math.cos(a) * 360, p.y + Math.sin(a) * 360)); } }
+    S.spawnAcc += dt * Math.min(13 + .5 * S.D, 1.4 + CT / 24) * (S.wt > 0 ? 1 : .35);
+    while (S.spawnAcc >= 1) { S.spawnAcc--; if (S.enemies.length < maxE()) squad(pickType()); }
+    if (S.wave % 4 === 3 && !S.ringDone && S.wt < waveDur(S.wave) / 2) { S.ringDone = true; fx({ k: 'ban', s: 'ring' }); const rn = Math.min(48, 26 + S.D); for (const p of alive()) for (let j = 0; j < rn; j++) { const a = j * TAU / rn; S.spawnQ.push(make(S.wave < 4 ? 'walker' : 'runner', p.x + Math.cos(a) * 360, p.y + Math.sin(a) * 360)); } }
+    S.qT -= dt; if (S.qT <= 0) { S.qT = Math.random() < .3 ? rnd(25, 40) : 1e9; quake(); }
+    S.chT -= dt; if (S.chT <= 0) { S.chT = Math.random() < Math.min(.6, .1 + .03 * S.D) ? rnd(20, 35) : 1e9; for (let j = S.D >= 14 ? 2 : 1; j > 0; j--) champ(); }
     if (S.wt < -100 && bossUp) S.enemies = S.enemies.filter(e => !e.boss);   // a boss nobody fights leaves eventually
     if (S.wt <= 0 && !S.enemies.some(e => e.boss)) startBreak();
   } else if (S.wt <= 0 || (S.players.every((p, i) => S.ready[i] || p.down) && S.ready.some(Boolean))) startWave(S.wave + 1);
@@ -455,12 +536,12 @@ function step(dt) {
   }
   // players
   for (const p of ps) {
-    p.hurtT = Math.max(0, p.hurtT - dt);
+    p.hurtT = Math.max(0, p.hurtT - dt); p.dc = Math.max(0, (p.dc || 0) - dt); p.wc = Math.max(0, (p.wc || 0) - dt);
     if (p.down) continue;
     linkMul = linkBase * (p.bnMul || 1);
     { const mate = ps.find(q => q !== p); p.avOn = !!(p.sk.avenge && mate && mate.down); }
-    if (p.i === 0) { const v = input(), sp = p.st.spd * (p.avOn ? 1 + avengeOf(p.sk.avenge).spd : 1); p.moving = !!(v.x || v.y); p.x += v.x * sp * dt; p.y += v.y * sp * dt; }
-    else if (p.net) { const dx = p.net.x - p.x, dy = p.net.y - p.y, d = Math.hypot(dx, dy), m = p.st.spd * dt * 1.6 + 8; if (d > 600) { p.x = p.net.x; p.y = p.net.y; } else if (d > 0) { const k = Math.min(1, m / d); p.x += dx * k; p.y += dy * k; } }
+    if (p.i === 0) { const v = input(), sp = p.st.spd * (p.avOn ? 1 + avengeOf(p.sk.avenge).spd : 1); p.moving = !!(v.x || v.y); p.x += v.x * sp * dt; p.y += v.y * sp * dt; if (p.dT > 0) { const s = Math.min(dt, p.dT); p.x += p.dvx * s; p.y += p.dvy * s; p.dT -= s; } }
+    else if (p.net) { const dx = p.net.x - p.x, dy = p.net.y - p.y, d = Math.hypot(dx, dy), m = p.st.spd * dt * 1.6 + 8 + (p.dashT > S.t ? DASH_V * 1.3 * dt : 0); if (d > 600) { p.x = p.net.x; p.y = p.net.y; } else if (d > 0) { const k = Math.min(1, m / d); p.x += dx * k; p.y += dy * k; } }
     // gun
     const lv0 = k => p.sk[k] || 0, avg = p.avOn ? 1 + avengeOf(lv0('avenge')).dmg : 1;
     p.fcd -= dt;
@@ -468,7 +549,7 @@ function step(dt) {
       let tg = nearest(p.x, p.y, 470);
       // every third volley goes to a boss in range
       p.vc = (p.vc || 0) + 1;
-      if (tg && !tg.boss && p.vc % 3 === 0) for (const e of S.enemies) if (e.boss && e.hp > 0 && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < 420 * 420) { tg = e; break; }
+      if (tg && !tg.boss && p.vc % 3 === 0) for (const e of S.enemies) if ((e.boss || e.ch) && e.hp > 0 && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < 420 * 420) { tg = e; break; }
       if (tg) {
         p.fcd = 1 / (p.st.rate * linkMul); p.a = Math.atan2(tg.y - p.y, tg.x - p.x);
         const n = p.st.shots;
@@ -621,9 +702,10 @@ function step(dt) {
   for (const p of live) if (heroOf(p).repair) for (const s of S.structs) if (s.hp < s.mh && (s.x - p.x) ** 2 + (s.y - p.y) ** 2 < 150 * 150) s.hp = Math.min(s.mh, s.hp + s.mh * .04 * dt);
   for (const s of S.structs) if (s.hp <= 0) fx({ k: 'bx', x: r1(s.x), y: r1(s.y), k2: s.k });
   S.structs = S.structs.filter(s => s.hp > 0);
-  const solids = S.structs.filter(s => BLD[s.k].solid);
+  const solids = S.structs.filter(s => BLD[s.k].solid); buildSG(solids);
   // boss ground slams
-  for (const s of S.slams) { s.t -= dt; if (s.t <= 0 && !s.done) { s.done = true; fx({ k: 'b', x: r1(s.x), y: r1(s.y), r: s.r, big: 1 }); for (const p of live) if ((p.x - s.x) ** 2 + (p.y - s.y) ** 2 < s.r * s.r) hitP(p, s.dmg * dsc); for (const b of solids) if ((b.x - s.x) ** 2 + (b.y - s.y) ** 2 < s.r * s.r) b.hp -= s.dmg * 4; } }
+  for (const s of S.slams) { s.t -= dt; if (s.t <= 0 && !s.done) { s.done = true; fx({ k: 'b', x: r1(s.x), y: r1(s.y), r: s.r, big: 1, q: s.q ? 1 : 0 }); for (const p of live) if ((p.x - s.x) ** 2 + (p.y - s.y) ** 2 < s.r * s.r) hitP(p, s.dmg * dsc); nearS(s.x, s.y, s.r + 24, b => { if ((b.x - s.x) ** 2 + (b.y - s.y) ** 2 < s.r * s.r) { b.hp -= s.q ? b.mh * .3 : s.bd || s.dmg * 4; b.fl = .1; } });
+      if (s.q) near(s.x, s.y, s.r + 60, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (s.r + e.r) ** 2) { hurt(e, e.mh * (e.boss ? .03 : e.ch ? .1 : .45) + 20, false, -1); if (!e.boss) e.stun = Math.max(e.stun, T + .8); } }); } }
   S.slams = S.slams.filter(s => !s.done);
   // bullets
   for (const b of S.bullets) {
@@ -633,7 +715,8 @@ function step(dt) {
       if (b.life <= 0 || b.hit.has(e.id)) return;
       const rr = e.r + 4; if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 > rr * rr) return;
       const fin = b.xe && e.hp < e.mh * .3 ? 1 + execOf(b.xe).amp : 1;
-      hurt(e, b.dmg * fin, b.crit, b.o); b.hit.add(e.id);
+      let dm = b.dmg * fin; if (e.ty === 'shield' && e.stun <= T && b.vx * (e.fx || 0) + b.vy * (e.fy || 0) < 0) { dm *= .2; if (Math.random() < .25) fx({ k: 'clk', x: r1(b.x), y: r1(b.y) }); }
+      hurt(e, dm, b.crit, b.o); b.hit.add(e.id);
       if (b.fz && Math.random() < icyOf(b.fz).ch) applyEl(e, 'c', b.o);
       if (b.ex) { const X = blastOf(b.ex), bx = e.x, by = e.y; fx({ k: 'b', x: r1(bx), y: r1(by), r: X.r }); near(bx, by, X.r + 30, o => { if (o !== e && (o.x - bx) ** 2 + (o.y - by) ** 2 < (X.r + o.r) ** 2) hurt(o, b.dmg * X.pct, false, b.o); }); }
       if (b.mk) { e.mk = T + 4; e.mko = b.o; e.mkp = markOf(b.mk).amp; }
@@ -652,14 +735,23 @@ function step(dt) {
     if (e.st.b > T) { e.btk -= dt; if (e.btk <= 0) { e.btk = .5; hurt(e, e.bd * .5, false, e.so.b); if (e.hp <= 0) continue; } } else e.bd = 0;
     let tg = null, bd = 1e12; for (const p of live) { const d = (p.x - e.x) ** 2 + (p.y - e.y) ** 2; if (d < bd) { bd = d; tg = p; } }
     if (!tg) continue;
-    const d = Math.sqrt(bd); let ux = (tg.x - e.x) / (d || 1), uy = (tg.y - e.y) / (d || 1);
+    const dP = Math.sqrt(bd);
+    // Spiked Walls draw the swarm: an enemy near one attacks it before the heroes (not bosses, wisps or menders)
+    let wl = null;
+    if (!e.boss && e.ty !== 'ghost' && e.ty !== 'healer' && e.ty !== 'sniper' && e.ty !== 'mortar') {
+      e.wlT = (e.wlT || 0) - dt;
+      if (e.wlT <= 0) { e.wlT = .3 + Math.random() * .2; e.wl = null; const sap = e.ty === 'sapper', wr = sap ? 600 : WALL_R; let wd = wr * wr; nearS(e.x, e.y, wr, b => { if (!sap && b.k !== 'wall') return; const q = (b.x - e.x) ** 2 + (b.y - e.y) ** 2; if (q < wd) { wd = q; e.wl = b; } }); }
+      if (e.wl && e.wl.hp > 0) wl = e.wl;
+    }
+    const gx = wl ? wl.x : tg.x, gy = wl ? wl.y : tg.y, d = wl ? Math.hypot(gx - e.x, gy - e.y) : dP;
+    let ux = (gx - e.x) / (d || 1), uy = (gy - e.y) / (d || 1);
     let sp = e.spd * (e.st.c > T ? .55 : 1), mx = ux, my = uy;
     e.alert = 0;
     if (e.stun > T) sp = 0;
     else switch (e.ty) {
       case 'spitter': if (d < 230) sp = 0; e.a1 -= dt; if (e.a1 <= 0 && d < 420) { e.a1 = 2.6; orb(e.x, e.y, Math.atan2(uy, ux), 190, 10 * dsc, 0, 6); } break;
       case 'bomber':
-        if (e.mode === 1) { sp = 0; e.alert = 1; e.mt -= dt; if (e.mt <= 0) { e.hp = 0; S.kills++; fx({ k: 'b', x: r1(e.x), y: r1(e.y), r: 70 }); for (const p of live) if ((p.x - e.x) ** 2 + (p.y - e.y) ** 2 < 70 * 70) hitP(p, 26 * dsc); near(e.x, e.y, 110, q => { if (q !== e && (q.x - e.x) ** 2 + (q.y - e.y) ** 2 < (70 + q.r) ** 2) hurt(q, 60, false, -1); }); S.gems.push({ x: e.x, y: e.y, v: e.xp }); continue; } }
+        if (e.mode === 1) { sp = 0; e.alert = 1; e.mt -= dt; if (e.mt <= 0) { e.hp = 0; S.kills++; fx({ k: 'b', x: r1(e.x), y: r1(e.y), r: 70 }); for (const p of live) if ((p.x - e.x) ** 2 + (p.y - e.y) ** 2 < 70 * 70) hitP(p, 26 * dsc); nearS(e.x, e.y, 90, b => { if ((b.x - e.x) ** 2 + (b.y - e.y) ** 2 < 90 * 90) { b.hp -= 80 * dsc; b.fl = .1; } }); near(e.x, e.y, 110, q => { if (q !== e && (q.x - e.x) ** 2 + (q.y - e.y) ** 2 < (70 + q.r) ** 2) hurt(q, 60, false, -1); }); S.gems.push({ x: e.x, y: e.y, v: e.xp }); continue; } }
         else if (d < 46) { e.mode = 1; e.mt = .7; }
         break;
       case 'charger':
@@ -673,6 +765,15 @@ function step(dt) {
         break;
       case 'ghost':
         e.a1 -= dt; if (e.a1 <= 0 && d < 600) { e.a1 = rnd(4, 5.5); const a = rnd(0, TAU); fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); e.x = tg.x + Math.cos(a) * 140; e.y = tg.y + Math.sin(a) * 140; fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); }
+        break;
+      case 'shield': e.fx = ux; e.fy = uy; break;     // the shield faces its target
+      case 'sniper':
+        if (e.mode === 1) { sp = 0; e.alert = 1; e.mt -= dt; if (e.mt <= 0) { e.mode = 0; e.a1 = rnd(3.5, 5); orb(e.x, e.y, e.ang, 640, 38 * dsc, 2, 6); } }
+        else { if (d < 300) { mx = -ux; my = -uy; } else if (d < 430) sp = 0; e.a1 -= dt; if (e.a1 <= 0 && d < 560) { e.mode = 1; e.mt = 1.1; e.ang = Math.atan2(uy, ux); fx({ k: 'aim', x: r1(e.x), y: r1(e.y), a: +e.ang.toFixed(3), d: 1.1 }); } }
+        break;
+      case 'mortar':
+        if (d < 320) { mx = -ux; my = -uy; } else if (d < 460) sp = 0;
+        e.a1 -= dt; if (e.a1 <= 0 && d < 600) { e.a1 = rnd(3.8, 5); let tx = tg.x, ty2 = tg.y, best = 450 * 450; nearS(e.x, e.y, 450, b => { const q = (b.x - e.x) ** 2 + (b.y - e.y) ** 2; if (q < best) { best = q; tx = b.x; ty2 = b.y; } }); S.slams.push({ x: tx, y: ty2, r: 70, t: 1.5, dmg: 30, bd: 110 * (.5 + .5 * dsc) }); fx({ k: 'w', x: r1(tx), y: r1(ty2), r: 70, d: 1.5 }); }
         break;
       case 'king':
         e.a1 -= dt; if (e.a1 <= 0) { e.a1 = 5; summon(e, 'walker', 6, 70); }
@@ -707,25 +808,26 @@ function step(dt) {
         if (e.mt > 0) { e.mt -= dt; sp *= 3.5; e.alert = 1; }
         break; }
     }
+    if (e.ch && e.stun <= T) { e.cT -= dt; if (e.cT <= 0) { if (e.ch === 2) { e.cT = 3; ring(e, 12, 150, 10 * dsc, 0); } else if (e.ch === 3) { e.cT = 4.5; summon(e, 'runner', 4, e.r + 20); } else e.cT = 9; } }
     e.x += mx * sp * dt; e.y += my * sp * dt; if (Math.abs(mx) > .05) e.dir = mx < 0 ? -1 : 1;
     // keep a little apart from neighbours
     near(e.x, e.y, e.r * 2, o => { if (o === e) return; const dx = e.x - o.x, dy = e.y - o.y, dd = dx * dx + dy * dy, m = e.r + o.r; if (dd > 0 && dd < m * m) { const k = (m - Math.sqrt(dd)) / Math.sqrt(dd) * (e.boss ? .05 : .25); e.x += dx * k; e.y += dy * k; } });
     // solid buildings block the way; enemies chew through them
-    for (const b of solids) { const dx = e.x - b.x, dy = e.y - b.y, m = e.r + b.r; if (dx * dx + dy * dy < m * m) { const dd = Math.sqrt(dx * dx + dy * dy) || 1; e.x = b.x + dx / dd * m; e.y = b.y + dy / dd * m; if (e.stun <= T) { b.hp -= e.dmg * dt * (e.boss ? 2.5 : .6); b.fl = .1; } if (b.k === 'wall') { e.thT = (e.thT || 0) - dt; if (e.thT <= 0) { e.thT = .5; const own = S.players[b.o]; hurt(e, .5 * (6 + 3 * wv) * LVLM[b.lv] * (own && HERO[own.hero].bDmg || 1), false, b.o); } } } }
+    nearS(e.x, e.y, e.r + 24, b => { const dx = e.x - b.x, dy = e.y - b.y, m = e.r + b.r; if (dx * dx + dy * dy < m * m) { const dd = Math.sqrt(dx * dx + dy * dy) || 1; e.x = b.x + dx / dd * m; e.y = b.y + dy / dd * m; if (e.stun <= T) { b.hp -= e.dmg * dt * (.5 + .5 * dsc) * (e.boss ? 2.5 : e.ch ? 2 : e.ty === 'sapper' ? 5 : .6); b.fl = .1; } if (b.k === 'wall') { e.thT = (e.thT || 0) - dt; if (e.thT <= 0) { e.thT = .5; const own = S.players[b.o]; hurt(e, .5 * (6 + 3 * wv) * LVLM[b.lv] * (own && HERO[own.hero].bDmg || 1), false, b.o); } } } });
     // touching a hero hurts
     if (e.stun <= T) for (const p of live) { const m = e.r + 13; if ((p.x - e.x) ** 2 + (p.y - e.y) ** 2 < m * m) { hitP(p, e.dmg * dsc * dt); if (p.sk.thorns) hurt(e, thornsOf(p.sk.thorns).dps * dt, false, p.i); } }
     // drop far stragglers; new ones spawn nearer
-    if (d > 1100 && !e.boss) e.hp = -1;
+    if (dP > 1100 && !e.boss) e.hp = -1;
     // a boss left far behind catches up
-    if (e.boss && d > 760) { fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); const a = Math.atan2(e.y - tg.y, e.x - tg.x); e.x = tg.x + Math.cos(a) * 380; e.y = tg.y + Math.sin(a) * 380; fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); }
+    if (e.boss && dP > 760) { fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); const a = Math.atan2(e.y - tg.y, e.x - tg.x); e.x = tg.x + Math.cos(a) * 380; e.y = tg.y + Math.sin(a) * 380; fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); }
   }
   S.enemies = S.enemies.filter(e => e.hp > 0);
-  for (const e of S.spawnQ) if (S.enemies.length < MAX_E + 40) S.enemies.push(e);
+  for (const e of S.spawnQ) if (S.enemies.length < maxE() + 40) S.enemies.push(e);
   S.spawnQ = [];
   // enemy shots
   for (const b of S.eb) {
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-    for (const w of solids) if ((w.x - b.x) ** 2 + (w.y - b.y) ** 2 < (w.r + b.r) ** 2) { w.hp -= b.dmg; w.fl = .1; b.life = 0; break; }
+    nearS(b.x, b.y, b.r + 24, w => { if (b.life > 0 && (w.x - b.x) ** 2 + (w.y - b.y) ** 2 < (w.r + b.r) ** 2) { w.hp -= b.dmg; w.fl = .1; b.life = 0; } });
     if (b.life <= 0) continue;
     for (const p of live) if ((p.x - b.x) ** 2 + (p.y - b.y) ** 2 < (12 + b.r) ** 2) { hitP(p, b.dmg); b.life = 0; }
   }
@@ -777,6 +879,8 @@ function startWave(n) {
   // the level only rises on waves without the Calm Charm, so after it wears off the swarm picks up where it was
   if (S.calm > 0) { S.calm--; S.calmOn = true; } else { S.calmOn = false; S.cut = 0; if (n > 0) S.D++; }
   S.wave = n; S.wp = 'fight'; S.wt = waveDur(n); S.ready = []; S.ringDone = false;
+  S.qT = n >= 2 && Math.random() < Math.min(.75, .35 + .03 * S.D) ? rnd(12, waveDur(n) - 10) : 1e9;    // earthquake this wave?
+  S.chT = n >= 3 && Math.random() < Math.min(.85, .4 + .03 * S.D) ? rnd(15, waveDur(n) - 8) : 1e9;    // a Dread this wave?
   S.ct = 30 * (S.calmOn ? Math.max(0, S.D - S.cut) : S.D);
   fx({ k: 'ban', s: 'wave', n: n + 1 });
   const B = waveBoss(n); if (B) { S.bossMul = (1 + Math.floor((n - 2) / 15) * .6) * (1 + .06 * (S.ct / 30)); B.forEach(ty => spawn(ty, 480)); fx({ k: 'ban', s: 'boss', n: bossKey(B[0]) }); }
@@ -820,6 +924,12 @@ function sell(i) {
   fx({ k: 'bx', x: r1(s.x), y: r1(s.y), k2: s.k }); fx({ k: 'gm', x: r1(s.x), y: r1(s.y), n: refundOf(s, p.hero) });
 }
 const upTarget = (structs, i, x, y, k) => { let best = null, bd = 30 * 30; for (const s of structs) if (s.o === i && s.k === k) { const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; best = s; } } return best; };
+// every building of yours below max, cheapest upgrade first
+const upList = (structs, i, hk) => structs.filter(s => s.o === i && s.lv < MAX_LV).map(s => ({ s, c: bCost(s.k, hk) * s.lv })).sort((a, b) => a.c - b.c);
+function upAll(i) {
+  const p = S.players[i]; if (!p || p.down || S.phase !== 'play' || S.paused) return; let n = 0;
+  for (const { s, c } of upList(S.structs, i, p.hero)) { if (p.gold < c) break; p.gold -= c; s.lv++; scaleBld(s); s.hp = s.mh; if (s.k === 'trap') s.uses = BLD.trap.uses * s.lv; fx({ k: 'up', x: r1(s.x), y: r1(s.y), i, q: n++ ? 1 : 0 }); }
+}
 function build(i, k) {
   const p = S.players[i], B = BLD[k]; if (!p || !B || p.down || S.phase !== 'play' || S.paused) return;
   const up = upTarget(S.structs, i, p.x, p.y, k), cost = bCost(k, p.hero) * (up ? up.lv : 1);
@@ -856,8 +966,8 @@ function choose(i, k) {
 function reroll(i) { const p = S.players[i]; if (!p || p.picked || p.rerolls <= 0) return; p.rerolls--; p.offers = rollOffers(p); }
 
 /* ------------------------------------------------------------------ snapshots */
-// enemy status bits: 1 chill, 2 burn, 4 shock, 8 stunned, 16 marked, 32 elite, 64 winding up
-const bitsOf = e => (e.st.c > S.t ? 1 : 0) | (e.st.b > S.t ? 2 : 0) | (e.st.s > S.t ? 4 : 0) | (e.stun > S.t ? 8 : 0) | (e.mk > S.t ? 16 : 0) | (e.el ? 32 : 0) | (e.alert ? 64 : 0);
+// enemy status bits: 1 chill, 2 burn, 4 shock, 8 stunned, 16 marked, 32 elite, 64 winding up, 128-384 Dread kind
+const bitsOf = e => ((e.ch || 0) << 7) | (e.st.c > S.t ? 1 : 0) | (e.st.b > S.t ? 2 : 0) | (e.st.s > S.t ? 4 : 0) | (e.stun > S.t ? 8 : 0) | (e.mk > S.t ? 16 : 0) | (e.el ? 32 : 0) | (e.alert ? 64 : 0);
 function bossInfo() {
   let hp = 0, mh = 0, n = null;
   for (const e of S.enemies) if (e.boss) { hp += Math.max(0, e.hp); mh += e.mh; n = n || bossKey(e.ty); }
@@ -867,21 +977,23 @@ function bossInfo() {
 }
 function snap(forI) {
   const E = [], B = [], G = [], EB = [], BM = [], TU = [], PT = [], ST = [];
-  for (const e of S.enemies) E.push(e.id, ETN.indexOf(e.ty), r1(e.x), r1(e.y), r1(e.hp / e.mh * 20), e.fl > 0 ? 1 : 0, bitsOf(e), e.dir || 1);
-  for (const b of S.bullets) B.push(r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.sm ? 1 : 0);
-  for (const g of S.gems) G.push(r1(g.x), r1(g.y), g.coin ? 3 : g.heal ? 2 : g.big ? 1 : 0);
-  for (const b of S.eb) EB.push(r1(b.x), r1(b.y), b.c, b.r);
+  // only what is near the guest's screen goes over the wire
+  const me = S.players[forI], far = (x, y) => me && (Math.abs(x - me.x) > 1300 || Math.abs(y - me.y) > 1000);
+  for (const e of S.enemies) if (e.boss || e.ch || !far(e.x, e.y)) E.push(e.id, ETN.indexOf(e.ty), r1(e.x), r1(e.y), r1(e.hp / e.mh * 20), e.fl > 0 ? 1 : 0, bitsOf(e), e.dir || 1);
+  for (const b of S.bullets) if (!far(b.x, b.y)) B.push(r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.sm ? 1 : 0);
+  for (const g of S.gems) if (!far(g.x, g.y)) G.push(r1(g.x), r1(g.y), g.coin ? 3 : g.heal ? 2 : g.big ? 1 : 0);
+  for (const b of S.eb) if (!far(b.x, b.y)) EB.push(r1(b.x), r1(b.y), b.c, b.r);
   for (const b of S.bombs) { const k = b.t / b.dur; BM.push(r1(b.x0 + (b.x1 - b.x0) * k), r1(b.y0 + (b.y1 - b.y0) * k), r1(Math.sin(k * Math.PI) * 60)); }
   for (const u of S.turrets) TU.push(r1(u.x), r1(u.y), u.o, +u.a.toFixed(2));
   for (const f of S.patches) PT.push(r1(f.x), r1(f.y));
   for (const s of S.structs) ST.push(s.id, BKEYS.indexOf(s.k), r1(s.x), r1(s.y), r1(s.hp / s.mh * 20), s.o, +s.a.toFixed(2), s.fl > 0 ? 1 : 0, s.lv, s.k === 'trap' ? s.uses : 0);
   return Object.assign({ t: 's', T: +S.t.toFixed(2), ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: +S.wt.toFixed(1), cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
-    P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold, h: p.hero, it: p.it })),
+    P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: +(p.dc || 0).toFixed(1), wc: +(p.wc || 0).toFixed(1), iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold, h: p.hero, it: p.it })),
     E, B, G, EB, BM, TU, PT, ST, FX: S.fxOut }, bossInfo());
 }
 function decode(m) {
   const v = { T: m.T, ph: m.ph, pz: m.pz, lv: m.lv, xp: m.xp, nd: m.nd, k: m.k, cb: m.cb, tc: m.tc, res: m.res, bh: m.bh, bn: m.bn, ln: m.ln, wv: m.wv, wp: m.wp, wt: m.wt, cm: m.cm, cut: m.cut, co: m.co, cc: m.cc, bst: m.bst, D: m.D, xt: m.xt, bk: m.bk, rd: m.rd, P: m.P.map(p => Object.assign(p, { moving: !!p.mv })), enemies: [], bullets: [], gems: [], eb: [], bombs: [], turrets: [], patches: [], structs: [] };
-  for (let i = 0; i < m.E.length; i += 8) { const ty = ETN[m.E[i + 1]], bits = m.E[i + 6]; v.enemies.push({ id: m.E[i], ty, x: m.E[i + 2], y: m.E[i + 3], hp: m.E[i + 4], mh: 20, fl: m.E[i + 5], bits, dir: m.E[i + 7], r: ET[ty].r * (bits & 32 ? 1.35 : 1), boss: ET[ty].boss }); }
+  for (let i = 0; i < m.E.length; i += 8) { const ty = ETN[m.E[i + 1]], bits = m.E[i + 6]; v.enemies.push({ id: m.E[i], ty, x: m.E[i + 2], y: m.E[i + 3], hp: m.E[i + 4], mh: 20, fl: m.E[i + 5], bits, dir: m.E[i + 7], r: ET[ty].r * (bits & 384 ? 1.8 : bits & 32 ? 1.35 : 1), boss: ET[ty].boss, ch: (bits >> 7) & 3 }); }
   for (let i = 0; i < m.B.length; i += 5) v.bullets.push({ x: m.B[i], y: m.B[i + 1], vx: m.B[i + 2], vy: m.B[i + 3], sm: m.B[i + 4] });
   for (let i = 0; i < m.G.length; i += 3) v.gems.push({ x: m.G[i], y: m.G[i + 1], heal: m.G[i + 2] === 2, big: m.G[i + 2] === 1, coin: m.G[i + 2] === 3 });
   for (let i = 0; i < m.EB.length; i += 4) v.eb.push({ x: m.EB[i], y: m.EB[i + 1], c: m.EB[i + 2], r: m.EB[i + 3] });
@@ -893,17 +1005,31 @@ function decode(m) {
 }
 function hostView() {
   return Object.assign({ T: S.t, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: S.wt, cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
-    P: S.players.map(p => ({ x: p.x, y: p.y, hp: p.hp, mh: p.st.mh, dn: p.down ? 1 : 0, rv: p.rv, a: p.a, sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, pk: p.picked ? 1 : 0, of: p.offers, rr: p.rerolls, moving: p.moving, gd: p.gold, h: p.hero, it: p.it })),
+    P: S.players.map(p => ({ x: p.x, y: p.y, hp: p.hp, mh: p.st.mh, dn: p.down ? 1 : 0, rv: p.rv, a: p.a, sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: p.dc || 0, wc: p.wc || 0, iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.offers, rr: p.rerolls, moving: p.moving, gd: p.gold, h: p.hero, it: p.it })),
     enemies: S.enemies, bullets: S.bullets, gems: S.gems, eb: S.eb, turrets: S.turrets, patches: S.patches, structs: S.structs,
     bombs: S.bombs.map(b => { const k = b.t / b.dur; return { x: b.x0 + (b.x1 - b.x0) * k, y: b.y0 + (b.y1 - b.y0) * k, h: Math.sin(k * Math.PI) * 60 }; }) }, bossInfo());
 }
 
 /* ------------------------------------------------------------------ input: keys + floating joystick */
 const keys = new Set(); let stick = null, BOT = false;
-addEventListener('keydown', e => { if (!$('#guide').hidden) { if (e.code === 'Escape') closeGuide(); return; } if (/^(Arrow|Key[WASD])/.test(e.code)) { keys.add(e.code); e.preventDefault(); } if (e.code === 'Escape' || e.code === 'KeyP') togglePause(); const n = /^Digit(\d)$/.exec(e.code), bi = n ? (+n[1] + 9) % 10 : e.code === 'Minus' ? 10 : -1; if (bi >= 0 && BKEYS[bi] && playing()) act({ t: 'build', k: BKEYS[bi] }); if (e.code === 'KeyX' && playing()) act({ t: 'sell' }); });
+addEventListener('keydown', e => { if (!$('#guide').hidden) { if (e.code === 'Escape') closeGuide(); return; } if (/^(Arrow|Key[WASD])/.test(e.code)) { keys.add(e.code); e.preventDefault(); } if (e.code === 'Escape' || e.code === 'KeyP') togglePause(); const n = /^Digit(\d)$/.exec(e.code), bi = n ? (+n[1] + 9) % 10 : e.code === 'Minus' ? 10 : -1; if (bi >= 0 && BKEYS[bi] && playing()) act({ t: 'build', k: BKEYS[bi] }); if (e.code === 'KeyX' && playing()) act({ t: 'sell' }); if (!e.repeat && playing() && (e.code === 'Space' || /^Shift/.test(e.code))) { useDash(); e.preventDefault(); } if (!e.repeat && playing() && (e.code === 'KeyE' || e.code === 'KeyQ')) usePulse(); });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 const cv = $('#cv'), stickEl = $('#stick'), knob = $('#stick i');
+// dash: the guest moves its own hero at once and tells the host (who makes it untouchable for a moment)
+function useDash() {
+  if (!playing()) return; const v = input();
+  if (role !== 'guest') return hostAct(0, { t: 'dash', x: v.x, y: v.y });
+  const cur = G.cur, mine = cur && cur.P[1], nowMs = performance.now();
+  if (!mine || mine.dn || cur.ph !== 'play' || cur.pz || mine.dc > 0 || nowMs < (G.dashLock || 0)) return;
+  G.dashLock = nowMs + DASH_CD * 1000 - 400;
+  let dx = v.x, dy = v.y, m = Math.hypot(dx, dy); if (m < .1) { dx = -Math.cos(mine.a); dy = -Math.sin(mine.a); m = 1; }
+  G.dv = { x: dx / m * DASH_V, y: dy / m * DASH_V, t: DASH_T };
+  if (conn && conn.open) conn.send({ t: 'act', a: { t: 'dash' } });
+}
+function usePulse() { if (playing()) act({ t: 'pulse' }); }
+$('#dashBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); useDash(); });
+$('#waveBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); usePulse(); });
 cv.addEventListener('pointerdown', e => { if (!playing()) return; stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; cv.setPointerCapture(e.pointerId); stickEl.hidden = false; stickEl.style.left = e.clientX + 'px'; stickEl.style.top = e.clientY + 'px'; knob.style.transform = ''; audio(); });
 cv.addEventListener('pointermove', e => { if (!stick || e.pointerId !== stick.id) return; let dx = e.clientX - stick.x, dy = e.clientY - stick.y; const d = Math.hypot(dx, dy), m = 46; if (d > m) { dx *= m / d; dy *= m / d; } stick.dx = dx / m; stick.dy = dy / m; knob.style.transform = `translate(${dx}px,${dy}px)`; });
 const endStick = e => { if (stick && e.pointerId === stick.id) { stick = null; stickEl.hidden = true; } };
@@ -945,19 +1071,32 @@ function noise(d, v = .3) {
 }
 
 /* ------------------------------------------------------------------ effects (client side) */
-let fxAll = [], nums = [], banners = [], shake = 0, hurtFlash = -9, lastZap = 0, lastCoin = 0;
+let fxAll = [], nums = [], banners = [], shake = 0, hurtFlash = -9, lastZap = 0, lastCoin = 0, quakeUntil = 0;
+// effect quality: 2 full, 1 lighter, 0 low. 'auto' steps down when frames get slow and back up when they are quick again
+let fxMode = 'auto', FXQ = 2, ftAvg = 16, qAt = 0;
+try { fxMode = localStorage.getItem('sd-fx') === 'low' ? 'low' : 'auto'; } catch (e) {}
+function tuneFx(raw, now) {
+  if (raw > 0 && raw < 120) ftAvg = ftAvg * .95 + raw * .05;
+  if (fxMode === 'low') { FXQ = 0; return; }
+  if (ftAvg > 24 && FXQ > 0 && now - qAt > 2000) { FXQ--; qAt = now; }
+  else if (ftAvg < 18.5 && FXQ < 2 && now - qAt > 8000) { FXQ++; qAt = now; }
+}
 const RXC = ['#bfe9ff', '#7ff0ff', '#ffb347'];
-function burst(x, y, n, cols, smin, smax, life, rmax = 4) { const now = performance.now() / 1000; for (let i = 0; i < n; i++) { const a = rnd(0, TAU), s = rnd(smin, smax); fxAll.push({ k: 'p', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c: cols[i % cols.length], t0: now, life: rnd(life * .6, life), r: rnd(2, rmax) }); } }
+function burst(x, y, n, cols, smin, smax, life, rmax = 4) { if (fxAll.length > [220, 480, 900][FXQ]) return; n = Math.ceil(n * [.3, .6, 1][FXQ]); const now = performance.now() / 1000; for (let i = 0; i < n; i++) { const a = rnd(0, TAU), s = rnd(smin, smax); fxAll.push({ k: 'p', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c: cols[i % cols.length], t0: now, life: rnd(life * .6, life), r: rnd(2, rmax) }); } }
 function addFx(o) {
   const now = performance.now() / 1000;
   switch (o.k) {
-    case 'n': if (nums.length < 70) nums.push({ x: o.x + rnd(-6, 6), y: o.y, d: o.d, c: o.c, t0: now }); break;
+    case 'n': if (nums.length < [12, 35, 70][FXQ] && (o.c || FXQ > 0)) nums.push({ x: o.x + rnd(-6, 6), y: o.y, d: o.d, c: o.c, t0: now }); break;
     case 'd': { const L = LOOK[ETN[o.t]] || LOOK.walker; burst(o.x, o.y, o.b ? 50 : 7, [L.b, L.d], 40, o.b ? 300 : 140, o.b ? 1 : .6, o.b ? 6 : 4);
       if (now - lastPop > .05) { lastPop = now; tone(rnd(300, 420), .06, 'triangle', .035, .5); } if (o.b) { shake = 16; noise(.9, .5); [392, 523, 659].forEach((f, i) => tone(f, .25, 'triangle', .06, 1, i * .1)); } break; }
     case 'z': fxAll.push({ k: 'z', ...o, t0: now, life: .16, seed: Math.random() * 1e4 }); if (now - lastZap > .08) { lastZap = now; tone(1300, .05, 'square', .02, .4); } break;
-    case 'v': fxAll.push({ k: 'v', ...o, t0: now, life: .45 }); tone(o.g ? 600 : 900, .25, 'sine', .04, o.g ? 1.5 : .5); break;
-    case 'b': fxAll.push({ k: 'b', ...o, t0: now, life: o.big ? .5 : .35 }); burst(o.x, o.y, o.big ? 18 : 10, ['#ffd23f', '#ff6a1a'], 60, o.big ? 280 : 200, .45, 3); shake = Math.max(shake, o.big ? 10 : 5); noise(o.big ? .6 : .35, .35); break;
-    case 'w': fxAll.push({ k: 'w', ...o, t0: now, life: o.d }); tone(180, .3, 'sawtooth', .03, .8); break;
+    case 'v': fxAll.push({ k: 'v', ...o, t0: now, life: .45 }); if (o.g === 2) { shake = Math.max(shake, 6); noise(.3, .3); tone(160, .3, 'square', .05, .5); } else tone(o.g ? 600 : 900, .25, 'sine', .04, o.g ? 1.5 : .5); break;
+    case 'b': if (o.q) burst(o.x, o.y, 16, ['#6b4a2a', '#8a6a44', '#3a2a18'], 80, 280, .8, 7); fxAll.push({ k: 'b', ...o, t0: now, life: o.big ? .5 : .35 }); burst(o.x, o.y, o.big ? 18 : 10, ['#ffd23f', '#ff6a1a'], 60, o.big ? 280 : 200, .45, 3); shake = Math.max(shake, o.big ? 10 : 5); noise(o.big ? .6 : .35, .35); break;
+    case 'w': fxAll.push({ k: 'w', ...o, t0: now, life: o.d, seed: Math.random() * 1e4 }); if (!o.q) tone(180, .3, 'sawtooth', .03, .8); break;
+    case 'qk': quakeUntil = now + o.d; noise(o.d, .45); tone(50, o.d, 'sawtooth', .07, .6); break;
+    case 'aim': fxAll.push({ k: 'aim', ...o, t0: now, life: o.d }); tone(1200, .5, 'sine', .015, 1.6); break;
+    case 'clk': if (now - lastZap > .06) { lastZap = now; tone(2200, .03, 'square', .02, 1); } burst(o.x, o.y, 3, ['#e8eef5', '#fff'], 60, 160, .25, 2); break;
+    case 'dash': burst(o.x, o.y, 12, ['#bfe9ff', '#ffffff'], 40, 160, .4, 4); if (V && o.i === V.me) tone(700, .12, 'sine', .05, .4); break;
     case 'l': fxAll.push({ k: 'l', ...o, t0: now, life: .22 }); tone(500, .18, 'sawtooth', .03, 2.2); break;
     case 'rx': { const team = !!o.tm, s = (team ? UL('team') : '') + UL('rx')[o.r] + '!';
       fxAll.push({ k: 'lab', x: o.x, y: o.y - 14, s, c: team ? '#ffe27a' : RXC[o.r], big: team, t0: now, life: 1.1 }, { k: 'rxr', x: o.x, y: o.y, c: RXC[o.r], r: o.r === 2 ? 85 : 40, t0: now, life: .35 });
@@ -977,13 +1116,14 @@ function addFx(o) {
     case 'calm': [784, 659, 523, 392].forEach((f, j) => tone(f, .22, 'sine', .05, 1, j * .09)); banners.push({ s: '😌 ' + U('calmBan'), c: '#9fd8ff', t0: now }); break;
     case 'buy': [523, 659, 880].forEach((f, j) => tone(f, .1, 'triangle', .045, 1, j * .06)); break;
     case 'gm': nums.push({ x: o.x, y: o.y - 30, d: '+' + o.n + ' 🪙', c: 1, t0: now }); tone(988, .08, 'square', .03, 1); break;
-    case 'up': burst(o.x, o.y - 10, 16, ['#ffd23f', '#fff', '#7dff9a'], 40, 160, .6, 4); [523, 784, 1047].forEach((f, j) => tone(f, .1, 'square', .035, 1, j * .05)); break;
-    case 'ban': banners.push({ s: o.s === 'boss' ? '⚠ ' + FOES[LANG][o.n][0].toUpperCase() + ' ⚠' : o.s === 'wave' ? U('waveBan', { n: o.n }) : o.s === 'build' ? U('buildBan', { n: o.n }) : '⚠ ' + U('ring') + ' ⚠', c: o.s === 'build' ? '#7dff9a' : o.s === 'wave' ? '#ffd23f' : '#ff4d4d', t0: now }); if (o.s === 'wave') [392, 523].forEach((f, j) => tone(f, .2, 'square', .05, 1, j * .12)); if (o.s === 'build') [659, 523, 784].forEach((f, j) => tone(f, .15, 'triangle', .05, 1, j * .1)); if (o.s === 'boss') { noise(1.2, .4); tone(70, 1.2, 'sawtooth', .08, .7); } else tone(220, .6, 'square', .04, 1.5); break;
+    case 'up': burst(o.x, o.y - 10, 16, ['#ffd23f', '#fff', '#7dff9a'], 40, 160, .6, 4); if (!o.q) [523, 784, 1047].forEach((f, j) => tone(f, .1, 'square', .035, 1, j * .05)); break;
+    case 'ban': if (o.s === 'quake' || o.s === 'champ') { banners.push({ s: o.s === 'quake' ? '⚠ ' + U('quakeBan') + ' ⚠' : '☠ ' + UL('champ')[(o.n || 1) - 1] + ' ☠', c: o.s === 'quake' ? '#ffb347' : '#ff3b6b', t0: now }); if (o.s === 'champ') { noise(.8, .35); tone(90, .9, 'sawtooth', .07, .6); } break; }
+      banners.push({ s: o.s === 'boss' ? '⚠ ' + FOES[LANG][o.n][0].toUpperCase() + ' ⚠' : o.s === 'wave' ? U('waveBan', { n: o.n }) : o.s === 'build' ? U('buildBan', { n: o.n }) : '⚠ ' + U('ring') + ' ⚠', c: o.s === 'build' ? '#7dff9a' : o.s === 'wave' ? '#ffd23f' : '#ff4d4d', t0: now }); if (o.s === 'wave') [392, 523].forEach((f, j) => tone(f, .2, 'square', .05, 1, j * .12)); if (o.s === 'build') [659, 523, 784].forEach((f, j) => tone(f, .15, 'triangle', .05, 1, j * .1)); if (o.s === 'boss') { noise(1.2, .4); tone(70, 1.2, 'sawtooth', .08, .7); } else tone(220, .6, 'square', .04, 1.5); break;
   }
 }
 
 /* ------------------------------------------------------------------ rendering */
-const ctx = cv.getContext('2d');
+let ctx = cv.getContext('2d');     // swapped for a moment while enemy sprites are drawn
 let W = 0, H = 0, DPR = 1, ZOOM = 1;
 function resize() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ZOOM = clamp(Math.min(W, H) / 560, .62, 1.3); }
 addEventListener('resize', resize); resize();
@@ -1001,13 +1141,14 @@ const PCOL = [['#ff8a3d', '#c25411'], ['#4dabf7', '#1c6bb0']];
 
 let V = null;     // { me }: which hero is ours, for hurt flashes
 const ell = (x, y, rx, ry) => { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); };
-function drawEnemy(e, t, now) {
+function drawEnemy(e, t, now, raw) {
   const L = LOOK[e.ty], R = e.r, dir = e.dir || 1, bits = e.bits != null ? e.bits : bitsOf(e);
   const stun = bits & 8, bob = stun ? 0 : Math.sin(t * 10 + e.id) * (L.blob ? 0 : 1.6);
   ctx.save(); ctx.translate(e.x, e.y);
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ell(0, R * .85, R * .9, R * .32); ctx.fill();
   if (L.ghost) ctx.translate(0, -6 + Math.sin(t * 3 + e.id) * 3); else ctx.translate(0, bob);
   if (bits & 32) { ctx.fillStyle = 'rgba(255,210,63,.28)'; ell(0, 0, R + 9, R * .92 + 9); ctx.fill(); }
+  if (bits & 384) { const pu = .5 + .5 * Math.sin(now * 6 + e.id); ctx.fillStyle = `rgba(255,40,80,${.16 + .14 * pu})`; ell(0, 0, R + 16, R * .92 + 16); ctx.fill(); ctx.strokeStyle = 'rgba(255,60,90,.9)'; ctx.lineWidth = 3; ctx.setLineDash([9, 7]); ctx.lineDashOffset = -now * 40; ell(0, 0, R + 11, R * .92 + 11); ctx.stroke(); ctx.setLineDash([]); }
   if (L.halo) { ctx.strokeStyle = '#a8ffe9'; ctx.lineWidth = 2.5; ell(0, -R * 1.25, R * .55, R * .18); ctx.stroke(); }
   if (L.petals) { ctx.fillStyle = '#ff9ad5'; ctx.strokeStyle = '#1b130c'; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + t * .6; ctx.beginPath(); ctx.ellipse(Math.cos(a) * R * 1.05, Math.sin(a) * R * .95, R * .38, R * .2, a, 0, TAU); ctx.fill(); ctx.stroke(); } }
   ctx.lineWidth = 2.5; ctx.strokeStyle = '#1b130c';
@@ -1015,6 +1156,7 @@ function drawEnemy(e, t, now) {
   if (L.legs) { ctx.strokeStyle = L.d; ctx.lineWidth = Math.max(3, R * .2); const l = stun ? 0 : Math.sin(t * 12 + e.id) * R * .3; ctx.beginPath(); ctx.moveTo(-R * .4, R * .5); ctx.lineTo(-R * .5 + l, R * 1.05); ctx.moveTo(R * .4, R * .5); ctx.lineTo(R * .5 - l, R * 1.05); ctx.stroke(); ctx.strokeStyle = '#1b130c'; ctx.lineWidth = 2.5; }
   if (L.horns) { ctx.fillStyle = '#f3e6c8'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * R * .45, -R * .7); ctx.lineTo(s * R * .8, -R * 1.35); ctx.lineTo(s * R * .8, -R * .55); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
   if (L.spikes) { ctx.fillStyle = L.d; for (let i = 0; i < 9; i++) { const a = Math.PI + i * Math.PI / 8; ctx.beginPath(); ctx.moveTo(Math.cos(a - .15) * R * .95, Math.sin(a - .15) * R * .9); ctx.lineTo(Math.cos(a) * R * 1.35, Math.sin(a) * R * 1.3); ctx.lineTo(Math.cos(a + .15) * R * .95, Math.sin(a + .15) * R * .9); ctx.fill(); } }
+  if (L.tube) { ctx.fillStyle = '#3a3f48'; ctx.save(); ctx.rotate(-dir * .5); ctx.fillRect(-R * .3, -R * 1.9, R * .6, R * 1.2); ctx.strokeRect(-R * .3, -R * 1.9, R * .6, R * 1.2); ctx.restore(); }
   // body
   ctx.fillStyle = (bits & 64) && Math.sin(now * 30) > 0 ? '#fff0f0' : L.b;
   if (L.blob) { const w = Math.sin(t * 6 + e.id) * .08; ctx.beginPath(); ctx.ellipse(0, R * .15, R * (1.08 + w), R * (.82 - w), 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.45)'; ell(-R * .35, -R * .2, R * .22, R * .14); ctx.fill(); }
@@ -1025,21 +1167,52 @@ function drawEnemy(e, t, now) {
   if (L.horn) { ctx.fillStyle = '#f3e6c8'; ctx.beginPath(); ctx.moveTo(dir * R * .7, -R * .15); ctx.lineTo(dir * R * 1.45, -R * .55); ctx.lineTo(dir * R * .85, R * .2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   if (L.fuse) { ctx.strokeStyle = '#3a2a10'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -R * .9); ctx.quadraticCurveTo(R * .3, -R * 1.4, R * .1, -R * 1.6); ctx.stroke(); ctx.fillStyle = (bits & 64) ? '#ff3b3b' : '#ffd23f'; ctx.beginPath(); ctx.arc(R * .1, -R * 1.6, (bits & 64) ? 4 + Math.sin(now * 40) * 2 : 3, 0, TAU); ctx.fill(); ctx.strokeStyle = '#1b130c'; ctx.lineWidth = 2.5; }
   if (L.crown) { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(-R * .5, -R * .8); for (let i = 0; i <= 4; i++) ctx.lineTo(-R * .5 + i * R * .25, -R * (i % 2 ? 1.05 : 1.35)); ctx.lineTo(R * .5, -R * .8); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  if (L.helm) { ctx.fillStyle = '#ffc23d'; ctx.beginPath(); ctx.arc(0, -R * .5, R * .62, Math.PI, 0); ctx.fill(); ctx.stroke(); ctx.fillRect(-R * .8, -R * .56, R * 1.6, R * .16); }
+  if (L.hammer) { ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(dir * R * .6, R * .3); ctx.lineTo(dir * R * 1.2, -R * .9); ctx.stroke(); ctx.fillStyle = '#5a5f6b'; ctx.strokeStyle = '#1b130c'; ctx.lineWidth = 2; ctx.fillRect(dir * R * 1.2 - R * .35, -R * 1.15, R * .7, R * .4); ctx.strokeRect(dir * R * 1.2 - R * .35, -R * 1.15, R * .7, R * .4); ctx.lineWidth = 2.5; }
+  if (L.gun) { ctx.strokeStyle = '#2a2f38'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(dir * R * .2, R * .05); ctx.lineTo(dir * R * 2, -R * .1); ctx.stroke(); ctx.fillStyle = '#ff3b3b'; ctx.beginPath(); ctx.arc(dir * R * 2, -R * .1, 2.5, 0, TAU); ctx.fill(); ctx.strokeStyle = '#1b130c'; ctx.lineWidth = 2.5; }
   // eyes look the way it walks
   const big = e.boss || L.horns, ex = dir * R * .18, ey = -R * .18, es = R * (big ? .2 : .27);
   if (stun) { ctx.strokeStyle = '#16100a'; ctx.lineWidth = 2; for (const s of [-1, 1]) { const cx = ex + s * R * .33; ctx.beginPath(); ctx.moveTo(cx - es * .6, ey - es * .6); ctx.lineTo(cx + es * .6, ey + es * .6); ctx.moveTo(cx + es * .6, ey - es * .6); ctx.lineTo(cx - es * .6, ey + es * .6); ctx.stroke(); } }
   else for (const s of [-1, 1]) { ctx.fillStyle = L.ghost ? '#16100a' : '#fff'; ctx.beginPath(); ctx.arc(ex + s * R * .33, ey, es, 0, TAU); ctx.fill(); if (!L.ghost) { ctx.fillStyle = '#16100a'; ctx.beginPath(); ctx.arc(ex + s * R * .33 + dir * es * .35, ey + 1, es * .5, 0, TAU); ctx.fill(); } }
   if (L.brow) { ctx.strokeStyle = '#16100a'; ctx.lineWidth = Math.max(2.5, R * .09); ctx.beginPath(); ctx.moveTo(ex - R * .55, ey - es * 1.6); ctx.lineTo(ex - R * .12, ey - es * .8); ctx.moveTo(ex + R * .55, ey - es * 1.6); ctx.lineTo(ex + R * .12, ey - es * .8); ctx.stroke(); }
   if (L.mouth) { ctx.fillStyle = '#16100a'; ell(ex, R * .3, R * .28, R * .22); ctx.fill(); }
-  // statuses
+  if (L.shield && !stun) { ctx.fillStyle = '#c9ccd2'; ctx.strokeStyle = '#1b130c'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(dir * R * .75 - R * .32, -R * 1.05, R * .64, R * 2, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#7a3a2a'; ctx.beginPath(); ctx.arc(dir * R * .75, -R * .05, R * .18, 0, TAU); ctx.fill(); }
+  if (!raw) statusFx(e, R, bits, now, stun);
+  ctx.restore();
+}
+// statuses, flash and HP bar, drawn over the body (ctx is at the enemy's middle)
+function statusFx(e, R, bits, now, stun) {
   if (bits & 1) { ctx.globalAlpha = .38; ctx.fillStyle = '#9fe4ff'; ell(0, 0, R + 2, R * .92 + 2); ctx.fill(); ctx.globalAlpha = 1; }
   if (bits & 2) { for (let i = 0; i < 3; i++) { const fx_ = (i - 1) * R * .5, h = R * (.5 + .25 * Math.sin(now * 14 + i * 2 + e.id)); ctx.fillStyle = i === 1 ? '#ffd23f' : '#ff6a1a'; ctx.beginPath(); ctx.moveTo(fx_ - 4, -R * .55); ctx.quadraticCurveTo(fx_, -R * .55 - h * 2, fx_ + 4, -R * .55); ctx.fill(); } }
   if (bits & 4) { ctx.strokeStyle = '#7ff0ff'; ctx.lineWidth = 2; const a = now * 20 + e.id; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R, Math.sin(a) * R); ctx.lineTo(Math.cos(a + .6) * R * .5, Math.sin(a + .6) * R * .5); ctx.lineTo(Math.cos(a + 1.1) * R * 1.1, Math.sin(a + 1.1) * R * 1.1); ctx.stroke(); }
   if (stun) { ctx.fillStyle = '#ffe27a'; for (let i = 0; i < 3; i++) { const a = now * 5 + i * TAU / 3; ctx.font = '10px sans-serif'; ctx.fillText('★', Math.cos(a) * R * .7 - 4, -R * 1.1 + Math.sin(a) * 4); } }
   if (bits & 16) { ctx.strokeStyle = 'rgba(255,80,80,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, TAU); ctx.stroke(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + now; ctx.beginPath(); ctx.moveTo(Math.cos(a) * (R + 2), Math.sin(a) * (R + 2)); ctx.lineTo(Math.cos(a) * (R + 11), Math.sin(a) * (R + 11)); ctx.stroke(); } }
   if (e.fl) { ctx.globalAlpha = .65; ctx.fillStyle = '#fff'; ell(0, 0, R, R * .92); ctx.fill(); ctx.globalAlpha = 1; }
-  if (!e.boss && (bits & 32 || e.ty === 'brute' || e.ty === 'charger') && e.hp < e.mh) { ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(-R, -R * 1.5, R * 2, 4); ctx.fillStyle = bits & 32 ? '#ffd23f' : '#ff5d5d'; ctx.fillRect(-R, -R * 1.5, R * 2 * clamp(e.hp / e.mh, 0, 1), 4); }
-  ctx.restore();
+  if (bits & 384) { const w = R * 2.4; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(-w / 2, -R * 1.6, w, 6); ctx.fillStyle = '#ff3b6b'; ctx.fillRect(-w / 2, -R * 1.6, w * clamp(e.hp / e.mh, 0, 1), 6); ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(['😡', '🍄', '🥚'][((bits >> 7) & 3) - 1] + '☠', 0, -R * 1.6 - 6); }
+  else if (!e.boss && (bits & 32 || e.ty === 'brute' || e.ty === 'charger') && e.hp < e.mh) { ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(-R, -R * 1.5, R * 2, 4); ctx.fillStyle = bits & 32 ? '#ffd23f' : '#ff5d5d'; ctx.fillRect(-R, -R * 1.5, R * 2 * clamp(e.hp / e.mh, 0, 1), 4); }
+}
+// ordinary enemies are drawn once per kind, size and facing into small pictures (6 walk frames) and then stamped
+const SPR = new Map(); let sprS = 0;
+function sprite(ty, el, dir, f) {
+  const sc = clamp(Math.round(ZOOM * DPR * 2) / 2, 1, 3); if (sc !== sprS) { SPR.clear(); sprS = sc; }
+  const k = ty + (el ? 'e' : '') + (dir < 0 ? 'l' : 'r') + f; let s = SPR.get(k);
+  if (!s) {
+    const R = ET[ty].r * (el ? 1.35 : 1), half = Math.ceil(R * 2.1 + 12), c = document.createElement('canvas'); c.width = c.height = Math.ceil(half * 2 * sc);
+    const keep = ctx; ctx = c.getContext('2d'); ctx.setTransform(sc, 0, 0, sc, half * sc, half * sc);
+    try { drawEnemy({ ty, x: 0, y: 0, r: R, dir, bits: el ? 32 : 0, id: 0, fl: 0, hp: 1, mh: 1 }, f * .09, 0, true); } finally { ctx = keep; }
+    s = { c, half }; SPR.set(k, s);
+  }
+  return s;
+}
+function drawFast(e, t, now) {
+  const bits = e.bits != null ? e.bits : bitsOf(e), L = LOOK[e.ty], stun = bits & 8, R = e.r;
+  if (stun && L.shield) return drawEnemy(e, t, now);     // show the shield dropped
+  const ph = stun ? 0 : Math.floor((t * 7 + e.id * .37) % 10), s = sprite(e.ty, bits & 32, e.dir || 1, ph < 6 ? ph : 10 - ph);
+  ctx.drawImage(s.c, e.x - s.half, e.y - s.half, s.half * 2, s.half * 2);
+  if (!(bits & 95) && !e.fl && !(e.hp < e.mh && (e.ty === 'brute' || e.ty === 'charger'))) return;
+  ctx.save(); ctx.translate(e.x, e.y + (L.ghost ? -6 : 0));
+  if ((bits & 64) && Math.sin(now * 30) > 0) { ctx.globalAlpha = .55; ctx.fillStyle = '#fff0f0'; ell(0, 0, R, R * .92); ctx.fill(); ctx.globalAlpha = 1; }
+  statusFx(e, R, bits, now, stun); ctx.restore();
 }
 function drawHero(p, i, t, isMe) {
   const H = HERO[p.h] || HERO.ranger, [c1, c2] = H.c;
@@ -1048,6 +1221,7 @@ function drawHero(p, i, t, isMe) {
   if (!p.dn) { ctx.strokeStyle = PCOL[i][0]; ctx.lineWidth = 2.5; ell(0, 14, 17, 6); ctx.stroke(); }
   if (p.sk && p.sk.frosty && !p.dn) { ctx.fillStyle = 'rgba(160,220,255,.08)'; ctx.strokeStyle = 'rgba(160,220,255,.3)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 4, frostyOf(p.sk.frosty).r, 0, TAU); ctx.fill(); ctx.stroke(); }
   if (p.sh && !p.dn) { ctx.strokeStyle = 'rgba(120,220,255,.75)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, -2, 24, 0, TAU); ctx.stroke(); }
+  if (p.iv && !p.dn) { ctx.strokeStyle = 'rgba(190,240,255,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -2, 26, 0, TAU); ctx.stroke(); ctx.globalAlpha = .55; }
   if (p.dn) { ctx.rotate(Math.PI / 2); ctx.globalAlpha = .6; }
   const st = p.dn ? 0 : Math.sin(t * 14) * (p.moving ? 2.5 : 0);
   ctx.lineWidth = 2.5; ctx.strokeStyle = '#141008';
@@ -1068,9 +1242,15 @@ function drawHero(p, i, t, isMe) {
   if (ol && !p.dn) { const n = orbitOf(ol).n; for (let k = 0; k < n; k++) { const a = t * 3.2 + k * TAU / n, x = p.x + Math.cos(a) * 74, y = p.y + Math.sin(a) * 74; ctx.save(); ctx.translate(x, y); ctx.rotate(t * 14); ctx.fillStyle = '#d9dde3'; ctx.strokeStyle = '#3a3f4a'; ctx.lineWidth = 2; ctx.beginPath(); for (let j = 0; j < 16; j++) { const rr = j % 2 ? 9 : 13; ctx.lineTo(Math.cos(j * TAU / 16) * rr, Math.sin(j * TAU / 16) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#3a3f4a'; ctx.beginPath(); ctx.arc(0, 0, 3, 0, TAU); ctx.fill(); ctx.restore(); } }
   if ((p.sk.drone || 0) && !p.dn) { const x = p.x + Math.cos(t * 2 + i) * 26, y = p.y - 30 + Math.sin(t * 3) * 4; ctx.fillStyle = '#5b6270'; ctx.strokeStyle = '#141008'; ctx.lineWidth = 2; ell(x, y, 9, 5); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#7ff0ff'; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 11, y - 6); ctx.lineTo(x + 11, y - 6); ctx.stroke(); }
 }
-function drawBld(b, now) {
-  const oc = PCOL[b.o] ? PCOL[b.o][0] : '#ccc';
-  ctx.save(); ctx.translate(b.x, b.y); ctx.lineWidth = 2.5; ctx.strokeStyle = '#141008';
+// level colors: 2 green, 3 blue, 4 purple, 5 red, 6 gold plated
+const LVC = ['#141008', '#141008', '#3fbf5a', '#2f8fe8', '#a35cf0', '#ef4a3a', '#e8b820'];
+const GOLD = new Map();
+function drawBld(b, now, raw) {
+  if (!raw && b.lv >= MAX_LV) return goldBld(b, now);
+  const oc = PCOL[b.o] ? PCOL[b.o][0] : '#ccc', lc = LVC[b.lv] || LVC[1];
+  ctx.save(); ctx.translate(b.x, b.y);
+  if (b.lv > 1) { ctx.fillStyle = lc + '70'; ell(0, 6, 25, 11); ctx.fill(); ctx.strokeStyle = lc; ctx.lineWidth = 3; ctx.stroke(); }
+  ctx.lineWidth = b.lv > 1 ? 3 : 2.5; ctx.strokeStyle = b.lv > 1 ? lc : '#141008';
   if (b.k === 'wall') { ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(0, 12, 20, 6); ctx.fill(); ctx.fillStyle = '#a8916a'; ctx.beginPath(); ctx.roundRect(-18, -20, 36, 32, 5); ctx.fill(); ctx.stroke(); ctx.strokeStyle = '#6e5b3c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-18, -9); ctx.lineTo(18, -9); ctx.moveTo(-18, 2); ctx.lineTo(18, 2); ctx.moveTo(0, -20); ctx.lineTo(0, -9); ctx.moveTo(-9, -9); ctx.lineTo(-9, 2); ctx.moveTo(9, -9); ctx.lineTo(9, 2); ctx.moveTo(0, 2); ctx.lineTo(0, 12); ctx.stroke(); ctx.fillStyle = oc; ctx.fillRect(-18, -23, 36, 4); }
   else if (b.k === 'tower') { ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(0, 10, 18, 6); ctx.fill(); ctx.fillStyle = '#8b6b45'; ctx.beginPath(); ctx.moveTo(-14, 10); ctx.lineTo(-9, -22); ctx.lineTo(9, -22); ctx.lineTo(14, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = oc; ctx.beginPath(); ctx.roundRect(-12, -32, 24, 12, 3); ctx.fill(); ctx.stroke(); ctx.save(); ctx.translate(0, -26); ctx.rotate(b.a); ctx.fillStyle = '#3a3f4a'; ctx.fillRect(4, -2.5, 14, 5); ctx.restore(); }
   else if (b.k === 'trap') { ctx.fillStyle = 'rgba(40,50,60,.75)'; ell(0, 0, b.r || 34, (b.r || 34) * .55); ctx.fill(); ctx.strokeStyle = oc; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = `rgba(127,240,255,${.5 + .5 * Math.sin(now * 8 + b.id)})`; ctx.lineWidth = 2; bolt(-20, 0, 20, 0, Math.floor(now * 10) + b.id, 10, 5); ctx.stroke(); }
@@ -1080,12 +1260,31 @@ function drawBld(b, now) {
   else if (b.k === 'mine') { ctx.fillStyle = '#2e2a22'; ell(0, 0, 14, 8); ctx.fill(); ctx.strokeStyle = oc; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = Math.sin(now * 8 + b.id) > 0 ? '#ff3b3b' : '#5a1010'; ctx.beginPath(); ctx.arc(0, -2, 3, 0, TAU); ctx.fill(); }
   else if (b.k === 'banner') { ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(0, 10, 12, 4); ctx.fill(); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(-2, -40, 4, 50); ctx.strokeRect(-2, -40, 4, 50); const w = Math.sin(now * 6 + b.id) * 3; ctx.fillStyle = oc; ctx.beginPath(); ctx.moveTo(2, -40); ctx.quadraticCurveTo(14, -38 + w, 26, -36); ctx.lineTo(24, -26 + w); ctx.quadraticCurveTo(13, -24 - w, 2, -24); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.globalAlpha = .12; ctx.fillStyle = oc; ell(0, 6, 170, 95); ctx.fill(); ctx.globalAlpha = 1; }
   else if (b.k === 'gold') { ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(0, 10, 20, 6); ctx.fill(); ctx.fillStyle = '#7a5b3a'; ctx.beginPath(); ctx.moveTo(-19, 10); ctx.quadraticCurveTo(0, -26, 19, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#2a1d10'; ctx.beginPath(); ctx.arc(0, 4, 7, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#ffd23f'; for (const [x, y] of [[-9, -2], [8, -6], [3, -12]]) { ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TAU); ctx.fill(); } ctx.fillStyle = oc; ctx.fillRect(-18, 8, 36, 3); }
-  else { const col = b.k === 'frost' ? '#9fe4ff' : '#7dff9a'; ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(0, 10, 14, 5); ctx.fill(); ctx.fillStyle = '#6b5a45'; ctx.beginPath(); ctx.roundRect(-7, -20, 14, 30, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 12; ctx.beginPath(); if (b.k === 'frost') { ctx.moveTo(0, -38); ctx.lineTo(9, -26); ctx.lineTo(0, -16); ctx.lineTo(-9, -26); } else { ctx.arc(-4, -30, 6, 0, TAU); ctx.arc(4, -30, 6, 0, TAU); ctx.moveTo(-10, -28); ctx.lineTo(0, -16); ctx.lineTo(10, -28); } ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.stroke(); ctx.fillStyle = oc; ctx.fillRect(-7, 4, 14, 3); if (b.k === 'heal') { ctx.strokeStyle = `rgba(125,255,154,${.15 + .1 * Math.sin(now * 3)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 120, 0, TAU); ctx.stroke(); } }
-  if (b.fl) { ctx.globalAlpha = .5; ctx.fillStyle = '#fff'; ctx.fillRect(-18, -30, 36, 40); ctx.globalAlpha = 1; }
-  if (b.lv > 1) { ctx.font = '800 11px "Baloo 2",sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const st = '★'.repeat(b.lv - 1), sy = b.k === 'trap' || b.k === 'pit' || b.k === 'mine' ? -14 : b.k === 'banner' ? -46 : -40; ctx.strokeText(st, 0, sy); ctx.fillStyle = '#ffd23f'; ctx.fillText(st, 0, sy); }
+  else { const col = b.k === 'frost' ? '#9fe4ff' : '#7dff9a'; ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(0, 10, 14, 5); ctx.fill(); ctx.fillStyle = '#6b5a45'; ctx.beginPath(); ctx.roundRect(-7, -20, 14, 30, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = col; ctx.globalAlpha = .3; ctx.beginPath(); ctx.arc(0, -27, 15, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); if (b.k === 'frost') { ctx.moveTo(0, -38); ctx.lineTo(9, -26); ctx.lineTo(0, -16); ctx.lineTo(-9, -26); } else { ctx.arc(-4, -30, 6, 0, TAU); ctx.arc(4, -30, 6, 0, TAU); ctx.moveTo(-10, -28); ctx.lineTo(0, -16); ctx.lineTo(10, -28); } ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.stroke(); ctx.fillStyle = oc; ctx.fillRect(-7, 4, 14, 3); if (b.k === 'heal') { ctx.strokeStyle = `rgba(125,255,154,${.15 + .1 * Math.sin(now * 3)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 120, 0, TAU); ctx.stroke(); } }
   if (b.k === 'trap' && b.uses === 0) { ctx.globalAlpha = .6; ctx.fillStyle = '#000'; ell(0, 0, 34, 19); ctx.fill(); ctx.globalAlpha = 1; }
-  if (BLD[b.k].hp && b.hp < b.mh) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(-16, 14, 32, 4); ctx.fillStyle = '#ffd23f'; ctx.fillRect(-16, 14, 32 * clamp(b.hp / b.mh, 0, 1), 4); }
+  if (!raw) bldTop(b);
   ctx.restore();
+}
+function bldTop(b) {     // hit flash and HP bar (ctx at the building)
+  if (b.fl) { ctx.globalAlpha = .5; ctx.fillStyle = '#fff'; ctx.fillRect(-18, -30, 36, 40); ctx.globalAlpha = 1; }
+  if (BLD[b.k].hp && b.hp < b.mh) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(-16, 14, 32, 4); ctx.fillStyle = '#ffd23f'; ctx.fillRect(-16, 14, 32 * clamp(b.hp / b.mh, 0, 1), 4); }
+}
+// a max-level building: drawn into its own small picture, covered in gold with a moving shine (redrawn a few times a second)
+function goldBld(b, now) {
+  const sc = Math.min(2, ZOOM * DPR), still = b.k === 'wall' || b.k === 'gold' || b.k === 'mine';
+  let g = GOLD.get(b.id);
+  if (!g || g.sc !== sc || g.k !== b.k || now - g.t > (still ? .25 : .08)) {
+    if (!g || g.sc !== sc) { const c = document.createElement('canvas'); c.width = c.height = Math.ceil(110 * sc); g = { c, sc }; GOLD.set(b.id, g); }
+    g.t = now; g.k = b.k; const x = g.c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, g.c.width, g.c.height); x.setTransform(sc, 0, 0, sc, 55 * sc, 70 * sc);
+    const keep = ctx; ctx = x; try { drawBld(Object.assign({}, b, { x: 0, y: 0, fl: 0 }), now, true); } finally { ctx = keep; }
+    x.globalCompositeOperation = 'source-atop'; const gr = x.createLinearGradient(-40, -60, 40, 30); gr.addColorStop(0, 'rgba(255,240,150,.78)'); gr.addColorStop(.5, 'rgba(232,170,30,.62)'); gr.addColorStop(1, 'rgba(150,95,10,.68)'); x.fillStyle = gr; x.fillRect(-55, -70, 110, 110);
+    const sh = ((now * .5 + b.id * .37) % 1.8) * 130 - 80; x.fillStyle = 'rgba(255,255,230,.6)'; x.beginPath(); x.moveTo(sh - 30, -70); x.lineTo(sh - 14, -70); x.lineTo(sh + 30, 40); x.lineTo(sh + 14, 40); x.closePath(); x.fill();
+    x.globalCompositeOperation = 'source-over';
+  }
+  ctx.drawImage(g.c, b.x - 55, b.y - 70, 110, 110);
+  if (Math.sin(now * 2.3 + b.id * 1.7) > .9) { ctx.fillStyle = '#fffbe0'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', b.x + 13 * Math.sin(b.id * 2.1), b.y - 26 + 6 * Math.cos(b.id)); }
+  ctx.save(); ctx.translate(b.x, b.y); bldTop(b); ctx.restore();
+  if (GOLD.size > 400) GOLD.clear();
 }
 function drawHat(h, t) {
   ctx.lineWidth = 2; ctx.strokeStyle = '#141008';
@@ -1108,7 +1307,8 @@ function bolt(x1, y1, x2, y2, seed, jag = 18, n = 7) {
 function render(view, meIdx) {
   const now = performance.now() / 1000, t = view.T;
   const me = view.P[meIdx] || view.P[0];
-  let sx = 0, sy = 0; if (shake > 0) { sx = rnd(-shake, shake); sy = rnd(-shake, shake); shake *= .86; if (shake < .4) shake = 0; }
+  if (now < quakeUntil) shake = Math.max(shake, 6); const shk = fxMode === 'low' ? .35 : 1;
+  let sx = 0, sy = 0; if (shake > 0) { sx = rnd(-shake, shake) * shk; sy = rnd(-shake, shake) * shk; shake *= .86; if (shake < .4) shake = 0; }
   const cx = me.x, cy = me.y, Z = ZOOM; lastCam.x = cx; lastCam.y = cy;
   ctx.setTransform(DPR * Z, 0, 0, DPR * Z, DPR * (W / 2 - cx * Z + sx), DPR * (H / 2 - cy * Z + sy));
   const vw = W / Z, vh = H / Z, L = cx - vw / 2 - 40, T = cy - vh / 2 - 40;
@@ -1116,13 +1316,15 @@ function render(view, meIdx) {
   const inView = (x, y, m = 60) => x > L - m && x < L + vw + 80 + m && y > T - m && y < T + vh + 80 + m;
   const P = view.P, duo = P.length === 2 && !P[0].dn && !P[1].dn, pd = duo ? Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y) : 0;
   // fire patches and auras on the ground
-  for (const f of view.patches) { if (!inView(f.x, f.y)) continue; const fl = .5 + .2 * Math.sin(now * 12 + f.x); ctx.fillStyle = `rgba(255,110,30,${.32 * fl + .1})`; ell(f.x, f.y, 24, 14); ctx.fill(); ctx.fillStyle = `rgba(255,210,63,${.35 * fl})`; ell(f.x, f.y, 11, 6); ctx.fill(); }
+  for (const f of view.patches) { if (!inView(f.x, f.y)) continue; if (!FXQ) { ctx.fillStyle = 'rgba(255,120,30,.35)'; ell(f.x, f.y, 22, 13); ctx.fill(); continue; } const fl = .5 + .2 * Math.sin(now * 12 + f.x); ctx.fillStyle = `rgba(255,110,30,${.32 * fl + .1})`; ell(f.x, f.y, 24, 14); ctx.fill(); ctx.fillStyle = `rgba(255,210,63,${.35 * fl})`; ell(f.x, f.y, 11, 6); ctx.fill(); }
   P.forEach(p => { const g = p.sk.guard || 0; if (!g || p.dn || P.length < 2) return; const r = guardOf(g).r; ctx.fillStyle = 'rgba(125,255,154,.07)'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill(); ctx.strokeStyle = `rgba(125,255,154,${.25 + .1 * Math.sin(now * 3)})`; ctx.lineWidth = 2; ctx.stroke(); });
   // gems
   for (const g of view.gems) { if (!inView(g.x, g.y)) continue; if (g.coin) { ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 1.5; ell(g.x, g.y, 5, 5); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff3b0'; ctx.fillRect(g.x - 1, g.y - 3, 2, 5); continue; } const s = g.big ? 8 : 5; ctx.fillStyle = g.heal ? '#ff5d7a' : g.big ? '#5fd0ff' : '#5ee07a'; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); if (g.heal) { ctx.arc(g.x - 3, g.y - 2, 4, 0, TAU); ctx.arc(g.x + 3, g.y - 2, 4, 0, TAU); ctx.moveTo(g.x - 7, g.y); ctx.lineTo(g.x, g.y + 7); ctx.lineTo(g.x + 7, g.y); } else { ctx.moveTo(g.x, g.y - s); ctx.lineTo(g.x + s * .75, g.y); ctx.lineTo(g.x, g.y + s); ctx.lineTo(g.x - s * .75, g.y); ctx.closePath(); } ctx.fill(); ctx.stroke(); }
   // telegraphs, frost rings, blasts under the bodies
   for (const f of fxAll) {
     const k = (now - f.t0) / f.life; if (k > 1) continue;
+    if (f.k === 'aim') { ctx.strokeStyle = `rgba(255,40,40,${.25 + .6 * k})`; ctx.lineWidth = 1.5 + 3 * k; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x + Math.cos(f.a) * 900, f.y + Math.sin(f.a) * 900); ctx.stroke(); continue; }
+    if (f.k === 'w' && f.q) { ctx.fillStyle = `rgba(90,50,20,${.25 + .25 * k})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill(); ctx.strokeStyle = `rgba(255,150,50,${.5 + .5 * k})`; ctx.lineWidth = 2.5; ctx.stroke(); ctx.lineWidth = 3 + 2 * k; for (let j = 0; j < 5; j++) { const a = j * TAU / 5 + f.seed; bolt(f.x, f.y, f.x + Math.cos(a) * f.r, f.y + Math.sin(a) * f.r, f.seed + j, 12, 4); ctx.stroke(); } ctx.fillStyle = `rgba(255,120,30,${.3 * k})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * k, 0, TAU); ctx.fill(); continue; }
     if (f.k === 'w') { ctx.fillStyle = `rgba(255,40,40,${.12 + .2 * k})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,60,60,.85)'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = 'rgba(255,60,60,.35)'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * k, 0, TAU); ctx.fill(); }
     if (f.k === 'v') { const c = f.g ? '125,255,154' : '160,230,255'; ctx.strokeStyle = `rgba(${c},${1 - k})`; ctx.lineWidth = 6 * (1 - k) + 1; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (.3 + .7 * k), 0, TAU); ctx.stroke(); ctx.fillStyle = `rgba(${c},${.18 * (1 - k)})`; ctx.fill(); }
     if (f.k === 'b') { ctx.fillStyle = `rgba(255,${180 - 120 * k | 0},40,${.75 * (1 - k)})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (.5 + .5 * k), 0, TAU); ctx.fill(); ctx.fillStyle = `rgba(255,255,220,${Math.max(0, 1 - k * 2)})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * .35 * (1 - k), 0, TAU); ctx.fill(); }
@@ -1141,12 +1343,13 @@ function render(view, meIdx) {
   P.forEach((p, i) => ents.push({ hero: 1, i, p, y: p.y }));
   for (const b of view.structs) if (BLD[b.k].solid && inView(b.x, b.y)) ents.push({ bld: 1, b, y: b.y });
   ents.sort((a, b) => a.y - b.y);
-  for (const e of ents) { if (e.hero) drawHero(e.p, e.i, t, e.i === meIdx); else if (e.bld) drawBld(e.b, now); else drawEnemy(e, t, now); }
+  for (const e of ents) { if (e.hero) drawHero(e.p, e.i, t, e.i === meIdx); else if (e.bld) drawBld(e.b, now); else if (e.boss || e.ch) drawEnemy(e, t, now); else drawFast(e, t, now); }
   // bullets, enemy shots, bombs
   ctx.lineCap = 'round';
-  for (const b of view.bullets) { if (!inView(b.x, b.y)) continue; ctx.strokeStyle = 'rgba(255,220,90,.35)'; ctx.lineWidth = b.sm ? 6 : 8; ctx.beginPath(); ctx.moveTo(b.x - b.vx * .025, b.y - b.vy * .025); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.strokeStyle = '#fff6c2'; ctx.lineWidth = b.sm ? 2.5 : 3.5; ctx.stroke(); }
+  ctx.beginPath(); for (const b of view.bullets) { if (!inView(b.x, b.y)) continue; ctx.moveTo(b.x - b.vx * .025, b.y - b.vy * .025); ctx.lineTo(b.x, b.y); }
+  if (FXQ > 0) { ctx.strokeStyle = 'rgba(255,220,90,.35)'; ctx.lineWidth = 7; ctx.stroke(); } ctx.strokeStyle = '#fff6c2'; ctx.lineWidth = 3; ctx.stroke();
   const EBC = [['#b06cff', '#f0dcff'], ['#ff5fb8', '#ffe0f2'], ['#ff6a3d', '#ffe3c2']];
-  for (const b of view.eb) { if (!inView(b.x, b.y)) continue; const c = EBC[b.c] || EBC[0]; ctx.fillStyle = c[0]; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.fill(); ctx.fillStyle = c[1]; ctx.beginPath(); ctx.arc(b.x - b.r * .25, b.y - b.r * .25, b.r * .38, 0, TAU); ctx.fill(); }
+  for (let c = 0; c < EBC.length; c++) for (let pass = 0; pass < 2; pass++) { let any = false; ctx.beginPath(); for (const b of view.eb) { if ((b.c || 0) !== c || !inView(b.x, b.y)) continue; any = true; const r = pass ? b.r * .38 : b.r, x = pass ? b.x - b.r * .25 : b.x, y = pass ? b.y - b.r * .25 : b.y; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); } if (any) { ctx.fillStyle = EBC[c][pass]; ctx.fill(); } }
   for (const b of view.bombs) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(b.x, b.y + 6, 7, 3); ctx.fill(); ctx.fillStyle = '#2b2b2b'; ctx.strokeStyle = '#141008'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y - b.h, 7, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ff9a3d'; ctx.beginPath(); ctx.arc(b.x + 3, b.y - b.h - 7, 2.5, 0, TAU); ctx.fill(); }
   // particles, bolts, lasers, labels
   for (const f of fxAll) {
@@ -1170,6 +1373,9 @@ function render(view, meIdx) {
     ctx.save(); ctx.translate(W / 2 + Math.cos(a) * m, H / 2 + Math.sin(a) * m); ctx.rotate(a); ctx.fillStyle = p.dn ? '#7dff9a' : PCOL[i][0]; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -10); ctx.lineTo(-4, 0); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   });
+  for (const e of view.enemies) { if (!(e.ch || (e.bits & 384))) continue; const dx = (e.x - cx) * Z, dy = (e.y - cy) * Z; if (Math.abs(dx) < W / 2 - 20 && Math.abs(dy) < H / 2 - 20) continue;
+    const a = Math.atan2(dy, dx), m = Math.min((W / 2 - 34) / Math.abs(Math.cos(a) || 1e-6), (H / 2 - 34) / Math.abs(Math.sin(a) || 1e-6));
+    ctx.save(); ctx.translate(W / 2 + Math.cos(a) * m, H / 2 + Math.sin(a) * m); ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('☠', -Math.cos(a) * 20, -Math.sin(a) * 20 + 6); ctx.rotate(a); ctx.fillStyle = '#ff3b6b'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -10); ctx.lineTo(-4, 0); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
   const hk = now - hurtFlash; if (hk < .3) { const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,0,0,${.35 * (1 - hk / .3)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   banners = banners.filter(b => now - b.t0 < 2.6);
   banners.forEach((b, j) => { const bk = now - b.t0; ctx.globalAlpha = Math.min(1, (2.6 - bk) * 2) * (.65 + .35 * Math.sin(bk * 12)); ctx.font = `800 ${Math.min(46, W / 11)}px "Baloo 2",sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = '#000'; const y = H * .33 + j * 54; ctx.strokeText(b.s, W / 2, y); ctx.fillStyle = b.c || '#ff4d4d'; ctx.fillText(b.s, W / 2, y); ctx.globalAlpha = 1; });
@@ -1230,6 +1436,7 @@ function cardHTML(k, lv, button) {
   const mx = SK[k].max;
   return `<${button ? 'button type="button"' : 'div'} class="card ${lv === 1 ? 'new' : ''} ${SK[k].co ? 'co' : ''}" data-k="${k}"><span class="ic">${SK[k].ic}</span><span><span class="tags">${button && lv === 1 ? `<span>★ ${U('newSkill')}</span>` : ''}${tagHTML(k)}${button ? '' : `<span>${U('maxLv', { n: mx })}</span>`}</span><h3>${esc(skillName(k))}</h3><p>${skillDesc(k, lv)}</p>${button ? `<span class="pips">${Array.from({ length: mx }, (_, i) => `<i class="${i < lv - 1 ? 'on' : i === lv - 1 ? 'new' : ''}"></i>`).join('')}</span>` : ''}</span>${button ? `<span class="sel">${U('select')}</span>` : ''}</${button ? 'button' : 'div'}>`;
 }
+function abBtn(b, c, max, off) { const s = c > 0 ? String(Math.ceil(c)) : '', sig = s + (off ? 'x' : ''); if (b._s !== sig) { b._s = sig; b.querySelector('b').textContent = s; b.classList.toggle('cd', c > 0 || !!off); } const h = (100 * c / max).toFixed(0) + '%'; if (b._h !== h) { b._h = h; b.querySelector('i').style.height = h; } }
 function hud(view, meIdx) {
   const p = view.P[meIdx];
   $('#xpFill').style.width = (100 * view.xp / view.nd).toFixed(1) + '%'; $('#lvl').textContent = view.lv;
@@ -1238,6 +1445,8 @@ function hud(view, meIdx) {
   $('#clock').textContent = fightP ? U('waveLbl', { n: view.wv + 1 }) + ' · ' + (view.wt > 0 ? mmss(view.wt) : U('bossLeft')) : U('buildLbl') + ' ' + mmss(Math.max(0, view.wt));
   $('#clock').classList.toggle('build', !fightP);
   $('#kills').textContent = view.k; $('#gold').textContent = p.gd | 0;
+  document.body.classList.toggle('bphase', !fightP);
+  abBtn($('#dashBtn'), p.dc || 0, DASH_CD, p.dn || view.ph !== 'play'); abBtn($('#waveBtn'), p.wc || 0, WAVE_CD, p.dn || view.ph !== 'play');
   const rb = $('#readyBtn'), tip = $('#phaseTip'), cb = $('#shopBtn'); rb.hidden = cb.hidden = fightP || view.ph !== 'play';
   tip.hidden = view.ph !== 'play' || (fightP && !view.co);
   if (fightP && view.co) tip.textContent = '😌 ' + U('calmOn', { c: view.cut, n: view.cm + 1 });
@@ -1265,6 +1474,8 @@ function hud(view, meIdx) {
   const bsig = (p.gd | 0) + LANG + (p.dn ? 'd' : '') + nMine + '/' + cap + ups.map(u => u ? u.id + ':' + u.lv : '-').join();
   if (bsig !== lastBar) { lastBar = bsig; const bc = $('#bldCnt'); bc.textContent = `🏗️ ${nMine}/${cap}`; bc.classList.toggle('full', nMine >= cap); bc.title = U('capTip'); $('#bar').querySelectorAll('button').forEach((b, j) => { const k = b.dataset.k, u = ups[j], c = bCost(k, p.h) * (u ? u.lv : 1), mx = u && u.lv >= MAX_LV, full = !u && nMine >= cap;
     b.querySelector('b').textContent = mx ? U('maxed') : (u ? '⬆' : '') + c; b.classList.toggle('up', !!u); b.classList.toggle('off', !!(p.dn || mx || full || (p.gd | 0) < c)); b.title = BNAME[LANG][k][0] + ' · ' + BNAME[LANG][k][1]; }); }
+  { const ub = $('#upAllBtn'), ul = !fightP && view.ph === 'play' && !p.dn ? upList(view.structs, meIdx, p.h) : []; ub.hidden = !ul.length;
+    if (ul.length) { const t = U('upAll', { n: ul.length, c: ul.reduce((a, u) => a + u.c, 0) }); if (ub.textContent !== t) { ub.textContent = t; ub.title = U('upAllTip'); } ub.classList.toggle('off', (p.gd | 0) < ul[0].c); } }
   $('#boss').hidden = view.bh < 0; if (view.bh >= 0) { $('#bossFill').style.width = (100 * view.bh).toFixed(1) + '%'; $('#bossName').textContent = FOES[LANG][view.bn] ? FOES[LANG][view.bn][0] : U('boss'); }
   const mate = view.P.find((q, i) => i !== meIdx), mt = $('#mate');
   let ms = ''; if (role === 'host' && S && S.parked) ms = U('waitMate', { p: S.parked.name, c: (hostCode || '').toUpperCase() }); else if (mate && conn && lastSeen && Date.now() - lastSeen > 4000) ms = U('mateAway', { p: mate.n }); else if (p.dn && mate) ms = U('youDown', { p: mate.n }); else if (mate && mate.dn) ms = U('down', { p: mate.n }); else if (mateLeft) ms = U('mateLeft', { p: mateLeft });
@@ -1310,14 +1521,14 @@ function buildGuide() {
   $('#gTabs').innerHTML = UL('gTabs').map((s, i) => `<button type="button" class="${i === gTab ? 'on' : ''}" data-i="${i}">${s}</button>`).join('');
   $('#gTabs').querySelectorAll('button').forEach(b => b.onclick = () => { gTab = +b.dataset.i; buildGuide(); });
   let h = '';
-  if (gTab === 0) h = `<ul>${UL('gBasics').map(s => `<li>${s}</li>`).join('')}</ul>`;
+  if (gTab === 0) h = `<ul>${UL('gBasics').concat([U('gDash'), U('gWave')]).map(s => `<li>${s}</li>`).join('')}</ul>`;
   else if (gTab === 1) h = `<p>${U('gHeroes')}</p><div class="gcards">${HKEYS.map(k => heroCard(k)).join('')}</div>`;
-  else if (gTab === 2) h = `<ul>${UL('gBuild').map(s => `<li>${s}</li>`).join('')}</ul><div class="gcards">${BKEYS.map(k => `<div class="card bld"><span class="ic">${BLD[k].ic}</span><span><span class="tags"><span>🪙 ${BLD[k].cost} · ⬆ ${BLD[k].cost}, ${BLD[k].cost * 2}, ${BLD[k].cost * 3}…</span></span><h3>${esc(BNAME[LANG][k][0])}</h3><p>${esc(BNAME[LANG][k][1])}</p></span></div>`).join('')}</div>`
+  else if (gTab === 2) h = `<ul>${UL('gBuild').concat([U('gLvl'), U('gWallAggro')]).map(s => `<li>${s}</li>`).join('')}</ul><div class="gcards">${BKEYS.map(k => `<div class="card bld"><span class="ic">${BLD[k].ic}</span><span><span class="tags"><span>🪙 ${BLD[k].cost} · ⬆ ${BLD[k].cost}, ${BLD[k].cost * 2}, ${BLD[k].cost * 3}…</span></span><h3>${esc(BNAME[LANG][k][0])}</h3><p>${esc(BNAME[LANG][k][1])}</p></span></div>`).join('')}</div>`
     + `<h4>${U('gShopH')}</h4><p>${U('shopNote')}</p><div class="gcards">${IKEYS.map(k => `<div class="card bld"><span class="ic">${ITEMS[k].ic}</span><span>${ITEMS[k].team ? `<span class="tags"><span class="tg-coop">${U('team')}</span></span>` : ''}<h3>${esc(INAME[LANG][k][0])}</h3><p>${esc(INAME[LANG][k][1])}</p></span></div>`).join('')}</div>`;
   else if (gTab === 3) { const G = UL('gGroups'); h = Object.keys(G).map(g => `<h4>${G[g]}</h4><div class="gcards">${KEYS.filter(k => SK[k].g === g).map(k => cardHTML(k, 1, false)).join('')}</div>`).join(''); }
   else if (gTab === 4) h = `<p>${U('gCombo1')}</p><ul>${UL('gEls').map(s => `<li>${s}</li>`).join('')}</ul><p>${U('gCombo2')}</p><ul class="rx">${UL('gRx').map(s => `<li>${s}</li>`).join('')}</ul><p class="team">${U('gCombo3')}</p>`;
   else if (gTab === 5) h = `<ul>${UL('gCoop').map(s => `<li>${s}</li>`).join('')}</ul><div class="gcards">${KEYS.filter(k => SK[k].co).map(k => cardHTML(k, 1, false)).join('')}</div>`;
-  else h = `<h4>${U('gFoesH')}</h4><ul class="foes">${['walker', 'runner', 'slime', 'spitter', 'bomber', 'charger', 'brute', 'healer', 'ghost'].map(k => foeRow(k)).join('')}</ul><h4>${U('gBossH')}</h4><ul class="foes">${['king', 'queen', 'golem', 'twins', 'titan'].map(k => foeRow(k, 1)).join('')}</ul>`;
+  else h = `<h4>${U('gFoesH')}</h4><ul class="foes">${['walker', 'runner', 'slime', 'spitter', 'bomber', 'charger', 'brute', 'healer', 'ghost', 'shield', 'sapper', 'sniper', 'mortar'].map(k => foeRow(k)).join('')}</ul><h4>${U('gBossH')}</h4><ul class="foes">${['king', 'queen', 'golem', 'twins', 'titan'].map(k => foeRow(k, 1)).join('')}</ul><h4>☠ ⚠</h4><ul><li>${U('gDread')}</li><li>${U('gQuake')}</li></ul>`;
   $('#gBody').innerHTML = h; $('#gClose').textContent = U('close');
 }
 function openGuide(tab) { if (tab != null) gTab = tab; buildGuide(); $('#guide').hidden = false; $('#gBody').scrollTop = 0; }
@@ -1327,6 +1538,7 @@ $('#guide').addEventListener('click', e => { if (e.target.id === 'guide') closeG
 $('#pGuide').onclick = () => openGuide();
 
 $('#rerollBtn').onclick = () => act({ t: 'reroll' });
+$('#upAllBtn').onclick = () => act({ t: 'upall' });
 $('#resumeBtn').onclick = () => togglePause();
 $('#pauseBtn').onclick = () => togglePause();
 $('#againBtn').onclick = () => act({ t: 'again' });
@@ -1345,6 +1557,9 @@ function hostAct(i, a) {
   else if (a.t === 'calm') buyCalm(i, a.k || 'calm');
   else if (a.t === 'buy') buy(i, a.k);
   else if (a.t === 'sell') sell(i);
+  else if (a.t === 'dash') dash(i, +a.x || 0, +a.y || 0);
+  else if (a.t === 'pulse') pulse(i);
+  else if (a.t === 'upall') upAll(i);
   else if (a.t === 'ready') { if (S.wp === 'build') S.ready[i] = !S.ready[i]; }
   else if (a.t === 'pause') { if (S.phase === 'play') S.paused = S.paused ? null : S.players[i].name; }
   else if (a.t === 'again') { if (S.phase === 'over') { newGame(S.players.map(p => ({ n: p.name, h: p.hero }))); lastEnd = ''; } }
@@ -1505,7 +1720,7 @@ setInterval(() => {
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+  const raw = now - (last || now), dt = Math.min(.05, raw / 1000); last = now; tuneFx(raw, now);
   if (!playing()) return;
   if (role === 'solo' || role === 'host') {
     if (!S) return;
@@ -1518,6 +1733,7 @@ function frame(now) {
     // move my own hero right away
     const iv = input(), canMove = cur.ph === 'play' && !cur.pz && !mine.dn;
     if (canMove) { G.me.x += iv.x * mine.spd * dt; G.me.y += iv.y * mine.spd * dt; }
+    if (G.dv && G.dv.t > 0) { const s = Math.min(dt, G.dv.t); G.me.x += G.dv.x * s; G.me.y += G.dv.y * s; G.dv.t -= s; if (G.dv.t <= 0) G.sendT = 0; }
     if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0 }); }
     // blend other things between the last two snapshots
     const k = clamp((now - G.at) / sendMs(), 0, 1.5), pm = new Map(prev.enemies.map(e => [e.id, e]));
@@ -1562,13 +1778,15 @@ function applyLang() {
   document.documentElement.lang = LANG;
   $('#langBtn').innerHTML = LANG === 'en' ? '<b>EN</b> · VI' : 'EN · <b>VI</b>';
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = U(el.dataset.t); });
-  $('#how').innerHTML = `<ul>${UL('quick').map(s => `<li>${s}</li>`).join('')}</ul>`;
+  $('#how').innerHTML = `<ul>${UL('quick').concat([U('quick4')]).map(s => `<li>${s}</li>`).join('')}</ul>`;
+  $('#pFx').textContent = U(fxMode === 'low' ? 'fxLow' : 'fxAuto'); $('#dashBtn').title = U('dashT'); $('#waveBtn').title = U('waveT');
   $('#pLang').innerHTML = $('#langBtn').innerHTML; $('#pGuide').textContent = U('guideBtn');
   if (!$('#guide').hidden) buildGuide(); lastBar = '';
   if (lobbyKey) lobbyMsg(lobbyKey, lobbyErr, lobbyArgs);
   buildLobby(); lastOffers = ''; lastEnd = '';
 }
 $('#pLang').onclick = () => $('#langBtn').click();
+$('#pFx').onclick = () => { fxMode = fxMode === 'low' ? 'auto' : 'low'; FXQ = fxMode === 'low' ? 0 : 2; try { localStorage.setItem('sd-fx', fxMode); } catch (e) {} $('#pFx').textContent = U(fxMode === 'low' ? 'fxLow' : 'fxAuto'); };
 $('#langBtn').onclick = () => { LANG = LANG === 'en' ? 'vi' : 'en'; try { localStorage.setItem('sd-lang', LANG); } catch (e) {} applyLang(); };
 const setSound = () => { $('#soundBtn').textContent = soundOn ? '🔊' : '🔇'; };
 $('#soundBtn').onclick = () => { soundOn = !soundOn; try { localStorage.setItem('sd-sound', soundOn ? 'on' : 'off'); } catch (e) {} setSound(); audio(); };
@@ -1578,5 +1796,5 @@ $('#soloInstead').onclick = () => startSolo();
 setSound(); applyLang();
 try { if (!localStorage.getItem('sd-guide')) openGuide(0); } catch (e) {}
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__sd = { get S() { return S; }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; } };   // for debugging in the console
+window.__sd = { get S() { return S; }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; }, quake: () => quake(), champ: () => champ(), get FXQ() { return FXQ; } };   // for debugging in the console
 })();

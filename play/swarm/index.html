@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/play/swarm/swarm.css?v=8">
+<link rel="stylesheet" href="/play/swarm/swarm.css?v=9">
 </head>
 <body>
 <canvas id="cv" aria-label="Game field"></canvas>
@@ -52,10 +52,11 @@
   <div class="boss" id="boss" hidden><span id="bossName"></span><i id="bossFill"></i></div>
   <div class="mate" id="mate" hidden></div>
 </div>
-<div class="phase" id="phase"><p id="phaseTip" hidden></p><button class="btn ghost sell" id="sellBtn" type="button" hidden></button><button class="btn ghost shopb" id="shopBtn" type="button" hidden></button><button class="btn big ready" id="readyBtn" type="button" hidden></button></div>
+<div class="phase" id="phase"><p id="phaseTip" hidden></p><button class="btn ghost sell" id="sellBtn" type="button" hidden></button><button class="btn ghost shopb" id="shopBtn" type="button" hidden></button><button class="btn ghost upall" id="upAllBtn" type="button" hidden></button><button class="btn big ready" id="readyBtn" type="button" hidden></button></div>
 <div class="shop" id="shop" hidden><div class="shead"><b data-t="shopT"></b><button type="button" id="shopX" aria-label="Close">✕</button></div><div id="shopList"></div><p class="snote" data-t="shopNote"></p></div>
 <p id="bldInfo" hidden aria-live="polite"></p>
 <div id="bar" aria-label="Build"></div>
+<div id="abil"><button type="button" class="ab" id="dashBtn" aria-label="Dash"><span>💨</span><b></b><kbd>Space</kbd><i></i></button><button type="button" class="ab w" id="waveBtn" aria-label="Shockwave"><span>💥</span><b></b><kbd>E</kbd><i></i></button></div>
 <div id="stick" hidden><i></i></div>
 
 <div class="overlay" id="pick" hidden>
@@ -70,7 +71,7 @@
   <h2 data-t="paused"></h2>
   <p class="pick-sub" id="pauseBy"></p>
   <div class="build" id="build"></div>
-  <div class="btns"><button class="btn big" type="button" id="resumeBtn" data-t="resume"></button><button class="btn ghost" type="button" id="pGuide"></button><button class="btn ghost" type="button" id="pLang"></button><a class="btn ghost" href="/play/swarm/" data-t="quit"></a></div>
+  <div class="btns"><button class="btn big" type="button" id="resumeBtn" data-t="resume"></button><button class="btn ghost" type="button" id="pGuide"></button><button class="btn ghost" type="button" id="pLang"></button><button class="btn ghost" type="button" id="pFx"></button><a class="btn ghost" href="/play/swarm/" data-t="quit"></a></div>
 </div>
 
 <div class="overlay" id="endPane" hidden>
@@ -91,6 +92,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="/play/relay.js?v=1"></script>
-<script src="/play/swarm/swarm.js?v=11"></script>
+<script src="/play/swarm/swarm.js?v=12"></script>
 </body>
 </html>

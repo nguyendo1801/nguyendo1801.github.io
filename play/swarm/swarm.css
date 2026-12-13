@@ -170,3 +170,20 @@ body.ingame .phase{display:flex}
 #bldInfo i{display:block;font-style:normal;color:#9fe08a;margin-top:3px}
 body.binfo .phase{bottom:calc(env(safe-area-inset-bottom) + 150px)}
 @media (max-width:420px){#bldInfo{bottom:calc(env(safe-area-inset-bottom) + 68px)}}
+
+/* dash + shockwave buttons */
+#abil{position:fixed;z-index:5;right:calc(env(safe-area-inset-right) + 10px);bottom:calc(env(safe-area-inset-bottom) + 86px);display:none;flex-direction:column;gap:10px}
+body.ingame #abil{display:flex}
+#abil .ab{position:relative;width:60px;height:60px;padding:0;border-radius:50%;border:2px solid #7fc6ff;background:rgba(15,25,40,.8);color:#fff;cursor:pointer;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+#abil .ab.w{border-color:#ffb347}
+#abil .ab span{font-size:26px;line-height:56px}
+#abil .ab i{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.62);pointer-events:none}
+#abil .ab b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 19px var(--f);color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:1}
+#abil .ab kbd{position:absolute;left:0;right:0;bottom:2px;font:9px var(--f);color:#cfe3f5;opacity:.8;pointer-events:none}
+#abil .ab.cd span{opacity:.4}
+#abil .ab:not(.cd):active{transform:scale(.94)}
+@media (hover:none){#abil .ab kbd{display:none}}
+@media (max-width:420px){#abil{bottom:calc(env(safe-area-inset-bottom) + 76px)}#abil .ab{width:54px;height:54px}#abil .ab span{font-size:23px;line-height:50px}}
+.phase .upall{pointer-events:auto;background:rgba(15,40,20,.88);color:#c8ffd0;border-color:#7dff9a}
+.phase .upall.off{opacity:.5}
+body.bphase #abil{display:none}
