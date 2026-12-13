@@ -43,7 +43,7 @@ const TX = {
       copy: 'Copy link', copied: 'Copied!', share: 'Share…', rules: 'Rules',
       nOffline: "Nguyen isn't online right now. Create a room and send the link to a friend instead.",
       roomClosed: 'That room is closed. Ask your friend for a new link, or create your own room.',
-      full: 'That game is full right now. Try again later or create your own room.', takenN: 'Another tab is already online as Nguyen.', takenRoom: 'That room code is taken. Try again.', holdRoom: 'Getting room {c} back… (a few seconds)', netRetry: 'The connection dropped. Trying again…',
+      full: 'That game is full right now. Try again later or create your own room.', takenN: 'Another tab is already online as Nguyen.', takenRoom: 'That room code is taken. Try again.', holdRoom: 'Getting room {c} back… (a few seconds)', netRetry: 'Cannot reach the room server right now (it may be busy, or blocking this Wi-Fi for a while). Trying again by itself — or switch to mobile data.',
       netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.',
       leftGame: 'The game ended because the other player left.',
       you: 'you', cards: '{n} cards', yourTurn: 'your turn', theirTurn: 'their turn', turnsX: '×{n}',
@@ -104,7 +104,7 @@ const TX = {
       copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', rules: 'Luật chơi',
       nOffline: 'Nguyên đang không online. Hãy tạo phòng rồi gửi link cho bạn bè.',
       roomClosed: 'Phòng này đã đóng. Xin bạn link mới hoặc tự tạo phòng.',
-      full: 'Ván này đang đủ người. Thử lại sau hoặc tự tạo phòng.', takenN: 'Đã có một tab khác online với tư cách Nguyên.', takenRoom: 'Mã phòng bị trùng. Thử lại nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', netRetry: 'Mạng vừa bị rớt. Đang thử lại…',
+      full: 'Ván này đang đủ người. Thử lại sau hoặc tự tạo phòng.', takenN: 'Đã có một tab khác online với tư cách Nguyên.', takenRoom: 'Mã phòng bị trùng. Thử lại nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', netRetry: 'Chưa vào được máy chủ phòng (có thể máy chủ đang bận hoặc tạm chặn Wi-Fi này). Game tự thử lại — hoặc chuyển sang 4G.',
       netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.',
       leftGame: 'Ván đã kết thúc vì người chơi kia rời đi.',
       you: 'bạn', cards: '{n} lá', yourTurn: 'lượt của bạn', theirTurn: 'lượt đối thủ', turnsX: '×{n}',
@@ -335,7 +335,7 @@ function host(id, asNguyen) {
     if (e.type === 'unavailable-id' && !asNguyen) return host(PREFIX + newCode(), false);
     if (e.type === 'unavailable-id') { reset(); role = null; show('sLobby'); lobbyMsg(asNguyen ? 'takenN' : 'takenRoom', true); }
     // the signalling server dropped us: reconnect, or start again with the same code if the peer was closed
-    else if (['network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type) && peer === me && netN < 10) { lobbyMsg('netRetry'); const w = netWait(netN++); setTimeout(() => { if (role !== 'host' || peer !== me || !hostArgs || hostArgs[0] !== id) return; if (me.destroyed) host(id, asNguyen); else if (me.disconnected) try { me.reconnect(); } catch (x) {} }, w); }
+    else if (['network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type) && peer === me) { lobbyMsg('netRetry'); const w = netWait(netN++); setTimeout(() => { if (role !== 'host' || peer !== me || !hostArgs || hostArgs[0] !== id) return; if (me.destroyed) host(id, asNguyen); else if (me.disconnected) try { me.reconnect(); } catch (x) {} }, w); }
     else if (e.type !== 'peer-unavailable') lobbyMsg('netErr', true, { e: e.type });
   });
 }
