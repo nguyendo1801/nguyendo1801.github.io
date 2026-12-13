@@ -35,7 +35,7 @@ function segD2(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, l = d
 const TX = {
   en: {
     tagline: 'Pick a hero and see how many waves of the swarm you can hold off, alone or with a friend. Your hero shoots by itself; between waves you build a base.',
-    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeSolo: '▶ Continue solo game (wave {n})', wAutoT: 'Workers build on their own', wAutoTip: 'In build breaks your workers spend your spare gold: gold mines first (while they pay back within ~8 breaks), then towers next to them. They keep a reserve and spend at most half of what you had. In fights they pick up coins near you.', on: 'On', off: 'Off', helperLeft: 'a helper left (unpaid)', autoPick: 'picked for you in {s} s', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
+    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeSolo: '▶ Continue solo game (wave {n})', wAutoT: 'Workers build on their own', wAutoTip: 'In build breaks your workers spend your spare gold: gold mines first (while they pay back within ~8 breaks), then towers next to them, with walls on the outer side of each tower. They keep a reserve and spend at most half of what you had. In fights they pick up coins near you.', on: 'On', off: 'Off', helperLeft: 'a helper left (unpaid)', autoPick: 'picked for you in {s} s', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
     roomReady: 'Room ready', roomSub: 'Send the link (or tell them the code) and keep this page open. The game starts when they join.', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your friend', soloInstead: 'Play solo instead',
     full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', holdRoom: 'Getting room {c} back… (a few seconds)', netRetry: 'Cannot reach the room server right now (it may be busy, or blocking this Wi-Fi for a while). Trying again by itself — or switch to mobile data.', waitHost: 'The room is not answering yet. The friend who made it must have the game page open (after a reload they need to tap Continue). Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
     quick: ['<b>Move</b> by dragging anywhere on the screen, or with WASD / arrow keys. Your hero <b>shoots by itself</b>.', 'Pick a <b>hero</b>. Grab <b>green gems</b>, level up, pick 1 of 3 skills. Waves never end and get <b>slowly</b> harder; a boss comes every 3rd wave.', 'Between waves you get a <b>build break</b>: spend <b>🪙 gold</b> on walls, towers and traps, and stand on one and press its button again to <b>upgrade</b> it.'],
@@ -72,7 +72,7 @@ const TX = {
   },
   vi: {
     tagline: 'Chọn nhân vật và xem bạn trụ được bao nhiêu đợt quái, một mình hoặc cùng bạn. Nhân vật tự bắn; giữa các đợt thì xây căn cứ.',
-    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeSolo: '▶ Chơi tiếp ván một mình (đợt {n})', wAutoT: 'Thợ tự xây', wAutoTip: 'Giờ nghỉ, thợ tự dùng vàng dư của bạn: xây và nâng mỏ vàng trước (khi mỏ hoàn vốn trong khoảng 8 giờ nghỉ), rồi xây tháp cạnh mỏ. Luôn chừa lại một ít và tiêu tối đa một nửa số vàng bạn có. Lúc đánh nhau thì đi nhặt vàng quanh bạn.', on: 'Bật', off: 'Tắt', helperLeft: 'một người bỏ đi (không đủ lương)', autoPick: 'tự chọn sau {s} giây', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
+    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeSolo: '▶ Chơi tiếp ván một mình (đợt {n})', wAutoT: 'Thợ tự xây', wAutoTip: 'Giờ nghỉ, thợ tự dùng vàng dư của bạn: xây và nâng mỏ vàng trước (khi mỏ hoàn vốn trong khoảng 8 giờ nghỉ), rồi xây tháp cạnh mỏ, và xây tường chắn phía ngoài mỗi tháp. Luôn chừa lại một ít và tiêu tối đa một nửa số vàng bạn có. Lúc đánh nhau thì đi nhặt vàng quanh bạn.', on: 'Bật', off: 'Tắt', helperLeft: 'một người bỏ đi (không đủ lương)', autoPick: 'tự chọn sau {s} giây', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link (hoặc đọc mã phòng) cho bạn và giữ nguyên trang này. Họ vào là ván bắt đầu.', copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', waiting: 'Đang chờ bạn vào', soloInstead: 'Chơi một mình thôi',
     full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', netRetry: 'Chưa vào được máy chủ phòng (có thể máy chủ đang bận hoặc tạm chặn Wi-Fi này). Game tự thử lại — hoặc chuyển sang 4G.', waitHost: 'Phòng chưa trả lời. Người tạo phòng phải đang mở trang game (nếu họ vừa tải lại trang thì họ cần bấm Chơi tiếp). Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
     quick: ['<b>Di chuyển</b> bằng cách kéo ngón tay ở bất kỳ đâu, hoặc WASD / phím mũi tên. Nhân vật <b>tự bắn</b>.', 'Chọn <b>nhân vật</b>. Nhặt <b>ngọc xanh</b>, lên cấp, chọn 1 trong 3 kỹ năng. Đợt quái vô tận và khó lên <b>từ từ</b>; cứ 3 đợt có một boss.', 'Giữa các đợt có <b>giờ nghỉ để xây</b>: tiêu <b>🪙 vàng</b> xây tường, tháp, bẫy; đứng đè lên công trình và bấm lại nút cùng loại để <b>nâng cấp</b>.'],
@@ -402,7 +402,20 @@ function planWork(own, u) {
   if (avail <= 0) return null;
   const DEF = ['tower', 'cannon', 'zap', 'frost'], planned = others.filter(w => !w.job.up).map(w => w.job.k);
   const golds = mine.filter(q => q.k === 'gold'), nG = golds.length + planned.filter(k => k === 'gold').length, nD = mine.filter(q => DEF.includes(q.k)).length + planned.filter(k => DEF.includes(k)).length;
-  const opts = [], room = mine.length + others.filter(w => !w.job.up).length < bldCap(S.wave, own.it);
+  const ref = golds.length ? golds : mine.length ? mine : [own], cx = ref.reduce((t, q) => t + q.x, 0) / ref.length, cy = ref.reduce((t, q) => t + q.y, 0) / ref.length;
+  const used = mine.length + others.filter(w => !w.job.up).length, cap = bldCap(S.wave, own.it);
+  const opts = [], room = used < cap;
+  // walls in front of each attack tower: on the side away from the base, where the swarm comes from (up to 3 per tower)
+  if (used < cap - 1) {
+    const taken = (x, y) => !freeAt(x, y) || others.some(w => (w.job.x - x) ** 2 + (w.job.y - y) ** 2 < 44 * 44);
+    for (const t of mine.filter(q => DEF.includes(q.k))) {
+      const m = Math.hypot(t.x - cx, t.y - cy), a0 = m > 10 ? Math.atan2(t.y - cy, t.x - cx) : t.id * 2.4;
+      const spot = [0, .9, -.9].map(da => [t.x + Math.cos(a0 + da) * 54, t.y + Math.sin(a0 + da) * 54]).find(([x, y]) => !taken(x, y));
+      if (spot) { opts.push({ k: 'wall', cost: bCost('wall', hk), sc: .12, x: spot[0], y: spot[1] }); break; }
+    }
+  }
+  // and keep those walls about as strong as the towers behind them
+  for (const w of mine) if (w.k === 'wall' && w.lv < MAX_LV && !others.some(o => o.job.up === w)) { const t = mine.filter(q => DEF.includes(q.k)).sort((a, b) => ((a.x - w.x) ** 2 + (a.y - w.y) ** 2) - ((b.x - w.x) ** 2 + (b.y - w.y) ** 2))[0]; if (t && (t.x - w.x) ** 2 + (t.y - w.y) ** 2 < 90 * 90 && w.lv < t.lv) opts.push({ up: w, cost: bCost('wall', hk) * w.lv, sc: .07 }); }
   if (room && nG < 2 + (S.D >> 2)) { const c = bCost('gold', hk); opts.push({ k: 'gold', cost: c, sc: 3 * pay / c }); }
   if (room && nD < nG + 1) { const k = S.D >= 4 && nG > 1 ? 'cannon' : 'tower'; opts.push({ k, cost: bCost(k, hk), sc: .06 }); }
   for (const q of mine) if (q.lv < MAX_LV && !others.some(w => w.job.up === q)) {
@@ -412,8 +425,8 @@ function planWork(own, u) {
   }
   const ok = opts.filter(o => o.cost <= avail).sort((a, b) => b.sc - a.sc)[0]; if (!ok) return null;
   if (ok.up) return { plan: 1, up: ok.up, cost: ok.cost, x: ok.up.x, y: ok.up.y };
+  if (ok.x != null) return { plan: 1, k: ok.k, cost: ok.cost, x: ok.x, y: ok.y };
   // a free spot next to your base (your gold mines, else your buildings, else where you stand)
-  const ref = golds.length ? golds : mine.length ? mine : [own], cx = ref.reduce((t, q) => t + q.x, 0) / ref.length, cy = ref.reduce((t, q) => t + q.y, 0) / ref.length;
   for (let rr = 50; rr <= 260; rr += 35) for (let j = 0; j < 10; j++) { const a = j * TAU / 10 + rr * .03, x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
     if (freeAt(x, y) && !others.some(w => (w.job.x - x) ** 2 + (w.job.y - y) ** 2 < 44 * 44)) return { plan: 1, k: ok.k, cost: ok.cost, x, y }; }
   return null;
