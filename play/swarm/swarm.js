@@ -35,7 +35,7 @@ function segD2(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, l = d
 const TX = {
   en: {
     tagline: 'Pick a hero and see how many waves of the swarm you can hold off, alone or with a friend. Your hero shoots by itself; between waves you build a base.',
-    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeSolo: '▶ Continue solo game (wave {n})', helperLeft: 'a helper left (unpaid)', autoPick: 'picked for you in {s} s', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
+    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeSolo: '▶ Continue solo game (wave {n})', wAutoT: 'Workers build on their own', wAutoTip: 'In build breaks your workers spend your spare gold: gold mines first (while they pay back within ~8 breaks), then towers next to them. They keep a reserve and spend at most half of what you had. In fights they pick up coins near you.', on: 'On', off: 'Off', helperLeft: 'a helper left (unpaid)', autoPick: 'picked for you in {s} s', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
     roomReady: 'Room ready', roomSub: 'Send the link (or tell them the code) and keep this page open. The game starts when they join.', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your friend', soloInstead: 'Play solo instead',
     full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', holdRoom: 'Getting room {c} back… (a few seconds)', netRetry: 'Cannot reach the room server right now (it may be busy, or blocking this Wi-Fi for a while). Trying again by itself — or switch to mobile data.', waitHost: 'The room is not answering yet. The friend who made it must have the game page open (after a reload they need to tap Continue). Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
     quick: ['<b>Move</b> by dragging anywhere on the screen, or with WASD / arrow keys. Your hero <b>shoots by itself</b>.', 'Pick a <b>hero</b>. Grab <b>green gems</b>, level up, pick 1 of 3 skills. Waves never end and get <b>slowly</b> harder; a boss comes every 3rd wave.', 'Between waves you get a <b>build break</b>: spend <b>🪙 gold</b> on walls, towers and traps, and stand on one and press its button again to <b>upgrade</b> it.'],
@@ -72,7 +72,7 @@ const TX = {
   },
   vi: {
     tagline: 'Chọn nhân vật và xem bạn trụ được bao nhiêu đợt quái, một mình hoặc cùng bạn. Nhân vật tự bắn; giữa các đợt thì xây căn cứ.',
-    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeSolo: '▶ Chơi tiếp ván một mình (đợt {n})', helperLeft: 'một người bỏ đi (không đủ lương)', autoPick: 'tự chọn sau {s} giây', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
+    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeSolo: '▶ Chơi tiếp ván một mình (đợt {n})', wAutoT: 'Thợ tự xây', wAutoTip: 'Giờ nghỉ, thợ tự dùng vàng dư của bạn: xây và nâng mỏ vàng trước (khi mỏ hoàn vốn trong khoảng 8 giờ nghỉ), rồi xây tháp cạnh mỏ. Luôn chừa lại một ít và tiêu tối đa một nửa số vàng bạn có. Lúc đánh nhau thì đi nhặt vàng quanh bạn.', on: 'Bật', off: 'Tắt', helperLeft: 'một người bỏ đi (không đủ lương)', autoPick: 'tự chọn sau {s} giây', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link (hoặc đọc mã phòng) cho bạn và giữ nguyên trang này. Họ vào là ván bắt đầu.', copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', waiting: 'Đang chờ bạn vào', soloInstead: 'Chơi một mình thôi',
     full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', netRetry: 'Chưa vào được máy chủ phòng (có thể máy chủ đang bận hoặc tạm chặn Wi-Fi này). Game tự thử lại — hoặc chuyển sang 4G.', waitHost: 'Phòng chưa trả lời. Người tạo phòng phải đang mở trang game (nếu họ vừa tải lại trang thì họ cần bấm Chơi tiếp). Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
     quick: ['<b>Di chuyển</b> bằng cách kéo ngón tay ở bất kỳ đâu, hoặc WASD / phím mũi tên. Nhân vật <b>tự bắn</b>.', 'Chọn <b>nhân vật</b>. Nhặt <b>ngọc xanh</b>, lên cấp, chọn 1 trong 3 kỹ năng. Đợt quái vô tận và khó lên <b>từ từ</b>; cứ 3 đợt có một boss.', 'Giữa các đợt có <b>giờ nghỉ để xây</b>: tiêu <b>🪙 vàng</b> xây tường, tháp, bẫy; đứng đè lên công trình và bấm lại nút cùng loại để <b>nâng cấp</b>.'],
@@ -266,8 +266,8 @@ function itemInfo(k, c) {
   }
 }
 const INAME = {
-  en: { calm: ['Calm Charm', 'The next 2 waves: enemies as weak as 3 waves earlier, and the difficulty pauses. Afterwards it picks up where it was.'], calm2: ['Moon Charm', 'The next 3 waves: enemies as weak as 6 waves earlier. Charms stack: their waves add up, the strongest one sets the level.'], calm3: ['Dove Charm', 'Only the next wave: enemies as weak as 12 waves earlier. Good before a boss.'], time: ['Hourglass', '+15 s to this build break (twice per break).'], book: ['Tome of Lessons', 'The team levels up right away: everyone picks a skill. Once per break.'], land: ['Land Deed', '+4 building slots for you, for the rest of the game.'], rate: ['Turret Oil', 'All your buildings attack 12% faster (stacks).'], power: ['Strength Tonic', 'You deal 15% more damage, for the rest of the game.'], heart: ['Iron Heart', '+30 max HP for the rest of the game. No single hit takes more than 45% of your max HP, so more HP means more hits you can take.'], armor: ['Armor Vest', 'Take 10% less damage from everything, for the rest of the game. Pieces stack (6 pieces: about 47% less).'], fort: ['Fortify', 'All your buildings get 25% more HP, now and later.'], die: ['Lucky Die', '+1 reroll for skill picks.'], merc: ['Mercenary', 'A soldier who follows you and shoots enemies (stronger every wave). Wage: 4 + the wave level in gold every build break; if you cannot pay, one leaves. Every helper anyone hires makes enemies 5% tougher.'], work: ['Worker', 'Walks to your damaged buildings and repairs them, and rebuilds the ones that fall (level 1), paying with your gold; it never spends your last 20. Wage: 2 + half the wave level every build break. Every helper anyone hires makes enemies 5% tougher.'] },
-  vi: { calm: ['Bùa Xoa Dịu', '2 đợt tới: quái yếu như 3 đợt trước, độ khó đứng yên. Hết bùa thì quái tính tiếp từ mức cũ.'], calm2: ['Bùa Trăng', '3 đợt tới: quái yếu như 6 đợt trước. Các bùa cộng dồn: số đợt cộng lại, bùa mạnh nhất quyết định mức yếu.'], calm3: ['Bùa Bồ Câu', 'Chỉ đợt kế tiếp: quái yếu như 12 đợt trước. Hợp để dùng trước đợt boss.'], time: ['Đồng Hồ Cát', '+15 giây cho giờ nghỉ này (2 lần mỗi giờ nghỉ).'], book: ['Sách Kinh Nghiệm', 'Cả đội lên cấp ngay: mỗi người chọn một kỹ năng. Một lần mỗi giờ nghỉ.'], land: ['Giấy Phép Đất', '+4 chỗ xây cho bạn, tới hết ván.'], rate: ['Dầu Máy', 'Mọi công trình của bạn đánh nhanh hơn 12% (cộng dồn).'], power: ['Thuốc Sức Mạnh', 'Bạn gây thêm 15% sát thương, tới hết ván.'], heart: ['Tim Sắt', '+30 máu tối đa, tới hết ván. Không phát nào lấy quá 45% máu tối đa, nên càng nhiều máu càng chịu được nhiều phát.'], armor: ['Áo Giáp', 'Nhận ít hơn 10% sát thương từ mọi thứ, tới hết ván. Mua nhiều thì cộng dồn (6 cái: giảm khoảng 47%).'], fort: ['Gia Cố', 'Mọi công trình của bạn thêm 25% máu, cả cái xây sau.'], die: ['Xúc Xắc May Mắn', '+1 lượt đổi lựa chọn kỹ năng.'], merc: ['Lính Đánh Thuê', 'Một người lính đi theo bạn và bắn quái (mạnh dần theo đợt). Lương: 4 + mức đợt vàng mỗi giờ nghỉ; không đủ tiền trả thì một người bỏ đi. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'], work: ['Thợ Xây', 'Tự đi sửa công trình bị hỏng của bạn và xây lại cái bị phá (cấp 1), trả bằng vàng của bạn; luôn chừa lại 20 vàng. Lương: 2 + nửa mức đợt mỗi giờ nghỉ. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'] },
+  en: { calm: ['Calm Charm', 'The next 2 waves: enemies as weak as 3 waves earlier, and the difficulty pauses. Afterwards it picks up where it was.'], calm2: ['Moon Charm', 'The next 3 waves: enemies as weak as 6 waves earlier. Charms stack: their waves add up, the strongest one sets the level.'], calm3: ['Dove Charm', 'Only the next wave: enemies as weak as 12 waves earlier. Good before a boss.'], time: ['Hourglass', '+15 s to this build break (twice per break).'], book: ['Tome of Lessons', 'The team levels up right away: everyone picks a skill. Once per break.'], land: ['Land Deed', '+4 building slots for you, for the rest of the game.'], rate: ['Turret Oil', 'All your buildings attack 12% faster (stacks).'], power: ['Strength Tonic', 'You deal 15% more damage, for the rest of the game.'], heart: ['Iron Heart', '+30 max HP for the rest of the game. No single hit takes more than 45% of your max HP, so more HP means more hits you can take.'], armor: ['Armor Vest', 'Take 10% less damage from everything, for the rest of the game. Pieces stack (6 pieces: about 47% less).'], fort: ['Fortify', 'All your buildings get 25% more HP, now and later.'], die: ['Lucky Die', '+1 reroll for skill picks.'], merc: ['Mercenary', 'A soldier who follows you and shoots enemies (stronger every wave). Wage: 4 + the wave level in gold every build break; if you cannot pay, one leaves. Every helper anyone hires makes enemies 5% tougher.'], work: ['Worker', 'Repairs your buildings and rebuilds the ones that fall, picks up coins near you in fights, and in build breaks invests your spare gold in gold mines and towers (you can switch that off in the shop). Never spends your last 20. Wage: 2 + half the wave level every build break. Every helper anyone hires makes enemies 5% tougher.'] },
+  vi: { calm: ['Bùa Xoa Dịu', '2 đợt tới: quái yếu như 3 đợt trước, độ khó đứng yên. Hết bùa thì quái tính tiếp từ mức cũ.'], calm2: ['Bùa Trăng', '3 đợt tới: quái yếu như 6 đợt trước. Các bùa cộng dồn: số đợt cộng lại, bùa mạnh nhất quyết định mức yếu.'], calm3: ['Bùa Bồ Câu', 'Chỉ đợt kế tiếp: quái yếu như 12 đợt trước. Hợp để dùng trước đợt boss.'], time: ['Đồng Hồ Cát', '+15 giây cho giờ nghỉ này (2 lần mỗi giờ nghỉ).'], book: ['Sách Kinh Nghiệm', 'Cả đội lên cấp ngay: mỗi người chọn một kỹ năng. Một lần mỗi giờ nghỉ.'], land: ['Giấy Phép Đất', '+4 chỗ xây cho bạn, tới hết ván.'], rate: ['Dầu Máy', 'Mọi công trình của bạn đánh nhanh hơn 12% (cộng dồn).'], power: ['Thuốc Sức Mạnh', 'Bạn gây thêm 15% sát thương, tới hết ván.'], heart: ['Tim Sắt', '+30 máu tối đa, tới hết ván. Không phát nào lấy quá 45% máu tối đa, nên càng nhiều máu càng chịu được nhiều phát.'], armor: ['Áo Giáp', 'Nhận ít hơn 10% sát thương từ mọi thứ, tới hết ván. Mua nhiều thì cộng dồn (6 cái: giảm khoảng 47%).'], fort: ['Gia Cố', 'Mọi công trình của bạn thêm 25% máu, cả cái xây sau.'], die: ['Xúc Xắc May Mắn', '+1 lượt đổi lựa chọn kỹ năng.'], merc: ['Lính Đánh Thuê', 'Một người lính đi theo bạn và bắn quái (mạnh dần theo đợt). Lương: 4 + mức đợt vàng mỗi giờ nghỉ; không đủ tiền trả thì một người bỏ đi. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'], work: ['Thợ Xây', 'Sửa công trình, xây lại cái bị phá, lúc đánh nhau đi nhặt vàng quanh bạn, giờ nghỉ tự dùng vàng dư để xây mỏ vàng và tháp (tắt được trong cửa hàng). Luôn chừa lại 20 vàng. Lương: 2 + nửa mức đợt mỗi giờ nghỉ. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'] },
 };
 const heroOf = p => HERO[p && p.hero] || HERO.ranger;
 function statsOf(sk, hk, it) {
@@ -390,6 +390,34 @@ function syncUnits(p) {
   }
   for (const u of S.units) if (u.o === p.i) { const f = u.mh > 1 ? u.hp / u.mh : 1; u.mh = (u.k === 'merc' ? 90 : 60) * (1 + .25 * S.D); u.hp = u.mh * f; }
 }
+// no building (of anyone) within 44 of this spot
+const freeAt = (x, y) => !S.structs.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < 44 * 44);
+// What a worker does with its owner's spare gold in a build break. Gold mines first, while they pay for
+// themselves within about 8 breaks; then defences next to the mines. It keeps a reserve for you, spends at
+// most half of what you had at the start of the break, and two workers never pick the same job.
+function planWork(own, u) {
+  const i = own.i, hk = own.hero, mine = S.structs.filter(q => q.o === i), pay = 8 + 2 * S.D;
+  const others = S.units.filter(w => w !== u && w.o === i && w.job && w.job.plan);
+  const avail = Math.min(own.wb || 0, own.gold - (25 + 6 * S.D)) - others.reduce((t, w) => t + w.job.cost, 0);
+  if (avail <= 0) return null;
+  const DEF = ['tower', 'cannon', 'zap', 'frost'], planned = others.filter(w => !w.job.up).map(w => w.job.k);
+  const golds = mine.filter(q => q.k === 'gold'), nG = golds.length + planned.filter(k => k === 'gold').length, nD = mine.filter(q => DEF.includes(q.k)).length + planned.filter(k => DEF.includes(k)).length;
+  const opts = [], room = mine.length + others.filter(w => !w.job.up).length < bldCap(S.wave, own.it);
+  if (room && nG < 2 + (S.D >> 2)) { const c = bCost('gold', hk); opts.push({ k: 'gold', cost: c, sc: 3 * pay / c }); }
+  if (room && nD < nG + 1) { const k = S.D >= 4 && nG > 1 ? 'cannon' : 'tower'; opts.push({ k, cost: bCost(k, hk), sc: .06 }); }
+  for (const q of mine) if (q.lv < MAX_LV && !others.some(w => w.job.up === q)) {
+    const c = bCost(q.k, hk) * q.lv;
+    if (q.k === 'gold') { if (c / pay <= 8) opts.push({ up: q, cost: c, sc: 2.5 * pay / c }); }
+    else if (DEF.includes(q.k) || q.k === 'heal' || q.k === 'banner') opts.push({ up: q, cost: c, sc: .05 / q.lv });
+  }
+  const ok = opts.filter(o => o.cost <= avail).sort((a, b) => b.sc - a.sc)[0]; if (!ok) return null;
+  if (ok.up) return { plan: 1, up: ok.up, cost: ok.cost, x: ok.up.x, y: ok.up.y };
+  // a free spot next to your base (your gold mines, else your buildings, else where you stand)
+  const ref = golds.length ? golds : mine.length ? mine : [own], cx = ref.reduce((t, q) => t + q.x, 0) / ref.length, cy = ref.reduce((t, q) => t + q.y, 0) / ref.length;
+  for (let rr = 50; rr <= 260; rr += 35) for (let j = 0; j < 10; j++) { const a = j * TAU / 10 + rr * .03, x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    if (freeAt(x, y) && !others.some(w => (w.job.x - x) ** 2 + (w.job.y - y) ** 2 < 44 * 44)) return { plan: 1, k: ok.k, cost: ok.cost, x, y }; }
+  return null;
+}
 function stepUnits(dt) {
   if (!S.units || !S.units.length) return; S.ruins = S.ruins || [];
   for (const u of S.units) {
@@ -402,14 +430,34 @@ function stepUnits(dt) {
       u.cd -= dt;
       if (u.cd <= 0) { const tg = nearest(u.x, u.y, 320); if (tg) { u.cd = .55; u.a = Math.atan2(tg.y - u.y + 8, tg.x - u.x); S.bullets.push({ x: u.x, y: u.y - 8, vx: Math.cos(u.a) * 540, vy: Math.sin(u.a) * 540, dmg: 9 + 3 * S.D, crit: false, pierce: 0, bounce: 0, life: .65, hit: new Set(), o: u.o, mk: 0, sm: 1 }); } else u.cd = .2; }
     } else {
+      // a worker, in this order: repair, rebuild what fell, pick up coins (fights), invest the owner's spare gold (build breaks)
+      const fight = S.wp === 'fight';
+      if (!fight && own.wbW !== S.wave) { own.wbW = S.wave; own.wb = Math.floor(own.gold * .5); }     // each break they may spend at most half of what you had
       u.jT = (u.jT || 0) - dt;
       if (u.jT <= 0) { u.jT = .5; u.job = null; let bd = 1e12;
         if (own.gold > 20) {
           for (const s of S.structs) if (s.o === u.o && BLD[s.k].hp && s.hp < s.mh * .9) { const d = (s.x - u.x) ** 2 + (s.y - u.y) ** 2; if (d < bd) { bd = d; u.job = s; } }
           if (!u.job) for (const r of S.ruins) if (r.o === u.o && own.gold - bCost(r.k, own.hero) >= 20) { const d = (r.x - u.x) ** 2 + (r.y - u.y) ** 2; if (d < bd) { bd = d; u.job = r; } }
-        } }
+        }
+        if (!u.job && fight) {     // coins lying around near you, that no other worker is already fetching
+          let best = null, cd = 700 * 700;
+          for (const g of S.gems) if (g.coin && !g.got && (g.x - own.x) ** 2 + (g.y - own.y) ** 2 < 520 * 520 && !S.units.some(w => w !== u && w.job && w.job.g === g)) { const d = (g.x - u.x) ** 2 + (g.y - u.y) ** 2; if (d < cd) { cd = d; best = g; } }
+          if (best) u.job = { g: best };
+        }
+        if (!u.job && !fight && own.wa !== false) u.job = planWork(own, u);
+      }
       const jb = u.job;
-      if (jb && (jb.ruin || jb.hp > 0)) { gx = jb.x; gy = jb.y + 16;
+      if (jb && jb.g) {
+        const g = jb.g; if (g.got) u.job = null; else { gx = g.x; gy = g.y;
+          if (Math.hypot(u.x - g.x, u.y - g.y) < 20) { g.got = 1; own.gold += Math.round(g.v * (1 + (own.sk.greed ? greedOf(own.sk.greed).gold : 0))); fx({ k: 'cn', i: own.i }); u.job = null; } }
+      } else if (jb && jb.plan) { gx = jb.x; gy = jb.y + 16;
+        if (Math.hypot(u.x - gx, u.y - gy) < 26) { u.wk = 1; u.bt = (u.bt || 0) + dt;
+          if (u.bt >= 1.2) { u.bt = 0; u.job = null; u.jT = 0;
+            if (own.gold - jb.cost >= 0 && (own.wb || 0) >= jb.cost && S.phase === 'play') {
+              if (jb.up) { const t = jb.up; if (S.structs.includes(t) && t.lv < MAX_LV && bCost(t.k, own.hero) * t.lv === jb.cost) { own.gold -= jb.cost; own.wb -= jb.cost; t.lv++; scaleBld(t); t.hp = t.mh; if (t.k === 'trap') t.uses = BLD.trap.uses * t.lv; fx({ k: 'up', x: r1(t.x), y: r1(t.y), i: u.o }); } }
+              else if (S.structs.filter(q => q.o === u.o).length < bldCap(S.wave, own.it) && freeAt(jb.x, jb.y)) { own.gold -= jb.cost; own.wb -= jb.cost; const nb = { id: SID++, k: jb.k, lv: 1, x: jb.x, y: jb.y, o: u.o, hp: 1, mh: 1, r: BLD[jb.k].r, cd: .3, uses: BLD[jb.k].uses || 0, a: 0, fl: 0 }; scaleBld(nb); nb.hp = nb.mh; S.structs.push(nb); fx({ k: 'bd', x: r1(nb.x), y: r1(nb.y), i: u.o }); }
+            } } }
+      } else if (jb && (jb.ruin || jb.hp > 0)) { gx = jb.x; gy = jb.y + 16;
         if (Math.hypot(u.x - gx, u.y - gy) < 26) {
           u.wk = 1;
           if (jb.ruin) { u.bt = (u.bt || 0) + dt; if (u.bt >= 2) { u.bt = 0; u.job = null; const c = bCost(jb.k, own.hero), i = S.ruins.indexOf(jb);
@@ -1051,7 +1099,7 @@ function snap(forI) {
   for (const f of S.patches) PT.push(r1(f.x), r1(f.y));
   for (const s of S.structs) ST.push(s.id, BKEYS.indexOf(s.k), r1(s.x), r1(s.y), r1(s.hp / s.mh * 20), s.o, +s.a.toFixed(2), s.fl > 0 ? 1 : 0, s.lv, s.k === 'trap' ? s.uses : 0);
   return Object.assign({ t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, T: +S.t.toFixed(2), pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: +S.wt.toFixed(1), cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
-    P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: +(p.dc || 0).toFixed(1), wc: +(p.wc || 0).toFixed(1), iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold, h: p.hero, it: p.it })),
+    P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: +(p.dc || 0).toFixed(1), wc: +(p.wc || 0).toFixed(1), iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold, h: p.hero, it: p.it, wa: p.wa === false ? 0 : 1 })),
     E, B, G, EB, BM, TU, PT, ST, UN, FX: S.fxOut }, bossInfo());
 }
 function decode(m) {
@@ -1069,7 +1117,7 @@ function decode(m) {
 }
 function hostView() {
   return Object.assign({ T: S.t, pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: S.wt, cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
-    P: S.players.map(p => ({ x: p.x, y: p.y, hp: p.hp, mh: p.st.mh, dn: p.down ? 1 : 0, rv: p.rv, a: p.a, sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: p.dc || 0, wc: p.wc || 0, iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.offers, rr: p.rerolls, moving: p.moving, gd: p.gold, h: p.hero, it: p.it })),
+    P: S.players.map(p => ({ x: p.x, y: p.y, hp: p.hp, mh: p.st.mh, dn: p.down ? 1 : 0, rv: p.rv, a: p.a, sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: p.dc || 0, wc: p.wc || 0, iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.offers, rr: p.rerolls, moving: p.moving, gd: p.gold, h: p.hero, it: p.it, wa: p.wa === false ? 0 : 1 })),
     enemies: S.enemies, bullets: S.bullets, gems: S.gems, eb: S.eb, turrets: S.turrets, patches: S.patches, structs: S.structs, units: (S.units || []).filter(u => S.players[u.o]),
     bombs: S.bombs.map(b => { const k = b.t / b.dur; return { x: b.x0 + (b.x1 - b.x0) * k, y: b.y0 + (b.y1 - b.y0) * k, h: Math.sin(k * Math.PI) * 60 }; }) }, bossInfo());
 }
@@ -1471,7 +1519,7 @@ $('#sellBtn').onpointerdown = e => e.stopPropagation();
 let shopOpen = false, lastShop = '';
 $('#shopBtn').onclick = () => { shopOpen = !shopOpen; lastShop = ''; };
 $('#shopX').onclick = () => { shopOpen = false; };
-$('#shopList').onclick = e => { const b = e.target.closest('button[data-i]'); if (b && !b.disabled) act({ t: 'buy', k: b.dataset.i }); };
+$('#shopList').onclick = e => { if (e.target.closest('button[data-wa]')) return act({ t: 'wauto' }); const b = e.target.closest('button[data-i]'); if (b && !b.disabled) act({ t: 'buy', k: b.dataset.i }); };
 $('#shop').onpointerdown = e => e.stopPropagation();
 // Phones have no hover, so the first tap on a building button explains it and the second tap builds.
 const TOUCH = matchMedia('(hover: none)').matches;
@@ -1534,10 +1582,11 @@ function hud(view, meIdx) {
   cb.textContent = U('shopBtn'); cb.classList.toggle('on', shopOpen); $('#shop').hidden = !shopOpen;
   if (shopOpen) {
     const c = { D: view.D || 0, lv: view.lv, xt: view.xt || 0, bk: view.bk || 0, cm: view.cm || 0, it: p.it || {}, rr: p.rr || 0 };
-    const rows = IKEYS.map(k => [k, itemInfo(k, c)]), sig = LANG + JSON.stringify(rows);
+    const rows = IKEYS.map(k => [k, itemInfo(k, c)]), sig = LANG + JSON.stringify(rows) + (p.wa ? 'a' : 'm');
     if (sig !== lastShop) { lastShop = sig;
       $('#shopList').innerHTML = rows.map(([k, f]) => { const nm = INAME[LANG][k];
-        return `<div class="item"><span class="ic">${ITEMS[k].ic}</span><span class="tx"><b>${esc(nm[0])}</b>${ITEMS[k].team ? ` <i class="tm">${esc(U('team'))}</i>` : ''}${f.n ? ` <i>${esc(U('owned', { n: f.n, m: f.max }))}</i>` : ''}<small>${esc(nm[1])}</small></span><button type="button" class="btn" data-i="${k}">${f.ok ? '🪙' + f.cost : esc(U('soldOut'))}</button></div>`; }).join(''); }
+        return `<div class="item"><span class="ic">${ITEMS[k].ic}</span><span class="tx"><b>${esc(nm[0])}</b>${ITEMS[k].team ? ` <i class="tm">${esc(U('team'))}</i>` : ''}${f.n ? ` <i>${esc(U('owned', { n: f.n, m: f.max }))}</i>` : ''}<small>${esc(nm[1])}</small></span><button type="button" class="btn" data-i="${k}">${f.ok ? '🪙' + f.cost : esc(U('soldOut'))}</button></div>`; }).join('')
+        + ((p.it || {}).work ? `<div class="item"><span class="ic">🤖</span><span class="tx"><b>${esc(U('wAutoT'))}</b><small>${esc(U('wAutoTip'))}</small></span><button type="button" class="btn" data-wa="1">${esc(U(p.wa ? 'on' : 'off'))}</button></div>` : ''); }
     const byK = Object.fromEntries(rows);
     for (const b of $('#shopList').querySelectorAll('button[data-i]')) { const f = byK[b.dataset.i], off = !f || !f.ok || !!p.dn || (p.gd | 0) < f.cost; if (b.disabled !== off) b.disabled = off; }
   }
@@ -1641,6 +1690,7 @@ function hostAct(i, a) {
   else if (a.t === 'build') build(i, a.k);
   else if (a.t === 'calm') buyCalm(i, a.k || 'calm');
   else if (a.t === 'buy') buy(i, a.k);
+  else if (a.t === 'wauto') { const p = S.players[i]; if (p) p.wa = p.wa === false; }
   else if (a.t === 'sell') sell(i);
   else if (a.t === 'dash') dash(i, +a.x || 0, +a.y || 0);
   else if (a.t === 'pulse') pulse(i);
