@@ -35,9 +35,9 @@ function segD2(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, l = d
 const TX = {
   en: {
     tagline: 'Pick a hero and see how many waves of the swarm you can hold off, alone or with a friend. Your hero shoots by itself; between waves you build a base.',
-    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
+    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeSolo: '▶ Continue solo game (wave {n})', helperLeft: 'a helper left (unpaid)', autoPick: 'picked for you in {s} s', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
     roomReady: 'Room ready', roomSub: 'Send the link (or tell them the code) and keep this page open. The game starts when they join.', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your friend', soloInstead: 'Play solo instead',
-    full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', holdRoom: 'Getting room {c} back… (a few seconds)', waitHost: 'The room is not answering yet. Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
+    full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', holdRoom: 'Getting room {c} back… (a few seconds)', netRetry: 'The connection dropped. Trying again…', waitHost: 'The room is not answering yet. The friend who made it must have the game page open (after a reload they need to tap Continue). Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
     quick: ['<b>Move</b> by dragging anywhere on the screen, or with WASD / arrow keys. Your hero <b>shoots by itself</b>.', 'Pick a <b>hero</b>. Grab <b>green gems</b>, level up, pick 1 of 3 skills. Waves never end and get <b>slowly</b> harder; a boss comes every 3rd wave.', 'Between waves you get a <b>build break</b>: spend <b>🪙 gold</b> on walls, towers and traps, and stand on one and press its button again to <b>upgrade</b> it.'],
     pickTitle: 'Level up! Choose a skill', pickSub: 'Level {n}', waitMate: 'Waiting for {p} to choose…', reroll: 'Reroll ({n}/2)', select: 'Pick', newSkill: 'NEW', maxLv: 'max {n}',
     mateHas: '{p} has:', comboTip: 'Tip: take a different element (❄ 🔥 ⚡) than your partner. When two players\' elements meet on one enemy, it is a Team Combo: ×1.6 damage.',
@@ -72,9 +72,9 @@ const TX = {
   },
   vi: {
     tagline: 'Chọn nhân vật và xem bạn trụ được bao nhiêu đợt quái, một mình hoặc cùng bạn. Nhân vật tự bắn; giữa các đợt thì xây căn cứ.',
-    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
+    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeSolo: '▶ Chơi tiếp ván một mình (đợt {n})', helperLeft: 'một người bỏ đi (không đủ lương)', autoPick: 'tự chọn sau {s} giây', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link (hoặc đọc mã phòng) cho bạn và giữ nguyên trang này. Họ vào là ván bắt đầu.', copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', waiting: 'Đang chờ bạn vào', soloInstead: 'Chơi một mình thôi',
-    full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', waitHost: 'Phòng chưa trả lời. Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
+    full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', netRetry: 'Mạng vừa bị rớt. Đang thử lại…', waitHost: 'Phòng chưa trả lời. Người tạo phòng phải đang mở trang game (nếu họ vừa tải lại trang thì họ cần bấm Chơi tiếp). Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
     quick: ['<b>Di chuyển</b> bằng cách kéo ngón tay ở bất kỳ đâu, hoặc WASD / phím mũi tên. Nhân vật <b>tự bắn</b>.', 'Chọn <b>nhân vật</b>. Nhặt <b>ngọc xanh</b>, lên cấp, chọn 1 trong 3 kỹ năng. Đợt quái vô tận và khó lên <b>từ từ</b>; cứ 3 đợt có một boss.', 'Giữa các đợt có <b>giờ nghỉ để xây</b>: tiêu <b>🪙 vàng</b> xây tường, tháp, bẫy; đứng đè lên công trình và bấm lại nút cùng loại để <b>nâng cấp</b>.'],
     pickTitle: 'Lên cấp! Chọn kỹ năng', pickSub: 'Cấp {n}', waitMate: 'Đang chờ {p} chọn…', reroll: 'Đổi lựa chọn ({n}/2)', select: 'Chọn', newSkill: 'MỚI', maxLv: 'tối đa {n}',
     mateHas: '{p} đang có:', comboTip: 'Mẹo: chọn nguyên tố (❄ 🔥 ⚡) khác đồng đội. Khi nguyên tố của hai người gặp nhau trên một con quái là Combo Đồng Đội: sát thương ×1,6.',
@@ -249,6 +249,8 @@ const ITEMS = {
   fort:  { ic: '🏰', max: 8 },
   rate:  { ic: '⚙️', max: 8 },
   die:   { ic: '🎲', max: 9 },
+  merc:  { ic: '💂', max: 3 },
+  work:  { ic: '👷', max: 3 },
 };
 const IKEYS = Object.keys(ITEMS);
 // price and whether it can still be bought; c = { D, lv, xt, bk, cm, it, rr } (same on host and guest)
@@ -259,12 +261,12 @@ function itemInfo(k, c) {
     case 'time': return { cost: 15, n: c.xt, max: 2, ok: c.xt < 2 };
     case 'book': return { cost: 30 + 5 * c.lv, n: c.bk, max: 1, ok: !c.bk };
     case 'die': return { cost: 20, n: c.rr, max: 9, ok: c.rr < 9 };
-    default: return { cost: { power: 50, heart: 40, fort: 60, land: 40, rate: 70 }[k] * (n + 1), n, max: ITEMS[k].max, ok: n < ITEMS[k].max };
+    default: return { cost: { power: 50, heart: 40, fort: 60, land: 40, rate: 70, merc: 70, work: 50 }[k] * (n + 1), n, max: ITEMS[k].max, ok: n < ITEMS[k].max };
   }
 }
 const INAME = {
-  en: { calm: ['Calm Charm', 'The next 2 waves: enemies as weak as 3 waves earlier, and the difficulty pauses. Afterwards it picks up where it was.'], calm2: ['Moon Charm', 'The next 3 waves: enemies as weak as 6 waves earlier. Charms stack: their waves add up, the strongest one sets the level.'], calm3: ['Dove Charm', 'Only the next wave: enemies as weak as 12 waves earlier. Good before a boss.'], time: ['Hourglass', '+15 s to this build break (twice per break).'], book: ['Tome of Lessons', 'The team levels up right away: everyone picks a skill. Once per break.'], land: ['Land Deed', '+4 building slots for you, for the rest of the game.'], rate: ['Turret Oil', 'All your buildings attack 12% faster (stacks).'], power: ['Strength Tonic', 'You deal 15% more damage, for the rest of the game.'], heart: ['Iron Heart', '+20 max HP for the rest of the game.'], fort: ['Fortify', 'All your buildings get 25% more HP, now and later.'], die: ['Lucky Die', '+1 reroll for skill picks.'] },
-  vi: { calm: ['Bùa Xoa Dịu', '2 đợt tới: quái yếu như 3 đợt trước, độ khó đứng yên. Hết bùa thì quái tính tiếp từ mức cũ.'], calm2: ['Bùa Trăng', '3 đợt tới: quái yếu như 6 đợt trước. Các bùa cộng dồn: số đợt cộng lại, bùa mạnh nhất quyết định mức yếu.'], calm3: ['Bùa Bồ Câu', 'Chỉ đợt kế tiếp: quái yếu như 12 đợt trước. Hợp để dùng trước đợt boss.'], time: ['Đồng Hồ Cát', '+15 giây cho giờ nghỉ này (2 lần mỗi giờ nghỉ).'], book: ['Sách Kinh Nghiệm', 'Cả đội lên cấp ngay: mỗi người chọn một kỹ năng. Một lần mỗi giờ nghỉ.'], land: ['Giấy Phép Đất', '+4 chỗ xây cho bạn, tới hết ván.'], rate: ['Dầu Máy', 'Mọi công trình của bạn đánh nhanh hơn 12% (cộng dồn).'], power: ['Thuốc Sức Mạnh', 'Bạn gây thêm 15% sát thương, tới hết ván.'], heart: ['Tim Sắt', '+20 máu tối đa, tới hết ván.'], fort: ['Gia Cố', 'Mọi công trình của bạn thêm 25% máu, cả cái xây sau.'], die: ['Xúc Xắc May Mắn', '+1 lượt đổi lựa chọn kỹ năng.'] },
+  en: { calm: ['Calm Charm', 'The next 2 waves: enemies as weak as 3 waves earlier, and the difficulty pauses. Afterwards it picks up where it was.'], calm2: ['Moon Charm', 'The next 3 waves: enemies as weak as 6 waves earlier. Charms stack: their waves add up, the strongest one sets the level.'], calm3: ['Dove Charm', 'Only the next wave: enemies as weak as 12 waves earlier. Good before a boss.'], time: ['Hourglass', '+15 s to this build break (twice per break).'], book: ['Tome of Lessons', 'The team levels up right away: everyone picks a skill. Once per break.'], land: ['Land Deed', '+4 building slots for you, for the rest of the game.'], rate: ['Turret Oil', 'All your buildings attack 12% faster (stacks).'], power: ['Strength Tonic', 'You deal 15% more damage, for the rest of the game.'], heart: ['Iron Heart', '+20 max HP for the rest of the game.'], fort: ['Fortify', 'All your buildings get 25% more HP, now and later.'], die: ['Lucky Die', '+1 reroll for skill picks.'], merc: ['Mercenary', 'A soldier who follows you and shoots enemies (stronger every wave). Wage: 4 + the wave level in gold every build break; if you cannot pay, one leaves. Every helper anyone hires makes enemies 5% tougher.'], work: ['Worker', 'Walks to your damaged buildings and repairs them, and rebuilds the ones that fall (level 1), paying with your gold; it never spends your last 20. Wage: 2 + half the wave level every build break. Every helper anyone hires makes enemies 5% tougher.'] },
+  vi: { calm: ['Bùa Xoa Dịu', '2 đợt tới: quái yếu như 3 đợt trước, độ khó đứng yên. Hết bùa thì quái tính tiếp từ mức cũ.'], calm2: ['Bùa Trăng', '3 đợt tới: quái yếu như 6 đợt trước. Các bùa cộng dồn: số đợt cộng lại, bùa mạnh nhất quyết định mức yếu.'], calm3: ['Bùa Bồ Câu', 'Chỉ đợt kế tiếp: quái yếu như 12 đợt trước. Hợp để dùng trước đợt boss.'], time: ['Đồng Hồ Cát', '+15 giây cho giờ nghỉ này (2 lần mỗi giờ nghỉ).'], book: ['Sách Kinh Nghiệm', 'Cả đội lên cấp ngay: mỗi người chọn một kỹ năng. Một lần mỗi giờ nghỉ.'], land: ['Giấy Phép Đất', '+4 chỗ xây cho bạn, tới hết ván.'], rate: ['Dầu Máy', 'Mọi công trình của bạn đánh nhanh hơn 12% (cộng dồn).'], power: ['Thuốc Sức Mạnh', 'Bạn gây thêm 15% sát thương, tới hết ván.'], heart: ['Tim Sắt', '+20 máu tối đa, tới hết ván.'], fort: ['Gia Cố', 'Mọi công trình của bạn thêm 25% máu, cả cái xây sau.'], die: ['Xúc Xắc May Mắn', '+1 lượt đổi lựa chọn kỹ năng.'], merc: ['Lính Đánh Thuê', 'Một người lính đi theo bạn và bắn quái (mạnh dần theo đợt). Lương: 4 + mức đợt vàng mỗi giờ nghỉ; không đủ tiền trả thì một người bỏ đi. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'], work: ['Thợ Xây', 'Tự đi sửa công trình bị hỏng của bạn và xây lại cái bị phá (cấp 1), trả bằng vàng của bạn; luôn chừa lại 20 vàng. Lương: 2 + nửa mức đợt mỗi giờ nghỉ. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'] },
 };
 const heroOf = p => HERO[p && p.hero] || HERO.ranger;
 function statsOf(sk, hk, it) {
@@ -367,18 +369,61 @@ function newPlayer(i, name, hero) {
 }
 function newGame(list) {   // list of { n: name, h: hero }
   S = { t: 0, ct: 0, phase: 'play', paused: null, lvl: 1, xp: 0, need: need(1), pending: 0, kills: 0, combos: 0, tc: 0, spawnAcc: 0, wave: -1, wp: 'build', wt: PREP_T, ready: [], ringDone: false, D: 0, calm: 0, cut: 0, calmOn: false, bossMul: 1, best: 0, xt: 0, bk: 0,
-    players: list.map((o, i) => newPlayer(i, o.n, o.h)), enemies: [], bullets: [], gems: [], eb: [], bombs: [], slams: [], turrets: [], patches: [], structs: [], spawnQ: [], ptk: 0, linkOn: false, fxOut: [] };
+    players: list.map((o, i) => newPlayer(i, o.n, o.h)), enemies: [], bullets: [], gems: [], eb: [], bombs: [], slams: [], turrets: [], patches: [], structs: [], spawnQ: [], ptk: 0, linkOn: false, fxOut: [], units: [], ruins: [] };
   EID = 1; SID = 1; fxAll = []; nums = []; banners = [];
-  try { localStorage.removeItem('sd-save'); } catch (e) {}
+  try { localStorage.removeItem(list.length > 1 ? 'sd-save' : 'sd-solo'); } catch (e) {}
 }
 const need = l => Math.round(4 + l * 4 + l * l * .5);
 function fx(o) { S.fxOut.push(o); addFx(o); }
 const alive = () => S.players.filter(p => !p.down);
 const coop = () => S.players.length > 1;
 
+// hired helpers (shop): mercenaries shoot, workers repair and rebuild with their owner's gold
+const hiredN = () => S.players.reduce((a, p) => a + ((p.it && p.it.merc) || 0) + ((p.it && p.it.work) || 0), 0);
+function syncUnits(p) {
+  S.units = S.units || [];
+  for (const k of ['merc', 'work']) {
+    const want = (p.it && p.it[k]) || 0, mine = S.units.filter(u => u.o === p.i && u.k === k);
+    for (let j = mine.length; j < want; j++) S.units.push({ id: SID++, k, o: p.i, x: p.x + rnd(-30, 30), y: p.y + rnd(-30, 30), hp: 1, mh: 1, cd: .5, a: 0, dn: 0, slot: S.units.filter(u => u.o === p.i).length });
+    for (let j = want; j < mine.length; j++) S.units.splice(S.units.indexOf(mine[j]), 1);
+  }
+  for (const u of S.units) if (u.o === p.i) { const f = u.mh > 1 ? u.hp / u.mh : 1; u.mh = (u.k === 'merc' ? 90 : 60) * (1 + .25 * S.D); u.hp = u.mh * f; }
+}
+function stepUnits(dt) {
+  if (!S.units || !S.units.length) return; S.ruins = S.ruins || [];
+  for (const u of S.units) {
+    const own = S.players[u.o]; if (!own || u.dn) continue;
+    u.fl = Math.max(0, (u.fl || 0) - dt);
+    if (u.hp <= 0) { u.dn = 1; fx({ k: 'bx', x: r1(u.x), y: r1(u.y) }); continue; }
+    u.hp = Math.min(u.mh, u.hp + u.mh * .01 * dt);
+    let gx = own.x + Math.cos(u.slot * 2.1 + 1) * 60, gy = own.y + Math.sin(u.slot * 2.1 + 1) * 45; u.wk = 0;
+    if (u.k === 'merc') {
+      u.cd -= dt;
+      if (u.cd <= 0) { const tg = nearest(u.x, u.y, 320); if (tg) { u.cd = .55; u.a = Math.atan2(tg.y - u.y + 8, tg.x - u.x); S.bullets.push({ x: u.x, y: u.y - 8, vx: Math.cos(u.a) * 540, vy: Math.sin(u.a) * 540, dmg: 9 + 3 * S.D, crit: false, pierce: 0, bounce: 0, life: .65, hit: new Set(), o: u.o, mk: 0, sm: 1 }); } else u.cd = .2; }
+    } else {
+      u.jT = (u.jT || 0) - dt;
+      if (u.jT <= 0) { u.jT = .5; u.job = null; let bd = 1e12;
+        if (own.gold > 20) {
+          for (const s of S.structs) if (s.o === u.o && BLD[s.k].hp && s.hp < s.mh * .9) { const d = (s.x - u.x) ** 2 + (s.y - u.y) ** 2; if (d < bd) { bd = d; u.job = s; } }
+          if (!u.job) for (const r of S.ruins) if (r.o === u.o && own.gold - bCost(r.k, own.hero) >= 20) { const d = (r.x - u.x) ** 2 + (r.y - u.y) ** 2; if (d < bd) { bd = d; u.job = r; } }
+        } }
+      const jb = u.job;
+      if (jb && (jb.ruin || jb.hp > 0)) { gx = jb.x; gy = jb.y + 16;
+        if (Math.hypot(u.x - gx, u.y - gy) < 26) {
+          u.wk = 1;
+          if (jb.ruin) { u.bt = (u.bt || 0) + dt; if (u.bt >= 2) { u.bt = 0; u.job = null; const c = bCost(jb.k, own.hero), i = S.ruins.indexOf(jb);
+            if (i >= 0 && own.gold - c >= 20 && S.structs.filter(q => q.o === u.o).length < bldCap(S.wave, own.it)) { own.gold -= c; S.ruins.splice(i, 1); const b = { id: SID++, k: jb.k, lv: 1, x: jb.x, y: jb.y, o: u.o, hp: 1, mh: 1, r: BLD[jb.k].r, cd: .3, uses: BLD[jb.k].uses || 0, a: 0, fl: 0 }; scaleBld(b); b.hp = b.mh; S.structs.push(b); fx({ k: 'bd', x: r1(b.x), y: r1(b.y), i: u.o }); } } }
+          else { const heal = Math.min(jb.mh - jb.hp, jb.mh * .1 * dt), cost = heal / (jb.mh * .04); if (own.gold - cost >= 20) { own.gold -= cost; jb.hp += heal; } else u.job = null; }
+        }
+      }
+    }
+    const dx = gx - u.x, dy = gy - u.y, d = Math.hypot(dx, dy);
+    if (d > 900) { u.x = own.x; u.y = own.y; } else if (d > 4) { const m = Math.min(d, (d > 250 ? 320 : 150) * dt); u.x += dx / d * m; u.y += dy / d * m; }
+  }
+}
 function make(ty, x, y, elite) {
   const T = ET[ty];
-  const hp = T.boss ? T.hp * 1.1 * (coop() ? 1.45 : 1) * S.bossMul : T.hp * 1.1 * (1 + S.ct / 85) * (1 + (S.ct / 30) ** 2 / 300) * (coop() ? 1.5 : 1) * (elite ? 4 : 1);
+  const hire = 1 + .05 * hiredN(), hp = hire * (T.boss ? T.hp * 1.1 * (coop() ? 1.45 : 1) * S.bossMul : T.hp * 1.1 * (1 + S.ct / 85) * (1 + (S.ct / 30) ** 2 / 300) * (coop() ? 1.5 : 1) * (elite ? 4 : 1));
   return { id: EID++, ty, x, y, hp, mh: hp, spd: T.spd * rnd(.9, 1.1) * (elite ? .9 : 1), r: T.r * (elite ? 1.35 : 1), dmg: T.dmg * (elite ? 1.3 : 1), xp: T.xp * (elite ? 6 : 1), el: elite ? 1 : 0,
     boss: T.boss ? 1 : 0, fl: 0, sawT: 0, a1: rnd(1.5, 3), a2: 4, mode: 0, mt: 0, ang: rnd(0, TAU), rot: 0, lx: 0, ly: 0, st: { c: 0, b: 0, s: 0 }, so: { c: -1, b: -1, s: -1 }, bd: 0, btk: 0, stun: 0, mk: 0, mko: -1, mkp: 0 };
 }
@@ -669,6 +714,7 @@ function step(dt) {
     else u.cd = .2;
   }
   S.turrets = S.turrets.filter(u => u.until > T && S.players[u.o]);
+  stepUnits(dt);
   // fire patches
   S.ptk -= dt;
   if (S.ptk <= 0) { S.ptk = .25; for (const f of S.patches) near(f.x, f.y, 50, e => { const rr = 22 + e.r; if ((e.x - f.x) ** 2 + (e.y - f.y) ** 2 < rr * rr) applyEl(e, 'b', f.o, f.burn); }); }
@@ -700,7 +746,7 @@ function step(dt) {
   }
   // Engineer: repairs buildings nearby
   for (const p of live) if (heroOf(p).repair) for (const s of S.structs) if (s.hp < s.mh && (s.x - p.x) ** 2 + (s.y - p.y) ** 2 < 150 * 150) s.hp = Math.min(s.mh, s.hp + s.mh * .04 * dt);
-  for (const s of S.structs) if (s.hp <= 0) fx({ k: 'bx', x: r1(s.x), y: r1(s.y), k2: s.k });
+  for (const s of S.structs) if (s.hp <= 0) { fx({ k: 'bx', x: r1(s.x), y: r1(s.y), k2: s.k }); S.ruins = S.ruins || []; S.ruins.push({ ruin: 1, k: s.k, x: s.x, y: s.y, o: s.o }); if (S.ruins.length > 60) S.ruins.shift(); }
   S.structs = S.structs.filter(s => s.hp > 0);
   const solids = S.structs.filter(s => BLD[s.k].solid); buildSG(solids);
   // boss ground slams
@@ -816,6 +862,7 @@ function step(dt) {
     nearS(e.x, e.y, e.r + 24, b => { const dx = e.x - b.x, dy = e.y - b.y, m = e.r + b.r; if (dx * dx + dy * dy < m * m) { const dd = Math.sqrt(dx * dx + dy * dy) || 1; e.x = b.x + dx / dd * m; e.y = b.y + dy / dd * m; if (e.stun <= T) { b.hp -= e.dmg * dt * (.5 + .5 * dsc) * (e.boss ? 2.5 : e.ch ? 2 : e.ty === 'sapper' ? 5 : .6); b.fl = .1; } if (b.k === 'wall') { e.thT = (e.thT || 0) - dt; if (e.thT <= 0) { e.thT = .5; const own = S.players[b.o]; hurt(e, .5 * (6 + 3 * wv) * LVLM[b.lv] * (own && HERO[own.hero].bDmg || 1), false, b.o); } } } });
     // touching a hero hurts
     if (e.stun <= T) for (const p of live) { const m = e.r + 13; if ((p.x - e.x) ** 2 + (p.y - e.y) ** 2 < m * m) { hitP(p, e.dmg * dsc * dt); if (p.sk.thorns) hurt(e, thornsOf(p.sk.thorns).dps * dt, false, p.i); } }
+    if (e.stun <= T && S.units && S.units.length) for (const u of S.units) { if (u.dn || !S.players[u.o]) continue; const m = e.r + 11; if ((u.x - e.x) ** 2 + (u.y - e.y) ** 2 < m * m) { u.hp -= e.dmg * dsc * dt; u.fl = .1; } }
     // drop far stragglers; new ones spawn nearer
     if (dP > 1100 && !e.boss) e.hp = -1;
     // a boss left far behind catches up
@@ -870,7 +917,7 @@ function step(dt) {
   if (S.pending > 0) startPick();
 }
 function endGame(res) {
-  S.phase = 'over'; S.res = res; try { localStorage.removeItem('sd-save'); } catch (e) {}
+  S.phase = 'over'; S.res = res; try { localStorage.removeItem(role === 'host' ? 'sd-save' : 'sd-solo'); } catch (e) {}
   try { const b = +localStorage.getItem('sd-best') || 0; S.best = Math.max(b, S.wave + 1); localStorage.setItem('sd-best', S.best); } catch (e) {}
   if (res === 'win') { S.enemies.forEach(e => fx({ k: 'd', x: r1(e.x), y: r1(e.y), t: ETN.indexOf(e.ty) })); S.enemies = []; S.eb = []; }
   fx({ k: 'end' });
@@ -891,6 +938,12 @@ function startBreak() {
   // the swarm pulls back: leftover enemies leave (no XP), shots vanish
   S.enemies.forEach(e => { if (!e.boss) fx({ k: 'd', x: r1(e.x), y: r1(e.y), t: ETN.indexOf(e.ty) }); }); S.enemies = []; S.eb = []; S.slams = []; S.spawnQ = [];
   const bonus = 25 + 6 * (S.wave + 1);
+  for (const p of S.players) {
+    const it = p.it || (p.it = {}); let wage = (it.merc || 0) * (4 + S.D) + (it.work || 0) * (2 + (S.D >> 1)), left = 0;
+    while (wage > p.gold + bonus && (it.merc || it.work)) { if (it.merc) { it.merc--; wage -= 4 + S.D; } else { it.work--; wage -= 2 + (S.D >> 1); } left++; }
+    if (wage > 0 || left) { p.gold -= wage; fx({ k: 'wage', i: p.i, n: wage, l: left }); }
+    syncUnits(p); for (const u of S.units) if (u.o === p.i) { u.dn = 0; u.hp = u.mh; u.x = p.x + rnd(-40, 40); u.y = p.y + rnd(-40, 40); }
+  }
   for (const p of S.players) { p.gold += bonus; if (p.down) { p.down = false; p.rv = 0; p.hp = p.st.mh * .4; fx({ k: 'rv', i: p.i }); } else p.hp = Math.min(p.st.mh, p.hp + p.st.mh * .3); }
   for (const s of S.structs) { scaleBld(s); s.hp = s.mh; if (s.k === 'trap') { s.uses = BLD.trap.uses * s.lv; s.cd = 0; } }
   fx({ k: 'ban', s: 'build', n: bonus });
@@ -904,7 +957,7 @@ function buy(i, k) {
   if (k === 'time') { S.wt += 15; S.xt++; }
   else if (k === 'book') { S.bk = 1; S.pending++; }
   else if (k === 'die') p.rerolls++;
-  else { p.it[k] = (p.it[k] || 0) + 1; p.st = statsOf(p.sk, p.hero, p.it); if (k === 'heart') p.hp += 20; if (k === 'fort') S.structs.forEach(s => { if (s.o === i) scaleBld(s); }); }
+  else { p.it[k] = (p.it[k] || 0) + 1; p.st = statsOf(p.sk, p.hero, p.it); if (k === 'heart') p.hp += 20; if (k === 'fort') S.structs.forEach(s => { if (s.o === i) scaleBld(s); }); if (k === 'merc' || k === 'work') syncUnits(p); }
   fx({ k: 'buy', i, n: k });
 }
 function buyCalm(i, k = 'calm') {
@@ -956,7 +1009,8 @@ function rollOffers(p) {
   }
   return out;
 }
-function startPick() { S.phase = 'pick'; S.players.forEach(p => { p.offers = null; }); S.players.forEach(p => { p.picked = false; p.offers = rollOffers(p); p.picked = !p.offers.length; }); fx({ k: 'lv' }); }
+const PICK_T = 10;     // a level-up choice nobody makes is made for them after this many seconds
+function startPick() { S.pkT = PICK_T; S.phase = 'pick'; S.players.forEach(p => { p.offers = null; }); S.players.forEach(p => { p.picked = false; p.offers = rollOffers(p); p.picked = !p.offers.length; }); fx({ k: 'lv' }); }
 function choose(i, k) {
   const p = S.players[i]; if (!p || S.phase !== 'pick' || p.picked || !p.offers || !p.offers.includes(k)) return;
   p.sk[k] = (p.sk[k] || 0) + 1; p.st = statsOf(p.sk, p.hero, p.it); if (k === 'vital') p.hp = Math.min(p.st.mh, p.hp + 25);
@@ -976,7 +1030,8 @@ function bossInfo() {
   return n ? { bh: +(hp / mh).toFixed(3), bn: n } : { bh: -1, bn: null };
 }
 function snap(forI) {
-  const E = [], B = [], G = [], EB = [], BM = [], TU = [], PT = [], ST = [];
+  const E = [], B = [], G = [], EB = [], BM = [], TU = [], PT = [], ST = [], UN = [];
+  for (const u of S.units || []) if (S.players[u.o]) UN.push(u.k === 'merc' ? 0 : 1, r1(u.x), r1(u.y), u.o, r1(Math.max(0, u.hp) / u.mh * 20), +(u.a || 0).toFixed(2), u.dn ? 1 : 0, u.fl > 0 ? 1 : 0);
   // only what is near the guest's screen goes over the wire
   const me = S.players[forI], far = (x, y) => me && (Math.abs(x - me.x) > 1300 || Math.abs(y - me.y) > 1000);
   for (const e of S.enemies) if (e.boss || e.ch || !far(e.x, e.y)) E.push(e.id, ETN.indexOf(e.ty), r1(e.x), r1(e.y), r1(e.hp / e.mh * 20), e.fl > 0 ? 1 : 0, bitsOf(e), e.dir || 1);
@@ -987,12 +1042,13 @@ function snap(forI) {
   for (const u of S.turrets) TU.push(r1(u.x), r1(u.y), u.o, +u.a.toFixed(2));
   for (const f of S.patches) PT.push(r1(f.x), r1(f.y));
   for (const s of S.structs) ST.push(s.id, BKEYS.indexOf(s.k), r1(s.x), r1(s.y), r1(s.hp / s.mh * 20), s.o, +s.a.toFixed(2), s.fl > 0 ? 1 : 0, s.lv, s.k === 'trap' ? s.uses : 0);
-  return Object.assign({ t: 's', T: +S.t.toFixed(2), ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: +S.wt.toFixed(1), cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
+  return Object.assign({ t: 's', T: +S.t.toFixed(2), pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: +S.wt.toFixed(1), cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
     P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: +(p.dc || 0).toFixed(1), wc: +(p.wc || 0).toFixed(1), iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold, h: p.hero, it: p.it })),
-    E, B, G, EB, BM, TU, PT, ST, FX: S.fxOut }, bossInfo());
+    E, B, G, EB, BM, TU, PT, ST, UN, FX: S.fxOut }, bossInfo());
 }
 function decode(m) {
-  const v = { T: m.T, ph: m.ph, pz: m.pz, lv: m.lv, xp: m.xp, nd: m.nd, k: m.k, cb: m.cb, tc: m.tc, res: m.res, bh: m.bh, bn: m.bn, ln: m.ln, wv: m.wv, wp: m.wp, wt: m.wt, cm: m.cm, cut: m.cut, co: m.co, cc: m.cc, bst: m.bst, D: m.D, xt: m.xt, bk: m.bk, rd: m.rd, P: m.P.map(p => Object.assign(p, { moving: !!p.mv })), enemies: [], bullets: [], gems: [], eb: [], bombs: [], turrets: [], patches: [], structs: [] };
+  const v = { T: m.T, pt: m.pt, ph: m.ph, pz: m.pz, lv: m.lv, xp: m.xp, nd: m.nd, k: m.k, cb: m.cb, tc: m.tc, res: m.res, bh: m.bh, bn: m.bn, ln: m.ln, wv: m.wv, wp: m.wp, wt: m.wt, cm: m.cm, cut: m.cut, co: m.co, cc: m.cc, bst: m.bst, D: m.D, xt: m.xt, bk: m.bk, rd: m.rd, P: m.P.map(p => Object.assign(p, { moving: !!p.mv })), enemies: [], bullets: [], gems: [], eb: [], bombs: [], turrets: [], patches: [], structs: [], units: [] };
+  const UN = m.UN || []; for (let i = 0; i < UN.length; i += 8) v.units.push({ k: UN[i] ? 'work' : 'merc', x: UN[i + 1], y: UN[i + 2], o: UN[i + 3], hp: UN[i + 4], mh: 20, a: UN[i + 5], dn: UN[i + 6], fl: UN[i + 7] });
   for (let i = 0; i < m.E.length; i += 8) { const ty = ETN[m.E[i + 1]], bits = m.E[i + 6]; v.enemies.push({ id: m.E[i], ty, x: m.E[i + 2], y: m.E[i + 3], hp: m.E[i + 4], mh: 20, fl: m.E[i + 5], bits, dir: m.E[i + 7], r: ET[ty].r * (bits & 384 ? 1.8 : bits & 32 ? 1.35 : 1), boss: ET[ty].boss, ch: (bits >> 7) & 3 }); }
   for (let i = 0; i < m.B.length; i += 5) v.bullets.push({ x: m.B[i], y: m.B[i + 1], vx: m.B[i + 2], vy: m.B[i + 3], sm: m.B[i + 4] });
   for (let i = 0; i < m.G.length; i += 3) v.gems.push({ x: m.G[i], y: m.G[i + 1], heal: m.G[i + 2] === 2, big: m.G[i + 2] === 1, coin: m.G[i + 2] === 3 });
@@ -1004,9 +1060,9 @@ function decode(m) {
   return v;
 }
 function hostView() {
-  return Object.assign({ T: S.t, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: S.wt, cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
+  return Object.assign({ T: S.t, pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: S.wt, cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
     P: S.players.map(p => ({ x: p.x, y: p.y, hp: p.hp, mh: p.st.mh, dn: p.down ? 1 : 0, rv: p.rv, a: p.a, sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: p.dc || 0, wc: p.wc || 0, iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.offers, rr: p.rerolls, moving: p.moving, gd: p.gold, h: p.hero, it: p.it })),
-    enemies: S.enemies, bullets: S.bullets, gems: S.gems, eb: S.eb, turrets: S.turrets, patches: S.patches, structs: S.structs,
+    enemies: S.enemies, bullets: S.bullets, gems: S.gems, eb: S.eb, turrets: S.turrets, patches: S.patches, structs: S.structs, units: (S.units || []).filter(u => S.players[u.o]),
     bombs: S.bombs.map(b => { const k = b.t / b.dur; return { x: b.x0 + (b.x1 - b.x0) * k, y: b.y0 + (b.y1 - b.y0) * k, h: Math.sin(k * Math.PI) * 60 }; }) }, bossInfo());
 }
 
@@ -1096,6 +1152,7 @@ function addFx(o) {
     case 'qk': quakeUntil = now + o.d; noise(o.d, .45); tone(50, o.d, 'sawtooth', .07, .6); break;
     case 'aim': fxAll.push({ k: 'aim', ...o, t0: now, life: o.d }); tone(1200, .5, 'sine', .015, 1.6); break;
     case 'clk': if (now - lastZap > .06) { lastZap = now; tone(2200, .03, 'square', .02, 1); } burst(o.x, o.y, 3, ['#e8eef5', '#fff'], 60, 160, .25, 2); break;
+    case 'wage': if (V && o.i === V.me) fxAll.push({ k: 'txt', i: o.i, s: '-' + Math.round(o.n) + ' 🪙' + (o.l ? ' · ' + U('helperLeft') : ''), c: '#ffb347', t0: now, life: 2.2 }); break;
     case 'dash': burst(o.x, o.y, 12, ['#bfe9ff', '#ffffff'], 40, 160, .4, 4); if (V && o.i === V.me) tone(700, .12, 'sine', .05, .4); break;
     case 'l': fxAll.push({ k: 'l', ...o, t0: now, life: .22 }); tone(500, .18, 'sawtooth', .03, 2.2); break;
     case 'rx': { const team = !!o.tm, s = (team ? UL('team') : '') + UL('rx')[o.r] + '!';
@@ -1286,6 +1343,16 @@ function goldBld(b, now) {
   ctx.save(); ctx.translate(b.x, b.y); bldTop(b); ctx.restore();
   if (GOLD.size > 400) GOLD.clear();
 }
+function drawUnit(u, t) {
+  const c = PCOL[u.o] || PCOL[0]; ctx.save(); ctx.translate(u.x, u.y);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(0, 10, 10, 4); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#141008'; ctx.fillStyle = c[0]; ctx.beginPath(); ctx.roundRect(-8, -7, 16, 16, 5); ctx.fill(); ctx.stroke();
+  if (u.k === 'merc') { ctx.fillStyle = '#5a6248'; ctx.beginPath(); ctx.arc(0, -8, 8, Math.PI, 0); ctx.fill(); ctx.stroke(); ctx.save(); ctx.rotate(u.a || 0); ctx.fillStyle = '#2a2f38'; ctx.fillRect(4, -2, 13, 4); ctx.restore(); }
+  else { ctx.fillStyle = '#ffc23d'; ctx.beginPath(); ctx.arc(0, -8, 8, Math.PI, 0); ctx.fill(); ctx.stroke(); ctx.fillRect(-10, -9, 20, 2.5); ctx.strokeStyle = '#9aa0a8'; ctx.lineWidth = 3; const sw = Math.sin(t * 12) * .7; ctx.beginPath(); ctx.moveTo(8, 2); ctx.lineTo(8 + Math.cos(sw - .8) * 10, 2 + Math.sin(sw - .8) * 10); ctx.stroke(); }
+  if (u.fl) { ctx.globalAlpha = .6; ctx.fillStyle = '#fff'; ctx.fillRect(-9, -16, 18, 26); ctx.globalAlpha = 1; }
+  if (u.hp < u.mh) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(-10, 13, 20, 3); ctx.fillStyle = '#7dff9a'; ctx.fillRect(-10, 13, 20 * clamp(u.hp / u.mh, 0, 1), 3); }
+  ctx.restore();
+}
 function drawHat(h, t) {
   ctx.lineWidth = 2; ctx.strokeStyle = '#141008';
   switch (h) {
@@ -1341,9 +1408,10 @@ function render(view, meIdx) {
   // bodies sorted by y
   const ents = view.enemies.filter(e => inView(e.x, e.y, e.r + 40));
   P.forEach((p, i) => ents.push({ hero: 1, i, p, y: p.y }));
+  for (const u of view.units || []) if (!u.dn && inView(u.x, u.y)) ents.push({ unit: 1, u, y: u.y });
   for (const b of view.structs) if (BLD[b.k].solid && inView(b.x, b.y)) ents.push({ bld: 1, b, y: b.y });
   ents.sort((a, b) => a.y - b.y);
-  for (const e of ents) { if (e.hero) drawHero(e.p, e.i, t, e.i === meIdx); else if (e.bld) drawBld(e.b, now); else if (e.boss || e.ch) drawEnemy(e, t, now); else drawFast(e, t, now); }
+  for (const e of ents) { if (e.hero) drawHero(e.p, e.i, t, e.i === meIdx); else if (e.bld) drawBld(e.b, now); else if (e.unit) drawUnit(e.u, t); else if (e.boss || e.ch) drawEnemy(e, t, now); else drawFast(e, t, now); }
   // bullets, enemy shots, bombs
   ctx.lineCap = 'round';
   ctx.beginPath(); for (const b of view.bullets) { if (!inView(b.x, b.y)) continue; ctx.moveTo(b.x - b.vx * .025, b.y - b.vy * .025); ctx.lineTo(b.x, b.y); }
@@ -1484,10 +1552,10 @@ function hud(view, meIdx) {
   const pickOn = view.ph === 'pick';
   $('#pick').hidden = !pickOn;
   if (pickOn) {
+    { const t = U('pickSub', { n: view.lv }) + (view.pt > 0 && !p.pk ? ' · ' + U('autoPick', { s: view.pt }) : ''); const el = $('#pickSub'); if (el.textContent !== t) el.textContent = t; }
     const sig = JSON.stringify([p.of, p.pk, p.rr, LANG, view.lv, mate && mate.sk]);
     if (sig !== lastOffers) {
       lastOffers = sig;
-      $('#pickSub').textContent = U('pickSub', { n: view.lv });
       const pm = $('#pickMate');
       if (mate) { const ks = Object.keys(mate.sk); pm.hidden = false; pm.innerHTML = `<b>${esc(U('mateHas', { p: mate.n }))}</b> ${ks.length ? ks.map(k => `<span title="${esc(skillName(k))}">${SK[k].ic}<sub>${mate.sk[k]}</sub></span>`).join(' ') : '–'}<br><small>${esc(U('comboTip'))}</small>`; }
       else pm.hidden = true;
@@ -1582,35 +1650,42 @@ const TRANSIENT = { enemies: [], bullets: [], gems: [], eb: [], bombs: [], slams
 function saveRun() {
   if (!S || S.phase !== 'play' || S.wp !== 'build' || role !== 'host' && role !== 'solo') return;
   const players = S.players.slice(); if (S.parked) players.splice(1, 0, S.parked);
-  try { localStorage.setItem('sd-save', JSON.stringify({ t: Date.now(), duo: role === 'host', code: hostCode, mate: players[1] ? players[1].name : '', wave: S.wave + 1, EID, SID, S: Object.assign({}, S, TRANSIENT, { players, parked: null, paused: null }) })); } catch (e) {}
+  try { localStorage.setItem(role === 'host' ? 'sd-save' : 'sd-solo', JSON.stringify({ t: Date.now(), duo: role === 'host', code: hostCode, mate: players[1] ? players[1].name : '', wave: Math.max(1, S.wave + 1), EID, SID, S: Object.assign({}, S, TRANSIENT, { players, parked: null, paused: null }) })); } catch (e) {}
 }
 setInterval(saveRun, 3000);
-function loadRun() { try { const r = JSON.parse(localStorage.getItem('sd-save') || 'null'); if (r && r.S && Date.now() - r.t < 14 * 86400e3) return r; } catch (e) {} return null; }
+// duo runs live in sd-save, solo runs in sd-solo (older solo runs may still sit in sd-save)
+function loadRun(duo) {
+  const get = k => { try { const r = JSON.parse(localStorage.getItem(k) || 'null'); if (r && r.S && Date.now() - r.t < 14 * 86400e3) return r; } catch (e) {} return null; };
+  const a = get('sd-save'); if (duo) return a && a.duo ? a : null;
+  return get('sd-solo') || (a && !a.duo ? a : null);
+}
 let resumeData = null;
 function installRun(r) {
   S = Object.assign(r.S, JSON.parse(JSON.stringify(TRANSIENT))); EID = r.EID; SID = r.SID; fxAll = []; nums = []; banners = [];
   S.paused = null; S.wp = 'build'; S.wt = Math.max(S.wt, BREAK_T);
   S.players.forEach((p, i) => { p.i = i; p.net = null; p.st = statsOf(p.sk, p.hero, p.it); });
+  S.units = S.units || []; S.ruins = S.ruins || [];
   S.parked = r.duo && S.players.length > 1 ? S.players.splice(1, 1)[0] : null;
   if (!r.duo) S.players.length = 1;
   mateLeft = '';
 }
-function resumeRun() {
-  const r = loadRun(); if (!r) return;
+function resumeRun(duo) {
+  const r = loadRun(duo); if (!r) return;
   if (r.duo) { resumeData = r; host(r.code); }
   else { reset(); role = 'solo'; installRun(r); show('game'); }
 }
 // The room code is kept for 3 hours, so a reload (or the phone killing the tab) keeps the link you already sent working.
 function savedCode() { try { const r = JSON.parse(localStorage.getItem('sd-room') || 'null'); if (r && Date.now() - r.t < 3 * 3600e3 && /^[a-z0-9]{4}$/.test(r.c)) return r.c; } catch (e) {} return null; }
 function keepCode(c) { try { localStorage.setItem('sd-room', JSON.stringify({ c, t: Date.now() })); } catch (e) {} }
-let hostCode = null, holdN = 0;
+let hostCode = null, holdN = 0, netN = 0, gNet = 0;
 const knownCodes = new Set();
 function host(want) {
   const code = want || savedCode() || Array.from({ length: 4 }, () => CODE_AB[Math.floor(Math.random() * CODE_AB.length)]).join('');
   const again = code === hostCode;
-  reset(); role = 'host'; hostCode = code; if (!again) { holdN = 0; lobbyMsg('connecting'); }
+  const keep = again && role === 'host' && S ? { S, EID, SID } : null;     // the connection died mid-game: keep playing while the room comes back
+  reset(); role = 'host'; hostCode = code; if (keep) { S = keep.S; EID = keep.EID; SID = keep.SID; } if (!again) { holdN = 0; lobbyMsg('connecting'); }
   const id = PREFIX + code, me = peer = new Peer(id, PEER_OPTS);
-  me.on('open', pid => { knownCodes.add(code); holdN = 0; keepCode(code); if (resumeData) { const r = resumeData; resumeData = null; installRun(r); $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; lobbyMsg(null); show('game'); return; } $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; $('#shareBtn').hidden = !navigator.share; lobbyMsg(null); show('sWait'); });
+  me.on('open', pid => { knownCodes.add(code); holdN = 0; netN = 0; keepCode(code); if (resumeData) { const r = resumeData; resumeData = null; installRun(r); $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; lobbyMsg(null); show('game'); return; } if (S) { lobbyMsg(null); return; } $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; $('#shareBtn').hidden = !navigator.share; lobbyMsg(null); show('sWait'); });
   const onGuest = c => {
     // the same friend may reach us both directly and through the relay: use whichever they talk on
     const same = conn && conn.peer === c.peer;
@@ -1635,14 +1710,17 @@ function host(want) {
   };
   me.on('connection', onGuest);
   relayHub(me, 'sd1', onGuest);
-  me.on('disconnected', () => { try { if (!me.destroyed) me.reconnect(); } catch (e) {} });
+  calmReconnect(me);
   me.on('error', e => {
     if (e.type === 'unavailable-id' && peer === me) {
       try { me.destroy(); } catch (x) {}
       // our own room is still held by the old connection: wait for it instead of making a new code
       if ((knownCodes.has(code) || code === savedCode()) && holdN < 25) { holdN++; lobbyMsg('holdRoom', false, { c: code.toUpperCase() }); return setTimeout(() => { if (role === 'host' && hostCode === code) host(code); }, 3000); }
       try { localStorage.removeItem('sd-room'); } catch (x) {} hostCode = null; return host();
-    } if (e.type !== 'peer-unavailable') lobbyMsg('netErr', true, { e: e.type }); });
+    }
+    // the signalling server dropped us (weak mobile data, the phone napping…): try again with the same code
+    if (['network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type) && peer === me && netN < 10) { lobbyMsg('netRetry'); const w = netWait(netN++); return setTimeout(() => { if (role !== 'host' || hostCode !== code || peer !== me) return; if (me.destroyed) host(code); else if (me.disconnected) try { me.reconnect(); } catch (x) {} }, w); }
+    if (e.type !== 'peer-unavailable') lobbyMsg('netErr', true, { e: e.type }); });
 }
 function dropGuest(c) {
   if (c !== conn) return; conn = null; try { c.close(); } catch (e) {}
@@ -1651,7 +1729,7 @@ function dropGuest(c) {
 function hostWatch() {
   if (role !== 'host' || !hostCode || conn && conn.open) return;
   if (!peer || peer.destroyed) { if (knownCodes.has(hostCode)) host(hostCode); }
-  else if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+  else if (peer.disconnected && !peer._rcT) { try { peer.reconnect(); } catch (e) {} }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) hostWatch(); });
 window.addEventListener('pageshow', hostWatch);
@@ -1671,6 +1749,7 @@ function join(room) {
   };
   function attempt() {
     if (!ok() || joined || conn && conn.open) return;
+    if (me.disconnected) return again();     // off the server for now: calmReconnect brings it back
     try { conn && !conn.relay && conn.close(); } catch (e) {}
     const c = conn = me.connect(id, { reliable: true });
     setTimeout(() => { if (!c.open) useRelay(); }, 5000);
@@ -1690,7 +1769,7 @@ function join(room) {
       lastSeen = Date.now();
       if (d.t === 'busy') return fail('full');
       if (d.t === 's') {
-        if (!joined) { joined = true; clearTimeout(retry); lobbyMsg(null); show('game'); try { localStorage.setItem('sd-last', JSON.stringify({ c: room.toLowerCase(), t: Date.now() })); } catch (e) {} guestLost = () => rejoin(room); }
+        if (!joined) { joined = true; gNet = 0; clearTimeout(retry); lobbyMsg(null); show('game'); try { localStorage.setItem('sd-last', JSON.stringify({ c: room.toLowerCase(), t: Date.now() })); } catch (e) {} guestLost = () => rejoin(room); }
         const v = decode(d);
         const mine = v.P[1];
         if (!G.me || (G.cur && G.cur.P[1] && G.cur.P[1].dn && mine && !mine.dn) || (G.cur && G.cur.T > v.T + 1)) G.me = mine ? { x: mine.x, y: mine.y } : { x: 0, y: 0 };   // first frame, revived, or a new game
@@ -1701,7 +1780,11 @@ function join(room) {
     c.on('close', () => { if (c !== conn || !ok()) return; if (joined) rejoin(room); else { if (c === rc) rc = null; again(); } });
   }
   me.on('open', attempt);
-  me.on('error', e => { if (!ok()) return; if (!joined && ['peer-unavailable', 'network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type)) return again(); if (!joined) fail('netErr', { e: e.type }); });
+  calmReconnect(me);
+  me.on('error', e => {
+    // never reached the server (the peer is closed): start over after a growing pause
+    if (peer === me && me.destroyed && !joined && ['network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type)) { lobbyMsg('netRetry'); return setTimeout(() => { if (peer === me) join(room); }, netWait(gNet++)); }
+    if (!ok()) return; if (!joined && ['peer-unavailable', 'network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type)) return again(); if (!joined) fail('netErr', { e: e.type }); });
 }
 
 // heartbeat: both sides ping every second. A phone stops the page while its owner is in another app,
@@ -1725,6 +1808,7 @@ function frame(now) {
   if (role === 'solo' || role === 'host') {
     if (!S) return;
     step(dt);
+    if (S.phase === 'pick') { S.pkT = (S.pkT == null ? PICK_T : S.pkT) - dt; if (S.pkT <= 0) S.players.forEach((p, i) => { if (!p.picked && p.offers && p.offers.length) choose(i, p.offers[Math.floor(Math.random() * p.offers.length)]); }); }
     if (role === 'host' && conn && conn.open && now - G.sendT > sendMs()) { G.sendT = now; try { conn.send(snap(1)); } catch (e) {} S.fxOut = []; }
     else if (!conn) S.fxOut = [];
     const v = hostView(); V = { me: 0 }; render(v, 0); hud(v, 0);
@@ -1763,12 +1847,13 @@ function buildLobby() {
   const add = (k, cls, fn, a) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = U(k, a); x.onclick = () => { readName(); fn(); }; b.appendChild(x); };
   const room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12);
   if (room) { add('join', 'big', () => join(room)); if (!$('#lobbyMsg').textContent) lobbyMsg('invited', false, { c: room.toUpperCase() }); }
-  const sv = !room && loadRun();
-  if (sv) add(sv.duo && sv.mate ? 'resumeDuo' : 'resumeRun', 'big', resumeRun, { n: sv.wave, p: sv.mate });
+  const sv = !room && loadRun(true), so = !room && loadRun(false);
+  if (sv) add(sv.mate ? 'resumeDuo' : 'resumeRun', 'big', () => resumeRun(true), { n: sv.wave, p: sv.mate });
+  if (so) add('resumeSolo', sv ? 'ghost' : 'big', () => resumeRun(false), { n: so.wave });
   let last = null; try { last = JSON.parse(localStorage.getItem('sd-last') || 'null'); } catch (e) {}
   const lastOk = !room && last && Date.now() - last.t < 14 * 86400e3 && /^[a-z0-9]{4}$/.test(last.c) && !(sv && sv.duo && sv.code === last.c);
   if (lastOk) add('rejoinRoom', sv ? 'ghost' : 'big', () => join(last.c), { c: last.c.toUpperCase() });
-  add('solo', room || sv || lastOk ? 'ghost' : 'big', startSolo);
+  add('solo', room || sv || so || lastOk ? 'ghost' : 'big', startSolo);
   if (!room) add('create', 'ghost', () => host());
   if (!room) { const f = document.createElement('form'); f.className = 'codejoin'; f.innerHTML = `<input id="codeIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(U('codeIn'))}" aria-label="${esc(U('codeIn'))}"><button class="btn" type="submit">${esc(U('joinCode'))}</button>`;
     f.onsubmit = e => { e.preventDefault(); const c = f.querySelector('input').value.replace(/[^a-z0-9]/gi, '').toLowerCase(); if (c.length >= 4) { readName(); join(c); } }; b.appendChild(f); }
@@ -1796,5 +1881,5 @@ $('#soloInstead').onclick = () => startSolo();
 setSound(); applyLang();
 try { if (!localStorage.getItem('sd-guide')) openGuide(0); } catch (e) {}
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__sd = { get S() { return S; }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; }, quake: () => quake(), champ: () => champ(), get FXQ() { return FXQ; } };   // for debugging in the console
+window.__sd = { get S() { return S; }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; }, quake: () => quake(), champ: () => champ(), get FXQ() { return FXQ; }, get peer() { return peer; } };   // for debugging in the console
 })();
