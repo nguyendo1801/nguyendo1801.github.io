@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/play/swarm/swarm.css?v=7">
+<link rel="stylesheet" href="/play/swarm/swarm.css?v=8">
 </head>
 <body>
 <canvas id="cv" aria-label="Game field"></canvas>
@@ -54,6 +54,7 @@
 </div>
 <div class="phase" id="phase"><p id="phaseTip" hidden></p><button class="btn ghost sell" id="sellBtn" type="button" hidden></button><button class="btn ghost shopb" id="shopBtn" type="button" hidden></button><button class="btn big ready" id="readyBtn" type="button" hidden></button></div>
 <div class="shop" id="shop" hidden><div class="shead"><b data-t="shopT"></b><button type="button" id="shopX" aria-label="Close">✕</button></div><div id="shopList"></div><p class="snote" data-t="shopNote"></p></div>
+<p id="bldInfo" hidden aria-live="polite"></p>
 <div id="bar" aria-label="Build"></div>
 <div id="stick" hidden><i></i></div>
 
@@ -90,6 +91,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="/play/relay.js?v=1"></script>
-<script src="/play/swarm/swarm.js?v=9"></script>
+<script src="/play/swarm/swarm.js?v=10"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@ function segD2(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, l = d
 const TX = {
   en: {
     tagline: 'Pick a hero and see how many waves of the swarm you can hold off, alone or with a friend. Your hero shoots by itself; between waves you build a base.',
-    yourName: 'Your name', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
+    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). Their hero and buildings are kept.', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
     roomReady: 'Room ready', roomSub: 'Send the link (or tell them the code) and keep this page open. The game starts when they join.', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your friend', soloInstead: 'Play solo instead',
     full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', holdRoom: 'Getting room {c} back… (a few seconds)', waitHost: 'The room is not answering yet. Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
     quick: ['<b>Move</b> by dragging anywhere on the screen, or with WASD / arrow keys. Your hero <b>shoots by itself</b>.', 'Pick a <b>hero</b>. Grab <b>green gems</b>, level up, pick 1 of 3 skills. Waves never end and get <b>slowly</b> harder; a boss comes every 3rd wave.', 'Between waves you get a <b>build break</b>: spend <b>🪙 gold</b> on walls, towers and traps, and stand on one and press its button again to <b>upgrade</b> it.'],
@@ -51,7 +51,7 @@ const TX = {
     gCombo3: '<b>Team Combo</b>: if the two elements came from <b>different players</b>, the reaction does <b>×1.6</b> damage. Reaction damage also grows as the game goes on, so combos matter most against late bosses.',
     gCoop: ['Send the invite link; both of you play the same map in real time.', '<b>XP and level are shared</b>: a gem picked by either of you levels up both. Each player picks their own skill.', 'Split the elements: one takes Frost, the other Fire or Shock, and every reaction becomes a Team Combo.', '<b>Co-op skills</b> only show up in a 2-player game: Lightning Tether, Guardian Aura, Battle Link, Hunter\'s Mark, Field Medic. They are stronger the closer you play together.', 'If your partner falls, stand inside the dashed ring around them for 3 s to revive them. If both fall, the game is over.', 'An arrow at the edge of the screen points to your partner. With two players, enemies and bosses are tougher.'],
     gFoesH: 'Enemies', gBossH: 'Bosses',
-    pickHero: 'Choose your hero', capTip: 'Your buildings / how many you may have. You get 2 more slots every wave; Land Deeds in the shop add 4.', sell: 'Sell +{n} 🪙', joinedWait: 'Connected to the room. Waiting for the host to come back to the game page…', mateAway: '{p} left the game page for a moment. Waiting…', roomCode: 'Room code', codeIn: 'Room code', joinCode: 'Join', invited: 'You are invited to room {c}. Pick a hero, then press Join the game.',
+    pickHero: 'Choose your hero', capTip: 'Your buildings / how many you may have. You get 2 more slots every wave; Land Deeds in the shop add 4.', sell: 'Sell +{n} 🪙', tapBuild: 'Tap again to build · 🪙 {c}', tapUp: 'Tap again to upgrade to level {l} · 🪙 {c}', needGold: 'Not enough gold (🪙 {c})', noSlot: 'No free slot ({n}/{m}). Sell one, or wait for the next wave.', lvlN: 'level {l}', ofP: '{p}’s', standUp: 'Stand on it and tap its button to upgrade.', joinedWait: 'Connected to the room. Waiting for the host to come back to the game page…', mateAway: '{p} left the game page for a moment. Waiting…', roomCode: 'Room code', codeIn: 'Room code', joinCode: 'Join', invited: 'You are invited to room {c}. Pick a hero, then press Join the game.',
     natErr: 'Still cannot connect. If your friend switched to another app, ask them to come back to the game page. If it still fails, one of your networks blocks direct connections (common on mobile data): try both on the same Wi-Fi.',
     shopBtn: '🛒 Shop', shopT: 'Shop', team: 'team', owned: 'owned {n}/{m}', buy: 'Buy', soldOut: 'Max', shopNote: 'Team items help both players; whoever buys pays.',
     gShopH: 'Shop (build breaks)', waveLbl: 'Wave {n}', calmBtn: 'Calm Charm', calmLeft: '{n} waves left', calmOn: 'Charm: enemies as weak as {c} waves earlier ({n} waves incl. this one)', calmBan: 'THE SWARM CALMS DOWN', bossLeft: 'Beat the boss!', buildLbl: '🔨 Build', ready: 'Ready', readyN: 'Ready ({a}/{b})', buildTip: 'Build break: the swarm pulled back. Build and upgrade, then press Ready.', waveBan: 'WAVE {n}', buildBan: 'BUILD TIME  +{n} 🪙', maxed: 'MAX',
@@ -60,7 +60,7 @@ const TX = {
   },
   vi: {
     tagline: 'Chọn nhân vật và xem bạn trụ được bao nhiêu đợt quái, một mình hoặc cùng bạn. Nhân vật tự bắn; giữa các đợt thì xây căn cứ.',
-    yourName: 'Tên của bạn', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
+    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Nhân vật và công trình của họ vẫn được giữ.', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link (hoặc đọc mã phòng) cho bạn và giữ nguyên trang này. Họ vào là ván bắt đầu.', copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', waiting: 'Đang chờ bạn vào', soloInstead: 'Chơi một mình thôi',
     full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', waitHost: 'Phòng chưa trả lời. Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
     quick: ['<b>Di chuyển</b> bằng cách kéo ngón tay ở bất kỳ đâu, hoặc WASD / phím mũi tên. Nhân vật <b>tự bắn</b>.', 'Chọn <b>nhân vật</b>. Nhặt <b>ngọc xanh</b>, lên cấp, chọn 1 trong 3 kỹ năng. Đợt quái vô tận và khó lên <b>từ từ</b>; cứ 3 đợt có một boss.', 'Giữa các đợt có <b>giờ nghỉ để xây</b>: tiêu <b>🪙 vàng</b> xây tường, tháp, bẫy; đứng đè lên công trình và bấm lại nút cùng loại để <b>nâng cấp</b>.'],
@@ -79,7 +79,7 @@ const TX = {
     gCombo3: '<b>Combo Đồng Đội</b>: nếu hai nguyên tố đến từ <b>hai người khác nhau</b>, phản ứng gây sát thương <b>×1,6</b>. Sát thương phản ứng còn tăng dần theo thời gian, nên combo rất quan trọng khi đánh boss cuối.',
     gCoop: ['Gửi link mời; cả hai chơi cùng một bản đồ, thời gian thực.', '<b>Kinh nghiệm và cấp là chung</b>: ai nhặt ngọc thì cả hai cùng lên cấp. Mỗi người tự chọn kỹ năng của mình.', 'Chia nguyên tố: một người lấy Băng, người kia lấy Lửa hoặc Điện, thì mọi phản ứng đều là Combo Đồng Đội.', '<b>Kỹ năng phối hợp</b> chỉ xuất hiện khi chơi đôi: Dây Sét Nối, Hào Quang Hộ Vệ, Liên Kết Chiến Đấu, Dấu Săn, Cứu Thương. Đứng càng gần nhau càng mạnh.', 'Nếu đồng đội bị hạ, đứng trong vòng nét đứt quanh họ 3 giây để hồi sinh. Cả hai cùng bị hạ là thua.', 'Mũi tên ở mép màn hình chỉ vị trí đồng đội. Chơi đôi thì quái và boss trâu hơn.'],
     gFoesH: 'Quái', gBossH: 'Boss',
-    pickHero: 'Chọn nhân vật', capTip: 'Số công trình của bạn / số tối đa. Mỗi đợt được thêm 2 chỗ; Giấy Phép Đất trong cửa hàng cho thêm 4.', sell: 'Phá bỏ +{n} 🪙', joinedWait: 'Đã nối được với phòng. Đang chờ chủ phòng quay lại trang game…', mateAway: '{p} vừa rời trang game một lúc. Đang chờ…', roomCode: 'Mã phòng', codeIn: 'Mã phòng', joinCode: 'Vào', invited: 'Bạn được mời vào phòng {c}. Chọn nhân vật rồi bấm Vào ván.',
+    pickHero: 'Chọn nhân vật', capTip: 'Số công trình của bạn / số tối đa. Mỗi đợt được thêm 2 chỗ; Giấy Phép Đất trong cửa hàng cho thêm 4.', sell: 'Phá bỏ +{n} 🪙', tapBuild: 'Chạm lần nữa để xây · 🪙 {c}', tapUp: 'Chạm lần nữa để nâng lên cấp {l} · 🪙 {c}', needGold: 'Chưa đủ vàng (🪙 {c})', noSlot: 'Hết chỗ xây ({n}/{m}). Phá bớt, hoặc chờ đợt sau.', lvlN: 'cấp {l}', ofP: 'của {p}', standUp: 'Đứng lên nó và bấm nút cùng loại để nâng cấp.', joinedWait: 'Đã nối được với phòng. Đang chờ chủ phòng quay lại trang game…', mateAway: '{p} vừa rời trang game một lúc. Đang chờ…', roomCode: 'Mã phòng', codeIn: 'Mã phòng', joinCode: 'Vào', invited: 'Bạn được mời vào phòng {c}. Chọn nhân vật rồi bấm Vào ván.',
     natErr: 'Vẫn chưa nối được. Nếu bạn kia đang mở app khác, nhờ họ quay lại trang game. Nếu vẫn không được thì mạng của một trong hai người chặn kết nối trực tiếp (hay gặp với 4G): thử cho cả hai dùng chung một wifi.',
     shopBtn: '🛒 Cửa hàng', shopT: 'Cửa hàng', team: 'cả đội', owned: 'đã có {n}/{m}', buy: 'Mua', soldOut: 'Tối đa', shopNote: 'Món của cả đội có tác dụng cho cả hai người; ai mua người đó trả.',
     gShopH: 'Cửa hàng (giờ nghỉ)', waveLbl: 'Đợt {n}', calmBtn: 'Bùa Xoa Dịu', calmLeft: 'còn {n} đợt', calmOn: 'Bùa: quái yếu như {c} đợt trước (còn {n} đợt, tính cả đợt này)', calmBan: 'BẦY QUÁI DỊU XUỐNG', bossLeft: 'Hạ boss đi!', buildLbl: '🔨 Xây', ready: 'Sẵn sàng', readyN: 'Sẵn sàng ({a}/{b})', buildTip: 'Giờ nghỉ để xây: bầy quái đã rút. Xây và nâng cấp, rồi bấm Sẵn sàng.', waveBan: 'ĐỢT {n}', buildBan: 'GIỜ XÂY DỰNG  +{n} 🪙', maxed: 'TỐI ĐA',
@@ -332,6 +332,7 @@ function newGame(list) {   // list of { n: name, h: hero }
   S = { t: 0, ct: 0, phase: 'play', paused: null, lvl: 1, xp: 0, need: need(1), pending: 0, kills: 0, combos: 0, tc: 0, spawnAcc: 0, wave: -1, wp: 'build', wt: PREP_T, ready: [], ringDone: false, D: 0, calm: 0, cut: 0, calmOn: false, bossMul: 1, best: 0, xt: 0, bk: 0,
     players: list.map((o, i) => newPlayer(i, o.n, o.h)), enemies: [], bullets: [], gems: [], eb: [], bombs: [], slams: [], turrets: [], patches: [], structs: [], spawnQ: [], ptk: 0, linkOn: false, fxOut: [] };
   EID = 1; SID = 1; fxAll = []; nums = []; banners = [];
+  try { localStorage.removeItem('sd-save'); } catch (e) {}
 }
 const need = l => Math.round(4 + l * 4 + l * l * .5);
 function fx(o) { S.fxOut.push(o); addFx(o); }
@@ -767,7 +768,7 @@ function step(dt) {
   if (S.pending > 0) startPick();
 }
 function endGame(res) {
-  S.phase = 'over'; S.res = res;
+  S.phase = 'over'; S.res = res; try { localStorage.removeItem('sd-save'); } catch (e) {}
   try { const b = +localStorage.getItem('sd-best') || 0; S.best = Math.max(b, S.wave + 1); localStorage.setItem('sd-best', S.best); } catch (e) {}
   if (res === 'win') { S.enemies.forEach(e => fx({ k: 'd', x: r1(e.x), y: r1(e.y), t: ETN.indexOf(e.ty) })); S.enemies = []; S.eb = []; }
   fx({ k: 'end' });
@@ -1108,7 +1109,7 @@ function render(view, meIdx) {
   const now = performance.now() / 1000, t = view.T;
   const me = view.P[meIdx] || view.P[0];
   let sx = 0, sy = 0; if (shake > 0) { sx = rnd(-shake, shake); sy = rnd(-shake, shake); shake *= .86; if (shake < .4) shake = 0; }
-  const cx = me.x, cy = me.y, Z = ZOOM;
+  const cx = me.x, cy = me.y, Z = ZOOM; lastCam.x = cx; lastCam.y = cy;
   ctx.setTransform(DPR * Z, 0, 0, DPR * Z, DPR * (W / 2 - cx * Z + sx), DPR * (H / 2 - cy * Z + sy));
   const vw = W / Z, vh = H / Z, L = cx - vw / 2 - 40, T = cy - vh / 2 - 40;
   ctx.fillStyle = pat; ctx.fillRect(L, T, vw + 80, vh + 80);
@@ -1186,7 +1187,44 @@ $('#shopBtn').onclick = () => { shopOpen = !shopOpen; lastShop = ''; };
 $('#shopX').onclick = () => { shopOpen = false; };
 $('#shopList').onclick = e => { const b = e.target.closest('button[data-i]'); if (b && !b.disabled) act({ t: 'buy', k: b.dataset.i }); };
 $('#shop').onpointerdown = e => e.stopPropagation();
-$('#bar').querySelectorAll('button').forEach(b => { b.onpointerdown = e => { e.stopPropagation(); }; b.onclick = () => act({ t: 'build', k: b.dataset.k }); });
+// Phones have no hover, so the first tap on a building button explains it and the second tap builds.
+const TOUCH = matchMedia('(hover: none)').matches;
+let armK = null, armT = 0, infoUntil = 0, infoSrc = null, hudCtx = null, lastCam = { x: 0, y: 0 };
+function bldLine(k, lv, owner) {
+  const N = BNAME[LANG][k];
+  return `<span class="bi">${BLD[k].ic}</span><b>${esc(N[0])}${lv ? ' · ' + esc(U('lvlN', { l: lv })) : ''}${owner ? ' · ' + esc(U('ofP', { p: owner })) : ''}</b> ${esc(N[1])}`;
+}
+function showInfo(html) { const el = $('#bldInfo'); el.innerHTML = html; el.hidden = false; infoUntil = performance.now() + 5000; document.body.classList.add('binfo'); }
+function barTip(k, hint) {
+  const h = hudCtx; if (!h) return showInfo(bldLine(k));
+  const j = BKEYS.indexOf(k), u = h.ups[j], c = bCost(k, h.p.h) * (u ? u.lv : 1);
+  let note = '';
+  if (u && u.lv >= MAX_LV) note = U('maxed');
+  else if (!u && h.nMine >= h.cap) note = U('noSlot', { n: h.nMine, m: h.cap });
+  else if ((h.p.gd | 0) < c) note = U('needGold', { c });
+  else if (hint) note = u ? U('tapUp', { l: u.lv + 1, c }) : U('tapBuild', { c });
+  showInfo(bldLine(k, u ? u.lv : 0) + (note ? `<i>${esc(note)}</i>` : ''));
+}
+$('#bar').querySelectorAll('button').forEach(b => {
+  const k = b.dataset.k;
+  b.onpointerdown = e => { e.stopPropagation(); };
+  if (!TOUCH) b.onmouseenter = () => barTip(k, false);
+  b.onclick = () => {
+    if (b.classList.contains('off')) { armK = null; return barTip(k, false); }
+    if (TOUCH && (armK !== k || performance.now() - armT > 4000)) { armK = k; armT = performance.now(); return barTip(k, true); }
+    armK = null; infoUntil = 0; infoSrc = null; act({ t: 'build', k });   // then the strip shows the building you stand on
+  };
+});
+// tap (not drag) on a building in the field shows what it is
+let tap0 = null;
+cv.addEventListener('pointerdown', e => { tap0 = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+cv.addEventListener('pointerup', e => {
+  if (!tap0 || performance.now() - tap0.t > 350 || Math.hypot(e.clientX - tap0.x, e.clientY - tap0.y) > 12 || !hudCtx) return;
+  const wx = lastCam.x + (e.clientX - W / 2) / ZOOM, wy = lastCam.y + (e.clientY - H / 2) / ZOOM;
+  let best = null, bd = 1e9;
+  for (const st of hudCtx.view.structs) { const dx = st.x - wx, dy = st.y - 18 - wy, d = dx * dx + dy * dy; if (Math.abs(dx) < 30 && dy > -24 && dy < 44 && d < bd) { bd = d; best = st; } }
+  if (best) { const P = hudCtx.view.P[best.o]; showInfo(bldLine(best.k, best.lv, best.o !== hudCtx.meIdx && P ? P.n : '') + (best.o === hudCtx.meIdx ? `<i>${esc(U('standUp'))}</i>` : '')); infoSrc = best.id; }
+});
 const tagHTML = k => SK[k].tags.map(g => `<span class="tg-${g}">${UL('tags')[g]}</span>`).join('');
 function cardHTML(k, lv, button) {
   const mx = SK[k].max;
@@ -1218,12 +1256,18 @@ function hud(view, meIdx) {
   const sb = $('#sellBtn'), own = view.ph === 'play' && !p.dn ? ownAt(view.structs, meIdx, p.x, p.y) : null; sb.hidden = !own;
   if (own) { const t = '♻️ ' + U('sell', { n: refundOf(own, p.h) }); if (sb.textContent !== t) sb.textContent = t; }
   const nMine = view.structs.filter(s => s.o === meIdx).length, cap = bldCap(view.wv, p.it);
+  hudCtx = { view, meIdx, p, ups, nMine, cap };
+  { const el = $('#bldInfo'), nowMs = performance.now();
+    if (nowMs > infoUntil) {
+      if (own) { const h = bldLine(own.k, own.lv); if (infoSrc !== 'own' + own.id + ':' + own.lv + LANG) { el.innerHTML = h; infoSrc = 'own' + own.id + ':' + own.lv + LANG; } el.hidden = false; document.body.classList.add('binfo'); }
+      else if (!el.hidden) { el.hidden = true; infoSrc = null; document.body.classList.remove('binfo'); }
+    } }
   const bsig = (p.gd | 0) + LANG + (p.dn ? 'd' : '') + nMine + '/' + cap + ups.map(u => u ? u.id + ':' + u.lv : '-').join();
   if (bsig !== lastBar) { lastBar = bsig; const bc = $('#bldCnt'); bc.textContent = `🏗️ ${nMine}/${cap}`; bc.classList.toggle('full', nMine >= cap); bc.title = U('capTip'); $('#bar').querySelectorAll('button').forEach((b, j) => { const k = b.dataset.k, u = ups[j], c = bCost(k, p.h) * (u ? u.lv : 1), mx = u && u.lv >= MAX_LV, full = !u && nMine >= cap;
-    b.querySelector('b').textContent = mx ? U('maxed') : (u ? '⬆' : '') + c; b.classList.toggle('up', !!u); b.disabled = p.dn || mx || full || (p.gd | 0) < c; b.title = BNAME[LANG][k][0] + ' · ' + BNAME[LANG][k][1]; }); }
+    b.querySelector('b').textContent = mx ? U('maxed') : (u ? '⬆' : '') + c; b.classList.toggle('up', !!u); b.classList.toggle('off', !!(p.dn || mx || full || (p.gd | 0) < c)); b.title = BNAME[LANG][k][0] + ' · ' + BNAME[LANG][k][1]; }); }
   $('#boss').hidden = view.bh < 0; if (view.bh >= 0) { $('#bossFill').style.width = (100 * view.bh).toFixed(1) + '%'; $('#bossName').textContent = FOES[LANG][view.bn] ? FOES[LANG][view.bn][0] : U('boss'); }
   const mate = view.P.find((q, i) => i !== meIdx), mt = $('#mate');
-  let ms = ''; if (mate && conn && lastSeen && Date.now() - lastSeen > 4000) ms = U('mateAway', { p: mate.n }); else if (p.dn && mate) ms = U('youDown', { p: mate.n }); else if (mate && mate.dn) ms = U('down', { p: mate.n }); else if (mateLeft) ms = U('mateLeft', { p: mateLeft });
+  let ms = ''; if (role === 'host' && S && S.parked) ms = U('waitMate', { p: S.parked.name, c: (hostCode || '').toUpperCase() }); else if (mate && conn && lastSeen && Date.now() - lastSeen > 4000) ms = U('mateAway', { p: mate.n }); else if (p.dn && mate) ms = U('youDown', { p: mate.n }); else if (mate && mate.dn) ms = U('down', { p: mate.n }); else if (mateLeft) ms = U('mateLeft', { p: mateLeft });
   mt.hidden = !ms; mt.textContent = ms;
   // level-up choice
   const pickOn = view.ph === 'pick';
@@ -1318,6 +1362,29 @@ function lobbyMsg(k, err, a) { lobbyKey = k; lobbyErr = !!err; lobbyArgs = a; co
 function reset() { try { conn && conn.close(); peer && peer.destroy(); } catch (e) {} peer = conn = null; S = null; lastSeen = 0; guestLost = null; G = { prev: null, cur: null, at: 0, me: null, sendT: 0 }; mateLeft = ''; }
 
 function startSolo() { reset(); role = 'solo'; newGame([{ n: myName, h: myHero }]); show('game'); }
+// Save the run at every build break, so a reload or a closed tab can continue from that break.
+const TRANSIENT = { enemies: [], bullets: [], gems: [], eb: [], bombs: [], slams: [], turrets: [], patches: [], spawnQ: [], fxOut: [], ready: [] };
+function saveRun() {
+  if (!S || S.phase !== 'play' || S.wp !== 'build' || role !== 'host' && role !== 'solo') return;
+  const players = S.players.slice(); if (S.parked) players.splice(1, 0, S.parked);
+  try { localStorage.setItem('sd-save', JSON.stringify({ t: Date.now(), duo: role === 'host', code: hostCode, mate: players[1] ? players[1].name : '', wave: S.wave + 1, EID, SID, S: Object.assign({}, S, TRANSIENT, { players, parked: null, paused: null }) })); } catch (e) {}
+}
+setInterval(saveRun, 3000);
+function loadRun() { try { const r = JSON.parse(localStorage.getItem('sd-save') || 'null'); if (r && r.S && Date.now() - r.t < 12 * 3600e3) return r; } catch (e) {} return null; }
+let resumeData = null;
+function installRun(r) {
+  S = Object.assign(r.S, JSON.parse(JSON.stringify(TRANSIENT))); EID = r.EID; SID = r.SID; fxAll = []; nums = []; banners = [];
+  S.paused = null; S.wp = 'build'; S.wt = Math.max(S.wt, BREAK_T);
+  S.players.forEach((p, i) => { p.i = i; p.net = null; p.st = statsOf(p.sk, p.hero, p.it); });
+  S.parked = r.duo && S.players.length > 1 ? S.players.splice(1, 1)[0] : null;
+  if (!r.duo) S.players.length = 1;
+  mateLeft = '';
+}
+function resumeRun() {
+  const r = loadRun(); if (!r) return;
+  if (r.duo) { resumeData = r; host(r.code); }
+  else { reset(); role = 'solo'; installRun(r); show('game'); }
+}
 // The room code is kept for 3 hours, so a reload (or the phone killing the tab) keeps the link you already sent working.
 function savedCode() { try { const r = JSON.parse(localStorage.getItem('sd-room') || 'null'); if (r && Date.now() - r.t < 3 * 3600e3 && /^[a-z0-9]{4}$/.test(r.c)) return r.c; } catch (e) {} return null; }
 function keepCode(c) { try { localStorage.setItem('sd-room', JSON.stringify({ c, t: Date.now() })); } catch (e) {} }
@@ -1328,17 +1395,24 @@ function host(want) {
   const again = code === hostCode;
   reset(); role = 'host'; hostCode = code; if (!again) { holdN = 0; lobbyMsg('connecting'); }
   const id = PREFIX + code, me = peer = new Peer(id, PEER_OPTS);
-  me.on('open', pid => { knownCodes.add(code); holdN = 0; keepCode(code); $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; $('#shareBtn').hidden = !navigator.share; lobbyMsg(null); show('sWait'); });
+  me.on('open', pid => { knownCodes.add(code); holdN = 0; keepCode(code); if (resumeData) { const r = resumeData; resumeData = null; installRun(r); $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; lobbyMsg(null); show('game'); return; } $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; $('#shareBtn').hidden = !navigator.share; lobbyMsg(null); show('sWait'); });
   const onGuest = c => {
     // the same friend may reach us both directly and through the relay: use whichever they talk on
     const same = conn && conn.peer === c.peer;
-    if ((conn && conn.open || S) && !same) { c.on('open', () => { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); }); return; }
+    // busy only if someone else is connected, or a game runs with no free seat (a dropped player's seat is free)
+    if (!same && (conn && conn.open || S && !S.parked && S.players.length > 1)) { c.on('open', () => { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); }); return; }
     if (!conn || !conn.open) conn = c;
     c.on('data', d => {
       if (!d) return;
       if (c !== conn) { if (!conn || conn.peer !== c.peer) return; conn = c; }
       lastSeen = Date.now();
-      if (d.t === 'join') { mateLeft = ''; newGame([{ n: myName, h: myHero }, { n: clean(d.name), h: HERO[d.hero] ? d.hero : 'ranger' }]); show('game'); try { c.send(snap(1)); S.fxOut = []; } catch (e) {} }
+      if (d.t === 'join' && S && S.players.length === 1) {      // back into the running game: the seat they left (or a fresh hero)
+        const host0 = S.players[0], q = S.parked || newPlayer(1, clean(d.name), HERO[d.hero] ? d.hero : 'ranger');
+        S.parked = null; mateLeft = ''; q.i = 1; q.name = clean(d.name); q.x = host0.x + 40; q.y = host0.y; q.net = null; q.picked = true; q.offers = null;
+        if (q.down) { q.down = false; q.rv = 0; q.hp = q.st.mh * .5; }
+        S.players.push(q); S.ready = []; fx({ k: 'rv', i: 1 });
+        try { c.send(snap(1)); S.fxOut = []; } catch (e) {}
+      } else if (d.t === 'join') { mateLeft = ''; newGame([{ n: myName, h: myHero }, { n: clean(d.name), h: HERO[d.hero] ? d.hero : 'ranger' }]); show('game'); try { c.send(snap(1)); S.fxOut = []; } catch (e) {} }
       else if (d.t === 'pos' && S && S.players[1]) { S.players[1].net = { x: +d.x || 0, y: +d.y || 0 }; S.players[1].moving = !!d.m; }
       else if (d.t === 'act') hostAct(1, d.a || {});
     });
@@ -1357,7 +1431,7 @@ function host(want) {
 }
 function dropGuest(c) {
   if (c !== conn) return; conn = null; try { c.close(); } catch (e) {}
-  if (S && S.players[1]) { mateLeft = S.players[1].name; S.players.splice(1, 1); if (S.phase === 'pick' && S.players.every(q => q.picked)) { S.pending--; S.phase = S.pending > 0 ? (startPick(), 'pick') : 'play'; } }
+  if (S && S.players[1]) { mateLeft = S.players[1].name; S.parked = S.players.splice(1, 1)[0]; if (S.phase === 'pick' && S.players.every(q => q.picked)) { S.pending--; S.phase = S.pending > 0 ? (startPick(), 'pick') : 'play'; } }
 }
 function hostWatch() {
   if (role !== 'host' || !hostCode || conn && conn.open) return;
@@ -1367,6 +1441,7 @@ function hostWatch() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) hostWatch(); });
 window.addEventListener('pageshow', hostWatch);
 setInterval(hostWatch, 5000);
+function rejoin(room) { reset(); role = null; show('sLobby'); buildLobby(); join(room); lobbyMsg('rejoining'); }
 function join(room) {
   reset(); role = 'guest'; lobbyMsg('connecting');
   const id = PREFIX + room.toLowerCase(), me = peer = new Peer(PEER_OPTS), t0 = Date.now(); let joined = false, retry = null, stuckN = 0;
@@ -1400,7 +1475,7 @@ function join(room) {
       lastSeen = Date.now();
       if (d.t === 'busy') return fail('full');
       if (d.t === 's') {
-        if (!joined) { joined = true; clearTimeout(retry); lobbyMsg(null); show('game'); guestLost = () => fail('hostLeft'); }
+        if (!joined) { joined = true; clearTimeout(retry); lobbyMsg(null); show('game'); guestLost = () => rejoin(room); }
         const v = decode(d);
         const mine = v.P[1];
         if (!G.me || (G.cur && G.cur.P[1] && G.cur.P[1].dn && mine && !mine.dn) || (G.cur && G.cur.T > v.T + 1)) G.me = mine ? { x: mine.x, y: mine.y } : { x: 0, y: 0 };   // first frame, revived, or a new game
@@ -1408,7 +1483,7 @@ function join(room) {
         (d.FX || []).forEach(addFx);
       }
     });
-    c.on('close', () => { if (c !== conn || !ok()) return; if (joined) fail('hostLeft'); else { if (c === rc) rc = null; again(); } });
+    c.on('close', () => { if (c !== conn || !ok()) return; if (joined) rejoin(room); else { if (c === rc) rc = null; again(); } });
   }
   me.on('open', attempt);
   me.on('error', e => { if (!ok()) return; if (!joined && ['peer-unavailable', 'network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type)) return again(); if (!joined) fail('netErr', { e: e.type }); });
@@ -1469,10 +1544,12 @@ function buildHeroes() {
 function buildLobby() {
   buildHeroes();
   const b = $('#lobbyBtns'); b.innerHTML = '';
-  const add = (k, cls, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = U(k); x.onclick = () => { readName(); fn(); }; b.appendChild(x); };
+  const add = (k, cls, fn, a) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = U(k, a); x.onclick = () => { readName(); fn(); }; b.appendChild(x); };
   const room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12);
   if (room) { add('join', 'big', () => join(room)); if (!$('#lobbyMsg').textContent) lobbyMsg('invited', false, { c: room.toUpperCase() }); }
-  add('solo', room ? 'ghost' : 'big', startSolo);
+  const sv = !room && loadRun();
+  if (sv) add(sv.duo && sv.mate ? 'resumeDuo' : 'resumeRun', 'big', resumeRun, { n: sv.wave, p: sv.mate });
+  add('solo', room || sv ? 'ghost' : 'big', startSolo);
   if (!room) add('create', 'ghost', () => host());
   if (!room) { const f = document.createElement('form'); f.className = 'codejoin'; f.innerHTML = `<input id="codeIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(U('codeIn'))}" aria-label="${esc(U('codeIn'))}"><button class="btn" type="submit">${esc(U('joinCode'))}</button>`;
     f.onsubmit = e => { e.preventDefault(); const c = f.querySelector('input').value.replace(/[^a-z0-9]/gi, '').toLowerCase(); if (c.length >= 4) { readName(); join(c); } }; b.appendChild(f); }

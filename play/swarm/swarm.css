@@ -83,7 +83,7 @@ body:not(.ingame) #bar{display:none}
 #bar button span{font-size:22px}
 #bar button b{font-size:12px;color:#ffd23f;margin-top:3px}
 #bar button kbd{position:absolute;top:1px;left:4px;font:10px var(--f);color:#a99d80}
-#bar button:disabled{opacity:.38;cursor:default;filter:grayscale(.6)}
+#bar button:disabled,#bar button.off{opacity:.38;cursor:default;filter:grayscale(.6)}
 #bar button:not(:disabled):active{transform:translateY(2px)}
 .pick-mate{max-width:520px;text-align:center;font-size:14px;margin:-4px 0 12px;color:#cfe8ff}
 .pick-mate span{font-size:18px;margin:0 2px}.pick-mate sub{font-size:10px;color:#ffd23f}
@@ -163,3 +163,10 @@ body.ingame .phase{display:flex}
 .phase .sell{pointer-events:auto;background:rgba(60,20,15,.88);color:#ffd0c0;border-color:#ff8a6a}
 #bldCnt{flex:0 0 auto;align-self:center;font:700 12px var(--f);font-style:normal;color:#e9dcb8;padding:0 4px;white-space:nowrap}
 #bldCnt.full{color:#ff8a6a}
+
+#bldInfo{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 76px);width:min(94vw,460px);margin:0;padding:7px 12px;border-radius:12px;background:rgba(10,12,8,.82);border:1px solid var(--line);color:#e9f3dc;font-size:.82rem;line-height:1.35;pointer-events:none}
+#bldInfo .bi{font-size:1.1rem;margin-right:6px;vertical-align:-2px}
+#bldInfo b{color:#ffd23f}
+#bldInfo i{display:block;font-style:normal;color:#9fe08a;margin-top:3px}
+body.binfo .phase{bottom:calc(env(safe-area-inset-bottom) + 150px)}
+@media (max-width:420px){#bldInfo{bottom:calc(env(safe-area-inset-bottom) + 68px)}}
