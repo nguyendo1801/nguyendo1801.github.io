@@ -298,6 +298,7 @@ const ET = {
   sapper:  { hp: 90, spd: 50, r: 16, dmg: 10, xp: 4 },
   sniper:  { hp: 18, spd: 55, r: 12, dmg: 6, xp: 3 },
   mortar:  { hp: 26, spd: 40, r: 14, dmg: 6, xp: 3 },
+  leaper:  { hp: 55, spd: 74, r: 13, dmg: 12, xp: 3 },
 };
 const ETN = Object.keys(ET);
 const LOOK = {
@@ -321,19 +322,20 @@ const LOOK = {
   sapper:  { b: '#c9783a', d: '#7d4519', legs: 1, helm: 1, hammer: 1 },
   sniper:  { b: '#8b6bb8', d: '#4f3a75', legs: 1, gun: 1 },
   mortar:  { b: '#7d8a4a', d: '#4a5428', legs: 1, tube: 1 },
+  leaper:  { b: '#6fd66a', d: '#2f8a2c', legs: 1, brow: 1, hop: 1 },
 };
 const FOES = {
   en: { walker: ['Grub', 'Slow, and there are many of them.'], runner: ['Dart Bat', 'Fast and fragile.'], slime: ['Jelly', 'Splits into 3 small jellies when it dies.'], mini: ['Jellylet', 'Tiny and quick.'], spitter: ['Spitter', 'Keeps its distance and spits purple balls.'], bomber: ['Boomer', 'Runs at you, flashes, then explodes. It hurts other enemies too.'], charger: ['Rammer', 'Stops, glows red, then charges in a straight line. Step aside.'], brute: ['Brute', 'Slow and very tough.'], healer: ['Mender', 'Heals the enemies around it. Kill it first.'], ghost: ['Wisp', 'Teleports next to you every few seconds.'],
     shield: ['Shieldbearer', 'Very tough and slow. Its shield blocks 80% of bullet damage from the front. Counter: hit it from the side or behind (towers at an angle, your partner), use blasts, elements and combos, or stun it (💥 Shockwave, Freeze) so it drops the shield.'],
     sapper: ['Wrecker', 'Tough, and walks straight to your buildings, breaking them 8 times faster than others. Counter: kill it on the way with mines, traps and towers, or meet it yourself.'],
     sniper: ['Sniper', 'Stays far behind the swarm. A red line shows where it aims; a second later a heavy shot flies along it. Counter: step off the line or 💨 dash; walls block the shot. Very fragile: run at it and it backs away.'],
-    mortar: ['Mortar', 'Stays back and lobs heavy shells at your buildings (or at you); a red circle shows where one lands. Counter: leave the circle, and hunt it down, it is fragile, even when it hides behind Shieldbearers.'],
+    mortar: ['Mortar', 'Stays back and lobs heavy shells at your buildings (or at you); a red circle shows where one lands. Counter: leave the circle, and hunt it down, it is fragile, even when it hides behind Shieldbearers.'], leaper: ['Wall Hopper', 'From wave 10. Runs at your towers and mines and, when a wall is in the way, crouches for a moment and leaps over it once, then wrecks buildings 5 times faster than others. Counter: towers and traps inside your walls, and shoot it while it crouches; it can only leap once.'],
     king: ['Grub King', '1:30. Calls Grubs around itself and dashes.'], queen: ['Spore Queen', '3:00. Fires rings of spores and spawns Jellies.'], golem: ['Stone Golem', '4:30. Slams the ground where you stand: leave the red circle.'], twins: ['Twin Wisps', '6:00. Two bosses: one circles and shoots, one dashes. Kill one and the other gets angry.'], titan: ['Swarm Titan', '7:15. Everything at once: spore rings, slams, summons and dashes.'] },
   vi: { walker: ['Ấu Trùng', 'Chậm nhưng rất đông.'], runner: ['Dơi Lao', 'Nhanh và yếu.'], slime: ['Thạch', 'Chết thì tách ra 3 con thạch nhỏ.'], mini: ['Thạch Con', 'Nhỏ và nhanh.'], spitter: ['Kẻ Phun', 'Đứng xa và phun cầu tím.'], bomber: ['Bom Chạy', 'Lao tới, nhấp nháy, rồi nổ. Nổ trúng cả quái khác.'], charger: ['Tê Giác', 'Đứng lại, đỏ lên, rồi húc thẳng một đường. Né sang bên.'], brute: ['Đô Vật', 'Chậm và rất trâu.'], healer: ['Thầy Lang', 'Hồi máu cho quái xung quanh. Hạ nó trước.'], ghost: ['Ma Trơi', 'Cứ vài giây lại dịch chuyển tới cạnh bạn.'],
     shield: ['Khiên Thủ', 'Rất trâu, chậm. Khiên chặn 80% sát thương đạn bắn từ phía trước. Khắc chế: đánh từ bên hông hay phía sau (tháp đặt lệch góc, đồng đội), dùng vụ nổ, nguyên tố, combo, hoặc làm choáng (💥 Sóng Chấn, Đóng Băng) để nó hạ khiên.'],
     sapper: ['Kẻ Phá Thành', 'Trâu, đi thẳng tới công trình và phá nhanh gấp 8 lần quái khác. Khắc chế: hạ nó trên đường tới bằng mìn, bẫy, tháp, hoặc tự ra chặn.'],
     sniper: ['Xạ Thủ Quái', 'Đứng tít phía sau bầy quái. Tia đỏ cho thấy nó đang ngắm; một giây sau một phát đạn nặng bay dọc tia đó. Khắc chế: bước khỏi tia hoặc 💨 lướt; tường chặn được đạn. Rất yếu máu: lao tới là nó lùi.'],
-    mortar: ['Pháo Quái', 'Đứng xa và bắn đạn pháo nặng vào công trình (hoặc vào bạn); vòng đỏ cho thấy chỗ đạn rơi. Khắc chế: chạy khỏi vòng, và săn nó, nó yếu máu, kể cả khi núp sau Khiên Thủ.'],
+    mortar: ['Pháo Quái', 'Đứng xa và bắn đạn pháo nặng vào công trình (hoặc vào bạn); vòng đỏ cho thấy chỗ đạn rơi. Khắc chế: chạy khỏi vòng, và săn nó, nó yếu máu, kể cả khi núp sau Khiên Thủ.'], leaper: ['Ếch Nhảy Tường', 'Từ đợt 10. Lao tới tháp và mỏ vàng, gặp tường chắn thì ngồi thụp một chút rồi nhảy qua (chỉ nhảy được 1 lần), sau đó phá công trình nhanh gấp 5 lần quái thường. Khắc chế: đặt tháp và bẫy bên trong tường, và bắn nó lúc nó đang ngồi lấy đà.'],
     king: ['Vua Ấu Trùng', '1:30. Gọi Ấu Trùng quanh mình và lao tới.'], queen: ['Nữ Hoàng Bào Tử', '3:00. Bắn vòng bào tử và đẻ ra Thạch.'], golem: ['Người Đá', '4:30. Đập đất chỗ bạn đứng: chạy khỏi vòng đỏ.'], twins: ['Song Hồn', '6:00. Hai boss: một con bay vòng và bắn, một con lao tới. Hạ một con thì con kia nổi điên.'], titan: ['Chúa Bầy', '7:15. Đủ mọi chiêu: vòng bào tử, đập đất, gọi quân và lao tới.'] },
 };
 const bossKey = ty => ty === 'twinA' || ty === 'twinB' ? 'twins' : ty;
@@ -511,7 +513,8 @@ function squad(ty) {
 function pickType() {
   const t = S.ct, w = { walker: 10, runner: t > 40 ? 4 + t / 60 : 0, slime: t > 70 ? 2.5 + t / 140 : 0, spitter: t > 110 ? 2 + t / 150 : 0, bomber: t > 140 ? 2 + t / 160 : 0,
     charger: t > 180 ? 1.5 + t / 200 : 0, brute: t > 200 ? 1.5 + t / 140 : 0, healer: t > 230 ? 1 + t / 300 : 0, ghost: t > 260 ? 1.5 + t / 200 : 0,
-    shield: t > 150 ? 1.5 + t / 220 : 0, sapper: t > 170 ? 1 + t / 260 : 0, sniper: t > 200 ? 1 + t / 260 : 0, mortar: t > 230 ? .8 + t / 300 : 0 };
+    shield: t > 150 ? 1.5 + t / 220 : 0, sapper: t > 170 ? 1 + t / 260 : 0, sniper: t > 200 ? 1 + t / 260 : 0, mortar: t > 230 ? .8 + t / 300 : 0,
+    leaper: S.wave >= 9 ? 2 + (S.wave - 9) * .8 : 0 };     // from wave 10, more every wave
   let sum = 0; for (const k in w) sum += w[k]; let r = Math.random() * sum;
   for (const k in w) { r -= w[k]; if (r <= 0) return k; } return 'walker';
 }
@@ -860,7 +863,7 @@ function step(dt) {
     const dP = Math.sqrt(bd);
     // Spiked Walls draw the swarm: an enemy near one attacks it before the heroes (not bosses, wisps or menders)
     let wl = null;
-    if (!e.boss && e.ty !== 'ghost' && e.ty !== 'healer' && e.ty !== 'sniper' && e.ty !== 'mortar') {
+    if (!e.boss && e.ty !== 'ghost' && e.ty !== 'healer' && e.ty !== 'sniper' && e.ty !== 'mortar' && e.ty !== 'leaper') {
       e.wlT = (e.wlT || 0) - dt;
       if (e.wlT <= 0) { e.wlT = .3 + Math.random() * .2; e.wl = null; const sap = e.ty === 'sapper', wr = sap ? 600 : WALL_R; let wd = wr * wr; nearS(e.x, e.y, wr, b => { if (!sap && b.k !== 'wall') return; const q = (b.x - e.x) ** 2 + (b.y - e.y) ** 2; if (q < wd) { wd = q; e.wl = b; } }); }
       if (e.wl && e.wl.hp > 0) wl = e.wl;
@@ -887,6 +890,21 @@ function step(dt) {
         break;
       case 'ghost':
         e.a1 -= dt; if (e.a1 <= 0 && d < 600) { e.a1 = rnd(4, 5.5); const a = rnd(0, TAU); fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); e.x = tg.x + Math.cos(a) * 140; e.y = tg.y + Math.sin(a) * 140; fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); }
+        break;
+      case 'leaper':
+        if (e.mode === 2) {     // in the air: nothing blocks it
+          sp = 0; e.mt -= dt; const k = 1 - Math.max(0, e.mt) / e.jd; e.x = e.jx0 + (e.jx1 - e.jx0) * k; e.y = e.jy0 + (e.jy1 - e.jy0) * k;
+          if (e.mt <= 0) { e.mode = 0; fx({ k: 'b', x: r1(e.x), y: r1(e.y), r: 36 }); }
+        } else if (e.mode === 1) {     // crouching before the leap
+          sp = 0; e.alert = 1; e.mt -= dt;
+          if (e.mt <= 0) { const b = e.bt; if (b && b.hp > 0) { const dx = b.x - e.x, dy = b.y - e.y, dd = Math.hypot(dx, dy) || 1, m = b.r + e.r + 4; e.jx0 = e.x; e.jy0 = e.y; e.jx1 = b.x - dx / dd * m; e.jy1 = b.y - dy / dd * m; e.mode = 2; e.jd = e.mt = .7; e.jp = 1; } else e.mode = 0; }
+        } else {
+          e.bT = (e.bT || 0) - dt;
+          if (e.bT <= 0) { e.bT = .5; e.bt = null; let bb = 650 * 650; nearS(e.x, e.y, 650, b => { if (b.k === 'wall') return; const q = (b.x - e.x) ** 2 + (b.y - e.y) ** 2; if (q < bb) { bb = q; e.bt = b; } }); }
+          const b = e.bt;
+          if (b && b.hp > 0) { const dx = b.x - e.x, dy = b.y - e.y, dd = Math.hypot(dx, dy) || 1; mx = dx / dd; my = dy / dd;
+            if (!e.jp && dd < 300) { let wall = false; const ax = e.x + mx * 40, ay = e.y + my * 40; nearS(ax, ay, 60, q => { if (q.k === 'wall' && q.hp > 0 && (q.x - ax) ** 2 + (q.y - ay) ** 2 < (q.r + 30) ** 2) wall = true; }); if (wall) { e.mode = 1; e.mt = .45; } } }
+        }
         break;
       case 'shield': e.fx = ux; e.fy = uy; break;     // the shield faces its target
       case 'sniper':
@@ -935,9 +953,10 @@ function step(dt) {
     // keep a little apart from neighbours
     near(e.x, e.y, e.r * 2, o => { if (o === e) return; const dx = e.x - o.x, dy = e.y - o.y, dd = dx * dx + dy * dy, m = e.r + o.r; if (dd > 0 && dd < m * m) { const k = (m - Math.sqrt(dd)) / Math.sqrt(dd) * (e.boss ? .05 : .25); e.x += dx * k; e.y += dy * k; } });
     // solid buildings block the way; enemies chew through them
-    nearS(e.x, e.y, e.r + 24, b => { const dx = e.x - b.x, dy = e.y - b.y, m = e.r + b.r; if (dx * dx + dy * dy < m * m) { const dd = Math.sqrt(dx * dx + dy * dy) || 1; e.x = b.x + dx / dd * m; e.y = b.y + dy / dd * m; if (e.stun <= T) { b.hp -= e.dmg * dt * (.5 + .5 * dsc) * (e.boss ? 2.5 : e.ch ? 2 : e.ty === 'sapper' ? 5 : .6); b.fl = .1; } if (b.k === 'wall') { e.thT = (e.thT || 0) - dt; if (e.thT <= 0) { e.thT = .5; const own = S.players[b.o]; hurt(e, .5 * (6 + 3 * wv) * LVLM[b.lv] * (own && HERO[own.hero].bDmg || 1), false, b.o); } } } });
+    const air = e.ty === 'leaper' && e.mode === 2;
+    if (!air) nearS(e.x, e.y, e.r + 24, b => { const dx = e.x - b.x, dy = e.y - b.y, m = e.r + b.r; if (dx * dx + dy * dy < m * m) { const dd = Math.sqrt(dx * dx + dy * dy) || 1; e.x = b.x + dx / dd * m; e.y = b.y + dy / dd * m; if (e.stun <= T) { b.hp -= e.dmg * dt * (.5 + .5 * dsc) * (e.boss ? 2.5 : e.ch ? 2 : e.ty === 'sapper' ? 5 : e.ty === 'leaper' ? 3 : .6); b.fl = .1; } if (b.k === 'wall') { e.thT = (e.thT || 0) - dt; if (e.thT <= 0) { e.thT = .5; const own = S.players[b.o]; hurt(e, .5 * (6 + 3 * wv) * LVLM[b.lv] * (own && HERO[own.hero].bDmg || 1), false, b.o); } } } });
     // touching a hero hurts
-    if (e.stun <= T) for (const p of live) { const m = e.r + 13; if ((p.x - e.x) ** 2 + (p.y - e.y) ** 2 < m * m) { hitP(p, e.dmg * dsc * dt); if (p.sk.thorns) hurt(e, thornsOf(p.sk.thorns).dps * dt, false, p.i); } }
+    if (e.stun <= T && !air) for (const p of live) { const m = e.r + 13; if ((p.x - e.x) ** 2 + (p.y - e.y) ** 2 < m * m) { hitP(p, e.dmg * dsc * dt); if (p.sk.thorns) hurt(e, thornsOf(p.sk.thorns).dps * dt, false, p.i); } }
     if (e.stun <= T && S.units && S.units.length) for (const u of S.units) { if (u.dn || !S.players[u.o]) continue; const m = e.r + 11; if ((u.x - e.x) ** 2 + (u.y - e.y) ** 2 < m * m) { u.hp -= e.dmg * dsc * dt; u.fl = .1; } }
     // drop far stragglers; new ones spawn nearer
     if (dP > 1100 && !e.boss) e.hp = -1;
@@ -1097,7 +1116,7 @@ function reroll(i) { const p = S.players[i]; if (!p || p.picked || p.rerolls <= 
 
 /* ------------------------------------------------------------------ snapshots */
 // enemy status bits: 1 chill, 2 burn, 4 shock, 8 stunned, 16 marked, 32 elite, 64 winding up, 128-384 Dread kind
-const bitsOf = e => ((e.ch || 0) << 7) | (e.st.c > S.t ? 1 : 0) | (e.st.b > S.t ? 2 : 0) | (e.st.s > S.t ? 4 : 0) | (e.stun > S.t ? 8 : 0) | (e.mk > S.t ? 16 : 0) | (e.el ? 32 : 0) | (e.alert ? 64 : 0);
+const bitsOf = e => ((e.ch || 0) << 7) | (e.st.c > S.t ? 1 : 0) | (e.st.b > S.t ? 2 : 0) | (e.st.s > S.t ? 4 : 0) | (e.stun > S.t ? 8 : 0) | (e.mk > S.t ? 16 : 0) | (e.el ? 32 : 0) | (e.alert ? 64 : 0) | (e.ty === 'leaper' && e.mode === 2 ? 512 : 0);
 function bossInfo() {
   let hp = 0, mh = 0, n = null;
   for (const e of S.enemies) if (e.boss) { hp += Math.max(0, e.hp); mh += e.mh; n = n || bossKey(e.ty); }
@@ -1289,6 +1308,7 @@ function drawEnemy(e, t, now, raw) {
   if (L.legs) { ctx.strokeStyle = L.d; ctx.lineWidth = Math.max(3, R * .2); const l = stun ? 0 : Math.sin(t * 12 + e.id) * R * .3; ctx.beginPath(); ctx.moveTo(-R * .4, R * .5); ctx.lineTo(-R * .5 + l, R * 1.05); ctx.moveTo(R * .4, R * .5); ctx.lineTo(R * .5 - l, R * 1.05); ctx.stroke(); ctx.strokeStyle = '#1b130c'; ctx.lineWidth = 2.5; }
   if (L.horns) { ctx.fillStyle = '#f3e6c8'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * R * .45, -R * .7); ctx.lineTo(s * R * .8, -R * 1.35); ctx.lineTo(s * R * .8, -R * .55); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
   if (L.spikes) { ctx.fillStyle = L.d; for (let i = 0; i < 9; i++) { const a = Math.PI + i * Math.PI / 8; ctx.beginPath(); ctx.moveTo(Math.cos(a - .15) * R * .95, Math.sin(a - .15) * R * .9); ctx.lineTo(Math.cos(a) * R * 1.35, Math.sin(a) * R * 1.3); ctx.lineTo(Math.cos(a + .15) * R * .95, Math.sin(a + .15) * R * .9); ctx.fill(); } }
+  if (L.hop) { ctx.fillStyle = L.d; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * R * .85, R * .45, R * .5, R * .32, sd * .5, 0, TAU); ctx.fill(); ctx.stroke(); } }     // big folded back legs
   if (L.tube) { ctx.fillStyle = '#3a3f48'; ctx.save(); ctx.rotate(-dir * .5); ctx.fillRect(-R * .3, -R * 1.9, R * .6, R * 1.2); ctx.strokeRect(-R * .3, -R * 1.9, R * .6, R * 1.2); ctx.restore(); }
   // body
   ctx.fillStyle = (bits & 64) && Math.sin(now * 30) > 0 ? '#fff0f0' : L.b;
@@ -1341,6 +1361,7 @@ function drawFast(e, t, now) {
   const bits = e.bits != null ? e.bits : bitsOf(e), L = LOOK[e.ty], stun = bits & 8, R = e.r;
   if (stun && L.shield) return drawEnemy(e, t, now);     // show the shield dropped
   const ph = stun ? 0 : Math.floor((t * 7 + e.id * .37) % 10), s = sprite(e.ty, bits & 32, e.dir || 1, ph < 6 ? ph : 10 - ph);
+  if (bits & 512) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(e.x, e.y + R * .8, R * .8, R * .3); ctx.fill(); ctx.drawImage(s.c, e.x - s.half * 1.15, e.y - 34 - s.half * 1.15, s.half * 2.3, s.half * 2.3); return; }
   ctx.drawImage(s.c, e.x - s.half, e.y - s.half, s.half * 2, s.half * 2);
   if (!(bits & 95) && !e.fl && !(e.hp < e.mh && (e.ty === 'brute' || e.ty === 'charger'))) return;
   ctx.save(); ctx.translate(e.x, e.y + (L.ghost ? -6 : 0));
@@ -1682,7 +1703,7 @@ function buildGuide() {
   else if (gTab === 3) { const G = UL('gGroups'); h = Object.keys(G).map(g => `<h4>${G[g]}</h4><div class="gcards">${KEYS.filter(k => SK[k].g === g).map(k => cardHTML(k, 1, false)).join('')}</div>`).join(''); }
   else if (gTab === 4) h = `<p>${U('gCombo1')}</p><ul>${UL('gEls').map(s => `<li>${s}</li>`).join('')}</ul><p>${U('gCombo2')}</p><ul class="rx">${UL('gRx').map(s => `<li>${s}</li>`).join('')}</ul><p class="team">${U('gCombo3')}</p>`;
   else if (gTab === 5) h = `<ul>${UL('gCoop').map(s => `<li>${s}</li>`).join('')}</ul><div class="gcards">${KEYS.filter(k => SK[k].co).map(k => cardHTML(k, 1, false)).join('')}</div>`;
-  else h = `<h4>${U('gFoesH')}</h4><ul class="foes">${['walker', 'runner', 'slime', 'spitter', 'bomber', 'charger', 'brute', 'healer', 'ghost', 'shield', 'sapper', 'sniper', 'mortar'].map(k => foeRow(k)).join('')}</ul><h4>${U('gBossH')}</h4><ul class="foes">${['king', 'queen', 'golem', 'twins', 'titan'].map(k => foeRow(k, 1)).join('')}</ul><h4>☠ ⚠</h4><ul><li>${U('gDread')}</li><li>${U('gQuake')}</li></ul>`;
+  else h = `<h4>${U('gFoesH')}</h4><ul class="foes">${['walker', 'runner', 'slime', 'spitter', 'bomber', 'charger', 'brute', 'healer', 'ghost', 'shield', 'sapper', 'sniper', 'mortar', 'leaper'].map(k => foeRow(k)).join('')}</ul><h4>${U('gBossH')}</h4><ul class="foes">${['king', 'queen', 'golem', 'twins', 'titan'].map(k => foeRow(k, 1)).join('')}</ul><h4>☠ ⚠</h4><ul><li>${U('gDread')}</li><li>${U('gQuake')}</li></ul>`;
   $('#gBody').innerHTML = h; $('#gClose').textContent = U('close');
 }
 function openGuide(tab) { if (tab != null) gTab = tab; buildGuide(); $('#guide').hidden = false; $('#gBody').scrollTop = 0; }
@@ -1977,5 +1998,5 @@ $('#soloInstead').onclick = () => startSolo();
 setSound(); applyLang();
 try { if (!localStorage.getItem('sd-guide')) openGuide(0); } catch (e) {}
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__sd = { get S() { return S; }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; }, quake: () => quake(), champ: () => champ(), get FXQ() { return FXQ; }, get peer() { return peer; } };   // for debugging in the console
+window.__sd = { get S() { return S; }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; }, quake: () => quake(), champ: () => champ(), get FXQ() { return FXQ; }, get peer() { return peer; }, make: (t, x, y) => make(t, x, y) };   // for debugging in the console
 })();
