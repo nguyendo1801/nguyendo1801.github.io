@@ -35,7 +35,7 @@ function segD2(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, l = d
 const TX = {
   en: {
     tagline: 'Pick a hero and see how many waves of the swarm you can hold off, alone or with a friend. Your hero shoots by itself; between waves you build a base.',
-    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeSolo: '▶ Continue solo game (wave {n})', wAutoT: 'Workers build on their own', wAutoTip: 'In build breaks your workers spend your spare gold: gold mines first (while they pay back within ~8 breaks), then towers next to them, with walls on the outer side of each tower, a second ring of walls around the mines, and traps outside the walls. They keep a reserve and spend at most half of what you had. In fights they pick up coins near you.', on: 'On', off: 'Off', helperLeft: 'a helper left (unpaid)', autoPick: 'picked for you in {s} s', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
+    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeSolo: '▶ Continue solo game (wave {n})', wAutoT: 'Workers build on their own', wAutoTip: 'In build breaks your workers spend your spare gold: gold mines first (while they pay back within ~8 breaks), then towers next to them, in neat rings around your base: gold mines in the middle, then a ring of walls, a ring of towers, walls in front of each tower, and traps outside. They keep a reserve and spend at most half of what you had. In fights they pick up coins near you.', on: 'On', off: 'Off', helperLeft: 'a helper left (unpaid)', autoPick: 'picked for you in {s} s', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
     roomReady: 'Room ready', roomSub: 'Send the link (or tell them the code) and keep this page open. The game starts when they join.', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your friend', soloInstead: 'Play solo instead',
     full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', holdRoom: 'Getting room {c} back… (a few seconds)', netRetry: 'Cannot reach the room server right now (it may be busy, or blocking this Wi-Fi for a while). Trying again by itself — or switch to mobile data.', waitHost: 'The room is not answering yet. The friend who made it must have the game page open (after a reload they need to tap Continue). Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
     quick: ['<b>Move</b> by dragging anywhere on the screen, or with WASD / arrow keys. Your hero <b>shoots by itself</b>.', 'Pick a <b>hero</b>. Grab <b>green gems</b>, level up, pick 1 of 3 skills. Waves never end and get <b>slowly</b> harder; a boss comes every 3rd wave.', 'Between waves you get a <b>build break</b>: spend <b>🪙 gold</b> on walls, towers and traps, and stand on one and press its button again to <b>upgrade</b> it.'],
@@ -72,7 +72,7 @@ const TX = {
   },
   vi: {
     tagline: 'Chọn nhân vật và xem bạn trụ được bao nhiêu đợt quái, một mình hoặc cùng bạn. Nhân vật tự bắn; giữa các đợt thì xây căn cứ.',
-    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeSolo: '▶ Chơi tiếp ván một mình (đợt {n})', wAutoT: 'Thợ tự xây', wAutoTip: 'Giờ nghỉ, thợ tự dùng vàng dư của bạn: xây và nâng mỏ vàng trước (khi mỏ hoàn vốn trong khoảng 8 giờ nghỉ), rồi xây tháp cạnh mỏ, xây tường chắn phía ngoài mỗi tháp, thêm một lớp tường thứ hai ôm sát mỏ vàng, và đặt bẫy ngoài tường. Luôn chừa lại một ít và tiêu tối đa một nửa số vàng bạn có. Lúc đánh nhau thì đi nhặt vàng quanh bạn.', on: 'Bật', off: 'Tắt', helperLeft: 'một người bỏ đi (không đủ lương)', autoPick: 'tự chọn sau {s} giây', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
+    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeSolo: '▶ Chơi tiếp ván một mình (đợt {n})', wAutoT: 'Thợ tự xây', wAutoTip: 'Giờ nghỉ, thợ tự dùng vàng dư của bạn: xây và nâng mỏ vàng trước (khi mỏ hoàn vốn trong khoảng 8 giờ nghỉ), rồi xây tháp cạnh mỏ, thành các vòng tròn gọn gàng quanh căn cứ: mỏ vàng ở giữa, rồi một vòng tường, một vòng tháp, tường chắn trước mỗi tháp, và bẫy ở ngoài cùng. Luôn chừa lại một ít và tiêu tối đa một nửa số vàng bạn có. Lúc đánh nhau thì đi nhặt vàng quanh bạn.', on: 'Bật', off: 'Tắt', helperLeft: 'một người bỏ đi (không đủ lương)', autoPick: 'tự chọn sau {s} giây', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link (hoặc đọc mã phòng) cho bạn và giữ nguyên trang này. Họ vào là ván bắt đầu.', copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', waiting: 'Đang chờ bạn vào', soloInstead: 'Chơi một mình thôi',
     full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', netRetry: 'Chưa vào được máy chủ phòng (có thể máy chủ đang bận hoặc tạm chặn Wi-Fi này). Game tự thử lại — hoặc chuyển sang 4G.', waitHost: 'Phòng chưa trả lời. Người tạo phòng phải đang mở trang game (nếu họ vừa tải lại trang thì họ cần bấm Chơi tiếp). Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
     quick: ['<b>Di chuyển</b> bằng cách kéo ngón tay ở bất kỳ đâu, hoặc WASD / phím mũi tên. Nhân vật <b>tự bắn</b>.', 'Chọn <b>nhân vật</b>. Nhặt <b>ngọc xanh</b>, lên cấp, chọn 1 trong 3 kỹ năng. Đợt quái vô tận và khó lên <b>từ từ</b>; cứ 3 đợt có một boss.', 'Giữa các đợt có <b>giờ nghỉ để xây</b>: tiêu <b>🪙 vàng</b> xây tường, tháp, bẫy; đứng đè lên công trình và bấm lại nút cùng loại để <b>nâng cấp</b>.'],
@@ -394,7 +394,7 @@ function syncUnits(p) {
 }
 // no building (of anyone) within 44 of this spot
 const freeAt = (x, y) => !S.structs.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < 44 * 44);
-// What a worker does with its owner's spare gold in a build break. Gold mines first, while they pay for
+// What a worker does with its owner's spare gold in a build break, building to a round plan. Gold mines first, while they pay for
 // themselves within about 8 breaks; then defences next to the mines. It keeps a reserve for you, spends at
 // most half of what you had at the start of the break, and two workers never pick the same job.
 function planWork(own, u) {
@@ -404,36 +404,33 @@ function planWork(own, u) {
   if (avail <= 0) return null;
   const DEF = ['tower', 'cannon', 'zap', 'frost'], planned = others.filter(w => !w.job.up).map(w => w.job.k);
   const golds = mine.filter(q => q.k === 'gold'), nG = golds.length + planned.filter(k => k === 'gold').length, nD = mine.filter(q => DEF.includes(q.k)).length + planned.filter(k => DEF.includes(k)).length;
-  const ref = golds.length ? golds : mine.length ? mine : [own], cx = ref.reduce((t, q) => t + q.x, 0) / ref.length, cy = ref.reduce((t, q) => t + q.y, 0) / ref.length;
+  // the base is laid out as rings around a fixed centre, so it grows into a neat, round fort:
+  // gold mines in the core, a ring of inner walls, a ring of towers, outer walls facing out from each tower, traps outside
+  if (own.bx == null) { const ref = golds.length ? golds : mine.length ? mine : [own]; own.bx = ref.reduce((t, q) => t + q.x, 0) / ref.length; own.by = ref.reduce((t, q) => t + q.y, 0) / ref.length; }
+  const cx = own.bx, cy = own.by, R_G = 62, R_IW = 112, R_T = 168, R_OW = 224, R_TR = 276;
   const used = mine.length + others.filter(w => !w.job.up).length, cap = bldCap(S.wave, own.it);
   const opts = [], room = used < cap - 1;     // workers always leave one free slot for you
-  // walls in front of each attack tower: on the side away from the base, where the swarm comes from (up to 3 per tower)
-  if (used < cap - 1) {
-    const taken = (x, y) => !freeAt(x, y) || others.some(w => (w.job.x - x) ** 2 + (w.job.y - y) ** 2 < 44 * 44);
-    for (const t of mine.filter(q => DEF.includes(q.k))) {
-      const m = Math.hypot(t.x - cx, t.y - cy), a0 = m > 10 ? Math.atan2(t.y - cy, t.x - cx) : t.id * 2.4;
-      const spot = [0, .9, -.9].map(da => [t.x + Math.cos(a0 + da) * 54, t.y + Math.sin(a0 + da) * 54]).find(([x, y]) => !taken(x, y));
-      if (spot) { opts.push({ k: 'wall', cost: bCost('wall', hk), sc: .12, x: spot[0], y: spot[1] }); break; }
-    }
-    // a second, inner ring of walls hugging the gold mines: what leaps over the outer walls still has to chew through these
-    for (const g of golds) {
-      const m = Math.hypot(g.x - cx, g.y - cy), a0 = m > 10 ? Math.atan2(g.y - cy, g.x - cx) : g.id * 2.4, n = mine.filter(q => q.k === 'wall' && q.inr === g.id).length + others.filter(w => w.job.inr === g.id).length;
-      if (n >= 4) continue;
-      const spot = [0, 1.3, -1.3, Math.PI, 2.6, -2.6].map(da => [g.x + Math.cos(a0 + da) * 48, g.y + Math.sin(a0 + da) * 48]).find(([x, y]) => !taken(x, y));
-      if (spot) { opts.push({ k: 'wall', cost: bCost('wall', hk), sc: .11, x: spot[0], y: spot[1], inr: g.id }); break; }
-    }
-    // traps just outside the walls, where the swarm stops to chew on them (shock traps and fire pits, taking turns)
-    const TR = ['trap', 'pit'], walls = mine.filter(q => q.k === 'wall' && !q.inr), nT = mine.filter(q => TR.includes(q.k)).length + planned.filter(k => TR.includes(k)).length;
-    if (nT < walls.length) for (const w of walls) {
-      const m = Math.hypot(w.x - cx, w.y - cy); if (m < 10) continue; const a0 = Math.atan2(w.y - cy, w.x - cx);
-      const spot = [0, .45, -.45].map(da => [w.x + Math.cos(a0 + da) * 56, w.y + Math.sin(a0 + da) * 56]).find(([x, y]) => !taken(x, y));
-      if (spot) { const nTrap = mine.filter(q => q.k === 'trap').length, nPit = mine.filter(q => q.k === 'pit').length, k = nTrap <= nPit ? 'trap' : 'pit'; opts.push({ k, cost: bCost(k, hk), sc: .1, x: spot[0], y: spot[1] }); break; }
-    }
+  const taken = (x, y) => !freeAt(x, y) || others.some(w => (w.job.x - x) ** 2 + (w.job.y - y) ** 2 < 44 * 44);
+  const at = (r, ang) => [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+  const angOf = q => Math.atan2(q.y - cy, q.x - cx), onRing = (q, r) => Math.abs(Math.hypot(q.x - cx, q.y - cy) - r) < 26;
+  const firstFree = (r, angs) => { for (const g of angs) { const [x, y] = at(r, g); if (!taken(x, y)) return [x, y]; } return null; };
+  const ORD12 = [0, 6, 3, 9, 2, 8, 5, 11, 1, 7, 4, 10], ORD6 = [0, 3, 1, 4, 2, 5];
+  const gSpot = firstFree(R_G, ORD6.map(k => k * TAU / 6 + TAU / 12)), tSpot = firstFree(R_T, ORD12.map(k => k * TAU / 12));
+  if (room) {
+    const towers = mine.filter(q => DEF.includes(q.k)), walls = mine.filter(q => q.k === 'wall');
+    // outer walls: one straight out from each tower, then one on each side
+    for (const t of towers) { const a0 = angOf(t), sp = firstFree(R_OW, [a0, a0 + .27, a0 - .27]); if (sp) { opts.push({ k: 'wall', cost: bCost('wall', hk), sc: .12, x: sp[0], y: sp[1] }); break; } }
+    // inner walls, between the mines and the towers: what leaps over the outer walls still has these to chew
+    const nIn = walls.filter(q => onRing(q, R_IW)).length + others.filter(w => w.job.k === 'wall' && w.job.inr).length;
+    if (golds.length && nIn < golds.length + 3) { const sp = firstFree(R_IW, golds.flatMap(g => { const a0 = angOf(g); return [a0, a0 + .45, a0 - .45]; }).concat(ORD12.map(k => k * TAU / 12 + TAU / 24))); if (sp) opts.push({ k: 'wall', cost: bCost('wall', hk), sc: .11, x: sp[0], y: sp[1], inr: 1 }); }
+    // traps outside the outer walls, where the swarm stops to chew (shock traps and fire pits, taking turns)
+    const TR = ['trap', 'pit'], outer = walls.filter(q => !onRing(q, R_IW) && Math.hypot(q.x - cx, q.y - cy) > R_T), nT = mine.filter(q => TR.includes(q.k)).length + planned.filter(k => TR.includes(k)).length;
+    if (nT < outer.length) { const sp = firstFree(R_TR, outer.map(angOf)); if (sp) { const nTrap = mine.filter(q => q.k === 'trap').length, nPit = mine.filter(q => q.k === 'pit').length, k = nTrap <= nPit ? 'trap' : 'pit'; opts.push({ k, cost: bCost(k, hk), sc: .1, x: sp[0], y: sp[1] }); } }
   }
   // and keep those walls about as strong as the towers behind them
   for (const w of mine) if (w.k === 'wall' && w.lv < MAX_LV && !others.some(o => o.job.up === w)) { const t = mine.filter(q => DEF.includes(q.k)).sort((a, b) => ((a.x - w.x) ** 2 + (a.y - w.y) ** 2) - ((b.x - w.x) ** 2 + (b.y - w.y) ** 2))[0]; if (t && (t.x - w.x) ** 2 + (t.y - w.y) ** 2 < 90 * 90 && w.lv < t.lv) opts.push({ up: w, cost: bCost('wall', hk) * w.lv, sc: .07 }); }
-  if (room && nG < 2 + (S.D >> 2)) { const c = bCost('gold', hk); opts.push({ k: 'gold', cost: c, sc: 3 * pay / c }); }
-  if (room && nD < nG + 1) { const k = S.D >= 4 && nG > 1 ? 'cannon' : 'tower'; opts.push({ k, cost: bCost(k, hk), sc: .06 }); }
+  if (room && gSpot && nG < 2 + (S.D >> 2)) { const c = bCost('gold', hk); opts.push({ k: 'gold', cost: c, sc: 3 * pay / c, x: gSpot[0], y: gSpot[1] }); }
+  if (room && tSpot && nD < nG + 1) { const k = S.D >= 4 && nG > 1 ? 'cannon' : 'tower'; opts.push({ k, cost: bCost(k, hk), sc: .13, x: tSpot[0], y: tSpot[1] }); }
   for (const q of mine) if (q.lv < MAX_LV && !others.some(w => w.job.up === q)) {
     const c = bCost(q.k, hk) * q.lv;
     if (q.k === 'gold') { if (c / pay <= 8) opts.push({ up: q, cost: c, sc: 2.5 * pay / c }); }
