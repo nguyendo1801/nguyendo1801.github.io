@@ -164,7 +164,7 @@ body.ingame .phase{display:flex}
 #bldCnt{flex:0 0 auto;align-self:center;font:700 12px var(--f);font-style:normal;color:#e9dcb8;padding:0 4px;white-space:nowrap}
 #bldCnt.full{color:#ff8a6a}
 
-#bldInfo{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 76px);width:min(94vw,460px);margin:0;padding:7px 12px;border-radius:12px;background:rgba(10,12,8,.82);border:1px solid var(--line);color:#e9f3dc;font-size:.82rem;line-height:1.35;pointer-events:none}
+#bldInfo{position:fixed;z-index:5;pointer-events:none;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 76px);width:min(94vw,460px);margin:0;padding:7px 12px;border-radius:12px;background:rgba(10,12,8,.82);border:1px solid var(--line);color:#e9f3dc;font-size:.82rem;line-height:1.35;pointer-events:none}
 #bldInfo .bi{font-size:1.1rem;margin-right:6px;vertical-align:-2px}
 #bldInfo b{color:#ffd23f}
 #bldInfo i{display:block;font-style:normal;color:#9fe08a;margin-top:3px}

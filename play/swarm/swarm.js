@@ -54,6 +54,7 @@ const TX = {
     gCombo3: '<b>Team Combo</b>: if the two elements came from <b>different players</b>, the reaction does <b>×1.6</b> damage. Reaction damage also grows as the game goes on, so combos matter most against late bosses.',
     gCoop: ['Send the invite link; both of you play the same map in real time.', '<b>XP and level are shared</b>: a gem picked by either of you levels up both. Each player picks their own skill.', 'Split the elements: one takes Frost, the other Fire or Shock, and every reaction becomes a Team Combo.', '<b>Co-op skills</b> only show up in a 2-player game: Lightning Tether, Guardian Aura, Battle Link, Hunter\'s Mark, Field Medic. They are stronger the closer you play together.', 'If your partner falls, stand inside the dashed ring around them for 3 s to revive them. If both fall, the game is over.', 'An arrow at the edge of the screen points to your partner. With two players, enemies and bosses are tougher.'],
     gFoesH: 'Enemies', gBossH: 'Bosses',
+    no_gold: 'Not enough gold.', no_cap: 'No free building slot.', no_max: 'Already at max.', no_down: 'You are down: wait for your partner to revive you.', no_paused: 'The game is paused.', no_busy: 'Not now: finish the level-up pick first.', no_shut: 'The shop only opens in the build break between waves.', no_late: 'Too late: this pick was already made for you.', slowNet: 'Slow connection: sending your tap…', jsErr: 'Error (send a screenshot to Nguyen): {e}',
     pickHero: 'Choose your hero', capTip: 'Your buildings / how many you may have. You get 2 more slots every wave; Land Deeds in the shop add 4.', sell: 'Sell +{n} 🪙', tapBuild: 'Tap again to build · 🪙 {c}', tapUp: 'Tap again to upgrade to level {l} · 🪙 {c}', needGold: 'Not enough gold (🪙 {c})', noSlot: 'No free slot ({n}/{m}). Sell one, or wait for the next wave.', lvlN: 'level {l}', ofP: '{p}’s', standUp: 'Stand on it and tap its button to upgrade.', joinedWait: 'Connected to the room. Waiting for the host to come back to the game page…', mateAway: '{p} left the game page for a moment. Waiting…', roomCode: 'Room code', codeIn: 'Room code', joinCode: 'Join', invited: 'You are invited to room {c}. Pick a hero, then press Join the game.',
     natErr: 'Still cannot connect. If your friend switched to another app, ask them to come back to the game page. If it still fails, one of your networks blocks direct connections (common on mobile data): try both on the same Wi-Fi.',
     shopBtn: '🛒 Shop', shopT: 'Shop', team: 'team', owned: 'owned {n}/{m}', buy: 'Buy', soldOut: 'Max', shopNote: 'Team items help both players; whoever buys pays.',
@@ -91,6 +92,7 @@ const TX = {
     gCombo3: '<b>Combo Đồng Đội</b>: nếu hai nguyên tố đến từ <b>hai người khác nhau</b>, phản ứng gây sát thương <b>×1,6</b>. Sát thương phản ứng còn tăng dần theo thời gian, nên combo rất quan trọng khi đánh boss cuối.',
     gCoop: ['Gửi link mời; cả hai chơi cùng một bản đồ, thời gian thực.', '<b>Kinh nghiệm và cấp là chung</b>: ai nhặt ngọc thì cả hai cùng lên cấp. Mỗi người tự chọn kỹ năng của mình.', 'Chia nguyên tố: một người lấy Băng, người kia lấy Lửa hoặc Điện, thì mọi phản ứng đều là Combo Đồng Đội.', '<b>Kỹ năng phối hợp</b> chỉ xuất hiện khi chơi đôi: Dây Sét Nối, Hào Quang Hộ Vệ, Liên Kết Chiến Đấu, Dấu Săn, Cứu Thương. Đứng càng gần nhau càng mạnh.', 'Nếu đồng đội bị hạ, đứng trong vòng nét đứt quanh họ 3 giây để hồi sinh. Cả hai cùng bị hạ là thua.', 'Mũi tên ở mép màn hình chỉ vị trí đồng đội. Chơi đôi thì quái và boss trâu hơn.'],
     gFoesH: 'Quái', gBossH: 'Boss',
+    no_gold: 'Không đủ vàng.', no_cap: 'Hết chỗ xây.', no_max: 'Đã ở cấp tối đa.', no_down: 'Bạn đang gục: chờ đồng đội cứu.', no_paused: 'Game đang tạm dừng.', no_busy: 'Chưa được: chọn kỹ năng lên cấp trước đã.', no_shut: 'Cửa hàng chỉ mở trong giờ nghỉ giữa các đợt.', no_late: 'Muộn rồi: lượt chọn này đã được tự chọn cho bạn.', slowNet: 'Mạng chậm: đang gửi thao tác của bạn…', jsErr: 'Lỗi (chụp màn hình gửi Nguyên): {e}',
     pickHero: 'Chọn nhân vật', capTip: 'Số công trình của bạn / số tối đa. Mỗi đợt được thêm 2 chỗ; Giấy Phép Đất trong cửa hàng cho thêm 4.', sell: 'Phá bỏ +{n} 🪙', tapBuild: 'Chạm lần nữa để xây · 🪙 {c}', tapUp: 'Chạm lần nữa để nâng lên cấp {l} · 🪙 {c}', needGold: 'Chưa đủ vàng (🪙 {c})', noSlot: 'Hết chỗ xây ({n}/{m}). Phá bớt, hoặc chờ đợt sau.', lvlN: 'cấp {l}', ofP: 'của {p}', standUp: 'Đứng lên nó và bấm nút cùng loại để nâng cấp.', joinedWait: 'Đã nối được với phòng. Đang chờ chủ phòng quay lại trang game…', mateAway: '{p} vừa rời trang game một lúc. Đang chờ…', roomCode: 'Mã phòng', codeIn: 'Mã phòng', joinCode: 'Vào', invited: 'Bạn được mời vào phòng {c}. Chọn nhân vật rồi bấm Vào ván.',
     natErr: 'Vẫn chưa nối được. Nếu bạn kia đang mở app khác, nhờ họ quay lại trang game. Nếu vẫn không được thì mạng của một trong hai người chặn kết nối trực tiếp (hay gặp với 4G): thử cho cả hai dùng chung một wifi.',
     shopBtn: '🛒 Cửa hàng', shopT: 'Cửa hàng', team: 'cả đội', owned: 'đã có {n}/{m}', buy: 'Mua', soldOut: 'Tối đa', shopNote: 'Món của cả đội có tác dụng cho cả hai người; ai mua người đó trả.',
@@ -1564,8 +1566,8 @@ $('#bar').innerHTML = '<i id="bldCnt"></i>' + BKEYS.map((k, i) => `<button type=
 onTap($('#readyBtn'), null, () => act({ t: 'ready' }));
 onTap($('#sellBtn'), null, () => act({ t: 'sell' }));
 let shopOpen = false, lastShop = '';
-$('#shopBtn').onclick = () => { shopOpen = !shopOpen; lastShop = ''; };
-$('#shopX').onclick = () => { shopOpen = false; };
+onTap($('#shopBtn'), null, () => { shopOpen = !shopOpen; lastShop = ''; });
+onTap($('#shopX'), null, () => { shopOpen = false; });
 onTap($('#shopList'), 'button', b => { if (b.dataset.wa != null) return act({ t: 'wauto' }); if (b.dataset.i && !b.disabled) act({ t: 'buy', k: b.dataset.i }); });
 $('#shop').onpointerdown = e => e.stopPropagation();
 // Phones have no hover, so the first tap on a building button explains it and the second tap builds.
@@ -1588,11 +1590,24 @@ function barTip(k, hint) {
 }
 // A tap counts on finger-up over the same control, read from a parent that is never redrawn: a click needs
 // down and up on the very same element, so a redraw in between, or a second finger on the stick, used to eat taps.
-function onTap(el, sel, fn) { let id = null, t = 0;
-  el.addEventListener('pointerdown', e => { e.stopPropagation(); id = e.pointerId; });
-  el.addEventListener('pointercancel', () => { id = null; });
-  el.addEventListener('pointerup', e => { if (id !== e.pointerId) return; id = null; const x = sel ? e.target.closest(sel) : el; if (!x || !el.contains(x)) return; t = performance.now(); fn(x, e); });
-  el.addEventListener('click', e => { if (performance.now() - t < 800) return; const x = sel ? e.target.closest(sel) : el; if (x && el.contains(x)) fn(x, e); });
+function onTap(el, sel, fn) {
+  // Touch: a finger that lifts within 18 px and 0.9 s of where it went down is a tap, even if the browser already
+  // took the drift as the start of a scroll (the build bar, the shop and the skill cards all scroll on small
+  // phones, and a scroll cancels the click). The control is looked up under the finger, so a redraw is fine too.
+  let t = 0, tc = null;
+  const find = (n) => { const m = n && n.closest ? (sel ? n.closest(sel) : (el.contains(n) ? el : null)) : null; return m && el.contains(m) ? m : null; };
+  el.addEventListener('pointerdown', e => e.stopPropagation());
+  el.addEventListener('touchstart', e => { const q = e.changedTouches[0]; tc = { id: q.identifier, x: q.clientX, y: q.clientY, t: performance.now(), tg: e.target }; }, { passive: true });
+  el.addEventListener('touchcancel', () => { tc = null; });
+  el.addEventListener('touchend', e => {
+    if (!tc) return; const st = tc;
+    for (const q of e.changedTouches) if (q.identifier === st.id) {
+      tc = null; if (Math.hypot(q.clientX - st.x, q.clientY - st.y) > 18 || performance.now() - st.t > 900) return;
+      const m = find(document.elementFromPoint(q.clientX, q.clientY)) || find(st.tg); if (!m) return;
+      t = performance.now(); if (e.cancelable) e.preventDefault(); fn(m, e); return;
+    }
+  });
+  el.addEventListener('click', e => { if (performance.now() - t < 800) return; const m = find(e.target); if (m) fn(m, e); });
 }
 $('#bar').querySelectorAll('button').forEach(b => {
   const k = b.dataset.k;
@@ -1737,8 +1752,23 @@ function act(a) {
   if (role === 'guest') { const q = { n: ++actSeq, a, at: performance.now(), t0: performance.now() }; actQ.push(q); if (actQ.length > 30) actQ.shift(); if (conn && conn.open) try { conn.send({ t: 'act', n: q.n, a, lo: actQ[0].n - 1 }); } catch (e) {} return; }
   hostAct(0, a);
 }
+// why the host would ignore this action (shown to whoever tapped, so a tap never fails without a word)
+function whyNot(i, a) {
+  const p = S.players[i]; if (!p || !a) return null;
+  if (a.t === 'build' && BLD[a.k]) {
+    if (p.down) return 'down'; if (S.paused) return 'paused'; if (S.phase !== 'play') return 'busy';
+    const up = upTarget(S.structs, i, p.x, p.y, a.k), cost = bCost(a.k, p.hero) * (up ? up.lv : 1);
+    if (up && up.lv >= MAX_LV) return 'max'; if (!up && S.structs.filter(s => s.o === i).length >= bldCap(S.wave, p.it)) return 'cap'; if (p.gold < cost) return 'gold';
+  } else if (a.t === 'buy' && ITEMS[a.k]) {
+    if (p.down) return 'down'; if (S.phase !== 'play' || S.wp !== 'build') return 'shut';
+    const inf = itemInfo(a.k, shopCtx(p)); if (!inf.ok) return 'max'; if (p.gold < inf.cost) return 'gold';
+  } else if (a.t === 'pick') { if (S.phase !== 'pick' || !p.offers || !p.offers.includes(a.k)) return 'late'; }
+  return null;
+}
+function tellNo(r) { if (r) showInfo(`<i style="color:#ffb3a0">⚠ ${esc(U('no_' + r))}</i>`); }
 function hostAct(i, a) {
   if (!S) return;
+  { const r = whyNot(i, a); if (r) { if (i === 0 && role !== 'guest') tellNo(r); else if (conn && conn.open) try { conn.send({ t: 'no', r }); } catch (e) {} } }
   if (a.t === 'pick') choose(i, a.k);
   else if (a.t === 'reroll') reroll(i);
   else if (a.t === 'build') build(i, a.k);
@@ -1760,6 +1790,8 @@ let myHero = 'ranger';
 try { myHero = HERO[localStorage.getItem('sd-hero')] ? localStorage.getItem('sd-hero') : 'ranger'; } catch (e) {}
 // guest actions are numbered and sent again until the host's snapshot says it got them (ak)
 let actQ = [], actSeq = 0, hostSeq = -1;
+const seenErr = new Set();
+addEventListener('error', e => { const m = String(e.message || e).slice(0, 90) + (e.lineno ? ' @' + e.lineno : ''); if (seenErr.has(m) || seenErr.size > 5) return; seenErr.add(m); try { showInfo(`<i style="color:#ffb3a0">${esc(U('jsErr', { e: m }))}</i>`); } catch (x) {} });
 // a steady id for this browser, so the host knows it is the same partner coming back
 const GID = (() => { try { let g = localStorage.getItem('sd-gid'); if (!g) { g = Math.random().toString(36).slice(2, 10); localStorage.setItem('sd-gid', g); } return g; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
 let peer = null, conn = null, role = null, myName = 'Player', mateLeft = '', lastSeen = 0, guestLost = null;
@@ -1905,6 +1937,7 @@ function join(room) {
     c.on('data', d => {
       if (!d || c !== conn) return;
       lastSeen = Date.now();
+      if (d.t === 'no') { tellNo(d.r); return; }
       if (d.t === 'busy') { if (busyN++ < 6) { try { c.close(); } catch (e) {} conn = null; return again('rejoining'); } return fail('full'); }
       if (d.t === 's') {
         if (d.ak != null) actQ = actQ.filter(q => q.n > d.ak);
@@ -1962,6 +1995,7 @@ function frame(now) {
     if (G.dv && G.dv.t > 0) { const s = Math.min(dt, G.dv.t); G.me.x += G.dv.x * s; G.me.y += G.dv.y * s; G.dv.t -= s; if (G.dv.t <= 0) G.sendT = 0; }
     if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0 });
       actQ = actQ.filter(q => now - q.t0 < 5000);     // too old to still mean it
+      if (actQ.length && now - actQ[0].t0 > 1500 && !actQ[0].warned) { actQ[0].warned = 1; showInfo(`<i style="color:#ffd23f">${esc(U('slowNet'))}</i>`); }
       for (const q of actQ) if (now - q.at > 500) { q.at = now; conn.send({ t: 'act', n: q.n, a: q.a, lo: actQ[0].n - 1 }); } }
     // blend other things between the last two snapshots
     const k = clamp((now - G.at) / sendMs(), 0, 1.5), pm = new Map(prev.enemies.map(e => [e.id, e]));
