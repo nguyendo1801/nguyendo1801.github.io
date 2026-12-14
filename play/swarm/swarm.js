@@ -398,37 +398,38 @@ const freeAt = (x, y) => !S.structs.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < 
 // themselves within about 8 breaks; then defences next to the mines. It keeps a reserve for you, spends at
 // most half of what you had at the start of the break, and two workers never pick the same job.
 function planWork(own, u) {
-  const i = own.i, hk = own.hero, mine = S.structs.filter(q => q.o === i), pay = 8 + 2 * S.D;
-  const others = S.units.filter(w => w !== u && w.o === i && w.job && w.job.plan);
-  const avail = Math.min(own.wb || 0, own.gold - (25 + 6 * S.D)) - others.reduce((t, w) => t + w.job.cost, 0);
+  // both players' workers share one plan: one base centre, and every worker sees what the others are about to build
+  const i = own.i, hk = own.hero, mine = S.structs.filter(q => q.o === i), all = S.structs, pay = 8 + 2 * S.D;
+  const others = S.units.filter(w => w !== u && w.job && w.job.plan), myJobs = others.filter(w => w.o === i);
+  const avail = Math.min(own.wb || 0, own.gold - (25 + 6 * S.D)) - myJobs.reduce((t, w) => t + w.job.cost, 0);
   if (avail <= 0) return null;
-  const DEF = ['tower', 'cannon', 'zap', 'frost'], planned = others.filter(w => !w.job.up).map(w => w.job.k);
-  const golds = mine.filter(q => q.k === 'gold'), nG = golds.length + planned.filter(k => k === 'gold').length, nD = mine.filter(q => DEF.includes(q.k)).length + planned.filter(k => DEF.includes(k)).length;
+  const DEF = ['tower', 'cannon', 'zap', 'frost'], planned = myJobs.filter(w => !w.job.up).map(w => w.job.k), tPlanned = others.filter(w => !w.job.up).map(w => w.job.k);
+  const golds = mine.filter(q => q.k === 'gold'), allGolds = all.filter(q => q.k === 'gold'), nG = golds.length + planned.filter(k => k === 'gold').length, nD = mine.filter(q => DEF.includes(q.k)).length + planned.filter(k => DEF.includes(k)).length;
   // the base is laid out as rings around a fixed centre, so it grows into a neat, round fort:
   // gold mines in the core, a ring of inner walls, a ring of towers, outer walls facing out from each tower, traps outside
-  if (own.bx == null) { const ref = golds.length ? golds : mine.length ? mine : [own]; own.bx = ref.reduce((t, q) => t + q.x, 0) / ref.length; own.by = ref.reduce((t, q) => t + q.y, 0) / ref.length; }
-  const cx = own.bx, cy = own.by, R_G = 62, R_IW = 112, R_T = 168, R_OW = 224, R_TR = 276;
-  const used = mine.length + others.filter(w => !w.job.up).length, cap = bldCap(S.wave, own.it);
+  if (S.bx == null) { const ref = allGolds.length ? allGolds : all.length ? all : [own]; S.bx = ref.reduce((t, q) => t + q.x, 0) / ref.length; S.by = ref.reduce((t, q) => t + q.y, 0) / ref.length; }
+  const cx = S.bx, cy = S.by, R_G = 62, R_IW = 112, R_T = 168, R_OW = 224, R_TR = 276;
+  const used = mine.length + planned.length, cap = bldCap(S.wave, own.it);
   const opts = [], room = used < cap - 1;     // workers always leave one free slot for you
-  const taken = (x, y) => !freeAt(x, y) || others.some(w => (w.job.x - x) ** 2 + (w.job.y - y) ** 2 < 44 * 44);
+  const taken = (x, y) => !freeAt(x, y) || others.some(w => !w.job.up && (w.job.x - x) ** 2 + (w.job.y - y) ** 2 < 44 * 44);
   const at = (r, ang) => [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
   const angOf = q => Math.atan2(q.y - cy, q.x - cx), onRing = (q, r) => Math.abs(Math.hypot(q.x - cx, q.y - cy) - r) < 26;
   const firstFree = (r, angs) => { for (const g of angs) { const [x, y] = at(r, g); if (!taken(x, y)) return [x, y]; } return null; };
   const ORD12 = [0, 6, 3, 9, 2, 8, 5, 11, 1, 7, 4, 10], ORD6 = [0, 3, 1, 4, 2, 5];
   const gSpot = firstFree(R_G, ORD6.map(k => k * TAU / 6 + TAU / 12)), tSpot = firstFree(R_T, ORD12.map(k => k * TAU / 12));
+  const towers = all.filter(q => DEF.includes(q.k)), walls = all.filter(q => q.k === 'wall');
   if (room) {
-    const towers = mine.filter(q => DEF.includes(q.k)), walls = mine.filter(q => q.k === 'wall');
-    // outer walls: one straight out from each tower, then one on each side
+    // outer walls: one straight out from each tower (yours or your partner's), then one on each side
     for (const t of towers) { const a0 = angOf(t), sp = firstFree(R_OW, [a0, a0 + .27, a0 - .27]); if (sp) { opts.push({ k: 'wall', cost: bCost('wall', hk), sc: .12, x: sp[0], y: sp[1] }); break; } }
     // inner walls, between the mines and the towers: what leaps over the outer walls still has these to chew
     const nIn = walls.filter(q => onRing(q, R_IW)).length + others.filter(w => w.job.k === 'wall' && w.job.inr).length;
-    if (golds.length && nIn < golds.length + 3) { const sp = firstFree(R_IW, golds.flatMap(g => { const a0 = angOf(g); return [a0, a0 + .45, a0 - .45]; }).concat(ORD12.map(k => k * TAU / 12 + TAU / 24))); if (sp) opts.push({ k: 'wall', cost: bCost('wall', hk), sc: .11, x: sp[0], y: sp[1], inr: 1 }); }
+    if (allGolds.length && nIn < allGolds.length + 3) { const sp = firstFree(R_IW, allGolds.flatMap(g => { const a0 = angOf(g); return [a0, a0 + .45, a0 - .45]; }).concat(ORD12.map(k => k * TAU / 12 + TAU / 24))); if (sp) opts.push({ k: 'wall', cost: bCost('wall', hk), sc: .11, x: sp[0], y: sp[1], inr: 1 }); }
     // traps outside the outer walls, where the swarm stops to chew (shock traps and fire pits, taking turns)
-    const TR = ['trap', 'pit'], outer = walls.filter(q => !onRing(q, R_IW) && Math.hypot(q.x - cx, q.y - cy) > R_T), nT = mine.filter(q => TR.includes(q.k)).length + planned.filter(k => TR.includes(k)).length;
-    if (nT < outer.length) { const sp = firstFree(R_TR, outer.map(angOf)); if (sp) { const nTrap = mine.filter(q => q.k === 'trap').length, nPit = mine.filter(q => q.k === 'pit').length, k = nTrap <= nPit ? 'trap' : 'pit'; opts.push({ k, cost: bCost(k, hk), sc: .1, x: sp[0], y: sp[1] }); } }
+    const TR = ['trap', 'pit'], outer = walls.filter(q => !onRing(q, R_IW) && Math.hypot(q.x - cx, q.y - cy) > R_T), nT = all.filter(q => TR.includes(q.k)).length + tPlanned.filter(k => TR.includes(k)).length;
+    if (nT < outer.length) { const sp = firstFree(R_TR, outer.map(angOf)); if (sp) { const nTrap = all.filter(q => q.k === 'trap').length, nPit = all.filter(q => q.k === 'pit').length, k = nTrap <= nPit ? 'trap' : 'pit'; opts.push({ k, cost: bCost(k, hk), sc: .1, x: sp[0], y: sp[1] }); } }
   }
-  // and keep those walls about as strong as the towers behind them
-  for (const w of mine) if (w.k === 'wall' && w.lv < MAX_LV && !others.some(o => o.job.up === w)) { const t = mine.filter(q => DEF.includes(q.k)).sort((a, b) => ((a.x - w.x) ** 2 + (a.y - w.y) ** 2) - ((b.x - w.x) ** 2 + (b.y - w.y) ** 2))[0]; if (t && (t.x - w.x) ** 2 + (t.y - w.y) ** 2 < 90 * 90 && w.lv < t.lv) opts.push({ up: w, cost: bCost('wall', hk) * w.lv, sc: .07 }); }
+  // and keep those walls about as strong as the towers behind them (whoever's they are)
+  for (const w of walls) if (w.lv < MAX_LV && !others.some(o => o.job.up === w)) { let t = null, td = 90 * 90; for (const q of towers) { const d = (q.x - w.x) ** 2 + (q.y - w.y) ** 2; if (d < td) { td = d; t = q; } } if (t && w.lv < t.lv) opts.push({ up: w, cost: bCost('wall', hk) * w.lv, sc: .07 }); }
   if (room && gSpot && nG < 2 + (S.D >> 2)) { const c = bCost('gold', hk); opts.push({ k: 'gold', cost: c, sc: 3 * pay / c, x: gSpot[0], y: gSpot[1] }); }
   if (room && tSpot && nD < nG + 1) { const k = S.D >= 4 && nG > 1 ? 'cannon' : 'tower'; opts.push({ k, cost: bCost(k, hk), sc: .13, x: tSpot[0], y: tSpot[1] }); }
   for (const q of mine) if (q.lv < MAX_LV && !others.some(w => w.job.up === q)) {
@@ -439,9 +440,6 @@ function planWork(own, u) {
   const ok = opts.filter(o => o.cost <= avail).sort((a, b) => b.sc - a.sc)[0]; if (!ok) return null;
   if (ok.up) return { plan: 1, up: ok.up, cost: ok.cost, x: ok.up.x, y: ok.up.y };
   if (ok.x != null) return { plan: 1, k: ok.k, cost: ok.cost, x: ok.x, y: ok.y, inr: ok.inr };
-  // a free spot next to your base (your gold mines, else your buildings, else where you stand)
-  for (let rr = 50; rr <= 260; rr += 35) for (let j = 0; j < 10; j++) { const a = j * TAU / 10 + rr * .03, x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
-    if (freeAt(x, y) && !others.some(w => (w.job.x - x) ** 2 + (w.job.y - y) ** 2 < 44 * 44)) return { plan: 1, k: ok.k, cost: ok.cost, x, y }; }
   return null;
 }
 function stepUnits(dt) {
@@ -462,7 +460,7 @@ function stepUnits(dt) {
       u.jT = (u.jT || 0) - dt;
       if (u.jT <= 0) { u.jT = .5; u.job = null; let bd = 1e12;
         if (own.gold > 20) {
-          for (const s of S.structs) if (s.o === u.o && BLD[s.k].hp && s.hp < s.mh * .9) { const d = (s.x - u.x) ** 2 + (s.y - u.y) ** 2; if (d < bd) { bd = d; u.job = s; } }
+          for (const s of S.structs) if (BLD[s.k].hp && s.hp < s.mh * .9 && (s.o === u.o || (s.x - own.x) ** 2 + (s.y - own.y) ** 2 < 600 * 600) && !S.units.some(w => w !== u && w.job === s)) { const d = (s.x - u.x) ** 2 + (s.y - u.y) ** 2; if (d < bd) { bd = d; u.job = s; } }
           if (!u.job) for (const r of S.ruins) if (r.o === u.o && own.gold - bCost(r.k, own.hero) >= 20) { const d = (r.x - u.x) ** 2 + (r.y - u.y) ** 2; if (d < bd) { bd = d; u.job = r; } }
         }
         if (!u.job && fight) {     // coins lying around near you, that no other worker is already fetching
@@ -1079,7 +1077,8 @@ function sell(i) {
   p.gold += refundOf(s, p.hero); S.structs.splice(S.structs.indexOf(s), 1);
   fx({ k: 'bx', x: r1(s.x), y: r1(s.y), k2: s.k }); fx({ k: 'gm', x: r1(s.x), y: r1(s.y), n: refundOf(s, p.hero) });
 }
-const upTarget = (structs, i, x, y, k) => { let best = null, bd = 30 * 30; for (const s of structs) if (s.o === i && s.k === k) { const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; best = s; } } return best; };
+// the building of this kind you stand on: yours first, else your partner's (you may upgrade theirs with your gold)
+const upTarget = (structs, i, x, y, k) => { let best = null, bd = 30 * 30, bo = 0; for (const s of structs) if (s.k === k) { const d = (s.x - x) ** 2 + (s.y - y) ** 2, o = s.o === i ? 1 : 0; if (d < 30 * 30 && (o > bo || o === bo && d < bd)) { bd = d; bo = o; best = s; } } return best; };
 // every building of yours below max, cheapest upgrade first
 const upList = (structs, i, hk) => structs.filter(s => s.o === i && s.lv < MAX_LV).map(s => ({ s, c: bCost(s.k, hk) * s.lv })).sort((a, b) => a.c - b.c);
 function upAll(i) {
@@ -1562,13 +1561,12 @@ function render(view, meIdx) {
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 let lastOffers = '', lastEnd = '', lastBar = '';
 $('#bar').innerHTML = '<i id="bldCnt"></i>' + BKEYS.map((k, i) => `<button type="button" data-k="${k}"><span>${BLD[k].ic}</span><b>${BLD[k].cost}</b><kbd>${i < 9 ? i + 1 : i === 9 ? 0 : '-'}</kbd></button>`).join('');
-$('#readyBtn').onclick = () => act({ t: 'ready' });
-$('#sellBtn').onclick = () => act({ t: 'sell' });
-$('#sellBtn').onpointerdown = e => e.stopPropagation();
+onTap($('#readyBtn'), null, () => act({ t: 'ready' }));
+onTap($('#sellBtn'), null, () => act({ t: 'sell' }));
 let shopOpen = false, lastShop = '';
 $('#shopBtn').onclick = () => { shopOpen = !shopOpen; lastShop = ''; };
 $('#shopX').onclick = () => { shopOpen = false; };
-$('#shopList').onclick = e => { if (e.target.closest('button[data-wa]')) return act({ t: 'wauto' }); const b = e.target.closest('button[data-i]'); if (b && !b.disabled) act({ t: 'buy', k: b.dataset.i }); };
+onTap($('#shopList'), 'button', b => { if (b.dataset.wa != null) return act({ t: 'wauto' }); if (b.dataset.i && !b.disabled) act({ t: 'buy', k: b.dataset.i }); });
 $('#shop').onpointerdown = e => e.stopPropagation();
 // Phones have no hover, so the first tap on a building button explains it and the second tap builds.
 const TOUCH = matchMedia('(hover: none)').matches;
@@ -1588,15 +1586,22 @@ function barTip(k, hint) {
   else if (hint) note = u ? U('tapUp', { l: u.lv + 1, c }) : U('tapBuild', { c });
   showInfo(bldLine(k, u ? u.lv : 0) + (note ? `<i>${esc(note)}</i>` : ''));
 }
+// A tap counts on finger-up over the same control, read from a parent that is never redrawn: a click needs
+// down and up on the very same element, so a redraw in between, or a second finger on the stick, used to eat taps.
+function onTap(el, sel, fn) { let id = null, t = 0;
+  el.addEventListener('pointerdown', e => { e.stopPropagation(); id = e.pointerId; });
+  el.addEventListener('pointercancel', () => { id = null; });
+  el.addEventListener('pointerup', e => { if (id !== e.pointerId) return; id = null; const x = sel ? e.target.closest(sel) : el; if (!x || !el.contains(x)) return; t = performance.now(); fn(x, e); });
+  el.addEventListener('click', e => { if (performance.now() - t < 800) return; const x = sel ? e.target.closest(sel) : el; if (x && el.contains(x)) fn(x, e); });
+}
 $('#bar').querySelectorAll('button').forEach(b => {
   const k = b.dataset.k;
-  b.onpointerdown = e => { e.stopPropagation(); };
   if (!TOUCH) b.onmouseenter = () => barTip(k, false);
-  b.onclick = () => {
+  onTap(b, null, () => {
     if (b.classList.contains('off')) { armK = null; return barTip(k, false); }
     if (TOUCH && (armK !== k || performance.now() - armT > 4000)) { armK = k; armT = performance.now(); return barTip(k, true); }
     armK = null; infoUntil = 0; infoSrc = null; act({ t: 'build', k });   // then the strip shows the building you stand on
-  };
+  });
 });
 // tap (not drag) on a building in the field shows what it is
 let tap0 = null;
@@ -1606,7 +1611,7 @@ cv.addEventListener('pointerup', e => {
   const wx = lastCam.x + (e.clientX - W / 2) / ZOOM, wy = lastCam.y + (e.clientY - H / 2) / ZOOM;
   let best = null, bd = 1e9;
   for (const st of hudCtx.view.structs) { const dx = st.x - wx, dy = st.y - 18 - wy, d = dx * dx + dy * dy; if (Math.abs(dx) < 30 && dy > -24 && dy < 44 && d < bd) { bd = d; best = st; } }
-  if (best) { const P = hudCtx.view.P[best.o]; showInfo(bldLine(best.k, best.lv, best.o !== hudCtx.meIdx && P ? P.n : '') + (best.o === hudCtx.meIdx ? `<i>${esc(U('standUp'))}</i>` : '')); infoSrc = best.id; }
+  if (best) { const P = hudCtx.view.P[best.o]; showInfo(bldLine(best.k, best.lv, best.o !== hudCtx.meIdx && P ? P.n : '') + `<i>${esc(U('standUp'))}</i>`); infoSrc = best.id; }
 });
 const tagHTML = k => SK[k].tags.map(g => `<span class="tg-${g}">${UL('tags')[g]}</span>`).join('');
 function cardHTML(k, lv, button) {
@@ -1678,7 +1683,6 @@ function hud(view, meIdx) {
       if (p.pk || !p.of) { const w = view.P.find(q => !q.pk); box.innerHTML = `<p class="pick-sub">${w ? esc(U('waitMate', { p: w.n })) : ''}</p>`; $('#rerollBtn').hidden = true; }
       else {
         box.innerHTML = p.of.map(k => cardHTML(k, (p.sk[k] || 0) + 1, true)).join('');
-        box.querySelectorAll('.card').forEach(c => c.onclick = () => { act({ t: 'pick', k: c.dataset.k }); });
         $('#rerollBtn').hidden = false;
       }
     }
@@ -1720,8 +1724,9 @@ $('#gClose').onclick = closeGuide;
 $('#guide').addEventListener('click', e => { if (e.target.id === 'guide') closeGuide(); });
 $('#pGuide').onclick = () => openGuide();
 
-$('#rerollBtn').onclick = () => act({ t: 'reroll' });
-$('#upAllBtn').onclick = () => act({ t: 'upall' });
+onTap($('#cards'), '.card[data-k]', c => { if (c.tagName === 'BUTTON') act({ t: 'pick', k: c.dataset.k }); });
+onTap($('#rerollBtn'), null, b => { if (!b.disabled) act({ t: 'reroll' }); });
+onTap($('#upAllBtn'), null, b => { if (!b.disabled) act({ t: 'upall' }); });
 $('#resumeBtn').onclick = () => togglePause();
 $('#pauseBtn').onclick = () => togglePause();
 $('#againBtn').onclick = () => act({ t: 'again' });
@@ -1729,7 +1734,7 @@ function togglePause() { if (!playing()) return; act({ t: 'pause' }); }
 
 /* ------------------------------------------------------------------ actions (local or over the wire) */
 function act(a) {
-  if (role === 'guest') { const q = { n: ++actSeq, a, at: performance.now(), t0: performance.now() }; actQ.push(q); if (actQ.length > 30) actQ.shift(); if (conn && conn.open) try { conn.send({ t: 'act', n: q.n, a }); } catch (e) {} return; }
+  if (role === 'guest') { const q = { n: ++actSeq, a, at: performance.now(), t0: performance.now() }; actQ.push(q); if (actQ.length > 30) actQ.shift(); if (conn && conn.open) try { conn.send({ t: 'act', n: q.n, a, lo: actQ[0].n - 1 }); } catch (e) {} return; }
   hostAct(0, a);
 }
 function hostAct(i, a) {
@@ -1755,6 +1760,8 @@ let myHero = 'ranger';
 try { myHero = HERO[localStorage.getItem('sd-hero')] ? localStorage.getItem('sd-hero') : 'ranger'; } catch (e) {}
 // guest actions are numbered and sent again until the host's snapshot says it got them (ak)
 let actQ = [], actSeq = 0, hostSeq = -1;
+// a steady id for this browser, so the host knows it is the same partner coming back
+const GID = (() => { try { let g = localStorage.getItem('sd-gid'); if (!g) { g = Math.random().toString(36).slice(2, 10); localStorage.setItem('sd-gid', g); } return g; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
 let peer = null, conn = null, role = null, myName = 'Player', mateLeft = '', lastSeen = 0, guestLost = null;
 let G = { prev: null, cur: null, at: 0, me: null, sendT: 0 };
 function show(id) { ['sLobby', 'sWait'].forEach(s => { $('#' + s).hidden = s !== id; }); const game = id === 'game'; $('#hud').hidden = !game; document.body.classList.toggle('ingame', game); if (!game) { $('#pick').hidden = $('#pausePane').hidden = $('#endPane').hidden = true; } }
@@ -1806,24 +1813,36 @@ function host(want) {
   me.on('open', pid => { knownCodes.add(code); holdN = 0; netN = 0; keepCode(code); if (resumeData) { const r = resumeData; resumeData = null; installRun(r); $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; lobbyMsg(null); show('game'); return; } if (S) { lobbyMsg(null); return; } $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/swarm/?room=' + code; $('#shareBtn').hidden = !navigator.share; lobbyMsg(null); show('sWait'); });
   const onGuest = c => {
     // the same friend may reach us both directly and through the relay: use whichever they talk on
-    const same = conn && conn.peer === c.peer;
-    // busy only if someone else is connected, or a game runs with no free seat (a dropped player's seat is free)
-    if (!same && (conn && conn.open || S && !S.parked && S.players.length > 1)) { c.on('open', () => { c.send({ t: 'busy' }); setTimeout(() => c.close(), 400); }); return; }
-    if (!conn || !conn.open) conn = c;
+    // A new link is let in on its 'join': the same phone coming back (its old link may still look open for a
+    // while after it died), or anyone when nobody live is connected. Otherwise the room is busy.
+    const admit = d => {
+      const live = conn && conn.open && Date.now() - lastSeen < 4000, seat = S && (S.players[1] || S.parked);
+      if (d.g && seat && seat.g === d.g) return true;
+      if (d.g && conn && conn.g === d.g) return true;
+      return !live;
+    };
     c.on('data', d => {
       if (!d) return;
-      if (c !== conn) { if (!conn || conn.peer !== c.peer) return; conn = c; }
+      if (c !== conn) {
+        if (conn && conn.peer === c.peer) conn = c;
+        else if (d.t === 'join' && admit(d)) { const old = conn; conn = c; c.g = d.g; if (old) { try { old.close(); } catch (e) {} } }
+        else { if (d.t === 'join') { try { c.send({ t: 'busy' }); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 400); } return; }
+      }
       lastSeen = Date.now();
       if (d.t === 'join') hostSeq = typeof d.n0 === 'number' ? d.n0 : -1;     // actions are taken in order from here
       if (d.t === 'join' && S && S.players.length === 1) {      // back into the running game: the seat they left (or a fresh hero)
         const host0 = S.players[0], q = S.parked || newPlayer(1, clean(d.name), HERO[d.hero] ? d.hero : 'ranger');
-        S.parked = null; mateLeft = ''; q.i = 1; q.name = clean(d.name); q.x = host0.x + 40; q.y = host0.y; q.net = null; q.picked = true; q.offers = null;
+        S.parked = null; mateLeft = ''; q.i = 1; q.name = clean(d.name); q.g = d.g; q.x = host0.x + 40; q.y = host0.y; q.net = null; q.picked = true; q.offers = null;
         if (q.down) { q.down = false; q.rv = 0; q.hp = q.st.mh * .5; }
         S.players.push(q); S.ready = []; fx({ k: 'rv', i: 1 });
         try { c.send(snap(1)); S.fxOut = []; } catch (e) {}
-      } else if (d.t === 'join') { mateLeft = ''; newGame([{ n: myName, h: myHero }, { n: clean(d.name), h: HERO[d.hero] ? d.hero : 'ranger' }]); show('game'); try { c.send(snap(1)); S.fxOut = []; } catch (e) {} }
+      } else if (d.t === 'join' && S && S.players.length > 1) {      // the same partner on a fresh link: carry on
+        const q = S.players[1]; mateLeft = ''; q.name = clean(d.name); q.g = d.g; q.net = null;
+        try { c.send(snap(1)); S.fxOut = []; } catch (e) {}
+      } else if (d.t === 'join') { mateLeft = ''; newGame([{ n: myName, h: myHero }, { n: clean(d.name), h: HERO[d.hero] ? d.hero : 'ranger' }]); S.players[1].g = d.g; show('game'); try { c.send(snap(1)); S.fxOut = []; } catch (e) {} }
       else if (d.t === 'pos' && S && S.players[1]) { S.players[1].net = { x: +d.x || 0, y: +d.y || 0 }; S.players[1].moving = !!d.m; }
-      else if (d.t === 'act') { if (d.n == null) hostAct(1, d.a || {}); else if (hostSeq < 0 || d.n === hostSeq + 1) { hostSeq = d.n; hostAct(1, d.a || {}); } else if (d.n > hostSeq + 1) { /* an earlier one went missing: it comes again first */ } }
+      else if (d.t === 'act') { if (typeof d.lo === 'number' && hostSeq >= 0 && d.lo > hostSeq) hostSeq = d.lo;     // the guest gave up on those: do not wait for them
+        if (d.n == null) hostAct(1, d.a || {}); else if (hostSeq < 0 || d.n === hostSeq + 1) { hostSeq = d.n; hostAct(1, d.a || {}); } else if (d.n > hostSeq + 1) { /* an earlier one went missing: it comes again first */ } }
     });
     c.on('close', () => dropGuest(c));
   };
@@ -1856,7 +1875,7 @@ setInterval(hostWatch, 5000);
 function rejoin(room) { reset(); role = null; show('sLobby'); buildLobby(); join(room); lobbyMsg('rejoining'); }
 function join(room) {
   reset(); role = 'guest'; lobbyMsg('connecting');
-  const id = PREFIX + room.toLowerCase(), me = peer = new DualPeer(PEER_OPTS), t0 = Date.now(); let joined = false, retry = null, stuckN = 0;
+  const id = PREFIX + room.toLowerCase(), me = peer = new DualPeer(PEER_OPTS), t0 = Date.now(); let joined = false, retry = null, stuckN = 0, busyN = 0;
   const ok = () => peer === me && !me.destroyed;
   const fail = (k, a) => { if (!ok()) return; clearTimeout(retry); reset(); role = null; show('sLobby'); lobbyMsg(k, true, a); buildLobby(); };
   const again = (m) => { if (!ok() || joined || conn && conn.open) return; if (Date.now() - t0 > 600000) return fail(stuckN ? 'natErr' : 'roomClosed'); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
@@ -1881,12 +1900,12 @@ function join(room) {
   function bindGuest(c) {
     c.on('open', () => {
       if (conn && conn.open && conn !== c) { c.close(); return; }
-      conn = c; lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName, hero: myHero, n0: actQ.length ? actQ[0].n - 1 : actSeq });
+      conn = c; lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName, hero: myHero, g: GID, n0: actQ.length ? actQ[0].n - 1 : actSeq });
     });
     c.on('data', d => {
       if (!d || c !== conn) return;
       lastSeen = Date.now();
-      if (d.t === 'busy') return fail('full');
+      if (d.t === 'busy') { if (busyN++ < 6) { try { c.close(); } catch (e) {} conn = null; return again('rejoining'); } return fail('full'); }
       if (d.t === 's') {
         if (d.ak != null) actQ = actQ.filter(q => q.n > d.ak);
         // we get the game but the host has not heard us for 4 s: the link works one way only, so make a new one
@@ -1943,7 +1962,7 @@ function frame(now) {
     if (G.dv && G.dv.t > 0) { const s = Math.min(dt, G.dv.t); G.me.x += G.dv.x * s; G.me.y += G.dv.y * s; G.dv.t -= s; if (G.dv.t <= 0) G.sendT = 0; }
     if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0 });
       actQ = actQ.filter(q => now - q.t0 < 5000);     // too old to still mean it
-      for (const q of actQ) if (now - q.at > 500) { q.at = now; conn.send({ t: 'act', n: q.n, a: q.a }); } }
+      for (const q of actQ) if (now - q.at > 500) { q.at = now; conn.send({ t: 'act', n: q.n, a: q.a, lo: actQ[0].n - 1 }); } }
     // blend other things between the last two snapshots
     const k = clamp((now - G.at) / sendMs(), 0, 1.5), pm = new Map(prev.enemies.map(e => [e.id, e]));
     const lerp = (a, b) => a + (b - a) * Math.min(k, 1);
@@ -2006,5 +2025,5 @@ $('#soloInstead').onclick = () => startSolo();
 setSound(); applyLang();
 try { if (!localStorage.getItem('sd-guide')) openGuide(0); } catch (e) {}
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__sd = { get S() { return S; }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; }, quake: () => quake(), champ: () => champ(), get FXQ() { return FXQ; }, get peer() { return peer; }, make: (t, x, y) => make(t, x, y) };   // for debugging in the console
+window.__sd = { get S() { return S; }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; }, quake: () => quake(), champ: () => champ(), get FXQ() { return FXQ; }, get peer() { return peer; }, make: (t, x, y) => make(t, x, y), get conn() { return conn; }, get actQ() { return actQ; }, get hostSeq() { return hostSeq; } };   // for debugging in the console
 })();
