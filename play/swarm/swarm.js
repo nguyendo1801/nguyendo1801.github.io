@@ -406,7 +406,7 @@ function planWork(own, u) {
   const golds = mine.filter(q => q.k === 'gold'), nG = golds.length + planned.filter(k => k === 'gold').length, nD = mine.filter(q => DEF.includes(q.k)).length + planned.filter(k => DEF.includes(k)).length;
   const ref = golds.length ? golds : mine.length ? mine : [own], cx = ref.reduce((t, q) => t + q.x, 0) / ref.length, cy = ref.reduce((t, q) => t + q.y, 0) / ref.length;
   const used = mine.length + others.filter(w => !w.job.up).length, cap = bldCap(S.wave, own.it);
-  const opts = [], room = used < cap;
+  const opts = [], room = used < cap - 1;     // workers always leave one free slot for you
   // walls in front of each attack tower: on the side away from the base, where the swarm comes from (up to 3 per tower)
   if (used < cap - 1) {
     const taken = (x, y) => !freeAt(x, y) || others.some(w => (w.job.x - x) ** 2 + (w.job.y - y) ** 2 < 44 * 44);
@@ -484,13 +484,13 @@ function stepUnits(dt) {
           if (u.bt >= 1.2) { u.bt = 0; u.job = null; u.jT = 0;
             if (own.gold - jb.cost >= 0 && (own.wb || 0) >= jb.cost && S.phase === 'play') {
               if (jb.up) { const t = jb.up; if (S.structs.includes(t) && t.lv < MAX_LV && bCost(t.k, own.hero) * t.lv === jb.cost) { own.gold -= jb.cost; own.wb -= jb.cost; t.lv++; scaleBld(t); t.hp = t.mh; if (t.k === 'trap') t.uses = BLD.trap.uses * t.lv; fx({ k: 'up', x: r1(t.x), y: r1(t.y), i: u.o }); } }
-              else if (S.structs.filter(q => q.o === u.o).length < bldCap(S.wave, own.it) && freeAt(jb.x, jb.y)) { own.gold -= jb.cost; own.wb -= jb.cost; const nb = { id: SID++, k: jb.k, lv: 1, x: jb.x, y: jb.y, o: u.o, hp: 1, mh: 1, r: BLD[jb.k].r, cd: .3, uses: BLD[jb.k].uses || 0, a: 0, fl: 0 }; if (jb.inr) nb.inr = jb.inr; scaleBld(nb); nb.hp = nb.mh; S.structs.push(nb); fx({ k: 'bd', x: r1(nb.x), y: r1(nb.y), i: u.o }); }
+              else if (S.structs.filter(q => q.o === u.o).length < bldCap(S.wave, own.it) - 1 && freeAt(jb.x, jb.y)) { own.gold -= jb.cost; own.wb -= jb.cost; const nb = { id: SID++, k: jb.k, lv: 1, x: jb.x, y: jb.y, o: u.o, hp: 1, mh: 1, r: BLD[jb.k].r, cd: .3, uses: BLD[jb.k].uses || 0, a: 0, fl: 0 }; if (jb.inr) nb.inr = jb.inr; scaleBld(nb); nb.hp = nb.mh; S.structs.push(nb); fx({ k: 'bd', x: r1(nb.x), y: r1(nb.y), i: u.o }); }
             } } }
       } else if (jb && (jb.ruin || jb.hp > 0)) { gx = jb.x; gy = jb.y + 16;
         if (Math.hypot(u.x - gx, u.y - gy) < 26) {
           u.wk = 1;
           if (jb.ruin) { u.bt = (u.bt || 0) + dt; if (u.bt >= 2) { u.bt = 0; u.job = null; const c = bCost(jb.k, own.hero), i = S.ruins.indexOf(jb);
-            if (i >= 0 && own.gold - c >= 20 && S.structs.filter(q => q.o === u.o).length < bldCap(S.wave, own.it)) { own.gold -= c; S.ruins.splice(i, 1); const b = { id: SID++, k: jb.k, lv: 1, x: jb.x, y: jb.y, o: u.o, hp: 1, mh: 1, r: BLD[jb.k].r, cd: .3, uses: BLD[jb.k].uses || 0, a: 0, fl: 0 }; scaleBld(b); b.hp = b.mh; S.structs.push(b); fx({ k: 'bd', x: r1(b.x), y: r1(b.y), i: u.o }); } } }
+            if (i >= 0 && own.gold - c >= 20 && S.structs.filter(q => q.o === u.o).length < bldCap(S.wave, own.it) - 1) { own.gold -= c; S.ruins.splice(i, 1); const b = { id: SID++, k: jb.k, lv: 1, x: jb.x, y: jb.y, o: u.o, hp: 1, mh: 1, r: BLD[jb.k].r, cd: .3, uses: BLD[jb.k].uses || 0, a: 0, fl: 0 }; scaleBld(b); b.hp = b.mh; S.structs.push(b); fx({ k: 'bd', x: r1(b.x), y: r1(b.y), i: u.o }); } } }
           else { const heal = Math.min(jb.mh - jb.hp, jb.mh * .1 * dt), cost = heal / (jb.mh * .04); if (own.gold - cost >= 20) { own.gold -= cost; jb.hp += heal; } else u.job = null; }
         }
       }
