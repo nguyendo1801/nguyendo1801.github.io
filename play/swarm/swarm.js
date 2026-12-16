@@ -1447,16 +1447,28 @@ let ctx = cv.getContext('2d');     // swapped for a moment while enemy sprites a
 let W = 0, H = 0, DPR = 1, ZOOM = 1;
 function resize() { DPR = Math.min(devicePixelRatio || 1, LOWRES ? 1 : fxMode === 'low' ? 1.5 : 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ZOOM = clamp(Math.min(W, H) / 560, .62, 1.3); }
 addEventListener('resize', resize); resize();
-// ground tile, made once
+
+// ground tile, drawn again if the phone throws its picture away (low memory makes the browser drop canvases; the field then went black)
 const tile = document.createElement('canvas'); tile.width = tile.height = 512;
-(() => {
+function paintTile() {
   const g = tile.getContext('2d'); g.fillStyle = '#2f3323'; g.fillRect(0, 0, 512, 512);
   const blot = (n, cols, rmin, rmax, al) => { for (let i = 0; i < n; i++) { const x = Math.random() * 512, y = Math.random() * 512, r = rnd(rmin, rmax); g.fillStyle = cols[i % cols.length]; g.globalAlpha = al; for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) { g.beginPath(); g.ellipse(x + ox, y + oy, r, r * rnd(.6, 1), rnd(0, 3), 0, TAU); g.fill(); } } };
   blot(26, ['#3d4a26', '#4b5a2c', '#3a3a25'], 30, 80, .55); blot(40, ['#59692f', '#6b7a35'], 8, 24, .35); blot(30, ['#5d5a52', '#6e6a60'], 3, 9, .5); blot(60, ['#252819'], 2, 6, .5);
   g.globalAlpha = .5; g.strokeStyle = '#7d8c3e'; g.lineWidth = 1.4;
   for (let i = 0; i < 160; i++) { const x = Math.random() * 512, y = Math.random() * 512; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-3, 3), y - rnd(4, 8)); g.stroke(); }
-})();
-const pat = ctx.createPattern(tile, 'repeat');
+  g.globalAlpha = 1;
+}
+paintTile();
+let pat = ctx.createPattern(tile, 'repeat');
+// everything drawn ahead of time is made again: ground, enemy pictures, gold buildings
+function regainGfx() { try { paintTile(); pat = ctx.createPattern(tile, 'repeat'); } catch (e) {} SPR.clear(); for (const g of GOLD.values()) g.c.width = 0; GOLD.clear(); }
+cv.addEventListener('contextrestored', regainGfx); tile.addEventListener('contextrestored', regainGfx);
+let gfxChk = 0;
+function checkGfx(now) {     // the events do not always come, so look every 2 s: a lost ground tile reads back as empty
+  if (now - gfxChk < 2) return; gfxChk = now;
+  try { const g = tile.getContext('2d'); if ((g.isContextLost && g.isContextLost()) || g.getImageData(0, 0, 1, 1).data[3] === 0) regainGfx(); } catch (e) {}
+  for (const [id, g] of GOLD) if (now - g.u > 3) { g.c.width = 0; GOLD.delete(id); }     // gold pictures of buildings off screen are let go
+}
 const PCOL = [['#ff8a3d', '#c25411'], ['#4dabf7', '#1c6bb0']];
 
 let V = null;     // { me }: which hero is ours, for hurt flashes
@@ -1597,7 +1609,7 @@ function bldTop(b) {     // hit flash and HP bar (ctx at the building)
 }
 // a max-level building: drawn into its own small picture, covered in gold with a moving shine (redrawn a few times a second)
 function goldBld(b, now) {
-  const sc = Math.min(2, ZOOM * DPR), still = b.k === 'wall' || b.k === 'gold' || b.k === 'mine';
+  const sc = Math.min(1.5, ZOOM * DPR), still = b.k === 'wall' || b.k === 'gold' || b.k === 'mine';
   let g = GOLD.get(b.id);
   if (!g || g.sc !== sc || g.k !== b.k || now - g.t > (still ? .25 : .08)) {
     if (!g || g.sc !== sc) { const c = document.createElement('canvas'); c.width = c.height = Math.ceil(110 * sc); g = { c, sc }; GOLD.set(b.id, g); }
@@ -1607,11 +1619,11 @@ function goldBld(b, now) {
     const sh = ((now * .5 + b.id * .37) % 1.8) * 130 - 80; x.fillStyle = 'rgba(255,255,230,.6)'; x.beginPath(); x.moveTo(sh - 30, -70); x.lineTo(sh - 14, -70); x.lineTo(sh + 30, 40); x.lineTo(sh + 14, 40); x.closePath(); x.fill();
     x.globalCompositeOperation = 'source-over';
   }
-  ctx.drawImage(g.c, b.x - 55, b.y - 70, 110, 110);
+  g.u = now; ctx.drawImage(g.c, b.x - 55, b.y - 70, 110, 110);
   if (Math.sin(now * 2.3 + b.id * 1.7) > .9) { ctx.fillStyle = '#fffbe0'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', b.x + 13 * Math.sin(b.id * 2.1), b.y - 26 + 6 * Math.cos(b.id)); }
   ctx.save(); ctx.translate(b.x, b.y); bldTop(b); ctx.restore();
   if (b.lv > MAX_LV) { ctx.font = '800 12px "Baloo 2",sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const t = '★' + (b.lv - MAX_LV); ctx.strokeText(t, b.x, b.y + 30); ctx.fillStyle = '#ffe27a'; ctx.fillText(t, b.x, b.y + 30); }
-  if (GOLD.size > 400) GOLD.clear();
+  if (GOLD.size > 300) { for (const g of GOLD.values()) g.c.width = 0; GOLD.clear(); }
 }
 function drawUnit(u, t) {
   const c = PCOL[u.o] || PCOL[0]; ctx.save(); ctx.translate(u.x, u.y);
@@ -1649,7 +1661,7 @@ function render(view, meIdx) {
   const cx = me.x, cy = me.y, Z = ZOOM; lastCam.x = cx; lastCam.y = cy;
   ctx.setTransform(DPR * Z, 0, 0, DPR * Z, DPR * (W / 2 - cx * Z + sx), DPR * (H / 2 - cy * Z + sy));
   const vw = W / Z, vh = H / Z, L = cx - vw / 2 - 40, T = cy - vh / 2 - 40;
-  ctx.fillStyle = pat; ctx.fillRect(L, T, vw + 80, vh + 80);
+  checkGfx(now); ctx.fillStyle = pat; ctx.fillRect(L, T, vw + 80, vh + 80);
   const inView = (x, y, m = 60) => x > L - m && x < L + vw + 80 + m && y > T - m && y < T + vh + 80 + m;
   const P = view.P, duo = P.length === 2 && !P[0].dn && !P[1].dn, pd = duo ? Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y) : 0;
   // fire patches and auras on the ground
@@ -2356,5 +2368,5 @@ $('#soloInstead').onclick = () => startSolo();
 setSound(); applyLang();
 try { if (!localStorage.getItem('sd-guide')) openGuide(0); } catch (e) {}
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__sd = { get S() { return S; }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; }, quake: () => quake(), champ: () => champ(), get FXQ() { return FXQ; }, get peer() { return peer; }, make: (t, x, y) => make(t, x, y), get conn() { return conn; }, netView, get actQ() { return actQ; }, get hostSeq() { return hostSeq; } };   // for debugging in the console
+window.__sd = { get S() { return S; }, gfx: { tile, GOLD }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; }, quake: () => quake(), champ: () => champ(), get FXQ() { return FXQ; }, get peer() { return peer; }, make: (t, x, y) => make(t, x, y), get conn() { return conn; }, netView, get actQ() { return actQ; }, get hostSeq() { return hostSeq; } };   // for debugging in the console
 })();
