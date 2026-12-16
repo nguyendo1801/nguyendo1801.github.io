@@ -35,7 +35,7 @@ function segD2(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, l = d
 const TX = {
   en: {
     tagline: 'Pick a hero and see how many waves of the swarm you can hold off, alone or with a friend. Your hero shoots by itself; between waves you build a base.',
-    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeSolo: '▶ Continue solo game (wave {n})', wAutoT: 'Workers build on their own', wAutoTip: 'In build breaks your workers spend your spare gold: gold mines first (while they pay back within ~8 breaks), then towers next to them, in neat rings around your base: gold mines in the middle, then a ring of walls, a ring of towers, walls in front of each tower, and traps outside. They keep a reserve and spend at most half of what you had. In fights they pick up coins near you.', on: 'On', off: 'Off', helperLeft: 'a helper left (unpaid)', autoPick: 'picked for you in {s} s', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
+    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeSolo: '▶ Continue solo game (wave {n})', savesBtn: '📂 Saved games ({n})', savesT: 'Saved games', svBack: 'Back', svLatest: 'latest', svMark: 'checkpoint', svHand: 'saved by you', svLost: 'lost: retry from here', svWon: 'won', svWith: 'with {p}', svSolo: 'solo', svDel: 'Delete?', svNone: 'No saved games yet.', pSave: '💾 Save a copy', svDone: '💾 Saved a copy of wave {n} (from the last build break).', svNo: 'Nothing to save yet: the game saves in build breaks.', svTip: 'Every build break is saved, and every 10th wave also keeps a checkpoint. Playing on from a checkpoint or a copy starts a new branch, so the original stays.', svWave: 'Wave {n}', wAutoT: 'Workers build on their own', wAutoTip: 'In build breaks your workers spend your spare gold: gold mines first (while they pay back within ~8 breaks), then towers next to them, in neat rings around your base: gold mines in the middle, then a ring of walls, a ring of towers, walls in front of each tower, and traps outside. They keep a reserve and spend at most half of what you had. In fights they pick up coins near you.', on: 'On', off: 'Off', helperLeft: 'a helper left (unpaid)', autoPick: 'picked for you in {s} s', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
     roomReady: 'Room ready', roomSub: 'Send the link (or tell them the code) and keep this page open. The game starts when they join.', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your friend', soloInstead: 'Play solo instead',
     full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', holdRoom: 'Getting room {c} back… (a few seconds)', netRetry: 'Cannot reach the room server right now (it may be busy, or blocking this Wi-Fi for a while). Trying again by itself — or switch to mobile data.', waitHost: 'The room is not answering yet. The friend who made it must have the game page open (after a reload they need to tap Continue). Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
     quick: ['<b>Move</b> by dragging anywhere on the screen, or with WASD / arrow keys. Your hero <b>shoots by itself</b>.', 'Pick a <b>hero</b>. Grab <b>green gems</b>, level up, pick 1 of 3 skills. Waves never end and get <b>slowly</b> harder; a boss comes every 3rd wave.', 'Between waves you get a <b>build break</b>: spend <b>🪙 gold</b> on walls, towers and traps, and stand on one and press its button again to <b>upgrade</b> it.'],
@@ -73,7 +73,7 @@ const TX = {
   },
   vi: {
     tagline: 'Chọn nhân vật và xem bạn trụ được bao nhiêu đợt quái, một mình hoặc cùng bạn. Nhân vật tự bắn; giữa các đợt thì xây căn cứ.',
-    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeSolo: '▶ Chơi tiếp ván một mình (đợt {n})', wAutoT: 'Thợ tự xây', wAutoTip: 'Giờ nghỉ, thợ tự dùng vàng dư của bạn: xây và nâng mỏ vàng trước (khi mỏ hoàn vốn trong khoảng 8 giờ nghỉ), rồi xây tháp cạnh mỏ, thành các vòng tròn gọn gàng quanh căn cứ: mỏ vàng ở giữa, rồi một vòng tường, một vòng tháp, tường chắn trước mỗi tháp, và bẫy ở ngoài cùng. Luôn chừa lại một ít và tiêu tối đa một nửa số vàng bạn có. Lúc đánh nhau thì đi nhặt vàng quanh bạn.', on: 'Bật', off: 'Tắt', helperLeft: 'một người bỏ đi (không đủ lương)', autoPick: 'tự chọn sau {s} giây', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
+    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeSolo: '▶ Chơi tiếp ván một mình (đợt {n})', savesBtn: '📂 Ván đã lưu ({n})', savesT: 'Ván đã lưu', svBack: 'Quay lại', svLatest: 'mới nhất', svMark: 'mốc', svHand: 'bạn tự lưu', svLost: 'đã thua: chơi lại từ đây', svWon: 'đã thắng', svWith: 'cùng {p}', svSolo: 'một mình', svDel: 'Xoá?', svNone: 'Chưa có ván nào được lưu.', pSave: '💾 Lưu bản sao', svDone: '💾 Đã lưu bản sao đợt {n} (từ giờ nghỉ gần nhất).', svNo: 'Chưa có gì để lưu: game tự lưu vào giờ nghỉ xây.', svTip: 'Mỗi giờ nghỉ xây đều được lưu, cứ 10 đợt giữ thêm một mốc. Chơi tiếp từ mốc hoặc bản sao sẽ mở nhánh mới, bản gốc vẫn còn nguyên.', svWave: 'Đợt {n}', wAutoT: 'Thợ tự xây', wAutoTip: 'Giờ nghỉ, thợ tự dùng vàng dư của bạn: xây và nâng mỏ vàng trước (khi mỏ hoàn vốn trong khoảng 8 giờ nghỉ), rồi xây tháp cạnh mỏ, thành các vòng tròn gọn gàng quanh căn cứ: mỏ vàng ở giữa, rồi một vòng tường, một vòng tháp, tường chắn trước mỗi tháp, và bẫy ở ngoài cùng. Luôn chừa lại một ít và tiêu tối đa một nửa số vàng bạn có. Lúc đánh nhau thì đi nhặt vàng quanh bạn.', on: 'Bật', off: 'Tắt', helperLeft: 'một người bỏ đi (không đủ lương)', autoPick: 'tự chọn sau {s} giây', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link (hoặc đọc mã phòng) cho bạn và giữ nguyên trang này. Họ vào là ván bắt đầu.', copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', waiting: 'Đang chờ bạn vào', soloInstead: 'Chơi một mình thôi',
     full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', netRetry: 'Chưa vào được máy chủ phòng (có thể máy chủ đang bận hoặc tạm chặn Wi-Fi này). Game tự thử lại — hoặc chuyển sang 4G.', waitHost: 'Phòng chưa trả lời. Người tạo phòng phải đang mở trang game (nếu họ vừa tải lại trang thì họ cần bấm Chơi tiếp). Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
     quick: ['<b>Di chuyển</b> bằng cách kéo ngón tay ở bất kỳ đâu, hoặc WASD / phím mũi tên. Nhân vật <b>tự bắn</b>.', 'Chọn <b>nhân vật</b>. Nhặt <b>ngọc xanh</b>, lên cấp, chọn 1 trong 3 kỹ năng. Đợt quái vô tận và khó lên <b>từ từ</b>; cứ 3 đợt có một boss.', 'Giữa các đợt có <b>giờ nghỉ để xây</b>: tiêu <b>🪙 vàng</b> xây tường, tháp, bẫy; đứng đè lên công trình và bấm lại nút cùng loại để <b>nâng cấp</b>.'],
@@ -156,12 +156,13 @@ const SK = {
 const KEYS = Object.keys(SK);
 // endless cards: once your skills are maxed they fill the empty slots of a level-up, with no cap.
 // Kept in p.xs (not p.sk) so pages from before them never meet a skill they do not know.
-const XK = { xdmg: { ic: '🔥' }, xhp: { ic: '💖' }, xrate: { ic: '⚡' } };
+// v: the guest page version (cv) that first knows the card; an older guest is never offered it
+const XK = { xdmg: { ic: '🔥' }, xhp: { ic: '💖' }, xrate: { ic: '⚡' }, xarm: { ic: '🛡️', v: 33 }, xspd: { ic: '👟', v: 33 }, xbld: { ic: '🏰', v: 33 }, xreg: { ic: '🌿', v: 33 } };
 const XNAME = {
-  en: { xdmg: ['Fury Beyond', 'All your damage (bullets and skills) +{a}.'], xhp: ['Diamond Body', '+{a} max HP, and heal that much now.'], xrate: ['Storm Hands', 'Fire rate +{a}.'] },
-  vi: { xdmg: ['Cuồng Nộ Vô Hạn', 'Mọi sát thương của bạn (đạn và kỹ năng) +{a}.'], xhp: ['Thân Kim Cương', '+{a} máu tối đa, và hồi ngay chừng đó máu.'], xrate: ['Tay Bão Tố', 'Tốc độ bắn +{a}.'] },
+  en: { xdmg: ['Fury Beyond', 'All your damage (bullets and skills) +{a}.'], xhp: ['Diamond Body', '+{a} max HP, and heal that much now.'], xrate: ['Storm Hands', 'Fire rate +{a}.'], xarm: ['Unbreakable', 'Take {a} less damage (stacks, never reaches 100%).'], xspd: ['Gale Feet', 'Move speed +{a} (up to +60%).'], xbld: ['Fortress Lord', 'Your buildings deal +{a} damage.'], xreg: ['Wellspring', 'Heal {a} HP per second.'] },
+  vi: { xdmg: ['Cuồng Nộ Vô Hạn', 'Mọi sát thương của bạn (đạn và kỹ năng) +{a}.'], xhp: ['Thân Kim Cương', '+{a} máu tối đa, và hồi ngay chừng đó máu.'], xrate: ['Tay Bão Tố', 'Tốc độ bắn +{a}.'], xarm: ['Giáp Bất Hoại', 'Chịu ít hơn {a} sát thương (cộng dồn, không bao giờ tới 100%).'], xspd: ['Chân Gió', 'Tốc độ chạy +{a} (tối đa +60%).'], xbld: ['Chúa Thành Trì', 'Công trình của bạn gây thêm +{a} sát thương.'], xreg: ['Suối Sinh Lực', 'Hồi {a} máu mỗi giây.'] },
 };
-const xAmt = (k, n) => k === 'xdmg' ? 10 * n + '%' : k === 'xhp' ? 40 * n : 8 * n + '%';
+const xAmt = (k, n) => k === 'xdmg' || k === 'xbld' ? 10 * n + '%' : k === 'xhp' ? 40 * n : k === 'xarm' ? Math.round((1 - .94 ** n) * 100) + '%' : k === 'xspd' ? 5 * Math.min(n, 12) + '%' : k === 'xreg' ? 1.5 * n : 8 * n + '%';
 const droneOf = n => ({ cd: Math.max(.35, 1.15 - .17 * n), dmg: 20 + 9 * n, chain: n >= 5 ? 2 : n >= 3 ? 1 : 0 });
 const orbitOf = n => ({ n: Math.min(n + 1, 5), dmg: 9 + 5 * n });
 const novaOf = n => ({ cd: Math.max(2, 5.2 - .6 * n), r: 95 + 15 * n, dmg: 14 + 9 * n });
@@ -287,7 +288,7 @@ const heroOf = p => HERO[p && p.hero] || HERO.ranger;
 function statsOf(sk, hk, it, xs) {
   const L = k => sk[k] || 0, H = HERO[hk] || HERO.ranger, I = k => (it && it[k]) || 0, X = k => (xs && xs[k]) || 0;
   return { dmg: 10 * (1 + .25 * L('heavy')) * (H.dmg || 1) * (1 + .15 * I('power')), rate: 2.3 * (1 + .2 * L('rapid')) * (H.rate || 1) * (1 + .08 * X('xrate')), shots: 1 + L('multi'), pierce: L('pierce'), bounce: L('bounce'), crit: .1 * L('crit'),
-    spd: 155 * (1 + .1 * L('boots')) * (H.spd || 1), mag: 85 * (1 + .4 * L('magnet')), mh: (H.mh || 100) + 25 * L('vital') + 30 * I('heart') + 40 * X('xhp'), ar: I('armor') };
+    spd: 155 * (1 + .1 * L('boots')) * (H.spd || 1) * (1 + .05 * Math.min(12, X('xspd'))), mag: 85 * (1 + .4 * L('magnet')), mh: (H.mh || 100) + 25 * L('vital') + 30 * I('heart') + 40 * X('xhp'), ar: I('armor') };
 }
 
 /* ------------------------------------------------------------------ enemies */
@@ -392,7 +393,7 @@ function newGame(list) {   // list of { n: name, h: hero }
   S = { t: 0, ct: 0, phase: 'play', paused: null, lvl: 1, xp: 0, need: need(1), pending: 0, kills: 0, combos: 0, tc: 0, spawnAcc: 0, wave: -1, wp: 'build', wt: PREP_T, ready: [], ringDone: false, D: 0, calm: 0, cut: 0, calmOn: false, bossMul: 1, best: 0, xt: 0, bk: 0,
     players: list.map((o, i) => newPlayer(i, o.n, o.h)), enemies: [], bullets: [], gems: [], eb: [], bombs: [], slams: [], turrets: [], patches: [], structs: [], spawnQ: [], ptk: 0, linkOn: false, fxOut: [], units: [], ruins: [] };
   EID = 1; SID = 1; fxAll = []; nums = []; banners = [];
-  try { localStorage.removeItem(list.length > 1 ? 'sd-save' : 'sd-solo'); } catch (e) {}
+  S.rid = newRid();     // a new run gets its own save slot: older runs stay in the list
 }
 const need = l => Math.round(4 + l * 4 + l * l * .5);
 function fx(o) { S.fxOut.push(o); addFx(o); }
@@ -604,7 +605,7 @@ function hitP(p, amt) {
   // no single hit (an explosion, a slam, a sniper shot) takes more than 45% of max HP, however late in the game;
   // so bought HP and armor always help, and a hit you did not dodge never kills you from full HP
   amt = Math.min(amt, p.st.mh * .45);
-  p.hp -= amt * p.dr * (heroOf(p).dr || 1) * (p.st.ar ? .9 ** p.st.ar : 1);     // shop armor: -10% per piece, multiplied
+  p.hp -= amt * p.dr * (heroOf(p).dr || 1) * (p.st.ar ? .9 ** p.st.ar : 1) * (p.xs && p.xs.xarm ? .94 ** p.xs.xarm : 1);     // shop armor: -10% per piece, multiplied
   if (p.hurtT <= 0) { p.hurtT = .35; fx({ k: 'h', i: p.i }); }
 }
 function orb(x, y, a, sp, dmg, c = 1, r = 7) { S.eb.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 4.5, dmg, c, r }); }
@@ -798,6 +799,7 @@ function step(dt) {
     }
     // regeneration, energy shield
     if (lv('regen')) healP(p, regenOf(lv('regen')).hps * dt);
+    if (p.xs && p.xs.xreg) healP(p, 1.5 * p.xs.xreg * dt);
     if (lv('shield') && !p.shOn) { p.shT = (p.shT || 0) - dt; if (p.shT <= 0) p.shOn = true; }
     // sentry turret
     if (lv('turret')) {
@@ -846,7 +848,7 @@ function step(dt) {
   for (const s of S.structs) {
     const own = S.players[s.o];
     s.cd -= dt * (1 + .12 * (own && own.it.rate || 0)); s.fl = Math.max(0, s.fl - dt);
-    const bd = LVLM[s.lv] * (own && HERO[own.hero].bDmg || 1);
+    const bd = LVLM[s.lv] * (own && HERO[own.hero].bDmg || 1) * (1 + .1 * (own && own.xs && own.xs.xbld || 0));
     if (!fight && s.k !== 'heal') continue;
     if (s.k === 'tower' && s.cd <= 0) { const tg = nearest(s.x, s.y, 330); if (tg) { s.cd = .5 / (1 + .25 * (s.lv - 1)); s.a = Math.atan2(tg.y - s.y + 26, tg.x - s.x); S.bullets.push({ x: s.x, y: s.y - 26, vx: Math.cos(s.a) * 560, vy: Math.sin(s.a) * 560, dmg: (12 + 3 * wv) * bd, crit: false, pierce: s.lv, bounce: 0, life: .7, hit: new Set(), o: s.o, mk: 0, sm: 1 }); } else s.cd = .2; }
     else if (s.k === 'trap' && s.cd <= 0) { let n = 0; near(s.x, s.y, s.r + 30, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (s.r + e.r) ** 2) { if (n++ < 4) { fx({ k: 'z', x1: r1(s.x), y1: r1(s.y), x2: r1(e.x), y2: r1(e.y) }); hurt(e, bd * (20 + 6 * wv), false, s.o); applyEl(e, 's', s.o); } } }); if (n) { s.cd = .7; s.uses = Math.max(0, s.uses - 1); } else s.cd = .1; if (!s.uses) s.cd = 1e9; }
@@ -1056,7 +1058,7 @@ function step(dt) {
   if (S.pending > 0) startPick();
 }
 function endGame(res) {
-  S.phase = 'over'; S.res = res; try { localStorage.removeItem(role === 'host' ? 'sd-save' : 'sd-solo'); } catch (e) {}
+  S.phase = 'over'; S.res = res; if (role === 'host' || role === 'solo') slotMark(S.rid, res);
   try { const b = +localStorage.getItem('sd-best') || 0; S.best = Math.max(b, S.wave + 1); localStorage.setItem('sd-best', S.best); } catch (e) {}
   if (res === 'win') { S.enemies.forEach(e => fx({ k: 'd', x: r1(e.x), y: r1(e.y), t: ETN.indexOf(e.ty) })); S.enemies = []; S.eb = []; }
   fx({ k: 'end' });
@@ -1152,7 +1154,7 @@ function rollOffers(p) {
     out.push(pool.splice(j, 1)[0]);
   }
   // skills running out: fill the empty slots with endless cards (only for pages that know them)
-  if (out.length < 3 && (p.i === 0 || p.cv >= 32)) for (const k of Object.keys(XK).sort(() => Math.random() - .5)) if (out.length < 3) out.push(k);     // both players may get these
+  if (out.length < 3 && (p.i === 0 || p.cv >= 32)) for (const k of Object.keys(XK).filter(k => p.i === 0 || p.cv >= (XK[k].v || 32)).sort(() => Math.random() - .5)) if (out.length < 3) out.push(k);     // both players may get these
   return out;
 }
 const PICK_T = 10;     // a level-up choice nobody makes is made for them after this many seconds
@@ -1658,12 +1660,12 @@ function onTap(el, sel, fn) {
   let t = 0, tc = null;
   const find = (n) => { const m = n && n.closest ? (sel ? n.closest(sel) : (el.contains(n) ? el : null)) : null; return m && el.contains(m) ? m : null; };
   el.addEventListener('pointerdown', e => e.stopPropagation());
-  el.addEventListener('touchstart', e => { const q = e.changedTouches[0]; tc = { id: q.identifier, x: q.clientX, y: q.clientY, t: performance.now(), tg: e.target }; }, { passive: true });
+  el.addEventListener('touchstart', e => { const q = e.changedTouches[0]; tc = { id: q.identifier, x: q.clientX, y: q.clientY, t: e.timeStamp || performance.now(), tg: e.target }; }, { passive: true });
   el.addEventListener('touchcancel', () => { tc = null; });
   el.addEventListener('touchend', e => {
     if (!tc) return; const st = tc;
     for (const q of e.changedTouches) if (q.identifier === st.id) {
-      tc = null; if (Math.hypot(q.clientX - st.x, q.clientY - st.y) > 18 || performance.now() - st.t > 900) return;
+      tc = null; if (Math.hypot(q.clientX - st.x, q.clientY - st.y) > 18 || (e.timeStamp || performance.now()) - st.t > 1500) return;
       const m = find(document.elementFromPoint(q.clientX, q.clientY)) || find(st.tg); if (!m) return;
       t = performance.now(); if (e.cancelable) e.preventDefault(); fn(m, e); return;
     }
@@ -1862,26 +1864,63 @@ addEventListener('error', e => { const m = String(e.message || e).slice(0, 90) +
 const GID = (() => { try { let g = localStorage.getItem('sd-gid'); if (!g) { g = Math.random().toString(36).slice(2, 10); localStorage.setItem('sd-gid', g); } return g; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
 let peer = null, conn = null, role = null, myName = 'Player', mateLeft = '', lastSeen = 0, guestLost = null;
 let G = { prev: null, cur: null, at: 0, me: null, sendT: 0 };
-function show(id) { ['sLobby', 'sWait'].forEach(s => { $('#' + s).hidden = s !== id; }); const game = id === 'game'; $('#hud').hidden = !game; document.body.classList.toggle('ingame', game); if (!game) { $('#pick').hidden = $('#pausePane').hidden = $('#endPane').hidden = true; } }
+function show(id) { ['sLobby', 'sWait'].forEach(s => { $('#' + s).hidden = s !== id; }); const game = id === 'game'; $('#hud').hidden = !game; document.body.classList.toggle('ingame', game); $('#pSave').hidden = role === 'guest'; if (!game) { $('#pick').hidden = $('#pausePane').hidden = $('#endPane').hidden = true; } }
 let lobbyKey = null, lobbyArgs = null, lobbyErr = false;
 function lobbyMsg(k, err, a) { lobbyKey = k; lobbyErr = !!err; lobbyArgs = a; const m = $('#lobbyMsg'); m.textContent = k ? U(k, a) : ''; m.classList.toggle('err', lobbyErr); }
 function reset() { try { conn && conn.close(); peer && peer.destroy(); } catch (e) {} peer = conn = null; S = null; lastSeen = 0; guestLost = null; G = { prev: null, cur: null, at: 0, me: null, sendT: 0 }; mateLeft = ''; }
 
 function startSolo() { reset(); role = 'solo'; newGame([{ n: myName, h: myHero }]); show('game'); }
-// Save the run at every build break, so a reload or a closed tab can continue from that break.
+// Saves: every run has its own slot (sd-slot-<id>, listed in sd-slots), so starting a new game never wipes an older one.
+// A run is saved at every build break; every 10th wave also keeps a checkpoint, and the pause menu can keep a copy.
 const TRANSIENT = { enemies: [], bullets: [], gems: [], eb: [], bombs: [], slams: [], turrets: [], patches: [], spawnQ: [], fxOut: [], ready: [] };
+function newRid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+const SLOT_MAX = 30;
+function slotList() { try { const a = JSON.parse(localStorage.getItem('sd-slots') || '[]'); return Array.isArray(a) ? a.filter(m => m && m.id) : []; } catch (e) { return []; } }
+function slotPut(list) { try { localStorage.setItem('sd-slots', JSON.stringify(list)); } catch (e) {} }
+function slotGet(id) { try { const r = JSON.parse(localStorage.getItem('sd-slot-' + id) || 'null'); if (r && r.S) return r; } catch (e) {} return null; }
+function slotDel(id) { try { localStorage.removeItem('sd-slot-' + id); } catch (e) {} slotPut(slotList().filter(m => m.id !== id)); }
+function slotMark(run, res) { if (run) slotPut(slotList().map(m => m.run === run && m.kind === 'a' ? Object.assign(m, { res }) : m)); }
+// the save to give up when room runs out: the oldest one of another run (the run being played keeps its own)
+const slotSpare = (list, run, keep) => list.filter(m => m.id !== keep && (m.run !== run || m.kind !== 'a')).sort((a, b) => (a.run === run) - (b.run === run) || a.t - b.t)[0];
+function slotWrite(meta, txt) {
+  if (typeof txt !== 'string') txt = JSON.stringify(txt);
+  for (let n = 0; n < 40; n++) {
+    try {
+      localStorage.setItem('sd-slot-' + meta.id, txt);
+      const list = slotList().filter(m => m.id !== meta.id); list.unshift(meta);
+      while (list.length > SLOT_MAX) { const o = slotSpare(list, meta.run, meta.id); if (!o) break; list.splice(list.indexOf(o), 1); try { localStorage.removeItem('sd-slot-' + o.id); } catch (e) {} }
+      slotPut(list); return true;
+    } catch (e) { const o = slotSpare(slotList(), meta.run, meta.id); if (!o) return false; slotDel(o.id); }
+  }
+  return false;
+}
+// saves from before slots (one duo save, one solo save) join the list
+for (const k of ['sd-save', 'sd-solo']) {
+  let r = null; try { r = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+  if (r && r.S) { const rid = r.S.rid || 'old' + (r.duo ? 'd' + (r.code || '') : 's'), P = r.S.players || []; r.S.rid = rid;
+    slotWrite({ id: rid, run: rid, kind: 'a', t: r.t || Date.now(), duo: !!r.duo, code: r.code, mate: r.mate || '', wave: r.wave || 1, hs: P.map(p => p.hero), ns: P.map(p => p.name) }, r); }
+  try { if (r) localStorage.removeItem(k); } catch (e) {}
+}
 function saveRun() {
   if (!S || S.phase !== 'play' || S.wp !== 'build' || role !== 'host' && role !== 'solo') return;
   const players = S.players.slice(); if (S.parked) players.splice(1, 0, S.parked);
-  try { localStorage.setItem(role === 'host' ? 'sd-save' : 'sd-solo', JSON.stringify({ t: Date.now(), duo: role === 'host', code: hostCode, mate: players[1] ? players[1].name : '', wave: Math.max(1, S.wave + 1), EID, SID, S: Object.assign({}, S, TRANSIENT, { players, parked: null, paused: null }) })); } catch (e) {}
+  if (!S.rid) S.rid = newRid();
+  const duo = role === 'host', wave = Math.max(1, S.wave + 1), t = Date.now();
+  const txt = JSON.stringify({ t, duo, code: hostCode, mate: players[1] ? players[1].name : '', wave, EID, SID, S: Object.assign({}, S, TRANSIENT, { players, parked: null, paused: null }) });
+  const meta = { id: S.rid, run: S.rid, kind: 'a', t, duo, code: hostCode, mate: players[1] ? players[1].name : '', wave, hs: players.map(p => p.hero), ns: players.map(p => p.name) };
+  slotWrite(meta, txt);
+  if (wave % 10 === 0 && !slotList().some(m => m.run === S.rid && m.kind === 'm' && m.wave === wave)) slotWrite(Object.assign({}, meta, { id: S.rid + '-w' + wave, kind: 'm' }), txt);
 }
 setInterval(saveRun, 3000);
-// duo runs live in sd-save, solo runs in sd-solo (older solo runs may still sit in sd-save)
-function loadRun(duo) {
-  const get = k => { try { const r = JSON.parse(localStorage.getItem(k) || 'null'); if (r && r.S && Date.now() - r.t < 14 * 86400e3) return r; } catch (e) {} return null; };
-  const a = get('sd-save'); if (duo) return a && a.duo ? a : null;
-  return get('sd-solo') || (a && !a.duo ? a : null);
+// 💾 in the pause menu: a copy of the last build break that later play never overwrites
+function saveCopy() {
+  if (!S || role === 'guest') return;
+  const m = S.rid && slotList().find(x => x.id === S.rid); let txt = null; try { txt = localStorage.getItem('sd-slot-' + S.rid); } catch (e) {}
+  if (!m || !txt) return showInfo(`<i>${esc(U('svNo'))}</i>`);
+  const ok = slotWrite(Object.assign({}, m, { id: S.rid + '-h' + Date.now().toString(36), kind: 'h', t: Date.now(), res: undefined }), txt);
+  showInfo(ok ? `<i style="color:#c8ff7a">${esc(U('svDone', { n: m.wave }))}</i>` : `<i style="color:#ffb3a0">${esc(U('svNo'))}</i>`);
 }
+const latestSlot = () => slotList().filter(m => m.kind === 'a' && !m.res).sort((a, b) => b.t - a.t)[0] || null;
 let resumeData = null;
 function installRun(r) {
   S = Object.assign(r.S, JSON.parse(JSON.stringify(TRANSIENT))); EID = r.EID; SID = r.SID; fxAll = []; nums = []; banners = [];
@@ -1892,11 +1931,34 @@ function installRun(r) {
   if (!r.duo) S.players.length = 1;
   mateLeft = '';
 }
-function resumeRun(duo) {
-  const r = loadRun(duo); if (!r) return;
-  if (r.duo) { resumeData = r; host(r.code); }
+function resumeSlot(id) {
+  const m = slotList().find(x => x.id === id), r = slotGet(id); if (!m || !r) return buildLobby();
+  // a checkpoint or a copy goes on as a new branch, so the save itself stays as it is
+  r.S.rid = m.kind === 'a' ? m.run : newRid();
+  $('#saves').hidden = true;
+  if (r.duo) { resumeData = r; host(r.code || undefined); }
   else { reset(); role = 'solo'; installRun(r); show('game'); }
 }
+function openSaves() {
+  const list = slotList(), runs = new Map();
+  for (const m of list.slice().sort((a, b) => b.t - a.t)) { if (!runs.has(m.run)) runs.set(m.run, []); runs.get(m.run).push(m); }
+  const when = t => new Date(t).toLocaleString(LANG === 'vi' ? 'vi-VN' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const row = m => {
+    const tag = m.kind === 'm' ? U('svMark') : m.kind === 'h' ? U('svHand') : m.res === 'lose' ? U('svLost') : m.res ? U('svWon') : U('svLatest');
+    const who = (m.hs || []).map(h => (HERO[h] || HERO.ranger).ic).join('') + ' ' + (m.duo && m.mate ? U('svWith', { p: m.mate }) : m.duo ? '' : U('svSolo'));
+    return `<div class="svrow ${m.kind}"><div class="svinfo"><b>${esc(U('svWave', { n: m.wave }))}</b> <span>${esc(who)}</span><small>${esc(when(m.t))} · ${esc(tag)}</small></div><button type="button" class="btn" data-go="${esc(m.id)}">▶</button><button type="button" class="btn ghost" data-del="${esc(m.id)}">🗑</button></div>`;
+  };
+  $('#svList').innerHTML = `<p class="svtip">${esc(U('svTip'))}</p>` + (runs.size ? [...runs.values()].map(g => `<div class="svrun">${g.map(row).join('')}</div>`).join('') : `<p>${esc(U('svNone'))}</p>`);
+  $('#saves').hidden = false;
+}
+$('#svList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.go) { readName(); resumeSlot(b.dataset.go); }
+  else if (b.dataset.del) { if (b.dataset.sure) { slotDel(b.dataset.del); openSaves(); buildLobby(); } else { b.dataset.sure = '1'; b.textContent = U('svDel'); b.classList.add('warn'); } }
+});
+$('#svClose').onclick = () => { $('#saves').hidden = true; };
+$('#saves').addEventListener('click', e => { if (e.target.id === 'saves') $('#saves').hidden = true; });
+$('#pSave').onclick = saveCopy;
 // The room code is kept for 3 hours, so a reload (or the phone killing the tab) keeps the link you already sent working.
 function savedCode() { try { const r = JSON.parse(localStorage.getItem('sd-room') || 'null'); if (r && Date.now() - r.t < 3 * 3600e3 && /^[a-z0-9]{4}$/.test(r.c)) return r.c; } catch (e) {} return null; }
 function keepCode(c) { try { localStorage.setItem('sd-room', JSON.stringify({ c, t: Date.now() })); } catch (e) {} }
@@ -2059,7 +2121,7 @@ function frame(now) {
     const iv = input(), canMove = cur.ph === 'play' && !cur.pz && !mine.dn;
     if (canMove) { G.me.x += iv.x * mine.spd * dt; G.me.y += iv.y * mine.spd * dt; }
     if (G.dv && G.dv.t > 0) { const s = Math.min(dt, G.dv.t); G.me.x += G.dv.x * s; G.me.y += G.dv.y * s; G.dv.t -= s; if (G.dv.t <= 0) G.sendT = 0; }
-    if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', cv: 32, x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0, vw: r1(W / ZOOM / 2), vh: r1(H / ZOOM / 2) });
+    if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', cv: 33, x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0, vw: r1(W / ZOOM / 2), vh: r1(H / ZOOM / 2) });
       actQ = actQ.filter(q => now - q.t0 < 5000);     // too old to still mean it
       if (actQ.length && now - actQ[0].t0 > 1500 && !actQ[0].warned) { actQ[0].warned = 1; showInfo(`<i style="color:#ffd23f">${esc(U('slowNet'))}</i>`); }
       for (const q of actQ) if (now - q.at > 500) { q.at = now; conn.send({ t: 'act', n: q.n, a: q.a, lo: actQ[0].n - 1 }); } }
@@ -2091,13 +2153,13 @@ function buildLobby() {
   const add = (k, cls, fn, a) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = U(k, a); x.onclick = () => { readName(); fn(); }; b.appendChild(x); };
   const room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12);
   if (room) { add('join', 'big', () => join(room)); if (!$('#lobbyMsg').textContent) lobbyMsg('invited', false, { c: room.toUpperCase() }); }
-  const sv = !room && loadRun(true), so = !room && loadRun(false);
-  if (sv) add(sv.mate ? 'resumeDuo' : 'resumeRun', 'big', () => resumeRun(true), { n: sv.wave, p: sv.mate });
-  if (so) add('resumeSolo', sv ? 'ghost' : 'big', () => resumeRun(false), { n: so.wave });
+  const sv = !room && latestSlot(), nSv = room ? 0 : slotList().length;
+  if (sv) add(!sv.duo ? 'resumeSolo' : sv.mate ? 'resumeDuo' : 'resumeRun', 'big', () => resumeSlot(sv.id), { n: sv.wave, p: sv.mate });
+  if (nSv) add('savesBtn', 'ghost', openSaves, { n: nSv });
   let last = null; try { last = JSON.parse(localStorage.getItem('sd-last') || 'null'); } catch (e) {}
   const lastOk = !room && last && Date.now() - last.t < 14 * 86400e3 && /^[a-z0-9]{4}$/.test(last.c) && !(sv && sv.duo && sv.code === last.c);
   if (lastOk) add('rejoinRoom', sv ? 'ghost' : 'big', () => join(last.c), { c: last.c.toUpperCase() });
-  add('solo', room || sv || so || lastOk ? 'ghost' : 'big', startSolo);
+  add('solo', room || sv || lastOk ? 'ghost' : 'big', startSolo);
   if (!room) add('create', 'ghost', () => host());
   if (!room) { const f = document.createElement('form'); f.className = 'codejoin'; f.innerHTML = `<input id="codeIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(U('codeIn'))}" aria-label="${esc(U('codeIn'))}"><button class="btn" type="submit">${esc(U('joinCode'))}</button>`;
     f.onsubmit = e => { e.preventDefault(); const c = f.querySelector('input').value.replace(/[^a-z0-9]/gi, '').toLowerCase(); if (c.length >= 4) { readName(); join(c); } }; b.appendChild(f); }

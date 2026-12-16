@@ -92,6 +92,15 @@ body:not(.ingame) #bar{display:none}
 .card.co .ic{background:#cfe8ff}
 .tags .tg-coop{background:#ffd23f;color:#3a2600}
 .tags .tg-chill{background:#bfe9ff;color:#0f3a55}.tags .tg-burn{background:#ffb37a;color:#4a1800}.tags .tg-shock{background:#a8fbff;color:#06454a}
+.svtip{color:#cfc8b0;font-size:13px;margin:0 0 8px}
+.svrun{border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:8px;background:rgba(255,255,255,.03)}
+.svrow{display:flex;align-items:center;gap:6px;padding:6px}
+.svrow+.svrow{border-top:1px dashed rgba(255,255,255,.12)}
+.svrow.m,.svrow.h{padding-left:22px;font-size:14px}
+.svinfo{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.svinfo small{flex-basis:100%;color:#a9a28c}
+.svrow .btn{padding:8px 12px;min-width:44px}
+.svrow .btn.warn{background:#c43a3a;color:#fff;border-color:#c43a3a}
 .guide{z-index:9;background:rgba(8,10,6,.86)}
 .gbox{width:min(640px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:linear-gradient(180deg,#252b1c,#1a1e14);border:2px solid #3a4527;border-radius:20px;padding:16px 18px}
 .gbox h2{text-align:center;margin-bottom:8px}

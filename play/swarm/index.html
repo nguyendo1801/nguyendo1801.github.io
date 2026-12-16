@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/play/swarm/swarm.css?v=11">
+<link rel="stylesheet" href="/play/swarm/swarm.css?v=12">
 </head>
 <body>
 <canvas id="cv" aria-label="Game field"></canvas>
@@ -71,7 +71,7 @@
   <h2 data-t="paused"></h2>
   <p class="pick-sub" id="pauseBy"></p>
   <div class="build" id="build"></div>
-  <div class="btns"><button class="btn big" type="button" id="resumeBtn" data-t="resume"></button><button class="btn ghost" type="button" id="pGuide"></button><button class="btn ghost" type="button" id="pLang"></button><button class="btn ghost" type="button" id="pFx"></button><a class="btn ghost" href="/play/swarm/" data-t="quit"></a></div>
+  <div class="btns"><button class="btn big" type="button" id="resumeBtn" data-t="resume"></button><button class="btn ghost" type="button" id="pSave" data-t="pSave"></button><button class="btn ghost" type="button" id="pGuide"></button><button class="btn ghost" type="button" id="pLang"></button><button class="btn ghost" type="button" id="pFx"></button><a class="btn ghost" href="/play/swarm/" data-t="quit"></a></div>
 </div>
 
 <div class="overlay" id="endPane" hidden>
@@ -81,6 +81,13 @@
   <div class="btns"><button class="btn big" type="button" id="againBtn" data-t="again"></button><a class="btn ghost" href="/play/swarm/" data-t="quit"></a></div>
 </div>
 
+<div class="overlay guide" id="saves" hidden>
+  <div class="gbox" role="dialog" aria-labelledby="svTitle">
+    <h2 id="svTitle" data-t="savesT"></h2>
+    <div class="gbody" id="svList"></div>
+    <div class="btns"><button class="btn big" type="button" id="svClose" data-t="svBack"></button></div>
+  </div>
+</div>
 <div class="overlay guide" id="guide" hidden>
   <div class="gbox" role="dialog" aria-labelledby="gTitle">
     <h2 id="gTitle"></h2>
@@ -93,6 +100,6 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="/play/relay.js?v=2"></script>
 <script src="/play/mqnet.js?v=1"></script>
-<script src="/play/swarm/swarm.js?v=32"></script>
+<script src="/play/swarm/swarm.js?v=33"></script>
 </body>
 </html>
