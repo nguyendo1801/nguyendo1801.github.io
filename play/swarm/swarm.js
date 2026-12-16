@@ -12,6 +12,9 @@ const TAU = Math.PI * 2, SEND_MS = 50;
 // the swarm keeps growing: more enemies at once every wave (capped so phones keep up)
 const maxE = () => Math.min(330, 180 + 6.5 * (S ? S.D : 0));     // fewer at once: easier to read, lighter on phones
 const DASH_CD = 5, DASH_T = .14, DASH_V = 1100, WAVE_CD = 16, WALL_R = 210;
+// bytes still waiting to leave on the link to the guest. On a slow phone network snapshots pile up there,
+// and everything the guest sees (and so the answer to each tap) arrives seconds late: skip a snapshot instead.
+const backlog = c => { try { const x = c && (c.cur || c), dc = x && (x.dc || x.dataChannel); return (dc && dc.bufferedAmount || 0) + (x && x.bufferSize ? x.bufferSize * 4000 : 0); } catch (e) { return 0; } };
 const sendMs = () => conn && conn.relay ? 110 : SEND_MS;   // the relay goes through a shared server: send less often
 // between waves there is a build break with no new enemies
 // endless waves; bosses on every 3rd wave, a surround event on every 4th
@@ -2096,7 +2099,7 @@ setInterval(() => {
   if (!conn || !conn.open) return;
   try { conn.send({ t: 'ping' }); } catch (e) {}
   // a hidden host page gets no animation frames: keep the guest's view fed (the game itself waits)
-  if (role === 'host' && S && performance.now() - G.sendT > 1000) try { conn.send(snap(1)); S.fxOut = []; } catch (e) {}
+  if (role === 'host' && S && performance.now() - G.sendT > 1000 && backlog(conn) < 64000) try { conn.send(snap(1)); S.fxOut = []; } catch (e) {}
   if (!lastSeen || Date.now() - lastSeen < 45000) return;
   if (role === 'host' && S && S.players[1]) dropGuest(conn);
   else if (role === 'guest' && guestLost) guestLost();
@@ -2112,8 +2115,9 @@ function frame(now) {
     if (!S) return;
     step(dt);
     if (S.phase === 'pick') { S.pkT = (S.pkT == null ? PICK_T : S.pkT) - dt; if (S.pkT <= 0) S.players.forEach((p, i) => { if (!p.picked && p.offers && p.offers.length) choose(i, p.offers[Math.floor(Math.random() * p.offers.length)]); }); }
-    if (role === 'host' && conn && conn.open && now - G.sendT > sendMs() * (snapN > 220 ? 1.6 : snapN > 150 ? 1.4 : 1)) { G.sendT = now; try { conn.send(snap(1)); } catch (e) {} S.fxOut = []; }
+    if (role === 'host' && conn && conn.open && now - G.sendT > sendMs() * (snapN > 220 ? 1.6 : snapN > 150 ? 1.4 : 1) && backlog(conn) < 24000) { G.sendT = now; try { conn.send(snap(1)); } catch (e) {} S.fxOut = []; }
     else if (!conn) S.fxOut = [];
+    if (S.fxOut.length > 300) S.fxOut.splice(0, S.fxOut.length - 300);     // held back by a slow link: keep the newest
     const v = hostView(); V = { me: 0 }; render(v, 0); hud(v, 0);
   } else if (role === 'guest' && G.cur) {
     const cur = G.cur, prev = G.prev, mine = cur.P[1]; if (!mine) return;
@@ -2121,7 +2125,7 @@ function frame(now) {
     const iv = input(), canMove = cur.ph === 'play' && !cur.pz && !mine.dn;
     if (canMove) { G.me.x += iv.x * mine.spd * dt; G.me.y += iv.y * mine.spd * dt; }
     if (G.dv && G.dv.t > 0) { const s = Math.min(dt, G.dv.t); G.me.x += G.dv.x * s; G.me.y += G.dv.y * s; G.dv.t -= s; if (G.dv.t <= 0) G.sendT = 0; }
-    if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', cv: 33, x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0, vw: r1(W / ZOOM / 2), vh: r1(H / ZOOM / 2) });
+    if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; if (backlog(conn) < 6000) conn.send({ t: 'pos', cv: 33, x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0, vw: r1(W / ZOOM / 2), vh: r1(H / ZOOM / 2) });
       actQ = actQ.filter(q => now - q.t0 < 5000);     // too old to still mean it
       if (actQ.length && now - actQ[0].t0 > 1500 && !actQ[0].warned) { actQ[0].warned = 1; showInfo(`<i style="color:#ffd23f">${esc(U('slowNet'))}</i>`); }
       for (const q of actQ) if (now - q.at > 500) { q.at = now; conn.send({ t: 'act', n: q.n, a: q.a, lo: actQ[0].n - 1 }); } }
