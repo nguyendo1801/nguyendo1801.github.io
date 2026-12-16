@@ -39,7 +39,7 @@ const TX = {
     roomReady: 'Room ready', roomSub: 'Send the link (or tell them the code) and keep this page open. The game starts when they join.', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your friend', soloInstead: 'Play solo instead',
     full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', holdRoom: 'Getting room {c} back… (a few seconds)', netRetry: 'Cannot reach the room server right now (it may be busy, or blocking this Wi-Fi for a while). Trying again by itself — or switch to mobile data.', waitHost: 'The room is not answering yet. The friend who made it must have the game page open (after a reload they need to tap Continue). Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
     quick: ['<b>Move</b> by dragging anywhere on the screen, or with WASD / arrow keys. Your hero <b>shoots by itself</b>.', 'Pick a <b>hero</b>. Grab <b>green gems</b>, level up, pick 1 of 3 skills. Waves never end and get <b>slowly</b> harder; a boss comes every 3rd wave.', 'Between waves you get a <b>build break</b>: spend <b>🪙 gold</b> on walls, towers and traps, and stand on one and press its button again to <b>upgrade</b> it.'],
-    pickTitle: 'Level up! Choose a skill', pickSub: 'Level {n}', waitMate: 'Waiting for {p} to choose…', reroll: 'Reroll ({n}/2)', select: 'Pick', newSkill: 'NEW', maxLv: 'max {n}',
+    pickTitle: 'Level up! Choose a skill', endless: 'Endless', xNow: '(total {a})', pickSub: 'Level {n}', waitMate: 'Waiting for {p} to choose…', reroll: 'Reroll ({n}/2)', select: 'Pick', newSkill: 'NEW', maxLv: 'max {n}',
     mateHas: '{p} has:', comboTip: 'Tip: take a different element (❄ 🔥 ⚡) than your partner. When two players\' elements meet on one enemy, it is a Team Combo: ×1.6 damage.',
     paused: 'Paused', pausedBy: 'Paused by {p}', resume: 'Resume', quit: 'Leave', again: 'Play again', close: 'Got it',
     win: 'You survived!', lose: 'The swarm got you', endSub: 'Wave {w} (best {b}) · level {l} · {k} enemies · {c} combos ({tc} team)', boss: 'BOSS', ring: 'SURROUNDED!',
@@ -77,7 +77,7 @@ const TX = {
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link (hoặc đọc mã phòng) cho bạn và giữ nguyên trang này. Họ vào là ván bắt đầu.', copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', waiting: 'Đang chờ bạn vào', soloInstead: 'Chơi một mình thôi',
     full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', netRetry: 'Chưa vào được máy chủ phòng (có thể máy chủ đang bận hoặc tạm chặn Wi-Fi này). Game tự thử lại — hoặc chuyển sang 4G.', waitHost: 'Phòng chưa trả lời. Người tạo phòng phải đang mở trang game (nếu họ vừa tải lại trang thì họ cần bấm Chơi tiếp). Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
     quick: ['<b>Di chuyển</b> bằng cách kéo ngón tay ở bất kỳ đâu, hoặc WASD / phím mũi tên. Nhân vật <b>tự bắn</b>.', 'Chọn <b>nhân vật</b>. Nhặt <b>ngọc xanh</b>, lên cấp, chọn 1 trong 3 kỹ năng. Đợt quái vô tận và khó lên <b>từ từ</b>; cứ 3 đợt có một boss.', 'Giữa các đợt có <b>giờ nghỉ để xây</b>: tiêu <b>🪙 vàng</b> xây tường, tháp, bẫy; đứng đè lên công trình và bấm lại nút cùng loại để <b>nâng cấp</b>.'],
-    pickTitle: 'Lên cấp! Chọn kỹ năng', pickSub: 'Cấp {n}', waitMate: 'Đang chờ {p} chọn…', reroll: 'Đổi lựa chọn ({n}/2)', select: 'Chọn', newSkill: 'MỚI', maxLv: 'tối đa {n}',
+    pickTitle: 'Lên cấp! Chọn kỹ năng', endless: 'Vô hạn', xNow: '(tổng {a})', pickSub: 'Cấp {n}', waitMate: 'Đang chờ {p} chọn…', reroll: 'Đổi lựa chọn ({n}/2)', select: 'Chọn', newSkill: 'MỚI', maxLv: 'tối đa {n}',
     mateHas: '{p} đang có:', comboTip: 'Mẹo: chọn nguyên tố (❄ 🔥 ⚡) khác đồng đội. Khi nguyên tố của hai người gặp nhau trên một con quái là Combo Đồng Đội: sát thương ×1,6.',
     paused: 'Tạm dừng', pausedBy: '{p} đã tạm dừng', resume: 'Chơi tiếp', quit: 'Thoát', again: 'Chơi lại', close: 'Đã hiểu',
     win: 'Sống sót thành công!', lose: 'Bầy quái đã thắng', endSub: 'Đợt {w} (kỷ lục {b}) · cấp {l} · {k} quái · {c} combo ({tc} đồng đội)', boss: 'BOSS', ring: 'BỊ BAO VÂY!',
@@ -154,6 +154,14 @@ const SK = {
   share:  { ic: '🤝', g: 'coop', co: 1, tags: ['coop'], max: 4 },
 };
 const KEYS = Object.keys(SK);
+// endless cards: once your skills are maxed they fill the empty slots of a level-up, with no cap.
+// Kept in p.xs (not p.sk) so pages from before them never meet a skill they do not know.
+const XK = { xdmg: { ic: '🔥' }, xhp: { ic: '💖' }, xrate: { ic: '⚡' } };
+const XNAME = {
+  en: { xdmg: ['Fury Beyond', 'All your damage (bullets and skills) +{a}.'], xhp: ['Diamond Body', '+{a} max HP, and heal that much now.'], xrate: ['Storm Hands', 'Fire rate +{a}.'] },
+  vi: { xdmg: ['Cuồng Nộ Vô Hạn', 'Mọi sát thương của bạn (đạn và kỹ năng) +{a}.'], xhp: ['Thân Kim Cương', '+{a} máu tối đa, và hồi ngay chừng đó máu.'], xrate: ['Tay Bão Tố', 'Tốc độ bắn +{a}.'] },
+};
+const xAmt = (k, n) => k === 'xdmg' ? 10 * n + '%' : k === 'xhp' ? 40 * n : 8 * n + '%';
 const droneOf = n => ({ cd: Math.max(.35, 1.15 - .17 * n), dmg: 20 + 9 * n, chain: n >= 5 ? 2 : n >= 3 ? 1 : 0 });
 const orbitOf = n => ({ n: Math.min(n + 1, 5), dmg: 9 + 5 * n });
 const novaOf = n => ({ cd: Math.max(2, 5.2 - .6 * n), r: 95 + 15 * n, dmg: 14 + 9 * n });
@@ -276,10 +284,10 @@ const INAME = {
   vi: { hard: ['Chọc Giận Bầy Quái', 'Quái thêm 12% máu và 8% sát thương tới hết ván, đổi lại rơi thêm 10% XP và vàng. Con số là mức sức quái bạn đã chỉnh (0 là bình thường; từ −5 tới +10).'], easy: ['Xoa Dịu Bầy Quái', 'Quái bớt 12% máu và 8% sát thương tới hết ván (thấp nhất −5). Mỗi lần xuống dưới 0 thì đắt hơn.'], calm: ['Bùa Xoa Dịu', '2 đợt tới: quái yếu như 3 đợt trước, độ khó đứng yên. Hết bùa thì quái tính tiếp từ mức cũ.'], calm2: ['Bùa Trăng', '3 đợt tới: quái yếu như 6 đợt trước. Các bùa cộng dồn: số đợt cộng lại, bùa mạnh nhất quyết định mức yếu.'], calm3: ['Bùa Bồ Câu', 'Chỉ đợt kế tiếp: quái yếu như 12 đợt trước. Hợp để dùng trước đợt boss.'], time: ['Đồng Hồ Cát', '+15 giây cho giờ nghỉ này (2 lần mỗi giờ nghỉ).'], book: ['Sách Kinh Nghiệm', 'Cả đội lên cấp ngay: mỗi người chọn một kỹ năng. Một lần mỗi giờ nghỉ.'], land: ['Giấy Phép Đất', '+4 chỗ xây cho bạn, tới hết ván.'], rate: ['Dầu Máy', 'Mọi công trình của bạn đánh nhanh hơn 12% (cộng dồn).'], power: ['Thuốc Sức Mạnh', 'Bạn gây thêm 15% sát thương, tới hết ván.'], heart: ['Tim Sắt', '+30 máu tối đa, tới hết ván. Không phát nào lấy quá 45% máu tối đa, nên càng nhiều máu càng chịu được nhiều phát.'], armor: ['Áo Giáp', 'Nhận ít hơn 10% sát thương từ mọi thứ, tới hết ván. Mua nhiều thì cộng dồn (6 cái: giảm khoảng 47%).'], fort: ['Gia Cố', 'Mọi công trình của bạn thêm 25% máu, cả cái xây sau.'], die: ['Xúc Xắc May Mắn', '+1 lượt đổi lựa chọn kỹ năng.'], merc: ['Lính Đánh Thuê', 'Một người lính đi theo bạn và bắn quái (mạnh dần theo đợt). Lương: 4 + mức đợt vàng mỗi giờ nghỉ; không đủ tiền trả thì một người bỏ đi. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'], work: ['Thợ Xây', 'Sửa công trình, xây lại cái bị phá, lúc đánh nhau đi nhặt vàng quanh bạn, giờ nghỉ tự dùng vàng dư để xây mỏ vàng và tháp (tắt được trong cửa hàng). Luôn chừa lại 20 vàng. Lương: 2 + nửa mức đợt mỗi giờ nghỉ. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'] },
 };
 const heroOf = p => HERO[p && p.hero] || HERO.ranger;
-function statsOf(sk, hk, it) {
-  const L = k => sk[k] || 0, H = HERO[hk] || HERO.ranger, I = k => (it && it[k]) || 0;
-  return { dmg: 10 * (1 + .25 * L('heavy')) * (H.dmg || 1) * (1 + .15 * I('power')), rate: 2.3 * (1 + .2 * L('rapid')) * (H.rate || 1), shots: 1 + L('multi'), pierce: L('pierce'), bounce: L('bounce'), crit: .1 * L('crit'),
-    spd: 155 * (1 + .1 * L('boots')) * (H.spd || 1), mag: 85 * (1 + .4 * L('magnet')), mh: (H.mh || 100) + 25 * L('vital') + 30 * I('heart'), ar: I('armor') };
+function statsOf(sk, hk, it, xs) {
+  const L = k => sk[k] || 0, H = HERO[hk] || HERO.ranger, I = k => (it && it[k]) || 0, X = k => (xs && xs[k]) || 0;
+  return { dmg: 10 * (1 + .25 * L('heavy')) * (H.dmg || 1) * (1 + .15 * I('power')), rate: 2.3 * (1 + .2 * L('rapid')) * (H.rate || 1) * (1 + .08 * X('xrate')), shots: 1 + L('multi'), pierce: L('pierce'), bounce: L('bounce'), crit: .1 * L('crit'),
+    spd: 155 * (1 + .1 * L('boots')) * (H.spd || 1), mag: 85 * (1 + .4 * L('magnet')), mh: (H.mh || 100) + 25 * L('vital') + 30 * I('heart') + 40 * X('xhp'), ar: I('armor') };
 }
 
 /* ------------------------------------------------------------------ enemies */
@@ -378,7 +386,7 @@ let S = null, EID = 1, SID = 1;
 function newPlayer(i, name, hero) {
   const p = { i, name, x: i ? 40 : -40, y: 0, a: 0, sk: {}, hp: 100, down: false, rv: 0, fcd: .4, dcd: 1, ncd: 3, bcd: 2, lcd: 2, tcd: 1, trT: 0, teT: 0, offers: null, picked: true, rerolls: 2, hurtT: 0, moving: false, dc: 0, wc: 0, ivT: 0, dT: 0, dr: 1, gold: 20, hero: HERO[hero] ? hero : 'ranger', rgT: 0, it: {} };
   Object.assign(p.sk, heroOf(p).start); p.gold = heroOf(p).gold || 40;
-  p.st = statsOf(p.sk, p.hero, p.it); p.hp = p.st.mh; return p;
+  p.st = statsOf(p.sk, p.hero, p.it, p.xs); p.hp = p.st.mh; return p;
 }
 function newGame(list) {   // list of { n: name, h: hero }
   S = { t: 0, ct: 0, phase: 'play', paused: null, lvl: 1, xp: 0, need: need(1), pending: 0, kills: 0, combos: 0, tc: 0, spawnAcc: 0, wave: -1, wp: 'build', wt: PREP_T, ready: [], ringDone: false, D: 0, calm: 0, cut: 0, calmOn: false, bossMul: 1, best: 0, xt: 0, bk: 0,
@@ -688,7 +696,7 @@ function step(dt) {
   for (const p of ps) {
     p.hurtT = Math.max(0, p.hurtT - dt); p.dc = Math.max(0, (p.dc || 0) - dt); p.wc = Math.max(0, (p.wc || 0) - dt);
     if (p.down) continue;
-    linkMul = linkBase * (p.bnMul || 1);
+    linkMul = linkBase * (p.bnMul || 1) * (1 + .1 * ((p.xs && p.xs.xdmg) || 0));
     { const mate = ps.find(q => q !== p); p.avOn = !!(p.sk.avenge && mate && mate.down); }
     if (p.i === 0) { const v = input(), sp = p.st.spd * (p.avOn ? 1 + avengeOf(p.sk.avenge).spd : 1); p.moving = !!(v.x || v.y); p.x += v.x * sp * dt; p.y += v.y * sp * dt; if (p.dT > 0) { const s = Math.min(dt, p.dT); p.x += p.dvx * s; p.y += p.dvy * s; p.dT -= s; } }
     else if (p.net) { const dx = p.net.x - p.x, dy = p.net.y - p.y, d = Math.hypot(dx, dy), m = p.st.spd * dt * 1.6 + 8 + (p.dashT > S.t ? DASH_V * 1.3 * dt : 0); if (d > 600) { p.x = p.net.x; p.y = p.net.y; } else if (d > 0) { const k = Math.min(1, m / d); p.x += dx * k; p.y += dy * k; } }
@@ -815,7 +823,7 @@ function step(dt) {
   for (const u of S.turrets) {
     const p = S.players[u.o]; u.cd -= dt; if (!p || u.cd > 0) continue;
     const t = turretOf(p.sk.turret || 1), tg = nearest(u.x, u.y, 330);
-    if (tg) { u.cd = t.fire; u.a = Math.atan2(tg.y - u.y, tg.x - u.x); S.bullets.push({ x: u.x + Math.cos(u.a) * 14, y: u.y - 10 + Math.sin(u.a) * 14, vx: Math.cos(u.a) * 520, vy: Math.sin(u.a) * 520, dmg: t.dmg * linkMul, crit: false, pierce: 0, bounce: 0, life: .8, hit: new Set(), o: u.o, mk: 0, sm: 1 }); }
+    if (tg) { u.cd = t.fire; u.a = Math.atan2(tg.y - u.y, tg.x - u.x); S.bullets.push({ x: u.x + Math.cos(u.a) * 14, y: u.y - 10 + Math.sin(u.a) * 14, vx: Math.cos(u.a) * 520, vy: Math.sin(u.a) * 520, dmg: t.dmg * linkMul * (1 + .1 * (((S.players[u.o] || {}).xs || {}).xdmg || 0)), crit: false, pierce: 0, bounce: 0, life: .8, hit: new Set(), o: u.o, mk: 0, sm: 1 }); }
     else u.cd = .2;
   }
   S.turrets = S.turrets.filter(u => u.until > T && S.players[u.o]);
@@ -1092,7 +1100,7 @@ function buy(i, k) {
   else if (k === 'die') p.rerolls++;
   else if (k === 'hard') S.dm = (S.dm || 0) + 1;
   else if (k === 'easy') S.dm = (S.dm || 0) - 1;
-  else { p.it[k] = (p.it[k] || 0) + 1; p.st = statsOf(p.sk, p.hero, p.it); if (k === 'heart') p.hp += 30; if (k === 'fort') S.structs.forEach(s => { if (s.o === i) scaleBld(s); }); if (k === 'merc' || k === 'work') syncUnits(p); }
+  else { p.it[k] = (p.it[k] || 0) + 1; p.st = statsOf(p.sk, p.hero, p.it, p.xs); if (k === 'heart') p.hp += 30; if (k === 'fort') S.structs.forEach(s => { if (s.o === i) scaleBld(s); }); if (k === 'merc' || k === 'work') syncUnits(p); }
   fx({ k: 'buy', i, n: k });
 }
 function buyCalm(i, k = 'calm') {
@@ -1143,13 +1151,16 @@ function rollOffers(p) {
     while (j < pool.length - 1 && (r -= w(pool[j])) > 0) j++;
     out.push(pool.splice(j, 1)[0]);
   }
+  // skills running out: fill the empty slots with endless cards (only for pages that know them)
+  if (out.length < 3 && (p.i === 0 || p.cv >= 32)) for (const k of Object.keys(XK).sort(() => Math.random() - .5)) if (out.length < 3) out.push(k);     // both players may get these
   return out;
 }
 const PICK_T = 10;     // a level-up choice nobody makes is made for them after this many seconds
 function startPick() { S.pkT = PICK_T; S.phase = 'pick'; S.players.forEach(p => { p.offers = null; }); S.players.forEach(p => { p.picked = false; p.offers = rollOffers(p); p.picked = !p.offers.length; }); fx({ k: 'lv' }); }
 function choose(i, k) {
   const p = S.players[i]; if (!p || S.phase !== 'pick' || p.picked || !p.offers || !p.offers.includes(k)) return;
-  p.sk[k] = (p.sk[k] || 0) + 1; p.st = statsOf(p.sk, p.hero, p.it); if (k === 'vital') p.hp = Math.min(p.st.mh, p.hp + 25);
+  if (XK[k]) { p.xs = p.xs || {}; p.xs[k] = (p.xs[k] || 0) + 1; p.st = statsOf(p.sk, p.hero, p.it, p.xs); if (k === 'xhp') p.hp = Math.min(p.st.mh, p.hp + 40); }
+  else { p.sk[k] = (p.sk[k] || 0) + 1; p.st = statsOf(p.sk, p.hero, p.it, p.xs); if (k === 'vital') p.hp = Math.min(p.st.mh, p.hp + 25); }
   p.picked = true; p.offers = null;
   if (S.players.every(q => q.picked)) { S.pending--; if (S.pending > 0) startPick(); else S.phase = 'play'; }
 }
@@ -1188,7 +1199,7 @@ function snap(forI) {
   for (const f of S.patches) PT.push(r1(f.x), r1(f.y));
   for (const s of S.structs) ST.push(s.id, BKEYS.indexOf(s.k), r1(s.x), r1(s.y), r1(s.hp / s.mh * 20), s.o, +s.a.toFixed(2), s.fl > 0 ? 1 : 0, s.lv, s.k === 'trap' ? s.uses : 0);
   return Object.assign({ t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, T: +S.t.toFixed(2), pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: +S.wt.toFixed(1), cm: S.calm, dm: S.dm || 0, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
-    P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: +(p.dc || 0).toFixed(1), wc: +(p.wc || 0).toFixed(1), iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold, h: p.hero, it: p.it, wa: p.wa === false ? 0 : 1 })),
+    P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, xs: p.xs || {}, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: +(p.dc || 0).toFixed(1), wc: +(p.wc || 0).toFixed(1), iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold, h: p.hero, it: p.it, wa: p.wa === false ? 0 : 1 })),
     E, B, G, EB, BM, TU, PT, ST, UN, FX: thinFx(S.fxOut) }, E2 ? { E2, eo } : {}, bossInfo(), (snapN = E2 ? E2.length / 6 : E.length / 8, {}));
 }
 function decode(m) {
@@ -1207,7 +1218,7 @@ function decode(m) {
 }
 function hostView() {
   return Object.assign({ T: S.t, pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: S.wt, cm: S.calm, dm: S.dm || 0, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
-    P: S.players.map(p => ({ x: p.x, y: p.y, hp: p.hp, mh: p.st.mh, dn: p.down ? 1 : 0, rv: p.rv, a: p.a, sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: p.dc || 0, wc: p.wc || 0, iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.offers, rr: p.rerolls, moving: p.moving, gd: p.gold, h: p.hero, it: p.it, wa: p.wa === false ? 0 : 1 })),
+    P: S.players.map(p => ({ x: p.x, y: p.y, hp: p.hp, mh: p.st.mh, dn: p.down ? 1 : 0, rv: p.rv, a: p.a, sk: p.sk, xs: p.xs || {}, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: p.dc || 0, wc: p.wc || 0, iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.offers, rr: p.rerolls, moving: p.moving, gd: p.gold, h: p.hero, it: p.it, wa: p.wa === false ? 0 : 1 })),
     enemies: S.enemies, bullets: S.bullets, gems: S.gems, eb: S.eb, turrets: S.turrets, patches: S.patches, structs: S.structs, units: (S.units || []).filter(u => S.players[u.o]),
     bombs: S.bombs.map(b => { const k = b.t / b.dur; return { x: b.x0 + (b.x1 - b.x0) * k, y: b.y0 + (b.y1 - b.y0) * k, h: Math.sin(k * Math.PI) * 60 }; }) }, bossInfo());
 }
@@ -1679,6 +1690,10 @@ cv.addEventListener('pointerup', e => {
   if (best) { const P = hudCtx.view.P[best.o]; showInfo(bldLine(best.k, best.lv, best.o !== hudCtx.meIdx && P ? P.n : '') + `<i>${esc(U('standUp'))}</i>`); infoSrc = best.id; }
 });
 const tagHTML = k => SK[k].tags.map(g => `<span class="tg-${g}">${UL('tags')[g]}</span>`).join('');
+function xCardHTML(k, n) {
+  const N = XNAME[LANG][k];
+  return `<button type="button" class="card x" data-k="${k}"><span class="ic">${XK[k].ic}</span><span><span class="tags"><span>∞ ${esc(U('endless'))}</span></span><h3>${esc(N[0])} · ${n}</h3><p>${N[1].replace('{a}', `<em>${xAmt(k, 1)}</em>`)} ${esc(U('xNow', { a: xAmt(k, n) }))}</p></span><span class="sel">${U('select')}</span></button>`;
+}
 function cardHTML(k, lv, button) {
   const mx = SK[k].max;
   return `<${button ? 'button type="button"' : 'div'} class="card ${lv === 1 ? 'new' : ''} ${SK[k].co ? 'co' : ''}" data-k="${k}"><span class="ic">${SK[k].ic}</span><span><span class="tags">${button && lv === 1 ? `<span>★ ${U('newSkill')}</span>` : ''}${tagHTML(k)}${button ? '' : `<span>${U('maxLv', { n: mx })}</span>`}</span><h3>${esc(skillName(k))}</h3><p>${skillDesc(k, lv)}</p>${button ? `<span class="pips">${Array.from({ length: mx }, (_, i) => `<i class="${i < lv - 1 ? 'on' : i === lv - 1 ? 'new' : ''}"></i>`).join('')}</span>` : ''}</span>${button ? `<span class="sel">${U('select')}</span>` : ''}</${button ? 'button' : 'div'}>`;
@@ -1747,7 +1762,7 @@ function hud(view, meIdx) {
       const box = $('#cards');
       if (p.pk || !p.of) { const w = view.P.find(q => !q.pk); box.innerHTML = `<p class="pick-sub">${w ? esc(U('waitMate', { p: w.n })) : ''}</p>`; $('#rerollBtn').hidden = true; }
       else {
-        box.innerHTML = p.of.map(k => cardHTML(k, (p.sk[k] || 0) + 1, true)).join('');
+        box.innerHTML = p.of.map(k => XK[k] ? xCardHTML(k, ((p.xs || {})[k] || 0) + 1) : cardHTML(k, (p.sk[k] || 0) + 1, true)).join('');
         $('#rerollBtn').hidden = false;
       }
     }
@@ -1871,7 +1886,7 @@ let resumeData = null;
 function installRun(r) {
   S = Object.assign(r.S, JSON.parse(JSON.stringify(TRANSIENT))); EID = r.EID; SID = r.SID; fxAll = []; nums = []; banners = [];
   S.paused = null; S.wp = 'build'; S.wt = Math.max(S.wt, BREAK_T);
-  S.players.forEach((p, i) => { p.i = i; p.net = null; p.st = statsOf(p.sk, p.hero, p.it); });
+  S.players.forEach((p, i) => { p.i = i; p.net = null; p.st = statsOf(p.sk, p.hero, p.it, p.xs); });
   S.units = S.units || []; S.ruins = S.ruins || [];
   S.parked = r.duo && S.players.length > 1 ? S.players.splice(1, 1)[0] : null;
   if (!r.duo) S.players.length = 1;
@@ -1915,7 +1930,7 @@ function host(want) {
       if (d.t === 'join') hostSeq = typeof d.n0 === 'number' ? d.n0 : -1;     // actions are taken in order from here
       if (d.t === 'join' && S && S.players.length === 1) {      // back into the running game: the seat they left (or a fresh hero)
         const host0 = S.players[0], q = S.parked || newPlayer(1, clean(d.name), HERO[d.hero] ? d.hero : 'ranger');
-        S.parked = null; mateLeft = ''; q.i = 1; q.name = clean(d.name); q.g = d.g; q.x = host0.x + 40; q.y = host0.y; q.net = null; q.picked = true; q.offers = null;
+        S.parked = null; mateLeft = ''; q.i = 1; q.name = clean(d.name); q.g = d.g; q.x = host0.x + 40; q.y = host0.y; q.net = null; q.cv = 0; q.picked = true; q.offers = null;
         if (q.down) { q.down = false; q.rv = 0; q.hp = q.st.mh * .5; }
         S.players.push(q); S.ready = []; fx({ k: 'rv', i: 1 });
         try { c.send(snap(1)); S.fxOut = []; } catch (e) {}
@@ -1923,7 +1938,7 @@ function host(want) {
         const q = S.players[1]; mateLeft = ''; q.name = clean(d.name); q.g = d.g; q.net = null;
         try { c.send(snap(1)); S.fxOut = []; } catch (e) {}
       } else if (d.t === 'join') { mateLeft = ''; newGame([{ n: myName, h: myHero }, { n: clean(d.name), h: HERO[d.hero] ? d.hero : 'ranger' }]); S.players[1].g = d.g; show('game'); try { c.send(snap(1)); S.fxOut = []; } catch (e) {} }
-      else if (d.t === 'pos' && S && S.players[1]) { S.players[1].net = { x: +d.x || 0, y: +d.y || 0 }; S.players[1].moving = !!d.m; if (d.vw > 0) { netView.v2 = true; netView.w = Math.min(1300, +d.vw + 220); netView.h = Math.min(1000, +d.vh + 220); } }
+      else if (d.t === 'pos' && S && S.players[1]) { S.players[1].net = { x: +d.x || 0, y: +d.y || 0 }; S.players[1].moving = !!d.m; S.players[1].cv = +d.cv || 0; if (d.vw > 0) { netView.v2 = true; netView.w = Math.min(1300, +d.vw + 220); netView.h = Math.min(1000, +d.vh + 220); } }
       else if (d.t === 'act') { if (typeof d.lo === 'number' && hostSeq >= 0 && d.lo > hostSeq) hostSeq = d.lo;     // the guest gave up on those: do not wait for them
         if (d.n == null) hostAct(1, d.a || {}); else if (hostSeq < 0 || d.n === hostSeq + 1) { hostSeq = d.n; hostAct(1, d.a || {}); } else if (d.n > hostSeq + 1) { /* an earlier one went missing: it comes again first */ } }
     });
@@ -2044,7 +2059,7 @@ function frame(now) {
     const iv = input(), canMove = cur.ph === 'play' && !cur.pz && !mine.dn;
     if (canMove) { G.me.x += iv.x * mine.spd * dt; G.me.y += iv.y * mine.spd * dt; }
     if (G.dv && G.dv.t > 0) { const s = Math.min(dt, G.dv.t); G.me.x += G.dv.x * s; G.me.y += G.dv.y * s; G.dv.t -= s; if (G.dv.t <= 0) G.sendT = 0; }
-    if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0, vw: r1(W / ZOOM / 2), vh: r1(H / ZOOM / 2) });
+    if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', cv: 32, x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0, vw: r1(W / ZOOM / 2), vh: r1(H / ZOOM / 2) });
       actQ = actQ.filter(q => now - q.t0 < 5000);     // too old to still mean it
       if (actQ.length && now - actQ[0].t0 > 1500 && !actQ[0].warned) { actQ[0].warned = 1; showInfo(`<i style="color:#ffd23f">${esc(U('slowNet'))}</i>`); }
       for (const q of actQ) if (now - q.at > 500) { q.at = now; conn.send({ t: 'act', n: q.n, a: q.a, lo: actQ[0].n - 1 }); } }

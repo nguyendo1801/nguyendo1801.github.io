@@ -187,3 +187,6 @@ body.ingame #abil{display:flex}
 .phase .upall{pointer-events:auto;background:rgba(15,40,20,.88);color:#c8ffd0;border-color:#7dff9a}
 .phase .upall.off{opacity:.5}
 body.bphase #abil{display:none}
+
+.card.x{border-color:#ffb347;background:linear-gradient(160deg,rgba(255,150,40,.22),rgba(120,40,160,.18))}
+.card.x .tags span{color:#ffd23f}
