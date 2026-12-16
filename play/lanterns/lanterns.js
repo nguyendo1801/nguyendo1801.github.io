@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 4;
+const BUILD = 5;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -1048,16 +1048,18 @@ function drawSprite(g, sp, x, y, f, scale) { const k = scale / sp.px; g.save(); 
 const PORT = {};
 function portrait(k, o) {
   const key = k + o; if (PORT[key]) return PORT[key];
-  const W0 = 144, H0 = 168, c = document.createElement('canvas'); c.width = W0; c.height = H0;
-  const g = c.getContext('2d'), d = CARDS[k], P = PAL[o];
-  const bg = g.createLinearGradient(0, 0, 0, H0);
-  bg.addColorStop(0, d.kind === 'spell' ? '#5d4194' : d.kind === 'bld' ? '#7d5628' : '#2f5a8c'); bg.addColorStop(1, '#0c111c');
-  g.fillStyle = bg; g.fillRect(0, 0, W0, H0);
-  const gl = g.createRadialGradient(W0 / 2, H0 * .55, 4, W0 / 2, H0 * .55, W0 * .52); gl.addColorStop(0, `rgba(${P.glow},.5)`); gl.addColorStop(.6, `rgba(${P.glow},.14)`); gl.addColorStop(1, `rgba(${P.glow},0)`);
+  // bake the figure big with a thinner outline, find where it really is, and fit all of it in the picture
+  const W0 = 160, H0 = 176, px = 96, n = Math.ceil(((SPRX[k] || .95) * 2 + .2) * px) + 4;
+  const sp = bakeSprite(n, px, n / 2, n / 2, g => drawCritter(g, k, o, 0, 0, 0), .035);
+  const D = sp.getContext('2d').getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = 0, y1 = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (D[(y * n + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < x0) { x0 = y0 = 0; x1 = y1 = n - 1; }
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, d = CARDS[k], P = PAL[o], sc = Math.min(W0 * .92 / bw, H0 * .86 / bh), dw = bw * sc, dh = bh * sc, dx = (W0 - dw) / 2, dy = (H0 - dh) / 2 + H0 * .02;
+  const c = document.createElement('canvas'); c.width = W0; c.height = H0; const g = c.getContext('2d');
+  const gl = g.createRadialGradient(W0 / 2, H0 * .5, 6, W0 / 2, H0 * .5, W0 * .55); gl.addColorStop(0, `rgba(${P.glow},.42)`); gl.addColorStop(.65, `rgba(${P.glow},.1)`); gl.addColorStop(1, `rgba(${P.glow},0)`);
   g.fillStyle = gl; g.fillRect(0, 0, W0, H0);
-  const fit = { giant: 2.6, trike: 2.3, dragon: 1.9, ptero: 1.9, hut: 2.6, rider: 1.7, trex: 2.9, elder: 3, catapult: 2.7, nest: 2.1, golem: 3.1, balloon: 2.7, forge: 2.9, turtle: 2.3, pebble: 1.9, pouncer: 1.9, mother: 2.6, lancer: 2.4, ankylo: 2.3 }[k] || (d.kind === 'unit' ? Math.max(1.4, d.r * 2.6 + .4) : 2.1);
-  const sp = sprite(k, o, 0, 0, Math.round(W0 * 1.6 / fit));
-  g.drawImage(sp.c, W0 / 2 - sp.n / 2, H0 * .55 - sp.n / 2);
+  if (d.kind !== 'spell' && !d.air) { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(W0 / 2, dy + dh - 4, dw * .38, 7, 0, 0, TAU); g.fill(); }
+  g.imageSmoothingQuality = 'high'; g.drawImage(sp, x0, y0, bw, bh, dx, dy, dw, dh);
   return (PORT[key] = c.toDataURL());
 }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
