@@ -38,7 +38,7 @@ function segD2(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, l = d
 const TX = {
   en: {
     tagline: 'Pick a hero and see how many waves of the swarm you can hold off, alone or with a friend. Your hero shoots by itself; between waves you build a base.',
-    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeSolo: '▶ Continue solo game (wave {n})', savesBtn: '📂 Saved games ({n})', savesT: 'Saved games', svBack: 'Back', svLatest: 'latest', svMark: 'checkpoint', svHand: 'saved by you', svLost: 'lost: retry from here', svWon: 'won', svWith: 'with {p}', svSolo: 'solo', svDel: 'Delete?', svNone: 'No saved games yet.', pSave: '💾 Save a copy', svDone: '💾 Saved a copy of wave {n} (from the last build break).', svNo: 'Nothing to save yet: the game saves in build breaks.', svTip: 'Every build break is saved, and every 10th wave also keeps a checkpoint. Playing on from a checkpoint or a copy starts a new branch, so the original stays.', svWave: 'Wave {n}', wAutoT: 'Workers build on their own', wAutoTip: 'In build breaks your workers spend your spare gold: gold mines first (while they pay back within ~8 breaks), then towers next to them, in neat rings around your base: gold mines in the middle, then a ring of walls, a ring of towers, walls in front of each tower, and traps outside. They keep a reserve and spend at most half of what you had. In fights they pick up coins near you.', on: 'On', off: 'Off', helperLeft: 'a helper left (unpaid)', autoPick: 'picked for you in {s} s', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
+    yourName: 'Your name', resumeRun: '▶ Continue wave {n}', resumeSolo: '▶ Continue solo game (wave {n})', lkLan: 'same Wi-Fi', lkP2p: 'direct', lkSrv: 'via a server', pingT: 'Delay between the two players (there and back). Under 80 ms feels instant.', savesBtn: '📂 Saved games ({n})', savesT: 'Saved games', svBack: 'Back', svLatest: 'latest', svMark: 'checkpoint', svHand: 'saved by you', svLost: 'lost: retry from here', svWon: 'won', svWith: 'with {p}', svSolo: 'solo', svDel: 'Delete?', svNone: 'No saved games yet.', pSave: '💾 Save a copy', svDone: '💾 Saved a copy of wave {n} (from the last build break).', svNo: 'Nothing to save yet: the game saves in build breaks.', svTip: 'Every build break is saved, and every 10th wave also keeps a checkpoint. Playing on from a checkpoint or a copy starts a new branch, so the original stays.', svWave: 'Wave {n}', wAutoT: 'Workers build on their own', wAutoTip: 'In build breaks your workers spend your spare gold: gold mines first (while they pay back within ~8 breaks), then towers next to them, in neat rings around your base: gold mines in the middle, then a ring of walls, a ring of towers, walls in front of each tower, and traps outside. They keep a reserve and spend at most half of what you had. In fights they pick up coins near you.', on: 'On', off: 'Off', helperLeft: 'a helper left (unpaid)', autoPick: 'picked for you in {s} s', resumeDuo: '▶ Continue wave {n} with {p}', waitMate: 'Waiting for {p} to come back (room {c}). The break clock waits too; tap Ready to go on alone.', rejoinRoom: '▶ Rejoin room {c}', rejoining: 'Connection lost. Getting back into the game…', solo: 'Play solo', create: 'Play with a friend', join: 'Join the game', connecting: 'Connecting…', guideBtn: '📖 How to play',
     roomReady: 'Room ready', roomSub: 'Send the link (or tell them the code) and keep this page open. The game starts when they join.', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your friend', soloInstead: 'Play solo instead',
     full: 'That game already has two players.', roomClosed: 'That room is closed. Ask your friend for a new link.', holdRoom: 'Getting room {c} back… (a few seconds)', netRetry: 'Cannot reach the room server right now (it may be busy, or blocking this Wi-Fi for a while). Trying again by itself — or switch to mobile data.', waitHost: 'The room is not answering yet. The friend who made it must have the game page open (after a reload they need to tap Continue). Still trying…', netErr: 'Connection problem ({e}). Try again.', libErr: 'Could not load the connection library. Check your internet and reload.', hostLeft: 'The host left the game.',
     quick: ['<b>Move</b> by dragging anywhere on the screen, or with WASD / arrow keys. Your hero <b>shoots by itself</b>.', 'Pick a <b>hero</b>. Grab <b>green gems</b>, level up, pick 1 of 3 skills. Waves never end and get <b>slowly</b> harder; a boss comes every 3rd wave.', 'Between waves you get a <b>build break</b>: spend <b>🪙 gold</b> on walls, towers and traps, and stand on one and press its button again to <b>upgrade</b> it.'],
@@ -76,7 +76,7 @@ const TX = {
   },
   vi: {
     tagline: 'Chọn nhân vật và xem bạn trụ được bao nhiêu đợt quái, một mình hoặc cùng bạn. Nhân vật tự bắn; giữa các đợt thì xây căn cứ.',
-    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeSolo: '▶ Chơi tiếp ván một mình (đợt {n})', savesBtn: '📂 Ván đã lưu ({n})', savesT: 'Ván đã lưu', svBack: 'Quay lại', svLatest: 'mới nhất', svMark: 'mốc', svHand: 'bạn tự lưu', svLost: 'đã thua: chơi lại từ đây', svWon: 'đã thắng', svWith: 'cùng {p}', svSolo: 'một mình', svDel: 'Xoá?', svNone: 'Chưa có ván nào được lưu.', pSave: '💾 Lưu bản sao', svDone: '💾 Đã lưu bản sao đợt {n} (từ giờ nghỉ gần nhất).', svNo: 'Chưa có gì để lưu: game tự lưu vào giờ nghỉ xây.', svTip: 'Mỗi giờ nghỉ xây đều được lưu, cứ 10 đợt giữ thêm một mốc. Chơi tiếp từ mốc hoặc bản sao sẽ mở nhánh mới, bản gốc vẫn còn nguyên.', svWave: 'Đợt {n}', wAutoT: 'Thợ tự xây', wAutoTip: 'Giờ nghỉ, thợ tự dùng vàng dư của bạn: xây và nâng mỏ vàng trước (khi mỏ hoàn vốn trong khoảng 8 giờ nghỉ), rồi xây tháp cạnh mỏ, thành các vòng tròn gọn gàng quanh căn cứ: mỏ vàng ở giữa, rồi một vòng tường, một vòng tháp, tường chắn trước mỗi tháp, và bẫy ở ngoài cùng. Luôn chừa lại một ít và tiêu tối đa một nửa số vàng bạn có. Lúc đánh nhau thì đi nhặt vàng quanh bạn.', on: 'Bật', off: 'Tắt', helperLeft: 'một người bỏ đi (không đủ lương)', autoPick: 'tự chọn sau {s} giây', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
+    yourName: 'Tên của bạn', resumeRun: '▶ Chơi tiếp đợt {n}', resumeSolo: '▶ Chơi tiếp ván một mình (đợt {n})', lkLan: 'cùng Wi-Fi', lkP2p: 'nối thẳng', lkSrv: 'qua máy chủ', pingT: 'Độ trễ giữa hai người chơi (đi và về). Dưới 80 ms là gần như tức thì.', savesBtn: '📂 Ván đã lưu ({n})', savesT: 'Ván đã lưu', svBack: 'Quay lại', svLatest: 'mới nhất', svMark: 'mốc', svHand: 'bạn tự lưu', svLost: 'đã thua: chơi lại từ đây', svWon: 'đã thắng', svWith: 'cùng {p}', svSolo: 'một mình', svDel: 'Xoá?', svNone: 'Chưa có ván nào được lưu.', pSave: '💾 Lưu bản sao', svDone: '💾 Đã lưu bản sao đợt {n} (từ giờ nghỉ gần nhất).', svNo: 'Chưa có gì để lưu: game tự lưu vào giờ nghỉ xây.', svTip: 'Mỗi giờ nghỉ xây đều được lưu, cứ 10 đợt giữ thêm một mốc. Chơi tiếp từ mốc hoặc bản sao sẽ mở nhánh mới, bản gốc vẫn còn nguyên.', svWave: 'Đợt {n}', wAutoT: 'Thợ tự xây', wAutoTip: 'Giờ nghỉ, thợ tự dùng vàng dư của bạn: xây và nâng mỏ vàng trước (khi mỏ hoàn vốn trong khoảng 8 giờ nghỉ), rồi xây tháp cạnh mỏ, thành các vòng tròn gọn gàng quanh căn cứ: mỏ vàng ở giữa, rồi một vòng tường, một vòng tháp, tường chắn trước mỗi tháp, và bẫy ở ngoài cùng. Luôn chừa lại một ít và tiêu tối đa một nửa số vàng bạn có. Lúc đánh nhau thì đi nhặt vàng quanh bạn.', on: 'Bật', off: 'Tắt', helperLeft: 'một người bỏ đi (không đủ lương)', autoPick: 'tự chọn sau {s} giây', resumeDuo: '▶ Chơi tiếp đợt {n} với {p}', waitMate: 'Đang chờ {p} vào lại (phòng {c}). Giờ nghỉ cũng dừng chờ; bấm Sẵn sàng nếu muốn chơi tiếp một mình.', rejoinRoom: '▶ Vào lại phòng {c}', rejoining: 'Mất kết nối. Đang vào lại ván…', solo: 'Chơi một mình', create: 'Chơi cùng bạn', join: 'Vào ván', connecting: 'Đang kết nối…', guideBtn: '📖 Hướng dẫn',
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link (hoặc đọc mã phòng) cho bạn và giữ nguyên trang này. Họ vào là ván bắt đầu.', copy: 'Copy link', copied: 'Đã copy!', share: 'Chia sẻ…', waiting: 'Đang chờ bạn vào', soloInstead: 'Chơi một mình thôi',
     full: 'Ván này đã đủ 2 người.', roomClosed: 'Phòng này đã đóng. Xin bạn link mới nhé.', holdRoom: 'Đang lấy lại phòng {c}… (vài giây)', netRetry: 'Chưa vào được máy chủ phòng (có thể máy chủ đang bận hoặc tạm chặn Wi-Fi này). Game tự thử lại — hoặc chuyển sang 4G.', waitHost: 'Phòng chưa trả lời. Người tạo phòng phải đang mở trang game (nếu họ vừa tải lại trang thì họ cần bấm Chơi tiếp). Vẫn đang thử lại…', netErr: 'Lỗi kết nối ({e}). Thử lại nhé.', libErr: 'Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại trang.', hostLeft: 'Chủ phòng đã rời ván.',
     quick: ['<b>Di chuyển</b> bằng cách kéo ngón tay ở bất kỳ đâu, hoặc WASD / phím mũi tên. Nhân vật <b>tự bắn</b>.', 'Chọn <b>nhân vật</b>. Nhặt <b>ngọc xanh</b>, lên cấp, chọn 1 trong 3 kỹ năng. Đợt quái vô tận và khó lên <b>từ từ</b>; cứ 3 đợt có một boss.', 'Giữa các đợt có <b>giờ nghỉ để xây</b>: tiêu <b>🪙 vàng</b> xây tường, tháp, bẫy; đứng đè lên công trình và bấm lại nút cùng loại để <b>nâng cấp</b>.'],
@@ -1474,6 +1474,7 @@ function drawHero(p, i, t, isMe) {
 const LVC = ['#141008', '#141008', '#3fbf5a', '#2f8fe8', '#a35cf0', '#ef4a3a', '#e8b820'];
 const GOLD = new Map();
 function drawBld(b, now, raw) {
+  if (b.gh && !raw) { ctx.save(); ctx.globalAlpha = .5; drawBld(b, now, true); ctx.restore(); return; }     // a guest's tap the host has not answered yet
   if (!raw && b.lv >= MAX_LV) return goldBld(b, now);
   const oc = PCOL[b.o] ? PCOL[b.o][0] : '#ccc', lc = LVC[Math.min(b.lv, MAX_LV)] || LVC[1];
   ctx.save(); ctx.translate(b.x, b.y);
@@ -1705,7 +1706,7 @@ function cardHTML(k, lv, button) {
 }
 function abBtn(b, c, max, off) { const s = c > 0 ? String(Math.ceil(c)) : '', sig = s + (off ? 'x' : ''); if (b._s !== sig) { b._s = sig; b.querySelector('b').textContent = s; b.classList.toggle('cd', c > 0 || !!off); } const h = (100 * c / max).toFixed(0) + '%'; if (b._h !== h) { b._h = h; b.querySelector('i').style.height = h; } }
 function hud(view, meIdx) {
-  const p = view.P[meIdx];
+  const p = view.P[meIdx]; pingHud();
   $('#xpFill').style.width = (100 * view.xp / view.nd).toFixed(1) + '%'; $('#lvl').textContent = view.lv;
   $('#hpFill').style.width = (100 * clamp(p.hp / p.mh, 0, 1)).toFixed(1) + '%'; $('#hpTxt').textContent = `${Math.max(0, Math.ceil(p.hp))}/${p.mh}`;
   const fightP = view.wp === 'fight';
@@ -1819,7 +1820,7 @@ function togglePause() { if (!playing()) return; act({ t: 'pause' }); }
 
 /* ------------------------------------------------------------------ actions (local or over the wire) */
 function act(a) {
-  if (role === 'guest') { const q = { n: ++actSeq, a, at: performance.now(), t0: performance.now() }; actQ.push(q); if (actQ.length > 30) actQ.shift(); if (conn && conn.open) try { conn.send({ t: 'act', n: q.n, a, lo: actQ[0].n - 1 }); } catch (e) {} return; }
+  if (role === 'guest') { const q = { n: ++actSeq, a, at: performance.now(), t0: performance.now() }; actQ.push(q); try { predict(a, q.n); } catch (e) {} if (actQ.length > 30) actQ.shift(); if (conn && conn.open) try { conn.send({ t: 'act', n: q.n, a, lo: actQ[0].n - 1 }); } catch (e) {} return; }
   hostAct(0, a);
 }
 // why the host would ignore this action (shown to whoever tapped, so a tap never fails without a word)
@@ -1834,6 +1835,55 @@ function whyNot(i, a) {
     const inf = itemInfo(a.k, shopCtx(p)); if (!inf.ok) return 'max'; if (p.gold < inf.cost) return 'gold';
   } else if (a.t === 'pick') { if (S.phase !== 'pick' || !p.offers || !p.offers.includes(a.k)) return 'late'; }
   return null;
+}
+// The guest shows its own taps at once: a see-through building (or the upgrade), the gold spent, the cards
+// put away. Each guess is dropped when the host's snapshot says it took that action (then the real thing is
+// there) or after 4 s; a refused tap just disappears, with the host's reason shown.
+let pend = [];
+function predStructs(structs) {
+  let out = structs;
+  for (const q of pend) { if (q.b) out = out.concat(q.b); else if (q.up) out = out.map(s => s.id === q.up ? Object.assign({}, s, { lv: s.lv + 1 }) : s); }
+  return out;
+}
+function predict(a, n) {
+  const v = G.cur, p = v && v.P[1]; if (!p || p.dn || v.pz) return;
+  const t0 = performance.now(), gold = (p.gd | 0) - pend.reduce((t, q) => t + (q.c || 0), 0);
+  if (a.t === 'build' && BLD[a.k] && v.ph === 'play') {
+    const structs = predStructs(v.structs), u = upTarget(structs, 1, G.me.x, G.me.y, a.k), c = u ? upCost(a.k, p.h, u.lv) : bCost(a.k, p.h);
+    if (u && u.lv >= maxLv(a.k) || !u && structs.filter(s => s.o === 1).length >= bldCap(v.wv, p.it) || gold < c) return;
+    pend.push(u ? { n, c, up: u.id, t0 } : { n, c, t0, b: { id: -n, k: a.k, lv: 1, x: G.me.x, y: G.me.y + 6, o: 1, hp: 1, mh: 1, a: 0, fl: 0, uses: BLD[a.k].uses || 0, gh: 1 } });
+  } else if (a.t === 'buy' && ITEMS[a.k] && v.ph === 'play' && v.wp === 'build') {
+    const f = itemInfo(a.k, { D: v.D || 0, lv: v.lv, xt: v.xt || 0, bk: v.bk || 0, cm: v.cm || 0, dm: v.dm || 0, it: p.it || {}, rr: p.rr || 0 });
+    if (f.ok && gold >= f.cost) pend.push({ n, c: f.cost, t0 });
+  } else if (a.t === 'pick' && v.ph === 'pick' && !p.pk && p.of && p.of.includes(a.k)) pend.push({ n, pk: 1, t0 });
+}
+function withPend(view) {
+  const now = performance.now(); pend = pend.filter(q => now - q.t0 < 4000); if (!pend.length) return view;
+  const p = view.P[1], c = pend.reduce((t, q) => t + (q.c || 0), 0), P = view.P.slice();
+  P[1] = Object.assign({}, p, { gd: Math.max(0, (p.gd | 0) - c) }); if (pend.some(q => q.pk) && view.ph === 'pick') P[1].pk = 1;
+  return Object.assign(view, { P, structs: predStructs(view.structs) });
+}
+// ping both ways, and what kind of link it is
+let RTT = 0, LK = '';
+function gotPong(k) { const r = performance.now() - k; if (r >= 0 && r < 30000) RTT = RTT ? RTT * .7 + r * .3 : r; }
+async function linkKind() {
+  const c = conn && conn.open && (conn.cur || conn); if (!c) return;
+  if (c.relay) { LK = 'srv'; return; }
+  const pc = c.pc || c.peerConnection; if (!pc || !pc.getStats) return;
+  const st = await pc.getStats(); let pair = null;
+  st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = st.get(r.selectedCandidatePairId); });
+  if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') pair = r; });
+  if (!pair) return;
+  const l = st.get(pair.localCandidateId), m = st.get(pair.remoteCandidateId), t = x => x && (x.candidateType || x.type);
+  LK = t(l) === 'relay' || t(m) === 'relay' ? 'srv' : t(l) === 'host' && t(m) === 'host' ? 'lan' : 'p2p';
+}
+setInterval(() => { linkKind().catch(() => {}); }, 4000);
+let lastPing = '';
+function pingHud() {
+  const el = $('#ping'), on = !!(conn && conn.open && RTT && role !== 'solo');
+  const t = on ? `📶 ${Math.round(RTT)} ms${LK ? ' · ' + U({ lan: 'lkLan', p2p: 'lkP2p', srv: 'lkSrv' }[LK]) : ''}` : '';
+  if (t === lastPing) return; lastPing = t; el.hidden = !on; el.textContent = t; el.title = U('pingT');
+  el.className = 'ping ' + (RTT < 80 ? 'ok' : RTT < 200 ? 'mid' : 'bad');
 }
 function tellNo(r) { if (r) showInfo(`<i style="color:#ffb3a0">⚠ ${esc(U('no_' + r))}</i>`); }
 function hostAct(i, a) {
@@ -1870,7 +1920,7 @@ let G = { prev: null, cur: null, at: 0, me: null, sendT: 0 };
 function show(id) { ['sLobby', 'sWait'].forEach(s => { $('#' + s).hidden = s !== id; }); const game = id === 'game'; $('#hud').hidden = !game; document.body.classList.toggle('ingame', game); $('#pSave').hidden = role === 'guest'; if (!game) { $('#pick').hidden = $('#pausePane').hidden = $('#endPane').hidden = true; } }
 let lobbyKey = null, lobbyArgs = null, lobbyErr = false;
 function lobbyMsg(k, err, a) { lobbyKey = k; lobbyErr = !!err; lobbyArgs = a; const m = $('#lobbyMsg'); m.textContent = k ? U(k, a) : ''; m.classList.toggle('err', lobbyErr); }
-function reset() { try { conn && conn.close(); peer && peer.destroy(); } catch (e) {} peer = conn = null; S = null; lastSeen = 0; guestLost = null; G = { prev: null, cur: null, at: 0, me: null, sendT: 0 }; mateLeft = ''; }
+function reset() { try { conn && conn.close(); peer && peer.destroy(); } catch (e) {} peer = conn = null; pend = []; RTT = 0; LK = ''; S = null; lastSeen = 0; guestLost = null; G = { prev: null, cur: null, at: 0, me: null, sendT: 0 }; mateLeft = ''; }
 
 function startSolo() { reset(); role = 'solo'; newGame([{ n: myName, h: myHero }]); show('game'); }
 // Saves: every run has its own slot (sd-slot-<id>, listed in sd-slots), so starting a new game never wipes an older one.
@@ -2003,6 +2053,8 @@ function host(want) {
         const q = S.players[1]; mateLeft = ''; q.name = clean(d.name); q.g = d.g; q.net = null;
         try { c.send(snap(1)); S.fxOut = []; } catch (e) {}
       } else if (d.t === 'join') { mateLeft = ''; newGame([{ n: myName, h: myHero }, { n: clean(d.name), h: HERO[d.hero] ? d.hero : 'ranger' }]); S.players[1].g = d.g; show('game'); try { c.send(snap(1)); S.fxOut = []; } catch (e) {} }
+      else if (d.t === 'ping') { if (d.k != null) try { c.send({ t: 'pong', k: d.k }); } catch (e) {} }
+      else if (d.t === 'pong') gotPong(d.k);
       else if (d.t === 'pos' && S && S.players[1]) { S.players[1].net = { x: +d.x || 0, y: +d.y || 0 }; S.players[1].moving = !!d.m; S.players[1].cv = +d.cv || 0; if (d.vw > 0) { netView.v2 = true; netView.w = Math.min(1300, +d.vw + 220); netView.h = Math.min(1000, +d.vh + 220); } }
       else if (d.t === 'act') { if (typeof d.lo === 'number' && hostSeq >= 0 && d.lo > hostSeq) hostSeq = d.lo;     // the guest gave up on those: do not wait for them
         if (d.n == null) hostAct(1, d.a || {}); else if (hostSeq < 0 || d.n === hostSeq + 1) { hostSeq = d.n; hostAct(1, d.a || {}); } else if (d.n > hostSeq + 1) { /* an earlier one went missing: it comes again first */ } }
@@ -2069,9 +2121,11 @@ function join(room) {
       if (!d || c !== conn) return;
       lastSeen = Date.now();
       if (d.t === 'no') { tellNo(d.r); return; }
+      if (d.t === 'ping') { if (d.k != null) try { c.send({ t: 'pong', k: d.k }); } catch (e) {} return; }
+      if (d.t === 'pong') { gotPong(d.k); return; }
       if (d.t === 'busy') { if (busyN++ < 6) { try { c.close(); } catch (e) {} conn = null; return again('rejoining'); } return fail('full'); }
       if (d.t === 's') {
-        if (d.ak != null) actQ = actQ.filter(q => q.n > d.ak);
+        if (d.ak != null) { actQ = actQ.filter(q => q.n > d.ak); pend = pend.filter(q => q.n > d.ak); }
         // we get the game but the host has not heard us for 4 s: the link works one way only, so make a new one
         // (after coming back from the background the host hears us again within a moment, so wait 3 s more first)
         if (joined && d.hq >= 40) { const tn = performance.now(); c._hq0 = c._hq0 || tn; if (tn - c._hq0 > 3000 && !c._oneWay) { c._oneWay = true; console.warn('one-way link, reconnecting'); try { c.close(); } catch (e) {} return; } } else c._hq0 = 0;
@@ -2097,7 +2151,7 @@ function join(room) {
 // so wait 45 s of silence before deciding the other player is gone.
 setInterval(() => {
   if (!conn || !conn.open) return;
-  try { conn.send({ t: 'ping' }); } catch (e) {}
+  try { conn.send({ t: 'ping', k: Math.round(performance.now()) }); } catch (e) {}
   // a hidden host page gets no animation frames: keep the guest's view fed (the game itself waits)
   if (role === 'host' && S && performance.now() - G.sendT > 1000 && backlog(conn) < 64000) try { conn.send(snap(1)); S.fxOut = []; } catch (e) {}
   if (!lastSeen || Date.now() - lastSeen < 45000) return;
@@ -2138,7 +2192,7 @@ function frame(now) {
       P: cur.P.map((p, i) => i === 1 ? Object.assign({}, p, { x: G.me.x, y: G.me.y, moving: !!(iv.x || iv.y) }) : (prev.P[i] ? Object.assign({}, p, { x: lerp(prev.P[i].x, p.x), y: lerp(prev.P[i].y, p.y), moving: Math.hypot(p.x - prev.P[i].x, p.y - prev.P[i].y) > .5 }) : p)),
       T: cur.T + (cur.ph === 'play' && !cur.pz ? (now - G.at) / 1000 : 0),
     });
-    V = { me: 1 }; render(view, 1); hud(view, 1);
+    withPend(view); V = { me: 1 }; render(view, 1); hud(view, 1);
   }
 }
 requestAnimationFrame(frame);

@@ -41,6 +41,8 @@ input{width:100%;font:inherit;color:var(--ink);background:#10130c;border:1px sol
 .hp-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4d4d,#ff8a7a)}
 .hp b{font-size:13px;text-shadow:0 1px 2px #000}
 .clock{font-size:22px;font-weight:800;text-shadow:0 2px 0 #000}
+.ping{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:4;pointer-events:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.45);text-shadow:0 1px 2px #000}
+.ping.ok{color:#9dff6a}.ping.mid{color:#ffd23f}.ping.bad{color:#ff8a6a}
 .stats{display:flex;align-items:center;gap:10px;font-size:16px;text-shadow:0 1px 2px #000}
 .pause{pointer-events:auto;width:36px;height:36px;border-radius:10px;border:2px solid #2b5cc8;background:#3a6ff0;color:#fff;font-weight:800;cursor:pointer;font-size:12px}
 .boss{margin:8px auto 0;width:min(420px,80vw);text-align:center;font-weight:800;color:#ff8a8a;text-shadow:0 1px 2px #000;font-size:13px}
