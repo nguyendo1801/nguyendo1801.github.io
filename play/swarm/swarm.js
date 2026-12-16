@@ -1161,12 +1161,21 @@ function bossInfo() {
   if (n === 'twins' && S.enemies.filter(e => e.boss).length === 1) mh *= 2;
   return n ? { bh: +(hp / mh).toFixed(3), bn: n } : { bh: -1, bn: null };
 }
+// the guest only sees a few damage numbers at a time anyway: do not send dozens
+function thinFx(a) { let n = 0; return a.length > 6 ? a.filter(f => f.k !== 'n' || n++ < 6) : a; }
 function snap(forI) {
   const E = [], B = [], G = [], EB = [], BM = [], TU = [], PT = [], ST = [], UN = [];
   for (const u of S.units || []) if (S.players[u.o]) UN.push(u.k === 'merc' ? 0 : 1, r1(u.x), r1(u.y), u.o, r1(Math.max(0, u.hp) / u.mh * 20), +(u.a || 0).toFixed(2), u.dn ? 1 : 0, u.fl > 0 ? 1 : 0);
   // only what is near the guest's screen goes over the wire
-  const me = S.players[forI], far = (x, y) => me && (Math.abs(x - me.x) > 1300 || Math.abs(y - me.y) > 1000);
-  for (const e of S.enemies) if (e.boss || e.ch || !far(e.x, e.y)) E.push(e.id, ETN.indexOf(e.ty), r1(e.x), r1(e.y), r1(e.hp / e.mh * 20), e.fl > 0 ? 1 : 0, bitsOf(e), e.dir || 1);
+  const me = S.players[forI], far = (x, y) => me && (Math.abs(x - me.x) > netView.w || Math.abs(y - me.y) > netView.h);
+  // compact form for new guests: sorted by id and sent as the gap to the previous id, positions relative to the guest,
+  // flash and facing folded into the status bits. About a third smaller, and the swarm is most of every snapshot.
+  let E2 = null, eo = null;
+  if (netView.v2 && forI === 1 && me) {
+    E2 = []; eo = [r1(me.x), r1(me.y)]; let last = 0;
+    const list = S.enemies.filter(e => e.boss || e.ch || !far(e.x, e.y)).sort((a, b) => a.id - b.id);
+    for (const e of list) { E2.push(e.id - last, ETN.indexOf(e.ty), r1(e.x) - eo[0], r1(e.y) - eo[1], 20 - r1(e.hp / e.mh * 20), bitsOf(e) * 4 + (e.fl > 0 ? 2 : 0) + ((e.dir || 1) < 0 ? 1 : 0)); last = e.id; }
+  } else for (const e of S.enemies) if (e.boss || e.ch || !far(e.x, e.y)) E.push(e.id, ETN.indexOf(e.ty), r1(e.x), r1(e.y), r1(e.hp / e.mh * 20), e.fl > 0 ? 1 : 0, bitsOf(e), e.dir || 1);
   for (const b of S.bullets) if (!far(b.x, b.y)) B.push(r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), b.sm ? 1 : 0);
   for (const g of S.gems) if (!far(g.x, g.y)) G.push(r1(g.x), r1(g.y), g.coin ? 3 : g.heal ? 2 : g.big ? 1 : 0);
   for (const b of S.eb) if (!far(b.x, b.y)) EB.push(r1(b.x), r1(b.y), b.c, b.r);
@@ -1176,12 +1185,13 @@ function snap(forI) {
   for (const s of S.structs) ST.push(s.id, BKEYS.indexOf(s.k), r1(s.x), r1(s.y), r1(s.hp / s.mh * 20), s.o, +s.a.toFixed(2), s.fl > 0 ? 1 : 0, s.lv, s.k === 'trap' ? s.uses : 0);
   return Object.assign({ t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, T: +S.t.toFixed(2), pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: +S.wt.toFixed(1), cm: S.calm, dm: S.dm || 0, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
     P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: +(p.dc || 0).toFixed(1), wc: +(p.wc || 0).toFixed(1), iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold, h: p.hero, it: p.it, wa: p.wa === false ? 0 : 1 })),
-    E, B, G, EB, BM, TU, PT, ST, UN, FX: S.fxOut }, bossInfo());
+    E, B, G, EB, BM, TU, PT, ST, UN, FX: thinFx(S.fxOut) }, E2 ? { E2, eo } : {}, bossInfo(), (snapN = E2 ? E2.length / 6 : E.length / 8, {}));
 }
 function decode(m) {
   const v = { T: m.T, pt: m.pt, ph: m.ph, pz: m.pz, lv: m.lv, xp: m.xp, nd: m.nd, k: m.k, cb: m.cb, tc: m.tc, res: m.res, bh: m.bh, bn: m.bn, ln: m.ln, wv: m.wv, wp: m.wp, wt: m.wt, cm: m.cm, dm: m.dm || 0, cut: m.cut, co: m.co, cc: m.cc, bst: m.bst, D: m.D, xt: m.xt, bk: m.bk, rd: m.rd, P: m.P.map(p => Object.assign(p, { moving: !!p.mv })), enemies: [], bullets: [], gems: [], eb: [], bombs: [], turrets: [], patches: [], structs: [], units: [] };
   const UN = m.UN || []; for (let i = 0; i < UN.length; i += 8) v.units.push({ k: UN[i] ? 'work' : 'merc', x: UN[i + 1], y: UN[i + 2], o: UN[i + 3], hp: UN[i + 4], mh: 20, a: UN[i + 5], dn: UN[i + 6], fl: UN[i + 7] });
-  for (let i = 0; i < m.E.length; i += 8) { const ty = ETN[m.E[i + 1]], bits = m.E[i + 6]; v.enemies.push({ id: m.E[i], ty, x: m.E[i + 2], y: m.E[i + 3], hp: m.E[i + 4], mh: 20, fl: m.E[i + 5], bits, dir: m.E[i + 7], r: ET[ty].r * (bits & 384 ? 1.8 : bits & 32 ? 1.35 : 1), boss: ET[ty].boss, ch: (bits >> 7) & 3 }); }
+  if (m.E2) { const o = m.eo || [0, 0]; let id = 0; for (let i = 0; i < m.E2.length; i += 6) { id += m.E2[i]; const raw = m.E2[i + 5], bits = raw >> 2, ty = ETN[m.E2[i + 1]]; v.enemies.push({ id, ty, x: m.E2[i + 2] + o[0], y: m.E2[i + 3] + o[1], hp: 20 - m.E2[i + 4], mh: 20, fl: raw & 2 ? 1 : 0, bits, dir: raw & 1 ? -1 : 1, r: ET[ty].r * (bits & 384 ? 1.8 : bits & 32 ? 1.35 : 1), boss: ET[ty].boss, ch: (bits >> 7) & 3 }); } }
+  else for (let i = 0; i < m.E.length; i += 8) { const ty = ETN[m.E[i + 1]], bits = m.E[i + 6]; v.enemies.push({ id: m.E[i], ty, x: m.E[i + 2], y: m.E[i + 3], hp: m.E[i + 4], mh: 20, fl: m.E[i + 5], bits, dir: m.E[i + 7], r: ET[ty].r * (bits & 384 ? 1.8 : bits & 32 ? 1.35 : 1), boss: ET[ty].boss, ch: (bits >> 7) & 3 }); }
   for (let i = 0; i < m.B.length; i += 5) v.bullets.push({ x: m.B[i], y: m.B[i + 1], vx: m.B[i + 2], vy: m.B[i + 3], sm: m.B[i + 4] });
   for (let i = 0; i < m.G.length; i += 3) v.gems.push({ x: m.G[i], y: m.G[i + 1], heal: m.G[i + 2] === 2, big: m.G[i + 2] === 1, coin: m.G[i + 2] === 3 });
   for (let i = 0; i < m.EB.length; i += 4) v.eb.push({ x: m.EB[i], y: m.EB[i + 1], c: m.EB[i + 2], r: m.EB[i + 3] });
@@ -1261,13 +1271,16 @@ function noise(d, v = .3) {
 /* ------------------------------------------------------------------ effects (client side) */
 let fxAll = [], nums = [], banners = [], shake = 0, hurtFlash = -9, lastZap = 0, lastCoin = 0, quakeUntil = 0;
 // effect quality: 2 full, 1 lighter, 0 low. 'auto' steps down when frames get slow and back up when they are quick again
-let fxMode = 'auto', FXQ = 2, ftAvg = 16, qAt = 0;
+let fxMode = 'auto', FXQ = 2, ftAvg = 16, qAt = 0, LOWRES = false;
 try { fxMode = localStorage.getItem('sd-fx') === 'low' ? 'low' : 'auto'; } catch (e) {}
 function tuneFx(raw, now) {
   if (raw > 0 && raw < 120) ftAvg = ftAvg * .95 + raw * .05;
-  if (fxMode === 'low') { FXQ = 0; return; }
-  if (ftAvg > 24 && FXQ > 0 && now - qAt > 2000) { FXQ--; qAt = now; }
-  else if (ftAvg < 18.5 && FXQ < 2 && now - qAt > 8000) { FXQ++; qAt = now; }
+  if (fxMode === 'low') FXQ = 0;
+  else if (ftAvg > 24 && FXQ > 0 && now - qAt > 2000) { FXQ--; qAt = now; }
+  else if (ftAvg < 18.5 && FXQ < 2 && !LOWRES && now - qAt > 8000) { FXQ++; qAt = now; }
+  // effects already at the lowest and still slow: draw fewer pixels (a sharp-screen phone pays for every one)
+  if (!LOWRES && FXQ === 0 && ftAvg > 27 && now - qAt > 2500) { LOWRES = true; qAt = now; resize(); }
+  else if (LOWRES && fxMode !== 'low' && ftAvg < 16.5 && now - qAt > 12000) { LOWRES = false; qAt = now; resize(); }
 }
 const RXC = ['#bfe9ff', '#7ff0ff', '#ffb347'];
 function burst(x, y, n, cols, smin, smax, life, rmax = 4) { if (fxAll.length > [220, 480, 900][FXQ]) return; n = Math.ceil(n * [.3, .6, 1][FXQ]); const now = performance.now() / 1000; for (let i = 0; i < n; i++) { const a = rnd(0, TAU), s = rnd(smin, smax); fxAll.push({ k: 'p', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c: cols[i % cols.length], t0: now, life: rnd(life * .6, life), r: rnd(2, rmax) }); } }
@@ -1315,7 +1328,7 @@ function addFx(o) {
 /* ------------------------------------------------------------------ rendering */
 let ctx = cv.getContext('2d');     // swapped for a moment while enemy sprites are drawn
 let W = 0, H = 0, DPR = 1, ZOOM = 1;
-function resize() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ZOOM = clamp(Math.min(W, H) / 560, .62, 1.3); }
+function resize() { DPR = Math.min(devicePixelRatio || 1, LOWRES ? 1 : fxMode === 'low' ? 1.5 : 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ZOOM = clamp(Math.min(W, H) / 560, .62, 1.3); }
 addEventListener('resize', resize); resize();
 // ground tile, made once
 const tile = document.createElement('canvas'); tile.width = tile.height = 512;
@@ -1375,10 +1388,11 @@ function drawEnemy(e, t, now, raw) {
 // statuses, flash and HP bar, drawn over the body (ctx is at the enemy's middle)
 function statusFx(e, R, bits, now, stun) {
   if (bits & 1) { ctx.globalAlpha = .38; ctx.fillStyle = '#9fe4ff'; ell(0, 0, R + 2, R * .92 + 2); ctx.fill(); ctx.globalAlpha = 1; }
-  if (bits & 2) { for (let i = 0; i < 3; i++) { const fx_ = (i - 1) * R * .5, h = R * (.5 + .25 * Math.sin(now * 14 + i * 2 + e.id)); ctx.fillStyle = i === 1 ? '#ffd23f' : '#ff6a1a'; ctx.beginPath(); ctx.moveTo(fx_ - 4, -R * .55); ctx.quadraticCurveTo(fx_, -R * .55 - h * 2, fx_ + 4, -R * .55); ctx.fill(); } }
-  if (bits & 4) { ctx.strokeStyle = '#7ff0ff'; ctx.lineWidth = 2; const a = now * 20 + e.id; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R, Math.sin(a) * R); ctx.lineTo(Math.cos(a + .6) * R * .5, Math.sin(a + .6) * R * .5); ctx.lineTo(Math.cos(a + 1.1) * R * 1.1, Math.sin(a + 1.1) * R * 1.1); ctx.stroke(); }
-  if (stun) { ctx.fillStyle = '#ffe27a'; for (let i = 0; i < 3; i++) { const a = now * 5 + i * TAU / 3; ctx.font = '10px sans-serif'; ctx.fillText('★', Math.cos(a) * R * .7 - 4, -R * 1.1 + Math.sin(a) * 4); } }
-  if (bits & 16) { ctx.strokeStyle = 'rgba(255,80,80,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, TAU); ctx.stroke(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + now; ctx.beginPath(); ctx.moveTo(Math.cos(a) * (R + 2), Math.sin(a) * (R + 2)); ctx.lineTo(Math.cos(a) * (R + 11), Math.sin(a) * (R + 11)); ctx.stroke(); } }
+  if ((bits & 2) && FXQ < 2) { ctx.globalAlpha = .35; ctx.fillStyle = '#ff8a2a'; ell(0, 0, R + 1, R * .92 + 1); ctx.fill(); ctx.globalAlpha = 1; }
+  else if (bits & 2) { for (let i = 0; i < 3; i++) { const fx_ = (i - 1) * R * .5, h = R * (.5 + .25 * Math.sin(now * 14 + i * 2 + e.id)); ctx.fillStyle = i === 1 ? '#ffd23f' : '#ff6a1a'; ctx.beginPath(); ctx.moveTo(fx_ - 4, -R * .55); ctx.quadraticCurveTo(fx_, -R * .55 - h * 2, fx_ + 4, -R * .55); ctx.fill(); } }
+  if ((bits & 4) && FXQ > 1) { ctx.strokeStyle = '#7ff0ff'; ctx.lineWidth = 2; const a = now * 20 + e.id; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R, Math.sin(a) * R); ctx.lineTo(Math.cos(a + .6) * R * .5, Math.sin(a + .6) * R * .5); ctx.lineTo(Math.cos(a + 1.1) * R * 1.1, Math.sin(a + 1.1) * R * 1.1); ctx.stroke(); }
+  if (stun && FXQ > 1) { ctx.fillStyle = '#ffe27a'; for (let i = 0; i < 3; i++) { const a = now * 5 + i * TAU / 3; ctx.font = '10px sans-serif'; ctx.fillText('★', Math.cos(a) * R * .7 - 4, -R * 1.1 + Math.sin(a) * 4); } }
+  if (bits & 16) { ctx.strokeStyle = 'rgba(255,80,80,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, TAU); ctx.stroke(); if (FXQ > 1) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + now; ctx.beginPath(); ctx.moveTo(Math.cos(a) * (R + 2), Math.sin(a) * (R + 2)); ctx.lineTo(Math.cos(a) * (R + 11), Math.sin(a) * (R + 11)); ctx.stroke(); } }
   if (e.fl) { ctx.globalAlpha = .65; ctx.fillStyle = '#fff'; ell(0, 0, R, R * .92); ctx.fill(); ctx.globalAlpha = 1; }
   if (bits & 384) { const w = R * 2.4; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(-w / 2, -R * 1.6, w, 6); ctx.fillStyle = '#ff3b6b'; ctx.fillRect(-w / 2, -R * 1.6, w * clamp(e.hp / e.mh, 0, 1), 6); ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(['😡', '🍄', '🥚'][((bits >> 7) & 3) - 1] + '☠', 0, -R * 1.6 - 6); }
   else if (!e.boss && (bits & 32 || e.ty === 'brute' || e.ty === 'charger') && e.hp < e.mh) { ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(-R, -R * 1.5, R * 2, 4); ctx.fillStyle = bits & 32 ? '#ffd23f' : '#ff5d5d'; ctx.fillRect(-R, -R * 1.5, R * 2 * clamp(e.hp / e.mh, 0, 1), 4); }
@@ -1397,11 +1411,12 @@ function sprite(ty, el, dir, f) {
   return s;
 }
 function drawFast(e, t, now) {
-  const bits = e.bits != null ? e.bits : bitsOf(e), L = LOOK[e.ty], stun = bits & 8, R = e.r;
+  let bits = e.bits != null ? e.bits : bitsOf(e); const L = LOOK[e.ty], stun = bits & 8, R = e.r;
   if (stun && L.shield) return drawEnemy(e, t, now);     // show the shield dropped
   const ph = stun ? 0 : Math.floor((t * 7 + e.id * .37) % 10), s = sprite(e.ty, bits & 32, e.dir || 1, ph < 6 ? ph : 10 - ph);
   if (bits & 512) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ell(e.x, e.y + R * .8, R * .8, R * .3); ctx.fill(); ctx.drawImage(s.c, e.x - s.half * 1.15, e.y - 34 - s.half * 1.15, s.half * 2.3, s.half * 2.3); return; }
   ctx.drawImage(s.c, e.x - s.half, e.y - s.half, s.half * 2, s.half * 2);
+  if (FXQ === 0) bits &= ~(1 | 2 | 4 | 16);     // low effects: no status marks on ordinary enemies (the biggest cost late on)
   if (!(bits & 95) && !e.fl && !(e.hp < e.mh && (e.ty === 'brute' || e.ty === 'charger'))) return;
   ctx.save(); ctx.translate(e.x, e.y + (L.ghost ? -6 : 0));
   if ((bits & 64) && Math.sin(now * 30) > 0) { ctx.globalAlpha = .55; ctx.fillStyle = '#fff0f0'; ell(0, 0, R, R * .92); ctx.fill(); ctx.globalAlpha = 1; }
@@ -1819,7 +1834,8 @@ const playing = () => !$('#hud').hidden;
 let myHero = 'ranger';
 try { myHero = HERO[localStorage.getItem('sd-hero')] ? localStorage.getItem('sd-hero') : 'ranger'; } catch (e) {}
 // guest actions are numbered and sent again until the host's snapshot says it got them (ak)
-let actQ = [], actSeq = 0, hostSeq = -1;
+let actQ = [], actSeq = 0, hostSeq = -1, snapN = 0;
+const netView = { w: 1300, h: 1000 };     // how far from the guest's hero to send things (set from the size of their screen)
 const seenErr = new Set();
 addEventListener('error', e => { const m = String(e.message || e).slice(0, 90) + (e.lineno ? ' @' + e.lineno : ''); if (seenErr.has(m) || seenErr.size > 5) return; seenErr.add(m); try { showInfo(`<i style="color:#ffb3a0">${esc(U('jsErr', { e: m }))}</i>`); } catch (x) {} });
 // a steady id for this browser, so the host knows it is the same partner coming back
@@ -1902,7 +1918,7 @@ function host(want) {
         const q = S.players[1]; mateLeft = ''; q.name = clean(d.name); q.g = d.g; q.net = null;
         try { c.send(snap(1)); S.fxOut = []; } catch (e) {}
       } else if (d.t === 'join') { mateLeft = ''; newGame([{ n: myName, h: myHero }, { n: clean(d.name), h: HERO[d.hero] ? d.hero : 'ranger' }]); S.players[1].g = d.g; show('game'); try { c.send(snap(1)); S.fxOut = []; } catch (e) {} }
-      else if (d.t === 'pos' && S && S.players[1]) { S.players[1].net = { x: +d.x || 0, y: +d.y || 0 }; S.players[1].moving = !!d.m; }
+      else if (d.t === 'pos' && S && S.players[1]) { S.players[1].net = { x: +d.x || 0, y: +d.y || 0 }; S.players[1].moving = !!d.m; if (d.vw > 0) { netView.v2 = true; netView.w = Math.min(1300, +d.vw + 220); netView.h = Math.min(1000, +d.vh + 220); } }
       else if (d.t === 'act') { if (typeof d.lo === 'number' && hostSeq >= 0 && d.lo > hostSeq) hostSeq = d.lo;     // the guest gave up on those: do not wait for them
         if (d.n == null) hostAct(1, d.a || {}); else if (hostSeq < 0 || d.n === hostSeq + 1) { hostSeq = d.n; hostAct(1, d.a || {}); } else if (d.n > hostSeq + 1) { /* an earlier one went missing: it comes again first */ } }
     });
@@ -1978,7 +1994,7 @@ function join(room) {
         const v = decode(d);
         const mine = v.P[1];
         if (!G.me || (G.cur && G.cur.P[1] && G.cur.P[1].dn && mine && !mine.dn) || (G.cur && G.cur.T > v.T + 1)) G.me = mine ? { x: mine.x, y: mine.y } : { x: 0, y: 0 };   // first frame, revived, or a new game
-        G.prev = G.cur || v; G.cur = v; G.at = performance.now();
+        { const tn = performance.now(), gap = tn - (G.at || tn); if (gap > 20 && gap < 400) G.iv = (G.iv || gap) * .8 + gap * .2; G.prev = G.cur || v; G.cur = v; G.at = tn; }
         (d.FX || []).forEach(addFx);
       }
     });
@@ -2014,7 +2030,7 @@ function frame(now) {
     if (!S) return;
     step(dt);
     if (S.phase === 'pick') { S.pkT = (S.pkT == null ? PICK_T : S.pkT) - dt; if (S.pkT <= 0) S.players.forEach((p, i) => { if (!p.picked && p.offers && p.offers.length) choose(i, p.offers[Math.floor(Math.random() * p.offers.length)]); }); }
-    if (role === 'host' && conn && conn.open && now - G.sendT > sendMs()) { G.sendT = now; try { conn.send(snap(1)); } catch (e) {} S.fxOut = []; }
+    if (role === 'host' && conn && conn.open && now - G.sendT > sendMs() * (snapN > 220 ? 1.6 : snapN > 150 ? 1.4 : 1)) { G.sendT = now; try { conn.send(snap(1)); } catch (e) {} S.fxOut = []; }
     else if (!conn) S.fxOut = [];
     const v = hostView(); V = { me: 0 }; render(v, 0); hud(v, 0);
   } else if (role === 'guest' && G.cur) {
@@ -2023,12 +2039,12 @@ function frame(now) {
     const iv = input(), canMove = cur.ph === 'play' && !cur.pz && !mine.dn;
     if (canMove) { G.me.x += iv.x * mine.spd * dt; G.me.y += iv.y * mine.spd * dt; }
     if (G.dv && G.dv.t > 0) { const s = Math.min(dt, G.dv.t); G.me.x += G.dv.x * s; G.me.y += G.dv.y * s; G.dv.t -= s; if (G.dv.t <= 0) G.sendT = 0; }
-    if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0 });
+    if (now - G.sendT > sendMs() && conn && conn.open) { G.sendT = now; conn.send({ t: 'pos', x: r1(G.me.x), y: r1(G.me.y), m: iv.x || iv.y ? 1 : 0, vw: r1(W / ZOOM / 2), vh: r1(H / ZOOM / 2) });
       actQ = actQ.filter(q => now - q.t0 < 5000);     // too old to still mean it
       if (actQ.length && now - actQ[0].t0 > 1500 && !actQ[0].warned) { actQ[0].warned = 1; showInfo(`<i style="color:#ffd23f">${esc(U('slowNet'))}</i>`); }
       for (const q of actQ) if (now - q.at > 500) { q.at = now; conn.send({ t: 'act', n: q.n, a: q.a, lo: actQ[0].n - 1 }); } }
     // blend other things between the last two snapshots
-    const k = clamp((now - G.at) / sendMs(), 0, 1.5), pm = new Map(prev.enemies.map(e => [e.id, e]));
+    const k = clamp((now - G.at) / Math.max(sendMs(), G.iv || 0), 0, 1.5), pm = new Map(prev.enemies.map(e => [e.id, e]));
     const lerp = (a, b) => a + (b - a) * Math.min(k, 1);
     const view = Object.assign({}, cur, {
       enemies: cur.enemies.map(e => { const o = pm.get(e.id); return o ? Object.assign({}, e, { x: lerp(o.x, e.x), y: lerp(o.y, e.y), dir: e.x < o.x ? -1 : 1 }) : e; }),
@@ -2079,7 +2095,7 @@ function applyLang() {
   buildLobby(); lastOffers = ''; lastEnd = '';
 }
 $('#pLang').onclick = () => $('#langBtn').click();
-$('#pFx').onclick = () => { fxMode = fxMode === 'low' ? 'auto' : 'low'; FXQ = fxMode === 'low' ? 0 : 2; try { localStorage.setItem('sd-fx', fxMode); } catch (e) {} $('#pFx').textContent = U(fxMode === 'low' ? 'fxLow' : 'fxAuto'); };
+$('#pFx').onclick = () => { fxMode = fxMode === 'low' ? 'auto' : 'low'; FXQ = fxMode === 'low' ? 0 : 2; LOWRES = false; resize(); try { localStorage.setItem('sd-fx', fxMode); } catch (e) {} $('#pFx').textContent = U(fxMode === 'low' ? 'fxLow' : 'fxAuto'); };
 $('#langBtn').onclick = () => { LANG = LANG === 'en' ? 'vi' : 'en'; try { localStorage.setItem('sd-lang', LANG); } catch (e) {} applyLang(); };
 const setSound = () => { $('#soundBtn').textContent = soundOn ? '🔊' : '🔇'; };
 $('#soundBtn').onclick = () => { soundOn = !soundOn; try { localStorage.setItem('sd-sound', soundOn ? 'on' : 'off'); } catch (e) {} setSound(); audio(); };
@@ -2089,5 +2105,5 @@ $('#soloInstead').onclick = () => startSolo();
 setSound(); applyLang();
 try { if (!localStorage.getItem('sd-guide')) openGuide(0); } catch (e) {}
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__sd = { get S() { return S; }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; }, quake: () => quake(), champ: () => champ(), get FXQ() { return FXQ; }, get peer() { return peer; }, make: (t, x, y) => make(t, x, y), get conn() { return conn; }, get actQ() { return actQ; }, get hostSeq() { return hostSeq; } };   // for debugging in the console
+window.__sd = { get S() { return S; }, get G() { return G; }, act, hostAct, step, snap: i => snap(i), newGame: n => { newGame(n); role = role || 'solo'; show('game'); }, set bot(v) { BOT = !!v; }, quake: () => quake(), champ: () => champ(), get FXQ() { return FXQ; }, get peer() { return peer; }, make: (t, x, y) => make(t, x, y), get conn() { return conn; }, netView, get actQ() { return actQ; }, get hostSeq() { return hostSeq; } };   // for debugging in the console
 })();
