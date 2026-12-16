@@ -197,6 +197,8 @@ body.ingame #abil{display:flex}
 @media (max-width:420px){#abil{bottom:calc(env(safe-area-inset-bottom) + 76px)}#abil .ab{width:54px;height:54px}#abil .ab span{font-size:23px;line-height:50px}}
 .phase .upall{pointer-events:auto;background:rgba(15,40,20,.88);color:#c8ffd0;border-color:#7dff9a}
 .phase .upall.off{opacity:.5}
+.phase .layrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.phase .layb{pointer-events:auto;background:rgba(40,30,10,.88);color:#ffe9a8;border-color:#d9b46a;font-size:14px}
 body.bphase #abil{display:none}
 
 .card.x{border-color:#ffb347;background:linear-gradient(160deg,rgba(255,150,40,.22),rgba(120,40,160,.18))}
