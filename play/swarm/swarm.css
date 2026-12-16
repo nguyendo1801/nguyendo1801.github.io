@@ -41,7 +41,7 @@ input{width:100%;font:inherit;color:var(--ink);background:#10130c;border:1px sol
 .hp-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4d4d,#ff8a7a)}
 .hp b{font-size:13px;text-shadow:0 1px 2px #000}
 .clock{font-size:22px;font-weight:800;text-shadow:0 2px 0 #000}
-.ping{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:4;pointer-events:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.45);text-shadow:0 1px 2px #000}
+.ping{display:inline-block;margin-top:4px;pointer-events:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.45);text-shadow:0 1px 2px #000}
 .ping.ok{color:#9dff6a}.ping.mid{color:#ffd23f}.ping.bad{color:#ff8a6a}
 .stats{display:flex;align-items:center;gap:10px;font-size:16px;text-shadow:0 1px 2px #000}
 .pause{pointer-events:auto;width:36px;height:36px;border-radius:10px;border:2px solid #2b5cc8;background:#3a6ff0;color:#fff;font-weight:800;cursor:pointer;font-size:12px}
@@ -197,7 +197,16 @@ body.ingame #abil{display:flex}
 @media (max-width:420px){#abil{bottom:calc(env(safe-area-inset-bottom) + 76px)}#abil .ab{width:54px;height:54px}#abil .ab span{font-size:23px;line-height:50px}}
 .phase .upall{pointer-events:auto;background:rgba(15,40,20,.88);color:#c8ffd0;border-color:#7dff9a}
 .phase .upall.off{opacity:.5}
-.phase .layrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.phase .prow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.phase .prow .btn{padding:8px 12px;font-size:14px}
+/* phones: no build tip, small buttons in rows, so the field stays visible */
+@media (max-width:600px){
+  body.bphase #phaseTip{display:none}
+  .phase{gap:5px;bottom:calc(84px + env(safe-area-inset-bottom));width:96vw}
+  .phase .prow{gap:4px}
+  .phase .prow .btn{padding:6px 9px;font-size:12.5px;border-radius:11px;border-width:1.5px}
+  .phase .ready{min-width:150px;font-size:16px;padding:8px 18px}
+}
 .phase .layb{pointer-events:auto;background:rgba(40,30,10,.88);color:#ffe9a8;border-color:#d9b46a;font-size:14px}
 body.bphase #abil{display:none}
 
