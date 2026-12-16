@@ -21,7 +21,7 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .seg button{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:12px;padding:6px 2px;cursor:pointer;font-weight:700;font-size:14px}
 .seg button.sel{background:linear-gradient(180deg,#ffcf7a,#ff9f2e);color:#2a1300;border-color:transparent}
 .deck{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.dc{position:relative;border:2px solid #000;border-radius:9px;padding:3px 3px 0;background:linear-gradient(180deg,#5e7bb5,#2c3f6b);cursor:pointer;aspect-ratio:.8;overflow:hidden;opacity:.45;filter:grayscale(.7);box-shadow:0 2px 0 #000}
+.dc{position:relative;border:2px solid #000;border-radius:9px;padding:3px 3px 0;background:linear-gradient(180deg,#5e7bb5,#2c3f6b);cursor:pointer;aspect-ratio:.8;overflow:hidden;opacity:.62;filter:grayscale(.35) brightness(.85);box-shadow:0 2px 0 #000}
 .dc.spell{background:linear-gradient(180deg,#b583ff,#5b2f9e)}.dc.bld{background:linear-gradient(180deg,#e0a24e,#8a531c)}
 .dc.sel{opacity:1;filter:none;box-shadow:0 0 0 2px #ffd27a,0 2px 0 #000}
 .dc img{width:100%;height:calc(100% - 3px);object-fit:cover;display:block;border-radius:5px;pointer-events:none;background:#0e1424}
