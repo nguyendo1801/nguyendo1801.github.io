@@ -60,7 +60,7 @@ const TX = {
     shopBtn: '🛒 Shop', shopT: 'Shop', team: 'team', owned: 'owned {n}/{m}', swarmLv: 'swarm level {n}', buy: 'Buy', soldOut: 'Max', shopNote: 'Team items help both players; whoever buys pays.',
     siegeBan: 'Siege! Wall-breakers rush your base', gShopH: 'Shop (build breaks)', waveLbl: 'Wave {n}', calmBtn: 'Calm Charm', calmLeft: '{n} waves left', calmOn: 'Charm: enemies as weak as {c} waves earlier ({n} waves incl. this one)', calmBan: 'THE SWARM CALMS DOWN', bossLeft: 'Beat the boss!', buildLbl: '🔨 Build', ready: 'Ready', readyN: 'Ready ({a}/{b})', buildTip: 'Build break: the swarm pulled back. Build and upgrade, then press Ready.', waveBan: 'WAVE {n}', buildBan: 'BUILD TIME  +{n} 🪙', maxed: 'MAX',
     upAll: '⬆ Upgrade all ({n}) · 🪙 {c}', upAllTip: 'Raises each of your buildings by one level. Short on gold? The cheapest ones go first.',
-    gLvl: 'A building’s level shows in its color: <b style="color:#3fbf5a">green 2</b>, <b style="color:#2f8fe8">blue 3</b>, <b style="color:#a35cf0">purple 4</b>, <b style="color:#ef4a3a">red 5</b>, and at level 6 (max) it is <b style="color:#ffd23f">plated in gold</b>. In the build break, <b>⬆ Upgrade all</b> raises every building you own by one level (cheapest first if gold runs short).',
+    gLvl: 'A building’s level shows in its color: <b style="color:#3fbf5a">green 2</b>, <b style="color:#2f8fe8">blue 3</b>, <b style="color:#a35cf0">purple 4</b>, <b style="color:#ef4a3a">red 5</b>, and at level 6 it is <b style="color:#ffd23f">plated in gold</b>. Past that come <b>star levels</b> ★1 to ★6 (up to level 12), each twice the price of the last: a home for late-game gold (gold mines stop at 6). In the build break, <b>⬆ Upgrade all</b> raises every building you own by one level (cheapest first if gold runs short).',
     quakeBan: 'EARTHQUAKE!', champ: ['RAGING DREAD', 'SPORE DREAD', 'BROOD DREAD'], dashT: 'Dash (Space): a quick dodge, nothing can hurt you for a moment. Every 5 s.', waveT: 'Shockwave (E): throws enemies back, stuns them and wipes enemy shots around you. Every 16 s.', fxAuto: '✨ Effects: auto', fxLow: '✨ Effects: low',
     quick4: '<b>💨 Dash</b> (Space) and <b>💥 Shockwave</b> (E, or the round buttons) save you when the swarm closes in.',
     gDash: '<b>💨 Dash</b> (Space, or the round button on the right): a quick dodge the way you move (backwards if you stand still). For a moment <b>nothing can hurt you</b>, so dash through a charge, a slam, a crack or a ring of shots. Ready again after 5 s.',
@@ -69,7 +69,7 @@ const TX = {
     gDread: '<b>☠ Dreads</b> show up at random from wave 4 (two at a time later on): huge enemies with a red ring and a very long HP bar. A red arrow at the edge of the screen shows where they are. Raging Dreads are fast, Spore Dreads fire rings of spores, Brood Dreads keep calling bats. They tear through walls but drop lots of gold and XP, and every third volley of your gun goes to a Dread nearby.',
     gWallAggro: 'Enemies <b>go for buildings</b>: any enemy that comes near a building with no wall in the way wrecks it first, and otherwise attacks the nearest wall instead of you (bosses, Wisps and Menders do not care). Put walls in front of your towers as bait, and the swarm stands still in the line of fire.',
     gHeroes: 'Pick a hero in the lobby. Each one plays differently; in a 2-player game each of you picks your own.',
-    gBuild: ['Enemies drop <b>🪙 gold</b>, whoever picks it up keeps it, and every build break gives everyone a bonus.', 'Tap a building on the <b>build bar</b> (or the number keys) to place it where you stand. Stand <b>on</b> one of your own buildings and press the same button to <b>upgrade</b> it (up to level 6; each level costs more: more HP, more damage, more range). The button shows ⬆ and the price.', 'Buildings are tough and grow stronger every wave. <b>Spiked walls</b> hurt whatever chews on them, so a wall line in front of towers is a killing zone. Walls also <b>block enemy shots</b>, so hide behind them from spitters and bosses. Leave a gap and make the swarm come through it.', 'Stand on one of your buildings and press <b>♻️ Sell</b> (or X) to tear it down and get <b>60%</b> of what you paid back, so you can rebuild your base somewhere else.', 'Every build break <b>repairs all buildings</b> and refills traps. The Engineer also repairs buildings near them during a wave.', 'Put <b>element buildings</b> together for combo traps: a Frost Totem beside a Fire Pit shatters what walks by. If you and your partner build different elements, the reactions are <b>Team Combos</b>. Bosses hit buildings hard, and slams wreck them. Each player starts with room for 8 buildings and gets 2 more every wave; Land Deeds in the shop add 4 more.'],
+    gBuild: ['Enemies drop <b>🪙 gold</b>, whoever picks it up keeps it, and every build break gives everyone a bonus.', 'Tap a building on the <b>build bar</b> (or the number keys) to place it where you stand. Stand <b>on</b> one of your own buildings and press the same button to <b>upgrade</b> it (up to level 12; each level costs more, and past 6 each one doubles: more HP, more damage, more range). The button shows ⬆ and the price.', 'Buildings are tough and grow stronger every wave. <b>Spiked walls</b> hurt whatever chews on them, so a wall line in front of towers is a killing zone. Walls also <b>block enemy shots</b>, so hide behind them from spitters and bosses. Leave a gap and make the swarm come through it.', 'Stand on one of your buildings and press <b>♻️ Sell</b> (or X) to tear it down and get <b>60%</b> of what you paid back, so you can rebuild your base somewhere else.', 'Every build break <b>repairs all buildings</b> and refills traps. The Engineer also repairs buildings near them during a wave.', 'Put <b>element buildings</b> together for combo traps: a Frost Totem beside a Fire Pit shatters what walks by. If you and your partner build different elements, the reactions are <b>Team Combos</b>. Bosses hit buildings hard, and slams wreck them. Each player starts with room for 8 buildings and gets 2 more every wave; Land Deeds in the shop add 4 more.'],
   },
   vi: {
     tagline: 'Chọn nhân vật và xem bạn trụ được bao nhiêu đợt quái, một mình hoặc cùng bạn. Nhân vật tự bắn; giữa các đợt thì xây căn cứ.',
@@ -98,7 +98,7 @@ const TX = {
     shopBtn: '🛒 Cửa hàng', shopT: 'Cửa hàng', team: 'cả đội', owned: 'đã có {n}/{m}', swarmLv: 'mức quái {n}', buy: 'Mua', soldOut: 'Tối đa', shopNote: 'Món của cả đội có tác dụng cho cả hai người; ai mua người đó trả.',
     siegeBan: 'Công thành! Boss phá thành lao vào căn cứ', gShopH: 'Cửa hàng (giờ nghỉ)', waveLbl: 'Đợt {n}', calmBtn: 'Bùa Xoa Dịu', calmLeft: 'còn {n} đợt', calmOn: 'Bùa: quái yếu như {c} đợt trước (còn {n} đợt, tính cả đợt này)', calmBan: 'BẦY QUÁI DỊU XUỐNG', bossLeft: 'Hạ boss đi!', buildLbl: '🔨 Xây', ready: 'Sẵn sàng', readyN: 'Sẵn sàng ({a}/{b})', buildTip: 'Giờ nghỉ để xây: bầy quái đã rút. Xây và nâng cấp, rồi bấm Sẵn sàng.', waveBan: 'ĐỢT {n}', buildBan: 'GIỜ XÂY DỰNG  +{n} 🪙', maxed: 'TỐI ĐA',
     upAll: '⬆ Nâng cấp tất cả ({n}) · 🪙 {c}', upAllTip: 'Nâng mỗi công trình của bạn lên 1 cấp. Thiếu vàng thì nâng cái rẻ trước.',
-    gLvl: 'Cấp của công trình hiện bằng màu: <b style="color:#3fbf5a">xanh lá cấp 2</b>, <b style="color:#2f8fe8">xanh dương cấp 3</b>, <b style="color:#a35cf0">tím cấp 4</b>, <b style="color:#ef4a3a">đỏ cấp 5</b>, và cấp 6 (tối đa) thì <b style="color:#ffd23f">dát vàng</b>. Trong giờ nghỉ, nút <b>⬆ Nâng cấp tất cả</b> nâng mọi công trình của bạn lên 1 cấp (thiếu vàng thì nâng cái rẻ trước).',
+    gLvl: 'Cấp của công trình hiện bằng màu: <b style="color:#3fbf5a">xanh lá cấp 2</b>, <b style="color:#2f8fe8">xanh dương cấp 3</b>, <b style="color:#a35cf0">tím cấp 4</b>, <b style="color:#ef4a3a">đỏ cấp 5</b>, và cấp 6 thì <b style="color:#ffd23f">dát vàng</b>. Sau đó là <b>cấp sao</b> ★1 tới ★6 (tới cấp 12), mỗi cấp đắt gấp đôi cấp trước: chỗ tiêu vàng cuối ván (mỏ vàng dừng ở cấp 6). Trong giờ nghỉ, nút <b>⬆ Nâng cấp tất cả</b> nâng mọi công trình của bạn lên 1 cấp (thiếu vàng thì nâng cái rẻ trước).',
     quakeBan: 'ĐỘNG ĐẤT!', champ: ['HUNG THẦN CUỒNG NỘ', 'HUNG THẦN BÀO TỬ', 'HUNG THẦN ĐẺ QUÂN'], dashT: 'Lướt (Space): né nhanh, không mất máu trong chốc lát. Hồi 5 giây.', waveT: 'Sóng Chấn (E): hất quái ra xa, làm choáng và xoá đạn quái quanh bạn. Hồi 16 giây.', fxAuto: '✨ Hiệu ứng: tự động', fxLow: '✨ Hiệu ứng: ít',
     quick4: '<b>💨 Lướt</b> (Space) và <b>💥 Sóng Chấn</b> (E, hoặc hai nút tròn) cứu bạn khi bị quái vây.',
     gDash: '<b>💨 Lướt</b> (Space, hoặc nút tròn bên phải): lướt nhanh theo hướng đang đi (đứng yên thì lùi lại). Trong chốc lát <b>không gì làm bạn mất máu</b>, nên lướt xuyên qua cú húc, cú đập đất, vết nứt hay vòng đạn. Hồi lại sau 5 giây.',
@@ -107,7 +107,7 @@ const TX = {
     gDread: '<b>☠ Hung Thần</b> xuất hiện ngẫu nhiên từ đợt 4 (về sau có thể 2 con cùng lúc): quái khổng lồ có vòng đỏ và thanh máu rất dài. Mũi tên đỏ ở mép màn hình chỉ chỗ của chúng. Hung Thần Cuồng Nộ chạy rất nhanh, Hung Thần Bào Tử bắn vòng bào tử, Hung Thần Đẻ Quân liên tục gọi dơi. Chúng phá tường rất nhanh nhưng rơi nhiều vàng và kinh nghiệm, và cứ 3 loạt đạn thì súng của bạn bắn 1 loạt vào Hung Thần ở gần.',
     gWallAggro: 'Quái <b>nhắm vào công trình</b>: con nào đi tới gần một công trình mà không có tường chắn sẽ phá nó trước, còn nếu có tường chắn thì lao vào đập tường thay vì đuổi bạn (trừ boss, Ma Trơi và Thầy Lang). Đặt tường trước tháp làm mồi, bầy quái sẽ đứng yên ngay trong tầm bắn.',
     gHeroes: 'Chọn nhân vật ở sảnh. Mỗi nhân vật chơi một kiểu; chơi đôi thì mỗi người tự chọn.',
-    gBuild: ['Quái rơi <b>🪙 vàng</b>, ai nhặt thì của người đó, và mỗi giờ nghỉ ai cũng được thưởng thêm.', 'Bấm vào công trình trên <b>thanh xây</b> (hoặc phím số) để đặt ngay chỗ bạn đứng. Đứng <b>đè lên</b> công trình của mình rồi bấm lại nút cùng loại để <b>nâng cấp</b> (tối đa cấp 6, cấp càng cao càng đắt: nhiều máu hơn, mạnh hơn, tầm rộng hơn). Nút sẽ hiện ⬆ và giá.', 'Công trình rất trâu và mạnh dần theo từng đợt. <b>Tường gai</b> đâm con quái nào đang gặm nó, nên một hàng tường trước tháp canh là vùng tử địa. Tường còn <b>chặn đạn của quái</b>, nên nấp sau tường để tránh quái phun độc và boss. Chừa một khe hở để bầy quái phải chen qua đó.', 'Đứng lên công trình của mình và bấm <b>♻️ Phá bỏ</b> (hoặc phím X) để dỡ nó và lấy lại <b>60%</b> số vàng đã bỏ ra, để dời căn cứ sang chỗ khác.', 'Mỗi giờ nghỉ <b>sửa đầy mọi công trình</b> và nạp lại bẫy. Kỹ Sư còn sửa công trình gần mình ngay trong trận.', 'Đặt các <b>công trình nguyên tố</b> cạnh nhau làm bẫy combo: Cột Băng cạnh Hố Lửa sẽ làm vỡ băng mọi con đi qua. Nếu bạn và đồng đội xây nguyên tố khác nhau thì phản ứng là <b>Combo Đồng Đội</b>. Boss đánh công trình rất đau, cú đập đất phá nát chúng. Mỗi người lúc đầu được xây 8 công trình, mỗi đợt thêm 2 chỗ; Giấy Phép Đất trong cửa hàng cho thêm 4 chỗ.'],
+    gBuild: ['Quái rơi <b>🪙 vàng</b>, ai nhặt thì của người đó, và mỗi giờ nghỉ ai cũng được thưởng thêm.', 'Bấm vào công trình trên <b>thanh xây</b> (hoặc phím số) để đặt ngay chỗ bạn đứng. Đứng <b>đè lên</b> công trình của mình rồi bấm lại nút cùng loại để <b>nâng cấp</b> (tối đa cấp 12, cấp càng cao càng đắt, từ cấp 6 trở đi mỗi cấp gấp đôi: nhiều máu hơn, mạnh hơn, tầm rộng hơn). Nút sẽ hiện ⬆ và giá.', 'Công trình rất trâu và mạnh dần theo từng đợt. <b>Tường gai</b> đâm con quái nào đang gặm nó, nên một hàng tường trước tháp canh là vùng tử địa. Tường còn <b>chặn đạn của quái</b>, nên nấp sau tường để tránh quái phun độc và boss. Chừa một khe hở để bầy quái phải chen qua đó.', 'Đứng lên công trình của mình và bấm <b>♻️ Phá bỏ</b> (hoặc phím X) để dỡ nó và lấy lại <b>60%</b> số vàng đã bỏ ra, để dời căn cứ sang chỗ khác.', 'Mỗi giờ nghỉ <b>sửa đầy mọi công trình</b> và nạp lại bẫy. Kỹ Sư còn sửa công trình gần mình ngay trong trận.', 'Đặt các <b>công trình nguyên tố</b> cạnh nhau làm bẫy combo: Cột Băng cạnh Hố Lửa sẽ làm vỡ băng mọi con đi qua. Nếu bạn và đồng đội xây nguyên tố khác nhau thì phản ứng là <b>Combo Đồng Đội</b>. Boss đánh công trình rất đau, cú đập đất phá nát chúng. Mỗi người lúc đầu được xây 8 công trình, mỗi đợt thêm 2 chỗ; Giấy Phép Đất trong cửa hàng cho thêm 4 chỗ.'],
   },
 };
 let LANG = 'en';
@@ -248,11 +248,11 @@ const ITEMS = {
   hard:  { ic: '😈', team: 1 },
   easy:  { ic: '😇', team: 1 },
   land:  { ic: '📜', max: 10 },
-  power: { ic: '💪', max: 10 },
-  heart: { ic: '❤️', max: 10 },
+  power: { ic: '💪', max: 20, soft: 10 },
+  heart: { ic: '❤️', max: 20, soft: 10 },
   armor: { ic: '🦺', max: 6 },
-  fort:  { ic: '🏰', max: 8 },
-  rate:  { ic: '⚙️', max: 8 },
+  fort:  { ic: '🏰', max: 16, soft: 8 },
+  rate:  { ic: '⚙️', max: 16, soft: 8 },
   die:   { ic: '🎲', max: 9 },
   merc:  { ic: '💂', max: 3 },
   work:  { ic: '👷', max: 3 },
@@ -268,7 +268,7 @@ function itemInfo(k, c) {
     case 'die': return { cost: 20, n: c.rr, max: 9, ok: c.rr < 9 };
     case 'hard': return { cost: 10, n: c.dm || 0, max: 10, ok: (c.dm || 0) < 10 };
     case 'easy': return { cost: 30 + 6 * c.D + 20 * Math.max(0, -(c.dm || 0)), n: c.dm || 0, max: 10, ok: (c.dm || 0) > -5 };
-    default: return { cost: { power: 50, heart: 40, armor: 55, fort: 60, land: 40, rate: 70, merc: 70, work: 50 }[k] * (n + 1), n, max: ITEMS[k].max, ok: n < ITEMS[k].max };
+    default: return { cost: { power: 50, heart: 40, armor: 55, fort: 60, land: 40, rate: 70, merc: 70, work: 50 }[k] * (n + 1) * (ITEMS[k].soft && n >= ITEMS[k].soft ? 1.5 ** (n - ITEMS[k].soft + 1) : 1) | 0, n, max: ITEMS[k].max, ok: n < ITEMS[k].max };
   }
 }
 const INAME = {
@@ -360,7 +360,11 @@ const BLD = {
   heal:   { ic: '💚', cost: 35, hp: 220, r: 15, solid: 1 },
   gold:   { ic: '⛏️', cost: 50, hp: 260, r: 17, solid: 1 },
 };
-const BKEYS = Object.keys(BLD), MAX_LV = 6, LVLM = [1, 1, 1.7, 2.5, 3.4, 4.4, 5.6];
+const BKEYS = Object.keys(BLD), MAX_LV = 6, LVLM = [1, 1, 1.7, 2.5, 3.4, 4.4, 5.6, 7, 8.6, 10.4, 12.4, 14.6, 17];
+// past level 6 (gold) come star levels up to 12, each costing twice the one before: somewhere for late-game gold to go.
+// Gold mines stop at 6 so they do not pay for themselves.
+const maxLv = k => k === 'gold' ? MAX_LV : 12;
+const upCost = (k, hk, lv) => bCost(k, hk) * lv * (lv >= MAX_LV ? 2 ** (lv - 5) : 1);
 // how many buildings each player may have: grows every wave, and Land Deeds add more
 const bldCap = (wave, it) => 8 + 2 * Math.max(0, wave + 1) + 4 * ((it && it.land) || 0);
 const bCost = (k, hk) => Math.max(1, Math.round(BLD[k].cost * (HERO[hk] && HERO[hk].bCost || 1)));
@@ -435,11 +439,11 @@ function planWork(own, u) {
     if (nT < outer.length) { const sp = firstFree(R_TR, outer.map(angOf)); if (sp) { const nTrap = all.filter(q => q.k === 'trap').length, nPit = all.filter(q => q.k === 'pit').length, k = nTrap <= nPit ? 'trap' : 'pit'; opts.push({ k, cost: bCost(k, hk), sc: .1, x: sp[0], y: sp[1] }); } }
   }
   // and keep those walls about as strong as the towers behind them (whoever's they are)
-  for (const w of walls) if (w.lv < MAX_LV && !others.some(o => o.job.up === w)) { let t = null, td = 90 * 90; for (const q of towers) { const d = (q.x - w.x) ** 2 + (q.y - w.y) ** 2; if (d < td) { td = d; t = q; } } if (t && w.lv < t.lv) opts.push({ up: w, cost: bCost('wall', hk) * w.lv, sc: .07 }); }
+  for (const w of walls) if (w.lv < maxLv('wall') && !others.some(o => o.job.up === w)) { let t = null, td = 90 * 90; for (const q of towers) { const d = (q.x - w.x) ** 2 + (q.y - w.y) ** 2; if (d < td) { td = d; t = q; } } if (t && w.lv < t.lv) opts.push({ up: w, cost: upCost('wall', hk, w.lv), sc: .07 }); }
   if (room && gSpot && nG < 2 + (S.D >> 2)) { const c = bCost('gold', hk); opts.push({ k: 'gold', cost: c, sc: 3 * pay / c, x: gSpot[0], y: gSpot[1] }); }
   if (room && tSpot && nD < nG + 1) { const k = S.D >= 4 && nG > 1 ? 'cannon' : 'tower'; opts.push({ k, cost: bCost(k, hk), sc: .13, x: tSpot[0], y: tSpot[1] }); }
-  for (const q of mine) if (q.lv < MAX_LV && !others.some(w => w.job.up === q)) {
-    const c = bCost(q.k, hk) * q.lv;
+  for (const q of mine) if (q.lv < maxLv(q.k) && !others.some(w => w.job.up === q)) {
+    const c = upCost(q.k, hk, q.lv);
     if (q.k === 'gold') { if (c / pay <= 8) opts.push({ up: q, cost: c, sc: 2.5 * pay / c }); }
     else if (DEF.includes(q.k) || q.k === 'heal' || q.k === 'banner') opts.push({ up: q, cost: c, sc: .05 / q.lv });
   }
@@ -484,7 +488,7 @@ function stepUnits(dt) {
         if (Math.hypot(u.x - gx, u.y - gy) < 26) { u.wk = 1; u.bt = (u.bt || 0) + dt;
           if (u.bt >= 1.2) { u.bt = 0; u.job = null; u.jT = 0;
             if (own.gold - jb.cost >= 0 && (own.wb || 0) >= jb.cost && S.phase === 'play') {
-              if (jb.up) { const t = jb.up; if (S.structs.includes(t) && t.lv < MAX_LV && bCost(t.k, own.hero) * t.lv === jb.cost) { own.gold -= jb.cost; own.wb -= jb.cost; t.lv++; scaleBld(t); t.hp = t.mh; if (t.k === 'trap') t.uses = BLD.trap.uses * t.lv; fx({ k: 'up', x: r1(t.x), y: r1(t.y), i: u.o }); } }
+              if (jb.up) { const t = jb.up; if (S.structs.includes(t) && t.lv < maxLv(t.k) && upCost(t.k, own.hero, t.lv) === jb.cost) { own.gold -= jb.cost; own.wb -= jb.cost; t.lv++; scaleBld(t); t.hp = t.mh; if (t.k === 'trap') t.uses = BLD.trap.uses * t.lv; fx({ k: 'up', x: r1(t.x), y: r1(t.y), i: u.o }); } }
               else if (S.structs.filter(q => q.o === u.o).length < bldCap(S.wave, own.it) - 1 && freeAt(jb.x, jb.y)) { own.gold -= jb.cost; own.wb -= jb.cost; const nb = { id: SID++, k: jb.k, lv: 1, x: jb.x, y: jb.y, o: u.o, hp: 1, mh: 1, r: BLD[jb.k].r, cd: .3, uses: BLD[jb.k].uses || 0, a: 0, fl: 0 }; if (jb.inr) nb.inr = jb.inr; scaleBld(nb); nb.hp = nb.mh; S.structs.push(nb); fx({ k: 'bd', x: r1(nb.x), y: r1(nb.y), i: u.o }); }
             } } }
       } else if (jb && (jb.ruin || jb.hp > 0)) { gx = jb.x; gy = jb.y + 16;
@@ -670,7 +674,7 @@ function step(dt) {
   // co-op bonds: guard aura, battle link
   ps.forEach(p => { p.dr = 1; });
   S.linkOn = false; let linkMul = 1, linkBase = 1;
-  for (const p of ps) { p.bnMul = 1; for (const s of S.structs) if (s.k === 'banner' && (s.x - p.x) ** 2 + (s.y - p.y) ** 2 < 170 * 170) p.bnMul = Math.max(p.bnMul, 1.05 + .1 * s.lv); }
+  for (const p of ps) { p.bnMul = 1; for (const s of S.structs) if (s.k === 'banner' && (s.x - p.x) ** 2 + (s.y - p.y) ** 2 < 170 * 170) p.bnMul = Math.max(p.bnMul, 1.05 + .1 * Math.min(s.lv, 6) + .03 * Math.max(0, s.lv - 6)); }
   if (live.length === 2) {
     const [a, b] = live, d = Math.hypot(a.x - b.x, a.y - b.y);
     for (const [o, q] of [[a, b], [b, a]]) { const g = o.sk.guard || 0; if (g && d < guardOf(g).r) { const G = guardOf(g); q.dr = 1 - G.dr; q.hp = Math.min(q.st.mh, q.hp + G.regen * dt); } }
@@ -838,7 +842,7 @@ function step(dt) {
     if (!fight && s.k !== 'heal') continue;
     if (s.k === 'tower' && s.cd <= 0) { const tg = nearest(s.x, s.y, 330); if (tg) { s.cd = .5 / (1 + .25 * (s.lv - 1)); s.a = Math.atan2(tg.y - s.y + 26, tg.x - s.x); S.bullets.push({ x: s.x, y: s.y - 26, vx: Math.cos(s.a) * 560, vy: Math.sin(s.a) * 560, dmg: (12 + 3 * wv) * bd, crit: false, pierce: s.lv, bounce: 0, life: .7, hit: new Set(), o: s.o, mk: 0, sm: 1 }); } else s.cd = .2; }
     else if (s.k === 'trap' && s.cd <= 0) { let n = 0; near(s.x, s.y, s.r + 30, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (s.r + e.r) ** 2) { if (n++ < 4) { fx({ k: 'z', x1: r1(s.x), y1: r1(s.y), x2: r1(e.x), y2: r1(e.y) }); hurt(e, bd * (20 + 6 * wv), false, s.o); applyEl(e, 's', s.o); } } }); if (n) { s.cd = .7; s.uses = Math.max(0, s.uses - 1); } else s.cd = .1; if (!s.uses) s.cd = 1e9; }
-    else if (s.k === 'frost' && s.cd <= 0) { const R = 120 + 20 * (s.lv - 1); s.cd = 2; fx({ k: 'v', x: r1(s.x), y: r1(s.y), r: R }); near(s.x, s.y, R + 10, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (R + e.r) ** 2) { hurt(e, bd * (6 + 2 * wv), false, s.o); applyEl(e, 'c', s.o); } }); }
+    else if (s.k === 'frost' && s.cd <= 0) { const R = 120 + 20 * (Math.min(s.lv, 8) - 1); s.cd = 2; fx({ k: 'v', x: r1(s.x), y: r1(s.y), r: R }); near(s.x, s.y, R + 10, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (R + e.r) ** 2) { hurt(e, bd * (6 + 2 * wv), false, s.o); applyEl(e, 'c', s.o); } }); }
     else if (s.k === 'pit' && s.cd <= 0) { const R = 38 + 6 * (s.lv - 1); s.cd = .3; near(s.x, s.y, R + 30, e => { if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 < (R + e.r) ** 2) applyEl(e, 'b', s.o, bd * (8 + 3 * wv)); }); }
     else if (s.k === 'cannon' && s.cd <= 0) { const tg = nearest(s.x, s.y, 380); if (tg) { s.cd = 1.8 / (1 + .25 * (s.lv - 1)); s.a = Math.atan2(tg.y - s.y, tg.x - s.x); S.bombs.push({ x0: s.x, y0: s.y - 20, x1: tg.x, y1: tg.y, t: 0, dur: .6, r: 60 + 8 * (s.lv - 1), dmg: bd * (30 + 9 * wv), burn: 0, o: s.o, nb: 1 }); tone(110, .12, 'square', .04, .5); } else s.cd = .3; }
     else if (s.k === 'zap' && s.cd <= 0) { let tg = nearest(s.x, s.y, 280); if (tg) { s.cd = 1.2; const hit = new Set(); let fx0 = s.x, fy0 = s.y - 28; for (let n = 0; n < 2 + s.lv && tg; n++) { hit.add(tg); fx({ k: 'z', x1: r1(fx0), y1: r1(fy0), x2: r1(tg.x), y2: r1(tg.y) }); hurt(tg, bd * (16 + 5 * wv), false, s.o); applyEl(tg, 's', s.o); fx0 = tg.x; fy0 = tg.y; let nb = null, nd = 160 * 160; near(tg.x, tg.y, 160, e => { if (hit.has(e) || e.hp <= 0) return; const d = (e.x - fx0) ** 2 + (e.y - fy0) ** 2; if (d < nd) { nd = d; nb = e; } }); tg = nb; } } else s.cd = .2; }
@@ -1100,7 +1104,7 @@ function scaleBld(s) { const own = S.players[s.o], f = s.hp / (s.mh || 1); s.mh 
 // the building of yours you stand on (any kind), for selling
 const ownAt = (structs, i, x, y) => { let best = null, bd = 30 * 30; for (const s of structs) if (s.o === i) { const d = (s.x - x) ** 2 + (s.y - y + 6) ** 2; if (d < bd) { bd = d; best = s; } } return best; };
 // gold back for a building: 60% of what was paid (placing it plus its upgrades)
-const refundOf = (s, hk) => Math.floor(.6 * bCost(s.k, hk) * (1 + s.lv * (s.lv - 1) / 2));   // placing (1x) + upgrades (1x, 2x, 3x…)
+const refundOf = (s, hk) => { let t = bCost(s.k, hk); for (let l = 1; l < s.lv; l++) t += upCost(s.k, hk, l); return Math.floor(.6 * t); };   // 60% of placing + every upgrade
 function sell(i) {
   const p = S.players[i]; if (!p || p.down || S.phase !== 'play' || S.paused) return;
   const s = ownAt(S.structs, i, p.x, p.y); if (!s) return;
@@ -1110,15 +1114,15 @@ function sell(i) {
 // the building of this kind you stand on: yours first, else your partner's (you may upgrade theirs with your gold)
 const upTarget = (structs, i, x, y, k) => { let best = null, bd = 30 * 30, bo = 0; for (const s of structs) if (s.k === k) { const d = (s.x - x) ** 2 + (s.y - y) ** 2, o = s.o === i ? 1 : 0; if (d < 30 * 30 && (o > bo || o === bo && d < bd)) { bd = d; bo = o; best = s; } } return best; };
 // every building of yours below max, cheapest upgrade first
-const upList = (structs, i, hk) => structs.filter(s => s.o === i && s.lv < MAX_LV).map(s => ({ s, c: bCost(s.k, hk) * s.lv })).sort((a, b) => a.c - b.c);
+const upList = (structs, i, hk) => structs.filter(s => s.o === i && s.lv < maxLv(s.k)).map(s => ({ s, c: upCost(s.k, hk, s.lv) })).sort((a, b) => a.c - b.c);
 function upAll(i) {
   const p = S.players[i]; if (!p || p.down || S.phase !== 'play' || S.paused) return; let n = 0;
   for (const { s, c } of upList(S.structs, i, p.hero)) { if (p.gold < c) break; p.gold -= c; s.lv++; scaleBld(s); s.hp = s.mh; if (s.k === 'trap') s.uses = BLD.trap.uses * s.lv; fx({ k: 'up', x: r1(s.x), y: r1(s.y), i, q: n++ ? 1 : 0 }); }
 }
 function build(i, k) {
   const p = S.players[i], B = BLD[k]; if (!p || !B || p.down || S.phase !== 'play' || S.paused) return;
-  const up = upTarget(S.structs, i, p.x, p.y, k), cost = bCost(k, p.hero) * (up ? up.lv : 1);
-  if (up && up.lv >= MAX_LV) return;
+  const up = upTarget(S.structs, i, p.x, p.y, k), cost = up ? upCost(k, p.hero, up.lv) : bCost(k, p.hero);
+  if (up && up.lv >= maxLv(k)) return;
   if (!up && S.structs.filter(s => s.o === i).length >= bldCap(S.wave, p.it)) return;
   if (p.gold < cost) return;
   p.gold -= cost;
@@ -1455,7 +1459,7 @@ const LVC = ['#141008', '#141008', '#3fbf5a', '#2f8fe8', '#a35cf0', '#ef4a3a', '
 const GOLD = new Map();
 function drawBld(b, now, raw) {
   if (!raw && b.lv >= MAX_LV) return goldBld(b, now);
-  const oc = PCOL[b.o] ? PCOL[b.o][0] : '#ccc', lc = LVC[b.lv] || LVC[1];
+  const oc = PCOL[b.o] ? PCOL[b.o][0] : '#ccc', lc = LVC[Math.min(b.lv, MAX_LV)] || LVC[1];
   ctx.save(); ctx.translate(b.x, b.y);
   if (b.lv > 1) { ctx.fillStyle = lc + '70'; ell(0, 6, 25, 11); ctx.fill(); ctx.strokeStyle = lc; ctx.lineWidth = 3; ctx.stroke(); }
   ctx.lineWidth = b.lv > 1 ? 3 : 2.5; ctx.strokeStyle = b.lv > 1 ? lc : '#141008';
@@ -1492,6 +1496,7 @@ function goldBld(b, now) {
   ctx.drawImage(g.c, b.x - 55, b.y - 70, 110, 110);
   if (Math.sin(now * 2.3 + b.id * 1.7) > .9) { ctx.fillStyle = '#fffbe0'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', b.x + 13 * Math.sin(b.id * 2.1), b.y - 26 + 6 * Math.cos(b.id)); }
   ctx.save(); ctx.translate(b.x, b.y); bldTop(b); ctx.restore();
+  if (b.lv > MAX_LV) { ctx.font = '800 12px "Baloo 2",sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const t = '★' + (b.lv - MAX_LV); ctx.strokeText(t, b.x, b.y + 30); ctx.fillStyle = '#ffe27a'; ctx.fillText(t, b.x, b.y + 30); }
   if (GOLD.size > 400) GOLD.clear();
 }
 function drawUnit(u, t) {
@@ -1625,9 +1630,9 @@ function bldLine(k, lv, owner) {
 function showInfo(html) { const el = $('#bldInfo'); el.innerHTML = html; el.hidden = false; infoUntil = performance.now() + 5000; document.body.classList.add('binfo'); }
 function barTip(k, hint) {
   const h = hudCtx; if (!h) return showInfo(bldLine(k));
-  const j = BKEYS.indexOf(k), u = h.ups[j], c = bCost(k, h.p.h) * (u ? u.lv : 1);
+  const j = BKEYS.indexOf(k), u = h.ups[j], c = u ? upCost(k, h.p.h, u.lv) : bCost(k, h.p.h);
   let note = '';
-  if (u && u.lv >= MAX_LV) note = U('maxed');
+  if (u && u.lv >= maxLv(k)) note = U('maxed');
   else if (!u && h.nMine >= h.cap) note = U('noSlot', { n: h.nMine, m: h.cap });
   else if ((h.p.gd | 0) < c) note = U('needGold', { c });
   else if (hint) note = u ? U('tapUp', { l: u.lv + 1, c }) : U('tapBuild', { c });
@@ -1717,7 +1722,7 @@ function hud(view, meIdx) {
       else if (!el.hidden) { el.hidden = true; infoSrc = null; document.body.classList.remove('binfo'); }
     } }
   const bsig = (p.gd | 0) + LANG + (p.dn ? 'd' : '') + nMine + '/' + cap + ups.map(u => u ? u.id + ':' + u.lv : '-').join();
-  if (bsig !== lastBar) { lastBar = bsig; const bc = $('#bldCnt'); bc.textContent = `🏗️ ${nMine}/${cap}`; bc.classList.toggle('full', nMine >= cap); bc.title = U('capTip'); $('#bar').querySelectorAll('button').forEach((b, j) => { const k = b.dataset.k, u = ups[j], c = bCost(k, p.h) * (u ? u.lv : 1), mx = u && u.lv >= MAX_LV, full = !u && nMine >= cap;
+  if (bsig !== lastBar) { lastBar = bsig; const bc = $('#bldCnt'); bc.textContent = `🏗️ ${nMine}/${cap}`; bc.classList.toggle('full', nMine >= cap); bc.title = U('capTip'); $('#bar').querySelectorAll('button').forEach((b, j) => { const k = b.dataset.k, u = ups[j], c = u ? upCost(k, p.h, u.lv) : bCost(k, p.h), mx = u && u.lv >= maxLv(k), full = !u && nMine >= cap;
     b.querySelector('b').textContent = mx ? U('maxed') : (u ? '⬆' : '') + c; b.classList.toggle('up', !!u); b.classList.toggle('off', !!(p.dn || mx || full || (p.gd | 0) < c)); b.title = BNAME[LANG][k][0] + ' · ' + BNAME[LANG][k][1]; }); }
   { const ub = $('#upAllBtn'), ul = !fightP && view.ph === 'play' && !p.dn ? upList(view.structs, meIdx, p.h) : []; ub.hidden = !ul.length;
     if (ul.length) { const t = U('upAll', { n: ul.length, c: ul.reduce((a, u) => a + u.c, 0) }); if (ub.textContent !== t) { ub.textContent = t; ub.title = U('upAllTip'); } ub.classList.toggle('off', (p.gd | 0) < ul[0].c); } }
@@ -1802,8 +1807,8 @@ function whyNot(i, a) {
   const p = S.players[i]; if (!p || !a) return null;
   if (a.t === 'build' && BLD[a.k]) {
     if (p.down) return 'down'; if (S.paused) return 'paused'; if (S.phase !== 'play') return 'busy';
-    const up = upTarget(S.structs, i, p.x, p.y, a.k), cost = bCost(a.k, p.hero) * (up ? up.lv : 1);
-    if (up && up.lv >= MAX_LV) return 'max'; if (!up && S.structs.filter(s => s.o === i).length >= bldCap(S.wave, p.it)) return 'cap'; if (p.gold < cost) return 'gold';
+    const up = upTarget(S.structs, i, p.x, p.y, a.k), cost = up ? upCost(a.k, p.hero, up.lv) : bCost(a.k, p.hero);
+    if (up && up.lv >= maxLv(a.k)) return 'max'; if (!up && S.structs.filter(s => s.o === i).length >= bldCap(S.wave, p.it)) return 'cap'; if (p.gold < cost) return 'gold';
   } else if (a.t === 'buy' && ITEMS[a.k]) {
     if (p.down) return 'down'; if (S.phase !== 'play' || S.wp !== 'build') return 'shut';
     const inf = itemInfo(a.k, shopCtx(p)); if (!inf.ok) return 'max'; if (p.gold < inf.cost) return 'gold';
