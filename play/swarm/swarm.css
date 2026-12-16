@@ -42,6 +42,21 @@ input{width:100%;font:inherit;color:var(--ink);background:#10130c;border:1px sol
 .hp b{font-size:13px;text-shadow:0 1px 2px #000}
 .clock{font-size:22px;font-weight:800;text-shadow:0 2px 0 #000}
 .ping{display:inline-block;margin-top:4px;pointer-events:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.45);text-shadow:0 1px 2px #000}
+.tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.newver{pointer-events:auto;margin-top:4px;font:700 12px inherit;font-family:inherit;padding:2px 9px;border-radius:999px;border:1px solid #ffd23f;background:rgba(40,30,0,.8);color:#ffe27a;cursor:pointer}
+/* phones: a slimmer top bar */
+@media (max-width:600px){
+  #hud{padding:calc(env(safe-area-inset-top) + 5px) 8px 0}
+  .xp{height:10px;margin-right:30px}.xp b{width:24px;height:24px;font-size:11px;top:-8px;right:-29px}
+  .row{margin-top:5px;gap:6px}
+  .hp-bar{width:64px;height:9px}.hp b{font-size:10.5px}
+  .clock{font-size:15px;white-space:nowrap;text-shadow:0 1px 0 #000}
+  .stats{gap:6px;font-size:12.5px}.pause{width:28px;height:28px;border-radius:8px;font-size:10px}
+  .ping,.newver{font-size:10px;padding:1px 6px;margin-top:3px}
+  .boss{font-size:11px;margin-top:4px}.boss i{height:6px}
+  .mate{font-size:11px;margin-top:3px}
+  #bldInfo{font-size:.72rem;padding:5px 9px}
+}
 .ping.ok{color:#9dff6a}.ping.mid{color:#ffd23f}.ping.bad{color:#ff8a6a}
 .stats{display:flex;align-items:center;gap:10px;font-size:16px;text-shadow:0 1px 2px #000}
 .pause{pointer-events:auto;width:36px;height:36px;border-radius:10px;border:2px solid #2b5cc8;background:#3a6ff0;color:#fff;font-weight:800;cursor:pointer;font-size:12px}
@@ -204,8 +219,10 @@ body.ingame #abil{display:flex}
   body.bphase #phaseTip{display:none}
   .phase{gap:5px;bottom:calc(84px + env(safe-area-inset-bottom));width:96vw}
   .phase .prow{gap:4px}
-  .phase .prow .btn{padding:6px 9px;font-size:12.5px;border-radius:11px;border-width:1.5px}
-  .phase .ready{min-width:150px;font-size:16px;padding:8px 18px}
+  .phase .prow{flex-wrap:nowrap}
+  .phase .prow .btn{padding:5px 8px;font-size:12px;border-radius:10px;border-width:1.5px;white-space:nowrap}
+  .phase .ready{min-width:0;font-size:14px;padding:6px 16px;border-radius:11px;box-shadow:0 3px 0 #a84400}
+  .phase .ready.on{box-shadow:0 3px 0 #1f5a1c}
 }
 .phase .layb{pointer-events:auto;background:rgba(40,30,10,.88);color:#ffe9a8;border-color:#d9b46a;font-size:14px}
 body.bphase #abil{display:none}
