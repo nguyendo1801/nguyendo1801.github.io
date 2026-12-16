@@ -57,8 +57,8 @@ const TX = {
     no_gold: 'Not enough gold.', no_cap: 'No free building slot.', no_max: 'Already at max.', no_down: 'You are down: wait for your partner to revive you.', no_paused: 'The game is paused.', no_busy: 'Not now: finish the level-up pick first.', no_shut: 'The shop only opens in the build break between waves.', no_late: 'Too late: this pick was already made for you.', slowNet: 'Slow connection: sending your tap…', jsErr: 'Error (send a screenshot to Nguyen): {e}',
     pickHero: 'Choose your hero', capTip: 'Your buildings / how many you may have. You get 2 more slots every wave; Land Deeds in the shop add 4.', sell: 'Sell +{n} 🪙', tapBuild: 'Tap again to build · 🪙 {c}', tapUp: 'Tap again to upgrade to level {l} · 🪙 {c}', needGold: 'Not enough gold (🪙 {c})', noSlot: 'No free slot ({n}/{m}). Sell one, or wait for the next wave.', lvlN: 'level {l}', ofP: '{p}’s', standUp: 'Stand on it and tap its button to upgrade.', joinedWait: 'Connected to the room. Waiting for the host to come back to the game page…', mateAway: '{p} left the game page for a moment. Waiting…', roomCode: 'Room code', codeIn: 'Room code', joinCode: 'Join', invited: 'You are invited to room {c}. Pick a hero, then press Join the game.',
     natErr: 'Still cannot connect. If your friend switched to another app, ask them to come back to the game page. If it still fails, one of your networks blocks direct connections (common on mobile data): try both on the same Wi-Fi.',
-    shopBtn: '🛒 Shop', shopT: 'Shop', team: 'team', owned: 'owned {n}/{m}', buy: 'Buy', soldOut: 'Max', shopNote: 'Team items help both players; whoever buys pays.',
-    gShopH: 'Shop (build breaks)', waveLbl: 'Wave {n}', calmBtn: 'Calm Charm', calmLeft: '{n} waves left', calmOn: 'Charm: enemies as weak as {c} waves earlier ({n} waves incl. this one)', calmBan: 'THE SWARM CALMS DOWN', bossLeft: 'Beat the boss!', buildLbl: '🔨 Build', ready: 'Ready', readyN: 'Ready ({a}/{b})', buildTip: 'Build break: the swarm pulled back. Build and upgrade, then press Ready.', waveBan: 'WAVE {n}', buildBan: 'BUILD TIME  +{n} 🪙', maxed: 'MAX',
+    shopBtn: '🛒 Shop', shopT: 'Shop', team: 'team', owned: 'owned {n}/{m}', swarmLv: 'swarm level {n}', buy: 'Buy', soldOut: 'Max', shopNote: 'Team items help both players; whoever buys pays.',
+    siegeBan: 'Siege! Wall-breakers rush your base', gShopH: 'Shop (build breaks)', waveLbl: 'Wave {n}', calmBtn: 'Calm Charm', calmLeft: '{n} waves left', calmOn: 'Charm: enemies as weak as {c} waves earlier ({n} waves incl. this one)', calmBan: 'THE SWARM CALMS DOWN', bossLeft: 'Beat the boss!', buildLbl: '🔨 Build', ready: 'Ready', readyN: 'Ready ({a}/{b})', buildTip: 'Build break: the swarm pulled back. Build and upgrade, then press Ready.', waveBan: 'WAVE {n}', buildBan: 'BUILD TIME  +{n} 🪙', maxed: 'MAX',
     upAll: '⬆ Upgrade all ({n}) · 🪙 {c}', upAllTip: 'Raises each of your buildings by one level. Short on gold? The cheapest ones go first.',
     gLvl: 'A building’s level shows in its color: <b style="color:#3fbf5a">green 2</b>, <b style="color:#2f8fe8">blue 3</b>, <b style="color:#a35cf0">purple 4</b>, <b style="color:#ef4a3a">red 5</b>, and at level 6 (max) it is <b style="color:#ffd23f">plated in gold</b>. In the build break, <b>⬆ Upgrade all</b> raises every building you own by one level (cheapest first if gold runs short).',
     quakeBan: 'EARTHQUAKE!', champ: ['RAGING DREAD', 'SPORE DREAD', 'BROOD DREAD'], dashT: 'Dash (Space): a quick dodge, nothing can hurt you for a moment. Every 5 s.', waveT: 'Shockwave (E): throws enemies back, stuns them and wipes enemy shots around you. Every 16 s.', fxAuto: '✨ Effects: auto', fxLow: '✨ Effects: low',
@@ -95,8 +95,8 @@ const TX = {
     no_gold: 'Không đủ vàng.', no_cap: 'Hết chỗ xây.', no_max: 'Đã ở cấp tối đa.', no_down: 'Bạn đang gục: chờ đồng đội cứu.', no_paused: 'Game đang tạm dừng.', no_busy: 'Chưa được: chọn kỹ năng lên cấp trước đã.', no_shut: 'Cửa hàng chỉ mở trong giờ nghỉ giữa các đợt.', no_late: 'Muộn rồi: lượt chọn này đã được tự chọn cho bạn.', slowNet: 'Mạng chậm: đang gửi thao tác của bạn…', jsErr: 'Lỗi (chụp màn hình gửi Nguyên): {e}',
     pickHero: 'Chọn nhân vật', capTip: 'Số công trình của bạn / số tối đa. Mỗi đợt được thêm 2 chỗ; Giấy Phép Đất trong cửa hàng cho thêm 4.', sell: 'Phá bỏ +{n} 🪙', tapBuild: 'Chạm lần nữa để xây · 🪙 {c}', tapUp: 'Chạm lần nữa để nâng lên cấp {l} · 🪙 {c}', needGold: 'Chưa đủ vàng (🪙 {c})', noSlot: 'Hết chỗ xây ({n}/{m}). Phá bớt, hoặc chờ đợt sau.', lvlN: 'cấp {l}', ofP: 'của {p}', standUp: 'Đứng lên nó và bấm nút cùng loại để nâng cấp.', joinedWait: 'Đã nối được với phòng. Đang chờ chủ phòng quay lại trang game…', mateAway: '{p} vừa rời trang game một lúc. Đang chờ…', roomCode: 'Mã phòng', codeIn: 'Mã phòng', joinCode: 'Vào', invited: 'Bạn được mời vào phòng {c}. Chọn nhân vật rồi bấm Vào ván.',
     natErr: 'Vẫn chưa nối được. Nếu bạn kia đang mở app khác, nhờ họ quay lại trang game. Nếu vẫn không được thì mạng của một trong hai người chặn kết nối trực tiếp (hay gặp với 4G): thử cho cả hai dùng chung một wifi.',
-    shopBtn: '🛒 Cửa hàng', shopT: 'Cửa hàng', team: 'cả đội', owned: 'đã có {n}/{m}', buy: 'Mua', soldOut: 'Tối đa', shopNote: 'Món của cả đội có tác dụng cho cả hai người; ai mua người đó trả.',
-    gShopH: 'Cửa hàng (giờ nghỉ)', waveLbl: 'Đợt {n}', calmBtn: 'Bùa Xoa Dịu', calmLeft: 'còn {n} đợt', calmOn: 'Bùa: quái yếu như {c} đợt trước (còn {n} đợt, tính cả đợt này)', calmBan: 'BẦY QUÁI DỊU XUỐNG', bossLeft: 'Hạ boss đi!', buildLbl: '🔨 Xây', ready: 'Sẵn sàng', readyN: 'Sẵn sàng ({a}/{b})', buildTip: 'Giờ nghỉ để xây: bầy quái đã rút. Xây và nâng cấp, rồi bấm Sẵn sàng.', waveBan: 'ĐỢT {n}', buildBan: 'GIỜ XÂY DỰNG  +{n} 🪙', maxed: 'TỐI ĐA',
+    shopBtn: '🛒 Cửa hàng', shopT: 'Cửa hàng', team: 'cả đội', owned: 'đã có {n}/{m}', swarmLv: 'mức quái {n}', buy: 'Mua', soldOut: 'Tối đa', shopNote: 'Món của cả đội có tác dụng cho cả hai người; ai mua người đó trả.',
+    siegeBan: 'Công thành! Boss phá thành lao vào căn cứ', gShopH: 'Cửa hàng (giờ nghỉ)', waveLbl: 'Đợt {n}', calmBtn: 'Bùa Xoa Dịu', calmLeft: 'còn {n} đợt', calmOn: 'Bùa: quái yếu như {c} đợt trước (còn {n} đợt, tính cả đợt này)', calmBan: 'BẦY QUÁI DỊU XUỐNG', bossLeft: 'Hạ boss đi!', buildLbl: '🔨 Xây', ready: 'Sẵn sàng', readyN: 'Sẵn sàng ({a}/{b})', buildTip: 'Giờ nghỉ để xây: bầy quái đã rút. Xây và nâng cấp, rồi bấm Sẵn sàng.', waveBan: 'ĐỢT {n}', buildBan: 'GIỜ XÂY DỰNG  +{n} 🪙', maxed: 'TỐI ĐA',
     upAll: '⬆ Nâng cấp tất cả ({n}) · 🪙 {c}', upAllTip: 'Nâng mỗi công trình của bạn lên 1 cấp. Thiếu vàng thì nâng cái rẻ trước.',
     gLvl: 'Cấp của công trình hiện bằng màu: <b style="color:#3fbf5a">xanh lá cấp 2</b>, <b style="color:#2f8fe8">xanh dương cấp 3</b>, <b style="color:#a35cf0">tím cấp 4</b>, <b style="color:#ef4a3a">đỏ cấp 5</b>, và cấp 6 (tối đa) thì <b style="color:#ffd23f">dát vàng</b>. Trong giờ nghỉ, nút <b>⬆ Nâng cấp tất cả</b> nâng mọi công trình của bạn lên 1 cấp (thiếu vàng thì nâng cái rẻ trước).',
     quakeBan: 'ĐỘNG ĐẤT!', champ: ['HUNG THẦN CUỒNG NỘ', 'HUNG THẦN BÀO TỬ', 'HUNG THẦN ĐẺ QUÂN'], dashT: 'Lướt (Space): né nhanh, không mất máu trong chốc lát. Hồi 5 giây.', waveT: 'Sóng Chấn (E): hất quái ra xa, làm choáng và xoá đạn quái quanh bạn. Hồi 16 giây.', fxAuto: '✨ Hiệu ứng: tự động', fxLow: '✨ Hiệu ứng: ít',
@@ -245,6 +245,8 @@ const ITEMS = {
   calm3: { ic: '🕊️', team: 1 },
   time:  { ic: '⏳', team: 1 },
   book:  { ic: '📖', team: 1 },
+  hard:  { ic: '😈', team: 1 },
+  easy:  { ic: '😇', team: 1 },
   land:  { ic: '📜', max: 10 },
   power: { ic: '💪', max: 10 },
   heart: { ic: '❤️', max: 10 },
@@ -264,12 +266,14 @@ function itemInfo(k, c) {
     case 'time': return { cost: 15, n: c.xt, max: 2, ok: c.xt < 2 };
     case 'book': return { cost: 30 + 5 * c.lv, n: c.bk, max: 1, ok: !c.bk };
     case 'die': return { cost: 20, n: c.rr, max: 9, ok: c.rr < 9 };
+    case 'hard': return { cost: 10, n: c.dm || 0, max: 10, ok: (c.dm || 0) < 10 };
+    case 'easy': return { cost: 30 + 6 * c.D + 20 * Math.max(0, -(c.dm || 0)), n: c.dm || 0, max: 10, ok: (c.dm || 0) > -5 };
     default: return { cost: { power: 50, heart: 40, armor: 55, fort: 60, land: 40, rate: 70, merc: 70, work: 50 }[k] * (n + 1), n, max: ITEMS[k].max, ok: n < ITEMS[k].max };
   }
 }
 const INAME = {
-  en: { calm: ['Calm Charm', 'The next 2 waves: enemies as weak as 3 waves earlier, and the difficulty pauses. Afterwards it picks up where it was.'], calm2: ['Moon Charm', 'The next 3 waves: enemies as weak as 6 waves earlier. Charms stack: their waves add up, the strongest one sets the level.'], calm3: ['Dove Charm', 'Only the next wave: enemies as weak as 12 waves earlier. Good before a boss.'], time: ['Hourglass', '+15 s to this build break (twice per break).'], book: ['Tome of Lessons', 'The team levels up right away: everyone picks a skill. Once per break.'], land: ['Land Deed', '+4 building slots for you, for the rest of the game.'], rate: ['Turret Oil', 'All your buildings attack 12% faster (stacks).'], power: ['Strength Tonic', 'You deal 15% more damage, for the rest of the game.'], heart: ['Iron Heart', '+30 max HP for the rest of the game. No single hit takes more than 45% of your max HP, so more HP means more hits you can take.'], armor: ['Armor Vest', 'Take 10% less damage from everything, for the rest of the game. Pieces stack (6 pieces: about 47% less).'], fort: ['Fortify', 'All your buildings get 25% more HP, now and later.'], die: ['Lucky Die', '+1 reroll for skill picks.'], merc: ['Mercenary', 'A soldier who follows you and shoots enemies (stronger every wave). Wage: 4 + the wave level in gold every build break; if you cannot pay, one leaves. Every helper anyone hires makes enemies 5% tougher.'], work: ['Worker', 'Repairs your buildings and rebuilds the ones that fall, picks up coins near you in fights, and in build breaks invests your spare gold in gold mines and towers (you can switch that off in the shop). Never spends your last 20. Wage: 2 + half the wave level every build break. Every helper anyone hires makes enemies 5% tougher.'] },
-  vi: { calm: ['Bùa Xoa Dịu', '2 đợt tới: quái yếu như 3 đợt trước, độ khó đứng yên. Hết bùa thì quái tính tiếp từ mức cũ.'], calm2: ['Bùa Trăng', '3 đợt tới: quái yếu như 6 đợt trước. Các bùa cộng dồn: số đợt cộng lại, bùa mạnh nhất quyết định mức yếu.'], calm3: ['Bùa Bồ Câu', 'Chỉ đợt kế tiếp: quái yếu như 12 đợt trước. Hợp để dùng trước đợt boss.'], time: ['Đồng Hồ Cát', '+15 giây cho giờ nghỉ này (2 lần mỗi giờ nghỉ).'], book: ['Sách Kinh Nghiệm', 'Cả đội lên cấp ngay: mỗi người chọn một kỹ năng. Một lần mỗi giờ nghỉ.'], land: ['Giấy Phép Đất', '+4 chỗ xây cho bạn, tới hết ván.'], rate: ['Dầu Máy', 'Mọi công trình của bạn đánh nhanh hơn 12% (cộng dồn).'], power: ['Thuốc Sức Mạnh', 'Bạn gây thêm 15% sát thương, tới hết ván.'], heart: ['Tim Sắt', '+30 máu tối đa, tới hết ván. Không phát nào lấy quá 45% máu tối đa, nên càng nhiều máu càng chịu được nhiều phát.'], armor: ['Áo Giáp', 'Nhận ít hơn 10% sát thương từ mọi thứ, tới hết ván. Mua nhiều thì cộng dồn (6 cái: giảm khoảng 47%).'], fort: ['Gia Cố', 'Mọi công trình của bạn thêm 25% máu, cả cái xây sau.'], die: ['Xúc Xắc May Mắn', '+1 lượt đổi lựa chọn kỹ năng.'], merc: ['Lính Đánh Thuê', 'Một người lính đi theo bạn và bắn quái (mạnh dần theo đợt). Lương: 4 + mức đợt vàng mỗi giờ nghỉ; không đủ tiền trả thì một người bỏ đi. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'], work: ['Thợ Xây', 'Sửa công trình, xây lại cái bị phá, lúc đánh nhau đi nhặt vàng quanh bạn, giờ nghỉ tự dùng vàng dư để xây mỏ vàng và tháp (tắt được trong cửa hàng). Luôn chừa lại 20 vàng. Lương: 2 + nửa mức đợt mỗi giờ nghỉ. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'] },
+  en: { hard: ['Rile the Swarm', 'Enemies get 12% more HP and 8% more damage for the rest of the run, and drop 10% more XP and gold. The number shows the swarm level you set (0 is normal; −5 to +10).'], easy: ['Soothe the Swarm', 'Enemies get 12% less HP and 8% less damage for the rest of the run (down to −5). Costs more each time you go below 0.'], calm: ['Calm Charm', 'The next 2 waves: enemies as weak as 3 waves earlier, and the difficulty pauses. Afterwards it picks up where it was.'], calm2: ['Moon Charm', 'The next 3 waves: enemies as weak as 6 waves earlier. Charms stack: their waves add up, the strongest one sets the level.'], calm3: ['Dove Charm', 'Only the next wave: enemies as weak as 12 waves earlier. Good before a boss.'], time: ['Hourglass', '+15 s to this build break (twice per break).'], book: ['Tome of Lessons', 'The team levels up right away: everyone picks a skill. Once per break.'], land: ['Land Deed', '+4 building slots for you, for the rest of the game.'], rate: ['Turret Oil', 'All your buildings attack 12% faster (stacks).'], power: ['Strength Tonic', 'You deal 15% more damage, for the rest of the game.'], heart: ['Iron Heart', '+30 max HP for the rest of the game. No single hit takes more than 45% of your max HP, so more HP means more hits you can take.'], armor: ['Armor Vest', 'Take 10% less damage from everything, for the rest of the game. Pieces stack (6 pieces: about 47% less).'], fort: ['Fortify', 'All your buildings get 25% more HP, now and later.'], die: ['Lucky Die', '+1 reroll for skill picks.'], merc: ['Mercenary', 'A soldier who follows you and shoots enemies (stronger every wave). Wage: 4 + the wave level in gold every build break; if you cannot pay, one leaves. Every helper anyone hires makes enemies 5% tougher.'], work: ['Worker', 'Repairs your buildings and rebuilds the ones that fall, picks up coins near you in fights, and in build breaks invests your spare gold in gold mines and towers (you can switch that off in the shop). Never spends your last 20. Wage: 2 + half the wave level every build break. Every helper anyone hires makes enemies 5% tougher.'] },
+  vi: { hard: ['Chọc Giận Bầy Quái', 'Quái thêm 12% máu và 8% sát thương tới hết ván, đổi lại rơi thêm 10% XP và vàng. Con số là mức sức quái bạn đã chỉnh (0 là bình thường; từ −5 tới +10).'], easy: ['Xoa Dịu Bầy Quái', 'Quái bớt 12% máu và 8% sát thương tới hết ván (thấp nhất −5). Mỗi lần xuống dưới 0 thì đắt hơn.'], calm: ['Bùa Xoa Dịu', '2 đợt tới: quái yếu như 3 đợt trước, độ khó đứng yên. Hết bùa thì quái tính tiếp từ mức cũ.'], calm2: ['Bùa Trăng', '3 đợt tới: quái yếu như 6 đợt trước. Các bùa cộng dồn: số đợt cộng lại, bùa mạnh nhất quyết định mức yếu.'], calm3: ['Bùa Bồ Câu', 'Chỉ đợt kế tiếp: quái yếu như 12 đợt trước. Hợp để dùng trước đợt boss.'], time: ['Đồng Hồ Cát', '+15 giây cho giờ nghỉ này (2 lần mỗi giờ nghỉ).'], book: ['Sách Kinh Nghiệm', 'Cả đội lên cấp ngay: mỗi người chọn một kỹ năng. Một lần mỗi giờ nghỉ.'], land: ['Giấy Phép Đất', '+4 chỗ xây cho bạn, tới hết ván.'], rate: ['Dầu Máy', 'Mọi công trình của bạn đánh nhanh hơn 12% (cộng dồn).'], power: ['Thuốc Sức Mạnh', 'Bạn gây thêm 15% sát thương, tới hết ván.'], heart: ['Tim Sắt', '+30 máu tối đa, tới hết ván. Không phát nào lấy quá 45% máu tối đa, nên càng nhiều máu càng chịu được nhiều phát.'], armor: ['Áo Giáp', 'Nhận ít hơn 10% sát thương từ mọi thứ, tới hết ván. Mua nhiều thì cộng dồn (6 cái: giảm khoảng 47%).'], fort: ['Gia Cố', 'Mọi công trình của bạn thêm 25% máu, cả cái xây sau.'], die: ['Xúc Xắc May Mắn', '+1 lượt đổi lựa chọn kỹ năng.'], merc: ['Lính Đánh Thuê', 'Một người lính đi theo bạn và bắn quái (mạnh dần theo đợt). Lương: 4 + mức đợt vàng mỗi giờ nghỉ; không đủ tiền trả thì một người bỏ đi. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'], work: ['Thợ Xây', 'Sửa công trình, xây lại cái bị phá, lúc đánh nhau đi nhặt vàng quanh bạn, giờ nghỉ tự dùng vàng dư để xây mỏ vàng và tháp (tắt được trong cửa hàng). Luôn chừa lại 20 vàng. Lương: 2 + nửa mức đợt mỗi giờ nghỉ. Mỗi người được thuê (của ai cũng vậy) làm quái trâu hơn 5%.'] },
 };
 const heroOf = p => HERO[p && p.hero] || HERO.ranger;
 function statsOf(sk, hk, it) {
@@ -498,8 +502,8 @@ function stepUnits(dt) {
 }
 function make(ty, x, y, elite) {
   const T = ET[ty];
-  const hire = 1 + .05 * hiredN(), hp = hire * (T.boss ? T.hp * 1.1 * (coop() ? 1.45 : 1) * S.bossMul : T.hp * 1.1 * (1 + S.ct / 85) * (1 + (S.ct / 30) ** 2 / 300) * (coop() ? 1.5 : 1) * (elite ? 4 : 1));
-  return { id: EID++, ty, x, y, hp, mh: hp, spd: T.spd * rnd(.9, 1.1) * (elite ? .9 : 1), r: T.r * (elite ? 1.35 : 1), dmg: T.dmg * (elite ? 1.3 : 1), xp: T.xp * (elite ? 6 : 1) * 1.25, el: elite ? 1 : 0,
+  const dmK = S.dm || 0, hire = (1 + .05 * hiredN()) * (1 + .12 * dmK), hp = hire * (T.boss ? T.hp * 1.1 * (coop() ? 1.45 : 1) * S.bossMul : T.hp * 1.1 * (1 + S.ct / 85) * (1 + (S.ct / 30) ** 2 / 300) * (coop() ? 1.5 : 1) * (elite ? 4 : 1));
+  return { id: EID++, ty, x, y, hp, mh: hp, spd: T.spd * rnd(.9, 1.1) * (elite ? .9 : 1), r: T.r * (elite ? 1.35 : 1), dmg: T.dmg * (elite ? 1.3 : 1) * (1 + .08 * dmK), xp: T.xp * (elite ? 6 : 1) * 1.25 * (1 + .1 * Math.max(0, dmK)), el: elite ? 1 : 0,
     boss: T.boss ? 1 : 0, fl: 0, sawT: 0, a1: rnd(1.5, 3), a2: 4, mode: 0, mt: 0, ang: rnd(0, TAU), rot: 0, lx: 0, ly: 0, st: { c: 0, b: 0, s: 0 }, so: { c: -1, b: -1, s: -1 }, bd: 0, btk: 0, stun: 0, mk: 0, mko: -1, mkp: 0 };
 }
 function spawn(ty, dist) {
@@ -557,7 +561,7 @@ function kill(e, src) {
   else if (e.ch) { for (let i = 0; i < 6; i++) S.gems.push({ x: e.x + rnd(-30, 30), y: e.y + rnd(-30, 30), v: Math.ceil(e.xp / 6), big: 1 }); S.gems.push({ x: e.x, y: e.y + 16, v: 0, heal: 1 }, { x: e.x + 14, y: e.y - 8, v: 25 + 5 * S.D, coin: 1 }); }
   else S.gems.push({ x: e.x, y: e.y, v: e.xp, big: e.el ? 1 : 0 });
   if (Math.random() < (e.el ? .4 : .012)) S.gems.push({ x: e.x + 8, y: e.y, v: 0, heal: 1 });
-  if (Math.random() < (e.boss || e.el ? 1 : .38)) S.gems.push({ x: e.x - 8, y: e.y + 4, v: e.boss ? 30 : e.el ? 8 : 1, coin: 1 });
+  if (Math.random() < (e.boss || e.el ? 1 : .38)) S.gems.push({ x: e.x - 8, y: e.y + 4, v: Math.round((e.boss ? 30 : e.el ? 8 : 1) * (1 + .1 * Math.max(0, S.dm || 0))), coin: 1 });
   if (e.ty === 'slime') for (let i = 0; i < 3; i++) S.spawnQ.push(make('mini', e.x + rnd(-14, 14), e.y + rnd(-14, 14)));
   const p = src != null && S.players[src];
   if (p && !p.down && p.sk.leech) healP(p, .6 * p.sk.leech);
@@ -629,12 +633,23 @@ function champ() {
   e.hp = e.mh = e.mh * 22; e.r *= 1.8; e.dmg *= 1.8; e.xp *= 30; e.spd *= e.ch === 1 ? 1.45 : .8; e.cT = 2;
   S.enemies.push(e); fx({ k: 'ban', s: 'champ', n: e.ch });
 }
+// 2 to 5 siege bosses come at the base from one side: 1 Ram (charges, a hit takes 22% of a building), 2 Burner (scorches
+// all buildings near it), 3 Stomper (shakes every building around it). They ignore the heroes and break buildings 3x faster.
+function siege() {
+  if (!S.structs.length) return; const cx = S.bx != null ? S.bx : S.structs.reduce((t, b) => t + b.x, 0) / S.structs.length, cy = S.by != null ? S.by : S.structs.reduce((t, b) => t + b.y, 0) / S.structs.length;
+  const n = Math.min(5, 2 + Math.floor(S.D / 15)), a0 = rnd(0, TAU);
+  for (let j = 0; j < n; j++) { const a = a0 + (j - (n - 1) / 2) * .35, e = make(j % 3 === 2 ? 'charger' : 'brute', cx + Math.cos(a) * 680, cy + Math.sin(a) * 680);
+    e.sg = e.ch = 1 + j % 3; e.hp = e.mh = e.mh * 14; e.r *= 1.7; e.dmg *= 1.6; e.xp *= 20; e.spd *= e.sg === 1 ? 1.1 : .85; e.cT = 2 + j * .4; S.enemies.push(e); }
+  fx({ k: 'ban', s: 'siege', n });
+}
 function summon(e, ty, n, rad) { for (let i = 0; i < n; i++) { const a = i * TAU / n; S.spawnQ.push(make(ty, e.x + Math.cos(a) * rad, e.y + Math.sin(a) * rad)); } }
 
 function step(dt) {
   if (!S || S.phase !== 'play' || S.paused) return;
   S.t += dt; S.nn = 0;
   const T = S.t, CT = S.ct, dsc = (1.05 + CT / 260) * (1 + (CT / 30) ** 2 / 600), fight = S.wp === 'fight';
+  // from wave 40 the swarm gets faster every wave (up to 2.2x), goes for buildings from further and chews harder
+  const LATE = S.wave >= 39 ? Math.min(2.2, 1 + .04 * (S.wave - 38)) : 1;
   if (!(S.wp === 'build' && S.parked)) S.wt -= dt;     // the build break waits for a player who dropped (or went to bed)
   if (fight) {
     // difficulty: level of the wave (lowered while the Calm Charm works) plus a slow ramp inside the wave
@@ -645,6 +660,7 @@ function step(dt) {
     while (S.spawnAcc >= 1) { S.spawnAcc--; if (S.enemies.length < maxE()) squad(pickType()); }
     if (S.wave % 4 === 3 && !S.ringDone && S.wt < waveDur(S.wave) / 2) { S.ringDone = true; fx({ k: 'ban', s: 'ring' }); const rn = Math.min(38, 20 + S.D); for (const p of alive()) for (let j = 0; j < rn; j++) { const a = j * TAU / rn; S.spawnQ.push(make(S.wave < 4 ? 'walker' : 'runner', p.x + Math.cos(a) * 360, p.y + Math.sin(a) * 360)); } }
     S.qT -= dt; if (S.qT <= 0) { S.qT = Math.random() < .3 ? rnd(25, 40) : 1e9; quake(); }
+    S.sgT = (S.sgT || 1e9) - dt; if (S.sgT <= 0) { S.sgT = 1e9; siege(); }
     S.chT -= dt; if (S.chT <= 0) { S.chT = Math.random() < Math.min(.6, .1 + .03 * S.D) ? rnd(20, 35) : 1e9; for (let j = S.D >= 14 ? 2 : 1; j > 0; j--) champ(); }
     if (S.wt < -100 && bossUp) S.enemies = S.enemies.filter(e => !e.boss);   // a boss nobody fights leaves eventually
     if (S.wt <= 0 && !S.enemies.some(e => e.boss)) startBreak();
@@ -869,16 +885,19 @@ function step(dt) {
     const dP = Math.sqrt(bd);
     // Spiked Walls draw the swarm: an enemy near one attacks it before the heroes (not bosses, wisps or menders)
     let wl = null;
-    if (!e.boss && e.ty !== 'ghost' && e.ty !== 'healer' && e.ty !== 'sniper' && e.ty !== 'mortar' && e.ty !== 'leaper') {
+    if (e.sg) {     // siege boss: always the nearest building of any kind
+      e.wlT = (e.wlT || 0) - dt; if (e.wlT <= 0) { e.wlT = .5; e.wl = null; let bd = 1400 * 1400; nearS(e.x, e.y, 1400, b => { const q = (b.x - e.x) ** 2 + (b.y - e.y) ** 2; if (q < bd) { bd = q; e.wl = b; } }); }
+      if (e.wl && e.wl.hp > 0) wl = e.wl;
+    } else if (!e.boss && e.ty !== 'ghost' && e.ty !== 'healer' && e.ty !== 'sniper' && e.ty !== 'mortar' && e.ty !== 'leaper') {
       e.wlT = (e.wlT || 0) - dt;
-      if (e.wlT <= 0) { e.wlT = .3 + Math.random() * .2; e.wl = null; const sap = e.ty === 'sapper', wr = sap ? 600 : WALL_R; let wd = wr * wr; nearS(e.x, e.y, wr, b => { if (!sap && b.k !== 'wall') return; const q = (b.x - e.x) ** 2 + (b.y - e.y) ** 2; if (q < wd) { wd = q; e.wl = b; } });
+      if (e.wlT <= 0) { e.wlT = .3 + Math.random() * .2; e.wl = null; const sap = e.ty === 'sapper', wr = sap ? 600 : WALL_R * Math.min(2, LATE); let wd = wr * wr; nearS(e.x, e.y, wr, b => { if (!sap && b.k !== 'wall') return; const q = (b.x - e.x) ** 2 + (b.y - e.y) ** 2; if (q < wd) { wd = q; e.wl = b; } });
         // a building with no wall in the way comes first
         if (!sap) { let bd = wr * wr, bb = null; nearS(e.x, e.y, wr, b => { if (b.k === 'wall') return; const q = (b.x - e.x) ** 2 + (b.y - e.y) ** 2; if (q < bd && !wallBetween(e.x, e.y, b)) { bd = q; bb = b; } }); if (bb) e.wl = bb; } }
       if (e.wl && e.wl.hp > 0) wl = e.wl;
     }
     const gx = wl ? wl.x : tg.x, gy = wl ? wl.y : tg.y, d = wl ? Math.hypot(gx - e.x, gy - e.y) : dP;
     let ux = (gx - e.x) / (d || 1), uy = (gy - e.y) / (d || 1);
-    let sp = e.spd * (e.st.c > T ? .55 : 1), mx = ux, my = uy;
+    let sp = e.spd * (e.st.c > T ? .55 : 1) * LATE, mx = ux, my = uy;
     e.alert = 0;
     if (e.stun > T) sp = 0;
     else switch (e.ty) {
@@ -956,18 +975,23 @@ function step(dt) {
         if (e.mt > 0) { e.mt -= dt; sp *= 3.5; e.alert = 1; }
         break; }
     }
-    if (e.ch && e.stun <= T) { e.cT -= dt; if (e.cT <= 0) { if (e.ch === 2) { e.cT = 3; ring(e, 12, 150, 10 * dsc, 0); } else if (e.ch === 3) { e.cT = 4.5; summon(e, 'runner', 4, e.r + 20); } else e.cT = 9; } }
+    if (e.sg && e.stun <= T) { e.cT -= dt; if (e.cT <= 0) {
+      if (e.sg === 1) { e.cT = 3.5; e.rT = T + .8; e.hitR = 0; e.alert = 1; }     // Ram: charges
+      else if (e.sg === 2) { e.cT = 2; nearS(e.x, e.y, 130, b => { b.hp -= b.mh * .07; b.fl = .2; }); fx({ k: 'b', x: r1(e.x), y: r1(e.y), r: 130 }); }     // Burner: scorches everything near
+      else { e.cT = 4; nearS(e.x, e.y, 170, b => { b.hp -= b.mh * .14; b.fl = .2; }); fx({ k: 'b', x: r1(e.x), y: r1(e.y), r: 170 }); }     // Stomper: shakes the ground
+    } if (e.rT > T) sp *= 3.2; }
+    if (e.ch && !e.sg && e.stun <= T) { e.cT -= dt; if (e.cT <= 0) { if (e.ch === 2) { e.cT = 3; ring(e, 12, 150, 10 * dsc, 0); } else if (e.ch === 3) { e.cT = 4.5; summon(e, 'runner', 4, e.r + 20); } else e.cT = 9; } }
     e.x += mx * sp * dt; e.y += my * sp * dt; if (Math.abs(mx) > .05) e.dir = mx < 0 ? -1 : 1;
     // keep a little apart from neighbours
     near(e.x, e.y, e.r * 2, o => { if (o === e) return; const dx = e.x - o.x, dy = e.y - o.y, dd = dx * dx + dy * dy, m = e.r + o.r; if (dd > 0 && dd < m * m) { const k = (m - Math.sqrt(dd)) / Math.sqrt(dd) * (e.boss ? .05 : .25); e.x += dx * k; e.y += dy * k; } });
     // solid buildings block the way; enemies chew through them
     const air = e.ty === 'leaper' && e.mode === 2;
-    if (!air) nearS(e.x, e.y, e.r + 24, b => { const dx = e.x - b.x, dy = e.y - b.y, m = e.r + b.r; if (dx * dx + dy * dy < m * m) { const dd = Math.sqrt(dx * dx + dy * dy) || 1; e.x = b.x + dx / dd * m; e.y = b.y + dy / dd * m; if (e.stun <= T) { b.hp -= e.dmg * dt * (.5 + .5 * dsc) * (e.boss ? 2.5 : e.ch ? 2 : e.ty === 'sapper' ? 5 : e.ty === 'leaper' ? 3 : .6); b.fl = .1; } if (b.k === 'wall') { e.thT = (e.thT || 0) - dt; if (e.thT <= 0) { e.thT = .5; const own = S.players[b.o]; hurt(e, .5 * (6 + 3 * wv) * LVLM[b.lv] * (own && HERO[own.hero].bDmg || 1), false, b.o); } } } });
+    if (!air) nearS(e.x, e.y, e.r + 24, b => { const dx = e.x - b.x, dy = e.y - b.y, m = e.r + b.r; if (dx * dx + dy * dy < m * m) { const dd = Math.sqrt(dx * dx + dy * dy) || 1; e.x = b.x + dx / dd * m; e.y = b.y + dy / dd * m; if (e.sg === 1 && e.rT > T && !e.hitR) { e.hitR = 1; b.hp -= b.mh * .22; b.fl = .3; fx({ k: 'b', x: r1(b.x), y: r1(b.y), r: 60 }); } if (e.stun <= T) { b.hp -= e.dmg * dt * (.5 + .5 * dsc) * (e.boss ? 2.5 : e.ch ? 2 : e.ty === 'sapper' ? 5 : e.ty === 'leaper' ? 3 : .6) * LATE * (e.sg ? 3 : 1); b.fl = .1; } if (b.k === 'wall') { e.thT = (e.thT || 0) - dt; if (e.thT <= 0) { e.thT = .5; const own = S.players[b.o]; hurt(e, .5 * (6 + 3 * wv) * LVLM[b.lv] * (own && HERO[own.hero].bDmg || 1), false, b.o); } } } });
     // touching a hero hurts
     if (e.stun <= T && !air) for (const p of live) { const m = e.r + 13; if ((p.x - e.x) ** 2 + (p.y - e.y) ** 2 < m * m) { hitP(p, e.dmg * dsc * dt); if (p.sk.thorns) hurt(e, thornsOf(p.sk.thorns).dps * dt, false, p.i); } }
     if (e.stun <= T && S.units && S.units.length) for (const u of S.units) { if (u.dn || !S.players[u.o]) continue; const m = e.r + 11; if ((u.x - e.x) ** 2 + (u.y - e.y) ** 2 < m * m) { u.hp -= e.dmg * dsc * dt; u.fl = .1; } }
     // drop far stragglers; new ones spawn nearer
-    if (dP > 1100 && !e.boss) e.hp = -1;
+    if (dP > 1100 && !e.boss && !e.sg) e.hp = -1;
     // a boss left far behind catches up
     if (e.boss && dP > 760) { fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); const a = Math.atan2(e.y - tg.y, e.x - tg.x); e.x = tg.x + Math.cos(a) * 380; e.y = tg.y + Math.sin(a) * 380; fx({ k: 'pf', x: r1(e.x), y: r1(e.y) }); }
   }
@@ -1030,6 +1054,8 @@ function startWave(n) {
   if (S.calm > 0) { S.calm--; S.calmOn = true; } else { S.calmOn = false; S.cut = 0; if (n > 0) S.D++; }
   S.wave = n; S.wp = 'fight'; S.wt = waveDur(n); S.ready = []; S.ringDone = false;
   S.qT = n >= 2 && Math.random() < Math.min(.75, .35 + .03 * S.D) ? rnd(12, waveDur(n) - 10) : 1e9;    // earthquake this wave?
+  // siege: a few wall-breaker bosses rush the base (sometimes from wave 15, every 5th wave from wave 40)
+  S.sgT = n >= 14 && ((n + 1) % 5 === 0 && n >= 39 || Math.random() < Math.min(.45, .1 + .008 * S.D)) ? rnd(15, waveDur(n) - 15) : 1e9;
   S.chT = n >= 3 && Math.random() < Math.min(.85, .4 + .03 * S.D) ? rnd(15, waveDur(n) - 8) : 1e9;    // a Dread this wave?
   S.ct = 30 * (S.calmOn ? Math.max(0, S.D - S.cut) : S.D);
   fx({ k: 'ban', s: 'wave', n: n + 1 });
@@ -1051,7 +1077,7 @@ function startBreak() {
   for (const s of S.structs) { scaleBld(s); s.hp = s.mh; if (s.k === 'trap') { s.uses = BLD.trap.uses * s.lv; s.cd = 0; } }
   fx({ k: 'ban', s: 'build', n: bonus });
 }
-const shopCtx = (p) => ({ D: S.D, lv: S.lvl, xt: S.xt, bk: S.bk, cm: S.calm, it: p.it, rr: p.rerolls });
+const shopCtx = (p) => ({ D: S.D, lv: S.lvl, xt: S.xt, bk: S.bk, cm: S.calm, dm: S.dm || 0, it: p.it, rr: p.rerolls });
 function buy(i, k) {
   const p = S.players[i]; if (!p || !ITEMS[k] || p.down || S.phase !== 'play' || S.wp !== 'build') return;
   const inf = itemInfo(k, shopCtx(p)); if (!inf.ok || p.gold < inf.cost) return;
@@ -1060,6 +1086,8 @@ function buy(i, k) {
   if (k === 'time') { S.wt += 15; S.xt++; }
   else if (k === 'book') { S.bk = 1; S.pending++; }
   else if (k === 'die') p.rerolls++;
+  else if (k === 'hard') S.dm = (S.dm || 0) + 1;
+  else if (k === 'easy') S.dm = (S.dm || 0) - 1;
   else { p.it[k] = (p.it[k] || 0) + 1; p.st = statsOf(p.sk, p.hero, p.it); if (k === 'heart') p.hp += 30; if (k === 'fort') S.structs.forEach(s => { if (s.o === i) scaleBld(s); }); if (k === 'merc' || k === 'work') syncUnits(p); }
   fx({ k: 'buy', i, n: k });
 }
@@ -1125,7 +1153,7 @@ function reroll(i) { const p = S.players[i]; if (!p || p.picked || p.rerolls <= 
 
 /* ------------------------------------------------------------------ snapshots */
 // enemy status bits: 1 chill, 2 burn, 4 shock, 8 stunned, 16 marked, 32 elite, 64 winding up, 128-384 Dread kind
-const bitsOf = e => ((e.ch || 0) << 7) | (e.st.c > S.t ? 1 : 0) | (e.st.b > S.t ? 2 : 0) | (e.st.s > S.t ? 4 : 0) | (e.stun > S.t ? 8 : 0) | (e.mk > S.t ? 16 : 0) | (e.el ? 32 : 0) | (e.alert ? 64 : 0) | (e.ty === 'leaper' && e.mode === 2 ? 512 : 0);
+const bitsOf = e => ((e.ch || 0) << 7) | (e.st.c > S.t ? 1 : 0) | (e.st.b > S.t ? 2 : 0) | (e.st.s > S.t ? 4 : 0) | (e.stun > S.t ? 8 : 0) | (e.mk > S.t ? 16 : 0) | (e.el ? 32 : 0) | (e.alert ? 64 : 0) | (e.ty === 'leaper' && e.mode === 2 ? 512 : 0) | (e.sg ? 1024 : 0);
 function bossInfo() {
   let hp = 0, mh = 0, n = null;
   for (const e of S.enemies) if (e.boss) { hp += Math.max(0, e.hp); mh += e.mh; n = n || bossKey(e.ty); }
@@ -1146,12 +1174,12 @@ function snap(forI) {
   for (const u of S.turrets) TU.push(r1(u.x), r1(u.y), u.o, +u.a.toFixed(2));
   for (const f of S.patches) PT.push(r1(f.x), r1(f.y));
   for (const s of S.structs) ST.push(s.id, BKEYS.indexOf(s.k), r1(s.x), r1(s.y), r1(s.hp / s.mh * 20), s.o, +s.a.toFixed(2), s.fl > 0 ? 1 : 0, s.lv, s.k === 'trap' ? s.uses : 0);
-  return Object.assign({ t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, T: +S.t.toFixed(2), pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: +S.wt.toFixed(1), cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
+  return Object.assign({ t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, T: +S.t.toFixed(2), pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res || null, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: +S.wt.toFixed(1), cm: S.calm, dm: S.dm || 0, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
     P: S.players.map(p => ({ x: r1(p.x), y: r1(p.y), hp: r1(p.hp), mh: p.st.mh, dn: p.down ? 1 : 0, rv: +p.rv.toFixed(2), a: +p.a.toFixed(2), sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: +(p.dc || 0).toFixed(1), wc: +(p.wc || 0).toFixed(1), iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.i === forI ? p.offers : null, rr: p.rerolls, mv: p.moving ? 1 : 0, gd: p.gold, h: p.hero, it: p.it, wa: p.wa === false ? 0 : 1 })),
     E, B, G, EB, BM, TU, PT, ST, UN, FX: S.fxOut }, bossInfo());
 }
 function decode(m) {
-  const v = { T: m.T, pt: m.pt, ph: m.ph, pz: m.pz, lv: m.lv, xp: m.xp, nd: m.nd, k: m.k, cb: m.cb, tc: m.tc, res: m.res, bh: m.bh, bn: m.bn, ln: m.ln, wv: m.wv, wp: m.wp, wt: m.wt, cm: m.cm, cut: m.cut, co: m.co, cc: m.cc, bst: m.bst, D: m.D, xt: m.xt, bk: m.bk, rd: m.rd, P: m.P.map(p => Object.assign(p, { moving: !!p.mv })), enemies: [], bullets: [], gems: [], eb: [], bombs: [], turrets: [], patches: [], structs: [], units: [] };
+  const v = { T: m.T, pt: m.pt, ph: m.ph, pz: m.pz, lv: m.lv, xp: m.xp, nd: m.nd, k: m.k, cb: m.cb, tc: m.tc, res: m.res, bh: m.bh, bn: m.bn, ln: m.ln, wv: m.wv, wp: m.wp, wt: m.wt, cm: m.cm, dm: m.dm || 0, cut: m.cut, co: m.co, cc: m.cc, bst: m.bst, D: m.D, xt: m.xt, bk: m.bk, rd: m.rd, P: m.P.map(p => Object.assign(p, { moving: !!p.mv })), enemies: [], bullets: [], gems: [], eb: [], bombs: [], turrets: [], patches: [], structs: [], units: [] };
   const UN = m.UN || []; for (let i = 0; i < UN.length; i += 8) v.units.push({ k: UN[i] ? 'work' : 'merc', x: UN[i + 1], y: UN[i + 2], o: UN[i + 3], hp: UN[i + 4], mh: 20, a: UN[i + 5], dn: UN[i + 6], fl: UN[i + 7] });
   for (let i = 0; i < m.E.length; i += 8) { const ty = ETN[m.E[i + 1]], bits = m.E[i + 6]; v.enemies.push({ id: m.E[i], ty, x: m.E[i + 2], y: m.E[i + 3], hp: m.E[i + 4], mh: 20, fl: m.E[i + 5], bits, dir: m.E[i + 7], r: ET[ty].r * (bits & 384 ? 1.8 : bits & 32 ? 1.35 : 1), boss: ET[ty].boss, ch: (bits >> 7) & 3 }); }
   for (let i = 0; i < m.B.length; i += 5) v.bullets.push({ x: m.B[i], y: m.B[i + 1], vx: m.B[i + 2], vy: m.B[i + 3], sm: m.B[i + 4] });
@@ -1164,7 +1192,7 @@ function decode(m) {
   return v;
 }
 function hostView() {
-  return Object.assign({ T: S.t, pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: S.wt, cm: S.calm, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
+  return Object.assign({ T: S.t, pt: S.phase === 'pick' ? Math.ceil(S.pkT || 0) : 0, ph: S.phase, pz: S.paused, lv: S.lvl, xp: S.xp, nd: S.need, k: S.kills, cb: S.combos, tc: S.tc, res: S.res, ln: S.linkOn ? 1 : 0, wv: S.wave, wp: S.wp, wt: S.wt, cm: S.calm, dm: S.dm || 0, cut: S.cut, co: S.calmOn ? 1 : 0, cc: calmCost(S.D), bst: S.best, D: S.D, xt: S.xt, bk: S.bk, rd: S.players.map((q, i) => S.ready[i] ? 1 : 0),
     P: S.players.map(p => ({ x: p.x, y: p.y, hp: p.hp, mh: p.st.mh, dn: p.down ? 1 : 0, rv: p.rv, a: p.a, sk: p.sk, n: p.name, spd: p.st.spd, sh: p.shOn ? 1 : 0, dc: p.dc || 0, wc: p.wc || 0, iv: p.ivT > S.t ? 1 : 0, pk: p.picked ? 1 : 0, of: p.offers, rr: p.rerolls, moving: p.moving, gd: p.gold, h: p.hero, it: p.it, wa: p.wa === false ? 0 : 1 })),
     enemies: S.enemies, bullets: S.bullets, gems: S.gems, eb: S.eb, turrets: S.turrets, patches: S.patches, structs: S.structs, units: (S.units || []).filter(u => S.players[u.o]),
     bombs: S.bombs.map(b => { const k = b.t / b.dur; return { x: b.x0 + (b.x1 - b.x0) * k, y: b.y0 + (b.y1 - b.y0) * k, h: Math.sin(k * Math.PI) * 60 }; }) }, bossInfo());
@@ -1278,7 +1306,8 @@ function addFx(o) {
     case 'buy': [523, 659, 880].forEach((f, j) => tone(f, .1, 'triangle', .045, 1, j * .06)); break;
     case 'gm': nums.push({ x: o.x, y: o.y - 30, d: '+' + o.n + ' 🪙', c: 1, t0: now }); tone(988, .08, 'square', .03, 1); break;
     case 'up': burst(o.x, o.y - 10, 16, ['#ffd23f', '#fff', '#7dff9a'], 40, 160, .6, 4); if (!o.q) [523, 784, 1047].forEach((f, j) => tone(f, .1, 'square', .035, 1, j * .05)); break;
-    case 'ban': if (o.s === 'quake' || o.s === 'champ') { banners.push({ s: o.s === 'quake' ? '⚠ ' + U('quakeBan') + ' ⚠' : '☠ ' + UL('champ')[(o.n || 1) - 1] + ' ☠', c: o.s === 'quake' ? '#ffb347' : '#ff3b6b', t0: now }); if (o.s === 'champ') { noise(.8, .35); tone(90, .9, 'sawtooth', .07, .6); } break; }
+    case 'ban': if (o.s === 'siege') { banners.push({ s: '🔨 ' + U('siegeBan') + ' 🔨', c: '#ff7a2e', t0: now }); noise(.8, .35); tone(70, 1, 'sawtooth', .08, .5); break; }
+      if (o.s === 'quake' || o.s === 'champ') { banners.push({ s: o.s === 'quake' ? '⚠ ' + U('quakeBan') + ' ⚠' : '☠ ' + UL('champ')[(o.n || 1) - 1] + ' ☠', c: o.s === 'quake' ? '#ffb347' : '#ff3b6b', t0: now }); if (o.s === 'champ') { noise(.8, .35); tone(90, .9, 'sawtooth', .07, .6); } break; }
       banners.push({ s: o.s === 'boss' ? '⚠ ' + FOES[LANG][o.n][0].toUpperCase() + ' ⚠' : o.s === 'wave' ? U('waveBan', { n: o.n }) : o.s === 'build' ? U('buildBan', { n: o.n }) : '⚠ ' + U('ring') + ' ⚠', c: o.s === 'build' ? '#7dff9a' : o.s === 'wave' ? '#ffd23f' : '#ff4d4d', t0: now }); if (o.s === 'wave') [392, 523].forEach((f, j) => tone(f, .2, 'square', .05, 1, j * .12)); if (o.s === 'build') [659, 523, 784].forEach((f, j) => tone(f, .15, 'triangle', .05, 1, j * .1)); if (o.s === 'boss') { noise(1.2, .4); tone(70, 1.2, 'sawtooth', .08, .7); } else tone(220, .6, 'square', .04, 1.5); break;
   }
 }
@@ -1310,6 +1339,7 @@ function drawEnemy(e, t, now, raw) {
   if (L.ghost) ctx.translate(0, -6 + Math.sin(t * 3 + e.id) * 3); else ctx.translate(0, bob);
   if (bits & 32) { ctx.fillStyle = 'rgba(255,210,63,.28)'; ell(0, 0, R + 9, R * .92 + 9); ctx.fill(); }
   if (bits & 384) { const pu = .5 + .5 * Math.sin(now * 6 + e.id); ctx.fillStyle = `rgba(255,40,80,${.16 + .14 * pu})`; ell(0, 0, R + 16, R * .92 + 16); ctx.fill(); ctx.strokeStyle = 'rgba(255,60,90,.9)'; ctx.lineWidth = 3; ctx.setLineDash([9, 7]); ctx.lineDashOffset = -now * 40; ell(0, 0, R + 11, R * .92 + 11); ctx.stroke(); ctx.setLineDash([]); }
+  if (bits & 1024) { ctx.font = Math.round(R * .9) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔨', 0, -R * 1.45); }     // siege boss
   if (L.halo) { ctx.strokeStyle = '#a8ffe9'; ctx.lineWidth = 2.5; ell(0, -R * 1.25, R * .55, R * .18); ctx.stroke(); }
   if (L.petals) { ctx.fillStyle = '#ff9ad5'; ctx.strokeStyle = '#1b130c'; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + t * .6; ctx.beginPath(); ctx.ellipse(Math.cos(a) * R * 1.05, Math.sin(a) * R * .95, R * .38, R * .2, a, 0, TAU); ctx.fill(); ctx.stroke(); } }
   ctx.lineWidth = 2.5; ctx.strokeStyle = '#1b130c';
@@ -1650,11 +1680,11 @@ function hud(view, meIdx) {
   if (fightP || view.ph !== 'play') shopOpen = false;
   cb.textContent = U('shopBtn'); cb.classList.toggle('on', shopOpen); $('#shop').hidden = !shopOpen;
   if (shopOpen) {
-    const c = { D: view.D || 0, lv: view.lv, xt: view.xt || 0, bk: view.bk || 0, cm: view.cm || 0, it: p.it || {}, rr: p.rr || 0 };
+    const c = { D: view.D || 0, lv: view.lv, xt: view.xt || 0, bk: view.bk || 0, cm: view.cm || 0, dm: view.dm || 0, it: p.it || {}, rr: p.rr || 0 };
     const rows = IKEYS.map(k => [k, itemInfo(k, c)]), sig = LANG + JSON.stringify(rows) + (p.wa ? 'a' : 'm');
     if (sig !== lastShop) { lastShop = sig;
       $('#shopList').innerHTML = rows.map(([k, f]) => { const nm = INAME[LANG][k];
-        return `<div class="item"><span class="ic">${ITEMS[k].ic}</span><span class="tx"><b>${esc(nm[0])}</b>${ITEMS[k].team ? ` <i class="tm">${esc(U('team'))}</i>` : ''}${f.n ? ` <i>${esc(U('owned', { n: f.n, m: f.max }))}</i>` : ''}<small>${esc(nm[1])}</small></span><button type="button" class="btn" data-i="${k}">${f.ok ? '🪙' + f.cost : esc(U('soldOut'))}</button></div>`; }).join('')
+        return `<div class="item"><span class="ic">${ITEMS[k].ic}</span><span class="tx"><b>${esc(nm[0])}</b>${ITEMS[k].team ? ` <i class="tm">${esc(U('team'))}</i>` : ''}${k === 'hard' || k === 'easy' ? ` <i>${esc(U('swarmLv', { n: (f.n > 0 ? '+' : '') + f.n }))}</i>` : f.n ? ` <i>${esc(U('owned', { n: f.n, m: f.max }))}</i>` : ''}<small>${esc(nm[1])}</small></span><button type="button" class="btn" data-i="${k}">${f.ok ? '🪙' + f.cost : esc(U('soldOut'))}</button></div>`; }).join('')
         + ((p.it || {}).work ? `<div class="item"><span class="ic">🤖</span><span class="tx"><b>${esc(U('wAutoT'))}</b><small>${esc(U('wAutoTip'))}</small></span><button type="button" class="btn" data-wa="1">${esc(U(p.wa ? 'on' : 'off'))}</button></div>` : ''); }
     const byK = Object.fromEntries(rows);
     for (const b of $('#shopList').querySelectorAll('button[data-i]')) { const f = byK[b.dataset.i], off = !f || !f.ok || !!p.dn || (p.gd | 0) < f.cost; if (b.disabled !== off) b.disabled = off; }
