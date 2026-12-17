@@ -118,8 +118,8 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .card img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .card .nm{position:absolute;left:1px;right:1px;bottom:1px;height:14px;font-size:9.5px;line-height:14px;font-weight:800;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 #000}
 .card b{position:absolute;left:1px;top:1px;width:22px;height:22px;border-radius:50% 50% 50% 50%/55% 55% 45% 45%;background:radial-gradient(circle at 38% 32%,#ffc2f0,#e23fb5 55%,#8a1470);color:#fff;font-size:13px;line-height:22px;text-align:center;border:2px solid #000;text-shadow:0 1px 0 #000;z-index:1}
-.card i{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(5,8,14,.62);pointer-events:none;z-index:2}
-.card.poor{filter:saturate(.3) brightness(.85)}
+.card i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,rgba(5,8,14,.42),rgba(5,8,14,.22));pointer-events:none;z-index:2}
+.card.poor b{filter:grayscale(.85) brightness(.8)}
 .card{-webkit-touch-callout:none}
 .card.ready:not(.sel){animation:rdy 1.1s ease-in-out infinite alternate}
 .card.ready::after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;z-index:3;box-shadow:inset 0 0 0 2px rgba(255,226,122,.9),inset 0 0 12px rgba(255,214,90,.55)}
