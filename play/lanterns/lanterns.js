@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 13;
+const BUILD = 14;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -120,6 +120,86 @@ const DIFF = {
   nightmare: { mul: 1.5, think: .32, push: 7, err: 0 },
 };
 const DKEYS = Object.keys(DIFF);
+
+/* ------------------------------------------------------------------ campaign, endless defence, and what you keep between matches
+   Card levels, your role and the upgrades picked during a defence only count in the campaign and the defence: a quick match stays even. */
+const GROW = { camp: 1, waves: 1 }, MODES = ['quick', 'camp', 'waves'];
+const REGIONS = [
+  { id: 'woods', boss: 'trex', st: ['beatdown', 'rush', 'swarm'] },
+  { id: 'marsh', boss: 'mother', st: ['swarm', 'summon', 'control'] },
+  { id: 'peaks', boss: 'dragon', st: ['air', 'siege', 'chip'] },
+  { id: 'frost', boss: 'golem', st: ['control', 'beatdown', 'siege'] },
+  { id: 'citadel', boss: 'boneking', st: ['summon', 'air', 'rush'] },
+];
+const MODS = ['none', 'tough', 'rich', 'horde', 'fast', 'boss'], NSTAGE = REGIONS.length * 6;
+function stageOf(i) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r]; return { i, r, j, st: R.st[j % 3], mod: MODS[j], boss: j === 5 ? R.boss : null, lv: 1 + Math.floor(i / 3), df: i < 4 ? 'easy' : i < 12 ? 'normal' : i < 22 ? 'hard' : 'nightmare', tw: 1 + i * .03 }; }
+const ROLES = ['summoner', 'warlord', 'mage', 'quarter'];
+const UPS = ['hp', 'dmg', 'rate', 'regen', 'bld', 'spell', 'repair', 'tower'];
+const BOSSES = ['trex', 'mother', 'dragon', 'golem', 'boneking'];
+const lvMul = lv => 1 + .06 * ((lv || 1) - 1);
+const upCost = lv => 30 * lv + 10 * lv * lv;
+let PROG = { gold: 0, lv: {}, stars: {}, best: 0, role: 'summoner', mode: 'quick', stage: 0 };
+try { const p = JSON.parse(localStorage.getItem('ll-prog') || 'null'); if (p && typeof p === 'object') Object.assign(PROG, p); } catch (e) {}
+if (!MODES.includes(PROG.mode)) PROG.mode = 'quick'; if (!ROLES.includes(PROG.role)) PROG.role = 'summoner';
+PROG.gold = Math.max(0, +PROG.gold || 0); PROG.stage = Math.max(0, Math.min(NSTAGE - 1, PROG.stage | 0)); if (!PROG.lv || typeof PROG.lv !== 'object') PROG.lv = {}; if (!PROG.stars || typeof PROG.stars !== 'object') PROG.stars = {};
+const saveProg = () => { try { localStorage.setItem('ll-prog', JSON.stringify(PROG)); } catch (e) {} };
+const cardLv = k => Math.max(1, Math.min(10, (PROG.lv[k] | 0) || 1));
+const cleanLv = o => { const r = {}; if (o && typeof o === 'object') for (const k in o) if (CARDS[k] && !CARDS[k].hide) r[k] = Math.max(1, Math.min(10, o[k] | 0)); return r; };
+const stageOpen = i => i === 0 || (PROG.stars[i - 1] | 0) > 0;
+const regenOf = p => !GROW[S && S.mode] ? 1 : (p.role === 'quarter' ? 1.2 : 1) * (1 + .12 * ((p.up && p.up.regen) || 0));
+// what levels, roles and upgrades do to a card that owner o plays (k is the card that was played, also for what it summons)
+function mulFor(o, k) {
+  const m = { hp: 1, dmg: 1, rate: 1, life: 1, every: 1 };
+  if (!S || !GROW[S.mode]) return m;
+  if (o === 2) { m.hp = m.dmg = S.aiPow || 1; return m; }
+  const P = S.pl[o], d = CARDS[k]; if (!P || !d) return m;
+  const up = P.up || {}, f = lvMul(P.lv && P.lv[k]);
+  m.hp = m.dmg = f;
+  if (d.kind === 'spell') { m.dmg *= (P.role === 'mage' ? 1.3 : 1) * (1 + .2 * (up.spell || 0)); return m; }
+  m.hp *= 1 + .12 * (up.hp || 0); m.dmg *= 1 + .12 * (up.dmg || 0); m.rate = 1 / (1 + .1 * (up.rate || 0));
+  if (P.role === 'warlord' && d.kind === 'unit') { m.hp *= 1.15; m.dmg *= 1.1; }
+  if (d.kind === 'bld') { const b = 1 + .2 * (up.bld || 0), sm = P.role === 'summoner'; m.life = b * (sm ? 1.3 : 1); m.every = 1 / (b * (sm ? 1.25 : 1)); }
+  return m;
+}
+function mkPl(p) { const pl = mkHand(validDeck(p.deck) ? p.deck : DEF_DECK, { name: p.n, g: p.g, lv: cleanLv(p.lv), role: ROLES.includes(p.role) ? p.role : 'summoner', up: {} }); pl.rg = regenOf(pl); return pl; }
+function bossSpawn(k, hpM, pwM) {
+  const lane = (S.bn = (S.bn || 0) + 1) % 2;
+  spawn(2, k, lane ? 12.5 : 5.5, 7, 1.2, 1); const u = S.units[S.units.length - 1];
+  u.boss = 1; u.hp = u.mh = Math.round(u.mh * hpM); u.pw = (u.pw || 1) * pwM; u.r = CARDS[k].r * 1.35;
+  fx({ k: 'ban', b: 'bossB' });
+}
+const WPOOL = () => CK.filter(k => CARDS[k].kind === 'unit' && !CARDS[k].hide);
+function wavesTick(dt) {
+  S.wt -= dt; if (S.wt > 0) return;
+  if (S.wave > 0 && S.wave % 3 === 0 && S.pk !== S.wave) { S.pk = S.wave; openPick(); return; }
+  S.wave++; S.wt = 22; if (S.wave > 1) S.gold += 6 + 2 * (S.wave - 1);
+  S.aiPow = 1 + .045 * (S.wave - 1);
+  const pool = WPOOL(), both = S.wave % 4 === 0, lane = Math.random() < .5 ? 0 : 1; let bud = 2 + S.wave * 2.3 + S.wave * S.wave * .04, n = 0;
+  while (bud >= 1 && n < 14) {
+    const opts = pool.filter(k => CARDS[k].c <= bud); if (!opts.length) break;
+    const k = opts[Math.floor(Math.random() * opts.length)], l = both ? n % 2 : lane; bud -= CARDS[k].c;
+    spawn(2, k, (l ? 13 : 5) + (Math.random() - .5) * 2, 7.5 + (Math.random() - .5) * 1.5, .8 + n * .25); n++;
+  }
+  if (S.wave % 5 === 0) bossSpawn(BOSSES[(S.wave / 5 - 1) % BOSSES.length], 3 + S.wave * .25, 1.3 + S.wave * .03);
+  fx({ k: 'ban', b: 'waveB', s: S.wave });
+}
+function openPick() { S.pick = { t: 25, o: S.pl.map(() => shuffle(UPS).slice(0, 3)), d: S.pl.map(() => false) }; fx({ k: 'ban', b: 'pickB' }); }
+function doPick(o, i) {
+  const P = S.pick; if (!P || P.d[o] !== false || !P.o[o]) return;
+  const u = P.o[o][clamp(i | 0, 0, 2)], pl = S.pl[o]; P.d[o] = true;
+  if (u === 'repair') { for (const t of S.towers) if (t.team === 0 && !t.dead) t.hp = Math.min(t.mh, t.hp + t.mh * .4); }
+  else if (u === 'tower') S.twM[0] += .25;
+  else pl.up[u] = (pl.up[u] || 0) + 1;
+  pl.rg = regenOf(pl);
+  fx({ k: 'up', n: pl.name, u });
+  if (P.d.every(Boolean)) S.pick = null;
+}
+// in the defence the computer's castle comes back tougher when you knock it down
+function razeEnemy() {
+  S.raze++; S.gold += 40 + 8 * S.wave;
+  for (const o of S.towers) if (o.team === 1) { o.dead = false; o.mh = Math.round(side(o).hp * (1 + .3 * S.raze)); o.hp = o.mh; }
+  fx({ k: 'ban', b: 'razeB' });
+}
 const validDeck = d => Array.isArray(d) && d.length === 8 && new Set(d).size === 8 && d.every(k => CARDS[k] && !CARDS[k].hide);
 
 /* ------------------------------------------------------------------ text */
@@ -162,6 +242,39 @@ Object.assign(CN.en, { crypt: ['Bone Crypt', 'Raises a Skeleton Soldier every 3 
 Object.assign(CN.vi, { crypt: ['Hầm Mộ Xương', 'Cứ 3 giây gọi một Lính Xương lên. Sập thì thả ra thêm bốn con.'], batcave: ['Hang Dơi', 'Cứ 5 giây bay ra hai Bầy Dơi Hút Máu; hang sập thì ra thêm ba con.'], tigerden: ['Hang Hổ Răng Kiếm', 'Cứ 9 giây một con Hổ Răng Kiếm lao ra.'], knighthall: ['Sảnh Hiệp Sĩ', 'Cứ 9 giây cho ra một Khiên Binh: một hàng tank đi đầu cho cả bầy.'], general: ['Đại Tướng', 'Đi đầu dẫn quân: quân quanh mình nhanh hơn 35%, cứ 7 giây gọi hai Lính Mới.'], brachio: ['Khủng Long Cổ Dài Chở Quân', 'Khủng long cổ dài khổng lồ, chỉ đi đánh đèn và công trình. Ngã xuống thì hai Ná Thủ trên lưng nhảy xuống đánh tiếp.'], impstorm: ['Bão Tiểu Quỷ', 'Phép: trong 6 giây, Tiểu Quỷ liên tục bay ra từ khe nứt trong vùng.'], lair: ['Hang Rồng', 'Cứ 6 giây bay ra hai Rồng Nhí; hang sập thì ra thêm hai con.'], slingtower: ['Tháp Ná Thủ', 'Tháp canh cứ 6 giây cho ra một Ná Thủ.'], caller: ['Pháp Sư Gọi Rồng', 'Ném cầu lửa nổ lan, cứ 7 giây gọi hai Rồng Nhí bay quanh mình.'], boneking: ['Vua Xương', 'Vua xương khổng lồ: trâu, chém trúng cả đám, cứ 5 giây gọi bốn Lính Xương, chết thì ra thêm sáu con.'], reinforce: ['Quân Tiếp Viện', 'Phép: bốn Lính Mới rơi xuống bất cứ đâu trên sân.'], workshop: ['Xưởng Người Đá', 'Cứ 10 giây nặn ra một Hộ Vệ Đá trâu bò, đi thẳng tới đèn và hứng đòn cho cả bầy quái. Sập thì ra thêm một con.'], stoneguard: ['Hộ Vệ Đá', ''], barracks: ['Doanh Trại', 'Cứ 6 giây cho ra hai Lính Mới cầm chùy.'], portal: ['Cổng Quỷ', 'Cứ 3,5 giây thả ra một Tiểu Quỷ biết bay, đánh được cả quân bay.'], hive: ['Tổ Ong Bắp Cày', 'Cứ 4,5 giây bay ra hai con ong, đốt cả quân bay.'], witch: ['Phù Thủy Triệu Hồi', 'Bắn phép từ xa, nổ lan trúng cả đám quanh mục tiêu. Cứ 6 giây gọi ba Lính Xương quanh mình.'], herder: ['Người Chăn Khủng Long', 'Cứ 6 giây huýt sáo gọi thêm hai khủng long con.'], pump: ['Giếng Năng Lượng', 'Cứ 7,5 giây cho thêm 1 năng lượng. Đặt ở phía sau cho khó bị phá.'], graves: ['Gọi Hồn', 'Trong 10 giây, Lính Xương liên tục chui lên trong vùng. Thả lên đèn địch.'], poison: ['Đầm Độc', 'Vùng độc 8 giây: liên tục rút máu và làm chậm quân địch, cả đèn.'], tornado: ['Lốc Xoáy', 'Hút mọi quân địch trong vùng về giữa trong 2 giây. Gom chúng lại cho đòn lan.'], barrel: ['Thùng Cướp Rừng', 'Ném thùng tới bất cứ đâu trên sân; ba tên Cướp Rừng nhảy ra.'], warlord: ['Chiến Tướng Búa Tạ', 'Rơi xuống đập lan cả vùng, nhảy bổ vào mục tiêu, mỗi búa trúng cả đám.'], ghost: ['Bóng Ma Kiếm Sĩ', 'Tàng hình khi không đánh: đèn và quân địch không nhắm được.'], magma: ['Hỏa Thú Bay', 'Quái bay siêu trâu, chỉ đánh đèn và công trình. Chết thì vỡ ra sáu Đốm Lửa.'], cart: ['Xe Đại Pháo', 'Nạp đạn 5 giây rồi bắn một phát cực đau, lan cả đám.'],
   skel: ['Lính Xương', ''], imp: ['Tiểu Quỷ', ''], recruit: ['Lính Mới', ''], wasp: ['Ong Bắp Cày', ''], raider: ['Cướp Rừng', ''], ember: ['Đốm Lửa', ''] });
 Object.assign(TX.en, { st_summon: 'Summoners' }); Object.assign(TX.vi, { st_summon: 'Triệu hồi quái' });
+Object.assign(TX.en, {
+  modeL: 'Mode', m_quick: 'Quick', m_camp: 'Campaign', m_waves: 'Defence', goldL: '🪙 {g} gold', roleL: 'Your role',
+  r_summoner: 'Summoner', r_warlord: 'Warlord', r_mage: 'Mage', r_quarter: 'Quartermaster',
+  rd_summoner: 'Buildings last 30% longer and spawn 25% faster.', rd_warlord: 'Troops get 15% more health and hit 10% harder.', rd_mage: 'Spells hit 30% harder.', rd_quarter: 'Energy refills 20% faster; a 2⚡ gift to your partner arrives as 3⚡.',
+  reg_woods: 'Lantern Woods', reg_marsh: 'Misty Marsh', reg_peaks: 'Fire Peaks', reg_frost: 'Frost Plains', reg_citadel: 'Shadow Citadel',
+  mod_none: 'A plain battle.', mod_tough: 'The computer\'s lanterns are 1.6× tougher.', mod_rich: 'Double energy from the start, and everyone starts full.', mod_horde: 'Every 20 s the computer sends free raptors over both bridges.', mod_fast: 'Everyone moves 30% faster.', mod_boss: 'Boss: {b} comes every 75 s.',
+  stageInfo: 'Stage {n} · {r} · computer level {l} · plays {s}', stageB: 'Stage {s}', wavesB: 'Hold the castle!',
+  wavesInfo: 'The computer sends waves, each stronger than the last. Every 3 waves each player picks an upgrade; every 5th wave brings a boss. Knock down its castle for a big bonus — it comes back tougher. Best: wave {b}.',
+  progHint: 'Card levels, roles and upgrades count only in Campaign and Defence. Win gold and tap a card to level it up. Play alone or make a room to play with a friend.',
+  stageN: 'Stage {n}', waveN: 'Wave {n} · {t}s', waveB: 'Wave {s}!', bossB: 'A boss is coming!', hordeB: 'Raptors over the bridges!', razeB: 'Castle down! Bonus gold — it rebuilds tougher', pickB: 'Pick an upgrade!',
+  pickH: 'Pick an upgrade', pickWait: 'Waiting for your partner to pick…', pickT: 'Picked for you in {t}s',
+  up_hp: 'Troop health +12%', up_dmg: 'Troop damage +12%', up_rate: 'Troops hit 10% faster', up_regen: 'Energy refills 12% faster', up_bld: 'Buildings last and spawn 20% better', up_spell: 'Spells 20% stronger', up_repair: 'Repair: every lantern gets 40% back', up_tower: 'Lanterns shoot 25% harder',
+  upT: '{p} picked: {u}', giftT: '{p} sent 2⚡ to their partner', giftHint: 'Tap to give 2⚡',
+  campWin: '{s} · +{g} gold', campLose: 'Stage {n} not cleared yet. Level up your cards or try another role.', wavesEnd: 'Held until wave {w} · +{g} gold', newRec: 'New record!', nextOpen: 'The next stage is open.', wavesOver: 'The castle fell',
+  nextSt: 'Next stage', lvL: 'Level {n}', upBtn: 'Level up · {c} gold', maxLv: 'Top level', noGold: 'Not enough gold yet.', lvHint: 'Each level: +6% health and damage (Campaign and Defence).', locked: 'Win the stage before to open this one.',
+});
+Object.assign(TX.vi, {
+  modeL: 'Chế độ', m_quick: 'Đấu nhanh', m_camp: 'Chiến dịch', m_waves: 'Thủ thành', goldL: '🪙 {g} vàng', roleL: 'Vai trò của bạn',
+  r_summoner: 'Triệu hồi sư', r_warlord: 'Chiến tướng', r_mage: 'Pháp sư', r_quarter: 'Hậu cần',
+  rd_summoner: 'Công trình sống lâu hơn 30% và đẻ quái nhanh hơn 25%.', rd_warlord: 'Quân lính thêm 15% máu và đánh mạnh hơn 10%.', rd_mage: 'Phép mạnh hơn 30%.', rd_quarter: 'Hồi năng lượng nhanh hơn 20%; chuyền 2⚡ cho đồng đội thành 3⚡.',
+  reg_woods: 'Rừng Đèn', reg_marsh: 'Đầm Sương', reg_peaks: 'Núi Lửa', reg_frost: 'Băng Nguyên', reg_citadel: 'Thành Bóng Tối',
+  mod_none: 'Trận thường.', mod_tough: 'Đèn của máy trâu gấp 1,6 lần.', mod_rich: 'Năng lượng ×2 ngay từ đầu, ai cũng bắt đầu đầy năng lượng.', mod_horde: 'Cứ 20 giây máy được thả miễn phí bầy khủng long nhỏ qua hai cầu.', mod_fast: 'Mọi quân chạy nhanh hơn 30%.', mod_boss: 'Trùm: {b}, cứ 75 giây xuất hiện một lần.',
+  stageInfo: 'Ải {n} · {r} · máy cấp {l} · lối đánh {s}', stageB: 'Ải {s}', wavesB: 'Giữ thành!',
+  wavesInfo: 'Máy thả quân theo từng đợt, đợt sau mạnh hơn đợt trước. Cứ 3 đợt mỗi người chọn một nâng cấp; cứ 5 đợt có trùm. Phá được nhà chính của máy thì được thưởng lớn, rồi thành máy dựng lại trâu hơn. Kỷ lục: đợt {b}.',
+  progHint: 'Cấp lá bài, vai trò và nâng cấp chỉ có tác dụng trong Chiến dịch và Thủ thành. Thắng để nhận vàng, chạm vào lá bài để nâng cấp. Chơi một mình hoặc tạo phòng để đánh cùng bạn.',
+  stageN: 'Ải {n}', waveN: 'Đợt {n} · {t}s', waveB: 'Đợt {s}!', bossB: 'Trùm xuất hiện!', hordeB: 'Bầy khủng long tràn qua cầu!', razeB: 'Phá thành! Thưởng vàng, thành máy dựng lại trâu hơn', pickB: 'Chọn nâng cấp!',
+  pickH: 'Chọn một nâng cấp', pickWait: 'Đợi đồng đội chọn…', pickT: 'Tự chọn sau {t}s',
+  up_hp: 'Máu quân +12%', up_dmg: 'Sát thương quân +12%', up_rate: 'Quân đánh nhanh hơn 10%', up_regen: 'Hồi năng lượng nhanh hơn 12%', up_bld: 'Công trình sống lâu và đẻ nhanh hơn 20%', up_spell: 'Phép mạnh hơn 20%', up_repair: 'Sửa đèn: mọi đèn hồi 40% máu', up_tower: 'Đèn bắn mạnh hơn 25%',
+  upT: '{p} chọn: {u}', giftT: '{p} chuyền 2⚡ cho đồng đội', giftHint: 'Chạm để cho 2⚡',
+  campWin: '{s} · +{g} vàng', campLose: 'Chưa qua được ải {n}. Nâng cấp lá bài hoặc đổi vai trò rồi thử lại.', wavesEnd: 'Giữ được tới đợt {w} · +{g} vàng', newRec: 'Kỷ lục mới!', nextOpen: 'Ải tiếp theo đã mở.', wavesOver: 'Thành đã vỡ',
+  nextSt: 'Ải tiếp', lvL: 'Cấp {n}', upBtn: 'Nâng cấp · {c} vàng', maxLv: 'Cấp tối đa', noGold: 'Chưa đủ vàng.', lvHint: 'Mỗi cấp: +6% máu và sát thương (Chiến dịch và Thủ thành).', locked: 'Thắng ải trước để mở ải này.',
+});
+
 let LANG = 'vi';
 try { LANG = localStorage.getItem('ll-lang') || 'vi'; } catch (e) {}
 const fmt = (s, a = {}) => String(s).replace(/\{(\w+)\}/g, (_, k) => a[k] != null ? a[k] : '');
@@ -180,11 +293,25 @@ function mkTowers() {
   }
   return T;
 }
-function aiTune() { const D = DIFF[S.df] || DIFF.normal, duo = S.pl.length > 1; S.ai.mul = D.mul * (duo ? 1.75 : 1); S.ai.max = duo ? 13 : EMAX; }
-function newGame(players, df) {
+function aiTune() { const D = DIFF[S.df] || DIFF.normal, duo = S.pl.length > 1; S.ai.mul = S.mode === 'waves' ? 0 : D.mul * (duo ? 1.75 : 1); S.ai.max = duo ? 13 : EMAX; }
+function newGame(players, df, cfg) {
+  cfg = cfg || {}; const mode = GROW[cfg.m] ? cfg.m : 'quick', stg = mode === 'camp' ? stageOf(clamp(cfg.st | 0, 0, NSTAGE - 1)) : null;
+  if (stg) df = stg.df;
   S = { t: 0, left: MATCH, ot: false, dbl: false, ph: 'play', paused: null, res: null, df: DIFF[df] ? df : 'normal', cr: [0, 0], towers: mkTowers(), units: [], pj: [], casts: [], fxOut: [], nid: 100, pid: 0,
-    pl: players.map(p => mkHand(validDeck(p.deck) ? p.deck : DEF_DECK, { name: p.n, g: p.g })), ai: newAI() };
-  aiTune(); fxAll = []; parts = []; banners = []; sel = -1; pend = []; fx({ k: 'ban', b: 'go' }); fx({ k: 'ban', b: 'aiStyle', s: S.ai.st, dl: 1.7 });
+    mode, stage: stg ? stg.i : 0, cfg: { m: mode, st: stg ? stg.i : 0 }, mid: Math.random().toString(36).slice(2, 9), wave: 0, wt: 8, gold: 0, raze: 0, eb: 1, spM: 1, aiPow: 1, twM: [1, 1], pick: null, ht: null, bt: null, bk: null,
+    pl: [], ai: newAI(stg && stg.st) };
+  S.pl = players.map(mkPl);
+  aiTune(); fxAll = []; parts = []; banners = []; sel = -1; pend = [];
+  if (stg) {
+    S.aiPow = lvMul(stg.lv); const th = stg.tw * (stg.mod === 'tough' ? 1.6 : 1);
+    for (const t of S.towers) if (t.team === 1) t.hp = t.mh = Math.round(t.mh * th);
+    if (stg.mod === 'rich') { S.eb = 2; for (const p of S.pl) p.e = EMAX; S.ai.e = 8; }
+    if (stg.mod === 'fast') S.spM = 1.3;
+    if (stg.mod === 'horde') S.ht = 15;
+    if (stg.boss) { S.bt = 25; S.bk = stg.boss; }
+    fx({ k: 'ban', b: 'stageB', s: stg.i + 1 }); fx({ k: 'ban', b: 'aiStyle', s: S.ai.st, dl: 1.7 });
+  } else if (mode === 'waves') { S.ai.e = 0; fx({ k: 'ban', b: 'wavesB' }); }
+  else { fx({ k: 'ban', b: 'go' }); fx({ k: 'ban', b: 'aiStyle', s: S.ai.st, dl: 1.7 }); }
 }
 const side = t => t.k === 'M' ? TWD.main : TWD.side;
 function canPlace(towers, team, k, x, y) {
@@ -208,15 +335,15 @@ function playCard(o, s, k, x, y, dep) {
   if (P.e < d.c) return 'energy';
   if (!canPlace(S.towers, team, k, x, y)) return 'zone';
   P.e -= d.c; P.hand[i] = P.q.shift(); P.q.push(k); aiSaw(o, k, x);
-  if (d.kind === 'spell') { S.casts.push({ id: ++S.pid, k, x, y, team, o, t: d.delay }); fx({ k: 'cast', c: k, x: r2(x), y: r2(y), o }); return null; }
+  if (d.kind === 'spell') { S.casts.push({ id: ++S.pid, k, x, y, team, o, t: d.delay, pw: mulFor(o, k).dmg }); fx({ k: 'cast', c: k, x: r2(x), y: r2(y), o }); return null; }
   spawn(o, k, x, y, (dep == null ? 1 : dep) + (d.any ? .8 : 0));
   fx({ k: 'dep', x: r2(x), y: r2(y), o });
   return null;
 }
-function spawn(o, k, x, y, dep, cnt) {
-  const d = CARDS[k], team = o === 2 ? 1 : 0, n = cnt || d.n || 1;
+function spawn(o, k, x, y, dep, cnt, src) {
+  const d = CARDS[k], team = o === 2 ? 1 : 0, n = cnt || d.n || 1, m = mulFor(o, src || k), hp = Math.round(d.hp * m.hp);
   const offs = n === 1 ? [[0, 0]] : n === 2 ? [[-.45, 0], [.45, 0]] : n === 4 ? [[-.42, -.42], [.42, -.42], [-.42, .42], [.42, .42]] : Array.from({ length: n }, (_, i) => [Math.cos(i / n * TAU) * .6, Math.sin(i / n * TAU) * .6]);
-  for (const [ox, oy] of offs) S.units.push({ id: S.nid++, k, o, team, x: clamp(x + ox, .3, FW - .3), y: clamp(y + oy, .3, FH - .3), hp: d.hp, mh: d.hp, r: d.r, air: !!d.air, bldg: d.kind === 'bld', cd: 0, tgt: 0, rt: 0, dep, dep0: dep, sp: d.every || d.pump || (d.summon ? 2 : 0), stun: 0, a: 0, fl: 0, ang: team === 0 ? -Math.PI / 2 : Math.PI / 2, inR: false });
+  for (const [ox, oy] of offs) S.units.push({ id: S.nid++, k, o, team, x: clamp(x + ox, .3, FW - .3), y: clamp(y + oy, .3, FH - .3), hp, mh: hp, pw: m.dmg, rm: m.rate, lm: m.life, em: m.every, src: src || k, r: d.r, air: !!d.air, bldg: d.kind === 'bld', cd: 0, tgt: 0, rt: 0, dep, dep0: dep, sp: (d.every || 0) * m.every || d.pump || (d.summon ? 2 : 0), stun: 0, a: 0, fl: 0, ang: team === 0 ? -Math.PI / 2 : Math.PI / 2, inR: false });
 }
 // a phantom can't be aimed at until it strikes
 const hidden = e => !e.tower && CARDS[e.k].ghost && !(e.iv > 0);
@@ -263,7 +390,7 @@ function splashAt(team, x, y, rad, dmg, air, twMul, stun) {
 }
 function attack(u, t, d) {
   u.a = .22; if (d.ghost) u.iv = 1.6;
-  let dm = d.dmg;
+  let dm = d.dmg * (u.pw || 1);
   if (d.charge) { if (u.run >= d.charge) { dm *= 2; fx({ k: 'boom', x: r2(t.x), y: r2(t.y) }); } u.run = 0; }
   if (d.leap && u.lp === 1) { u.lp = 2; dm *= 1.5; fx({ k: 'boom', x: r2(t.x), y: r2(t.y) }); }
   if (d.ramp) { if (u.rtg === t.id) u.rp = Math.min(10, (u.rp || 0) + 1); else { u.rtg = t.id; u.rp = 0; } dm *= 1 + u.rp * .5; fx({ k: 'beam', x: r2(u.x), y: r2(u.y - .45), x1: r2(t.x), y1: r2(t.y - (t.air ? .5 : .1)), w: u.rp }); }
@@ -286,6 +413,7 @@ function chainHit(p, t) {
 function towerDown(t) {
   t.dead = true; t.hp = 0; S.cr[1 - t.team]++;
   fx({ k: 'tw', x: t.x, y: t.y, team: t.team, m: t.k === 'M' ? 1 : 0 });
+  if (t.k === 'M' && t.team === 1 && S.mode === 'waves') { razeEnemy(); return; }
   if (t.k === 'M') { for (const o of S.towers) if (o.team === t.team && !o.dead) { o.dead = true; o.hp = 0; S.cr[1 - t.team]++; } endMatch(t.team === 1 ? 'win' : 'lose'); }
 }
 function endMatch(res) { if (S.ph === 'over') return; S.ph = 'over'; S.res = res; fx({ k: 'end', r: res }); }
@@ -293,13 +421,13 @@ function stepUnit(u, dt) {
   if (u.fl > 0) u.fl -= dt; if (u.a > 0) u.a -= dt;
   const d = CARDS[u.k];
   if (u.iv > 0) u.iv -= dt;
-  if (u.dep > 0) { u.dep -= dt; if (u.dep <= 0 && d.land) { splashAt(u.team, u.x, u.y, 2, d.land, false, .35, .5); fx({ k: 'blast', x: r2(u.x), y: r2(u.y) }); } return; }
-  if (u.bldg) u.hp -= u.mh / d.life * dt;
+  if (u.dep > 0) { u.dep -= dt; if (u.dep <= 0 && d.land) { splashAt(u.team, u.x, u.y, 2, d.land * (u.pw || 1), false, .35, .5); fx({ k: 'blast', x: r2(u.x), y: r2(u.y) }); } return; }
+  if (u.bldg) u.hp -= u.mh / (d.life * (u.lm || 1)) * dt;
   if (u.stun > 0) { u.stun -= dt; u.run = 0; return; }
   if (d.pump) { u.sp -= dt; if (u.sp <= 0) { u.sp = d.pump; const P = u.o === 2 ? S.ai : S.pl[u.o]; if (P) P.e = Math.min(u.o === 2 ? S.ai.max : EMAX, P.e + 1); fx({ k: 'pump', x: r2(u.x), y: r2(u.y), o: u.o }); } return; }
   if (!d.dmg && !d.spawn) return;    // a wall only stands there
-  if (d.spawn) { u.sp -= dt; if (u.sp <= 0) { u.sp = d.every; const sy = u.y + (u.team === 0 ? -1.1 : 1.1); spawn(u.o, d.spawn, u.x, sy, .3, d.sn || 1); fx({ k: 'sum', x: r2(u.x), y: r2(sy) }); } return; }
-  if (d.summon) { u.sp -= dt; if (u.sp <= 0) { u.sp = d.sEvery; spawn(u.o, d.summon, u.x, u.y, .3, d.sN); fx({ k: 'sum', x: r2(u.x), y: r2(u.y) }); } }
+  if (d.spawn) { u.sp -= dt; if (u.sp <= 0) { u.sp = d.every * (u.em || 1); const sy = u.y + (u.team === 0 ? -1.1 : 1.1); spawn(u.o, d.spawn, u.x, sy, .3, d.sn || 1, u.src); fx({ k: 'sum', x: r2(u.x), y: r2(sy) }); } return; }
+  if (d.summon) { u.sp -= dt; if (u.sp <= 0) { u.sp = d.sEvery; spawn(u.o, d.summon, u.x, u.y, .3, d.sN, u.src); fx({ k: 'sum', x: r2(u.x), y: r2(u.y) }); } }
   const sl = (u.slow > 0 ? .55 : 1) * (u.hs > 0 ? 1.35 : 1); if (u.slow > 0) u.slow -= dt; if (u.hs > 0) u.hs -= dt;
   if (d.aura) { u.au = (u.au || 0) - dt; if (u.au <= 0) { u.au = .5; for (const e of S.units) if (e.team === u.team && !e.bldg && Math.hypot(e.x - u.x, e.y - u.y) <= d.aura) e.hs = Math.max(e.hs || 0, .7); } }
   if (d.heal) { u.ht = (u.ht || 0) - dt; if (u.ht <= 0) { u.ht = 1; let any = false; for (const e of S.units) if (e.team === u.team && !e.bldg && e.dep <= 0 && e.hp < e.mh && Math.hypot(e.x - u.x, e.y - u.y) <= d.hr) { e.hp = Math.min(e.mh, e.hp + d.heal); any = true; } if (any) fx({ k: 'heal', x: r2(u.x), y: r2(u.y) }); } }
@@ -312,30 +440,30 @@ function stepUnit(u, dt) {
   if (dist <= d.rng + (u.inR ? .3 : 0)) {
     if (!u.inR) { u.inR = true; u.cd = Math.max(u.cd, .35); } u.jp = 0;
     u.ang = Math.atan2(t.y - u.y, t.x - u.x);
-    if (u.cd <= 0) { u.cd = d.hit; attack(u, t, d); }
-  } else { u.inR = false; if (!u.bldg) { let ch = d.charge && u.run >= d.charge ? 1.9 : 1; if (d.charge) u.run = (u.run || 0) + d.spd * dt * sl; if (d.leap && !u.lp && dist <= d.leap) { u.lp = 1; u.jp = .5; } if (u.jp > 0) { u.jp -= dt; ch = 4.5; } moveUnit(u, t.x, t.y, d.spd * dt * sl * ch); } }
+    if (u.cd <= 0) { u.cd = d.hit * (u.rm || 1); attack(u, t, d); }
+  } else { u.inR = false; if (!u.bldg) { let ch = d.charge && u.run >= d.charge ? 1.9 : 1; if (d.charge) u.run = (u.run || 0) + d.spd * dt * sl; if (d.leap && !u.lp && dist <= d.leap) { u.lp = 1; u.jp = .5; } if (u.jp > 0) { u.jp -= dt; ch = 4.5; } moveUnit(u, t.x, t.y, d.spd * dt * sl * ch * (S.spM || 1)); } }
 }
 // spells that stay a while: the dead rise, a bog poisons, a whirlwind pulls
 function zoneTick(c, d, dt) {
   const near = e => Math.hypot(e.x - c.x, e.y - c.y) <= d.rad + e.r * .5;
-  if (d.zone) { c.zt = (c.zt || 0) - dt; if (c.zt <= 0) { c.zt = d.zEvery; for (let i = 0; i < 6; i++) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * d.rad, x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r; if ((y > RIVER0 - .4 && y < RIVER1 + .4) || x < .4 || x > FW - .4 || y < .4 || y > FH - .4) continue; spawn(c.o, d.zone, x, y, .35, 1); fx({ k: 'sum', x: r2(x), y: r2(y) }); break; } } }
+  if (d.zone) { c.zt = (c.zt || 0) - dt; if (c.zt <= 0) { c.zt = d.zEvery; for (let i = 0; i < 6; i++) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * d.rad, x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r; if ((y > RIVER0 - .4 && y < RIVER1 + .4) || x < .4 || x > FW - .4 || y < .4 || y > FH - .4) continue; spawn(c.o, d.zone, x, y, .35, 1, c.k); fx({ k: 'sum', x: r2(x), y: r2(y) }); break; } } }
   if (d.dps) {
-    for (const e of S.units) if (e.team !== c.team && e.dep <= 0 && e.hp > 0 && near(e)) { damage(e, d.dps * dt); if (d.zslow) e.slow = Math.max(e.slow || 0, .25); }
-    for (const t of S.towers) if (t.team !== c.team && !t.dead && Math.hypot(t.x - c.x, t.y - c.y) <= d.rad + t.r) damage(t, d.dps * dt * .35);
+    for (const e of S.units) if (e.team !== c.team && e.dep <= 0 && e.hp > 0 && near(e)) { damage(e, d.dps * (c.pw || 1) * dt); if (d.zslow) e.slow = Math.max(e.slow || 0, .25); }
+    for (const t of S.towers) if (t.team !== c.team && !t.dead && Math.hypot(t.x - c.x, t.y - c.y) <= d.rad + t.r) damage(t, d.dps * (c.pw || 1) * dt * .35);
   }
   if (d.pull) for (const e of S.units) if (e.team !== c.team && !e.bldg && e.dep <= 0 && e.hp > 0 && near(e)) { const dx = c.x - e.x, dy = c.y - e.y, m = Math.hypot(dx, dy); if (m > .2) { const k = Math.min(m, d.pull * dt) / m; e.x += dx * k; e.y += dy * k; } }
 }
 function castLand(c) {
   const d = CARDS[c.k], near = e => Math.hypot(e.x - c.x, e.y - c.y) <= d.rad + e.r;
   if (d.dur) { fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) }); return; }
-  if (d.drop) { spawn(c.o, d.drop, clamp(c.x, .5, FW - .5), clamp(c.y, .5, FH - .5), .15, d.dn); fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) }); return; }
+  if (d.drop) { spawn(c.o, d.drop, clamp(c.x, .5, FW - .5), clamp(c.y, .5, FH - .5), .15, d.dn, c.k); fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) }); return; }
   if (d.bolts) {    // the toughest targets in the area
     const tg = S.units.filter(e => e.team !== c.team && e.dep <= 0 && e.hp > 0 && near(e)).concat(S.towers.filter(t => t.team !== c.team && !t.dead && near(t)));
     tg.sort((a, b) => b.hp - a.hp);
-    for (const e of tg.slice(0, d.bolts)) { damage(e, e.tower ? d.dmg * .35 : d.dmg); if (!e.tower) { e.stun = Math.max(e.stun, d.stun); e.cd = Math.max(e.cd, .3); } fx({ k: 'zap', x: r2(e.x), y: r2(e.y) }); }
+    for (const e of tg.slice(0, d.bolts)) { damage(e, (e.tower ? d.dmg * .35 : d.dmg) * (c.pw || 1)); if (!e.tower) { e.stun = Math.max(e.stun, d.stun); e.cd = Math.max(e.cd, .3); } fx({ k: 'zap', x: r2(e.x), y: r2(e.y) }); }
   } else if (d.heal) { for (const e of S.units) if (e.team === c.team && !e.bldg && e.hp > 0 && near(e)) e.hp = Math.min(e.mh, e.hp + d.heal); }
   else if (d.hasteT) { for (const e of S.units) if (e.team === c.team && !e.bldg && e.hp > 0 && near(e)) e.hs = Math.max(e.hs || 0, d.hasteT); }
-  else { splashAt(c.team, c.x, c.y, d.rad, d.dmg, true, .35, d.stun); if (d.slowT) for (const e of S.units) if (e.team !== c.team && e.hp > 0 && near(e)) e.slow = Math.max(e.slow || 0, d.slowT); }
+  else { splashAt(c.team, c.x, c.y, d.rad, d.dmg * (c.pw || 1), true, .35, d.stun); if (d.slowT) for (const e of S.units) if (e.team !== c.team && e.hp > 0 && near(e)) e.slow = Math.max(e.slow || 0, d.slowT); }
   fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) });
 }
 // bodies push each other apart, and ground critters stay out of the water and the lanterns
@@ -374,11 +502,15 @@ function collide() {
 }
 function step(dt) {
   if (S.ph !== 'play' || S.paused) return;
+  if (S.pick) { S.pick.t -= dt; if (S.pick.t <= 0) S.pick.o.forEach((x, o) => { if (S.pick && S.pick.d[o] === false) doPick(o, Math.floor(Math.random() * 3)); }); return; }
   S.t += dt; S.left -= dt;
   if (!S.dbl && S.left <= DOUBLE_AT) { S.dbl = true; fx({ k: 'ban', b: 'dbl' }); }
   if (!S.tri && S.left <= TRIPLE_AT) { S.tri = true; fx({ k: 'ban', b: 'tri' }); }
-  const rate = dt / EREGEN * (S.tri ? 3 : S.dbl ? 2 : 1);
-  for (const p of S.pl) p.e = Math.min(EMAX, p.e + rate);
+  const rate = dt / EREGEN * Math.max(S.eb || 1, S.tri ? 3 : S.dbl ? 2 : 1);
+  for (const p of S.pl) p.e = Math.min(EMAX, p.e + rate * (p.rg || 1));
+  if (S.mode === 'waves') wavesTick(dt);
+  if (S.ht != null) { S.ht -= dt; if (S.ht <= 0) { S.ht = 20; for (const x of BR) spawn(2, 'raptors', x, 9, .6, 3); fx({ k: 'ban', b: 'hordeB' }); } }
+  if (S.bt != null) { S.bt -= dt; if (S.bt <= 0) { S.bt = 75; const r = stageOf(S.stage).r; bossSpawn(S.bk, 3 + r, 1.3 + .15 * r); } }
   S.ai.e = Math.min(S.ai.max, S.ai.e + rate * S.ai.mul);
   byId.clear(); for (const t of S.towers) byId.set(t.id, t); for (const u of S.units) byId.set(u.id, u);
   for (const c of S.casts) { const d = CARDS[c.k]; c.t -= dt; if (c.t <= 0 && !c.on) { castLand(c); c.on = 1; if (!d.dur) c.done = true; } if (c.on && d.dur) { zoneTick(c, d, dt); if (c.t <= -d.dur) c.done = true; } }
@@ -400,9 +532,9 @@ function step(dt) {
       for (const u of S.units) if (u.team !== t.team && u.dep <= 0 && u.hp > 0 && !hidden(u)) { const dd = Math.hypot(u.x - t.x, u.y - t.y) - u.r; if (dd <= d.rng && dd < bd) { bd = dd; e = u; } }
       t.tgt = e ? e.id : 0;
     }
-    if (e && t.cd <= 0) { t.cd = d.hit; S.pj.push({ id: ++S.pid, k: 'bolt', x: t.x, y: t.y - (t.k === 'M' ? 1.3 : 1), tg: e.id, tx: e.x, ty: e.y, v: 13, dmg: d.dmg, sp: 0, team: t.team }); }
+    if (e && t.cd <= 0) { t.cd = d.hit; S.pj.push({ id: ++S.pid, k: 'bolt', x: t.x, y: t.y - (t.k === 'M' ? 1.3 : 1), tg: e.id, tx: e.x, ty: e.y, v: 13, dmg: d.dmg * (S.twM ? S.twM[t.team] : 1), sp: 0, team: t.team }); }
   }
-  for (const u of S.units.slice()) { const dd = CARDS[u.k]; if (u.hp > 0) continue; if (dd.deathBoom) { splashAt(u.team, u.x, u.y, dd.dbR || 1.8, dd.deathBoom, false, 1); fx({ k: 'blast', x: r2(u.x), y: r2(u.y) }); } if (dd.burst) spawn(u.o, dd.onDeath || dd.spawn, u.x, u.y, .3, dd.burst); }
+  for (const u of S.units.slice()) { const dd = CARDS[u.k]; if (u.hp > 0) continue; if (dd.deathBoom) { splashAt(u.team, u.x, u.y, dd.dbR || 1.8, dd.deathBoom * (u.pw || 1), false, 1); fx({ k: 'blast', x: r2(u.x), y: r2(u.y) }); } if (dd.burst) spawn(u.o, dd.onDeath || dd.spawn, u.x, u.y, .3, dd.burst, u.src); }
   for (const u of S.units) if (u.hp <= 0) fx({ k: 'die', x: r2(u.x), y: r2(u.y), o: u.o, b: u.mh >= 1000 ? 1 : 0 });
   S.units = S.units.filter(u => u.hp > 0);
   aiStep(dt);
@@ -453,8 +585,8 @@ function aiDeck(st) {
   while (deck.length < 8) add(pick(P.extra, k => CARDS[k].kind !== 'spell') || pick(CK, k => CARDS[k].kind === 'unit' && !CARDS[k].hide));
   return deck;
 }
-function newAI() {
-  let st; do st = SKEYS[Math.floor(Math.random() * SKEYS.length)]; while (st === lastStyle && SKEYS.length > 1);
+function newAI(force) {
+  let st = STYLES[force] ? force : null; if (!st) do st = SKEYS[Math.floor(Math.random() * SKEYS.length)]; while (st === lastStyle && SKEYS.length > 1);
   lastStyle = st;
   return mkHand(aiDeck(st), { th: 2.2, lane: Math.random() < .5 ? 0 : 1, pt: -99, st, seen: {}, last: null, defT: [-9, -9] });
 }
@@ -1503,6 +1635,8 @@ function addFx(e) {
   else if (e.k === 'dep') { fxAll.push({ k: 'ring', x: e.x, y: e.y, t: now, life: .5, r: 1, c: (PAL[e.o] || PAL[2]).glow }); if (e.o !== 2) tone(e.o ? 660 : 520, .12, 'sine', .06, 1.4); }
   else if (e.k === 'cast') { if (e.o !== 2) tone(760, .15, 'triangle', .05, 1.5); }
   else if (e.k === 'ban') { const dl = e.dl || 0; banners.push({ txt: e.b, s: e.s, t: now + dl }); tone(e.b === 'ot' ? 330 : 520, .3, 'triangle', .07, 1.5, dl); tone(e.b === 'ot' ? 440 : 780, .35, 'triangle', .06, 1.2, .15 + dl); }
+  else if (e.k === 'gift') { toast(U('giftT', { p: e.n })); tone(990, .12, 'triangle', .06); tone(1320, .14, 'triangle', .05, 1, .08); }
+  else if (e.k === 'up') { toast(U('upT', { p: e.n, u: U('up_' + e.u) })); tone(784, .14, 'triangle', .06); }
   else if (e.k === 'end') { const w = e.r === 'win'; [0, .15, .3].forEach((d, i) => tone(w ? [523, 659, 784][i] : [392, 330, 262][i], .35, 'triangle', .08, 1, d)); }
   if (parts.length > 260) parts.splice(0, parts.length - 260);
 }
@@ -1583,15 +1717,17 @@ function render(v, now) {
       const sp = sprite(u.k, u.o, Math.floor(T * 12 + u.id * .7) & 7, u.a > 0 ? 1 : 0), f = d.kind === 'bld' || Math.cos(u.ang) >= -.15 ? 1 : -1;
       if (u.dep > 0) g.globalAlpha = .55;
       if (u.iv) g.globalAlpha = u.o === 2 ? .2 : .38;
-      drawSprite(g, sp, u.x, u.y - lift, f, VS);
-      if (u.fl > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; drawSprite(g, sp, u.x, u.y - lift, f, VS); g.globalCompositeOperation = 'source-over'; }
+      const vs = u.bs ? VS * 1.45 : VS;
+      if (u.bs) { g.globalAlpha = .55 + .2 * Math.sin(T * 5); g.strokeStyle = '#ffcf4a'; g.lineWidth = .12; g.beginPath(); g.ellipse(u.x, u.y + .15, d.r * vs * .9, d.r * vs * .55, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; if (u.dep > 0) g.globalAlpha = .55; }
+      drawSprite(g, sp, u.x, u.y - lift, f, vs);
+      if (u.fl > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; drawSprite(g, sp, u.x, u.y - lift, f, vs); g.globalCompositeOperation = 'source-over'; }
       if (u.ch) { g.globalAlpha = .6; g.fillStyle = '#e6d6b8'; for (let i = 0; i < 3; i++) { const q = (T * 3 + i / 3) % 1; g.beginPath(); g.arc(u.x - Math.cos(u.ang) * (.5 + q * .8), u.y + .3 - Math.sin(u.ang) * (.5 + q * .8) - q * .3, .1 * (1 - q) + .05, 0, TAU); g.fill(); } }
       if (u.hs) { g.globalAlpha = .9; g.strokeStyle = '#ff9a3a'; g.lineWidth = .07; const q = (T * 1.5 + u.id * .3) % 1, hx = u.x + .32, hy = u.y - lift - d.r * VS - q * .4; g.beginPath(); g.moveTo(hx - .1, hy + .08); g.lineTo(hx, hy - .02); g.lineTo(hx + .1, hy + .08); g.stroke(); }
       if (u.sl) { g.globalAlpha = .9; g.fillStyle = '#9feaff'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(u.x - .3 + i * .3, u.y - lift + .25 + ((T * 2 + i) % 1) * -.5, .065, 0, TAU); g.fill(); } }
       g.globalAlpha = 1;
       if (u.dep > 0) { g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = .07; g.beginPath(); g.arc(u.x, u.y - lift, d.r * VS + .15, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - u.dep / (u.dep0 || 1))); g.stroke(); }
       if (u.st) { g.fillStyle = '#fff36b'; for (let i = 0; i < 3; i++) { const a = T * 6 + i * 2.1; g.beginPath(); g.arc(u.x + Math.cos(a) * d.r, u.y - lift - d.r - .1 + Math.sin(a) * .1, .07, 0, TAU); g.fill(); } }
-      if (u.hp < .995 && u.dep <= 0) { const bw = Math.max(.6, d.r * 1.7), by = u.y - lift - d.r * VS - .3; box(g, u.x - bw / 2 - .04, by - .04, bw + .08, .18, .09, 'rgba(0,0,0,.65)', false); box(g, u.x - bw / 2, by, bw * Math.max(0, u.hp), .1, .05, u.o === 2 ? '#c98bff' : PAL[u.o].a, false); }
+      if (u.hp < .995 && u.dep <= 0) { const bw = Math.max(.6, d.r * (u.bs ? 3 : 1.7)), by = u.y - lift - d.r * vs - .3; box(g, u.x - bw / 2 - .04, by - .04, bw + .08, .18, .09, 'rgba(0,0,0,.65)', false); box(g, u.x - bw / 2, by, bw * Math.max(0, u.hp), .1, .05, u.o === 2 ? '#c98bff' : PAL[u.o].a, false); }
     }
   }
   // what flies through the air
@@ -1650,37 +1786,39 @@ function render(v, now) {
     if (nowS < b.t) continue;
     const k = (nowS - b.t) / 2.2, y = OY + 15 * TS, a = k < .15 ? k / .15 : k > .8 ? (1 - k) / .2 : 1;
     g.globalAlpha = a; g.fillStyle = 'rgba(10,8,20,.75)'; g.fillRect(0, y - 22, W, 44);
-    g.fillStyle = b.txt === 'ot' ? '#ff8a8a' : b.txt === 'go' ? '#ffd27a' : '#ff9ae0'; g.font = '800 24px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = (b.s ? '800 19px' : '800 24px') + ' "Baloo 2", system-ui'; g.fillText(U(b.txt, { s: b.s ? U('st_' + b.s) : '' }), W / 2, y + 2); g.globalAlpha = 1;
+    g.fillStyle = b.txt === 'ot' ? '#ff8a8a' : b.txt === 'go' ? '#ffd27a' : '#ff9ae0'; g.font = '800 24px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = (b.s ? '800 19px' : '800 24px') + ' "Baloo 2", system-ui'; g.fillText(U(b.txt, { s: b.s == null ? '' : typeof b.s === 'number' ? b.s : U('st_' + b.s) }), W / 2, y + 2); g.globalAlpha = 1;
   }
 }
 
 /* ------------------------------------------------------------------ the views both sides draw */
 const myIdx = () => role === 'guest' ? 1 : 0;
+const mdOf = () => ({ m: S.mode, st: S.stage, w: S.wave, wt: Math.max(0, Math.ceil(S.wt)), id: S.mid, eb: S.eb, g: S.gold, tm: S.towers.map(t => t.mh) });
+const pickFor = o => S.pick && S.pick.o[o] ? { o: S.pick.o[o], d: S.pick.d[o], t: Math.max(0, Math.ceil(S.pick.t)) } : null;
 function hostView() {
   const me = S.pl[0], mate = S.pl[1];
   return { left: S.left, ot: S.ot, dbl: S.dbl, tri: S.tri, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ai.st, cr: S.cr,
-    towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0, iv: hidden(u), hs: u.hs > 0, fl: u.fl })),
-    pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? { n: mate.name, e: mate.e, off: role === 'host' && !(conn && conn.open) } : null };
+    towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0, iv: hidden(u), hs: u.hs > 0, fl: u.fl, bs: u.boss })),
+    md: mdOf(), pick: pickFor(0), pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? { n: mate.name, e: mate.e, off: role === 'host' && !(conn && conn.open) } : null };
 }
 function snap() {
   const Uu = [], PJ = [], C = [];
-  for (const u of S.units) Uu.push(u.id, CK.indexOf(u.k), r2(u.x), r2(u.y), Math.ceil(u.hp / u.mh * 100), u.o, Math.round(((u.ang % TAU) + TAU) % TAU / TAU * 32) & 31, (u.a > 0 ? 1 : 0) | (u.stun > 0 ? 2 : 0) | (u.fl > 0 ? 4 : 0) | (u.slow > 0 ? 128 : 0) | (u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 ? 256 : 0) | (u.hs > 0 ? 512 : 0) | (hidden(u) ? 1024 : 0) | (u.dep > 0 ? Math.max(1, Math.round(u.dep / (u.dep0 || 1) * 15)) << 3 : 0), u.dep > 0 ? r2(u.dep0) : 0);
+  for (const u of S.units) Uu.push(u.id, CK.indexOf(u.k), r2(u.x), r2(u.y), Math.ceil(u.hp / u.mh * 100), u.o, Math.round(((u.ang % TAU) + TAU) % TAU / TAU * 32) & 31, (u.a > 0 ? 1 : 0) | (u.stun > 0 ? 2 : 0) | (u.fl > 0 ? 4 : 0) | (u.slow > 0 ? 128 : 0) | (u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 ? 256 : 0) | (u.hs > 0 ? 512 : 0) | (hidden(u) ? 1024 : 0) | (u.boss ? 2048 : 0) | (u.dep > 0 ? Math.max(1, Math.round(u.dep / (u.dep0 || 1) * 15)) << 3 : 0), u.dep > 0 ? r2(u.dep0) : 0);
   for (const p of S.pj) PJ.push(p.id, PJK.indexOf(p.k), r2(p.x), r2(p.y), p.team);
   for (const c of S.casts) C.push(CK.indexOf(c.k), r2(c.x), r2(c.y), r2(c.t));
   const g = S.pl[1], h = S.pl[0];
   return { t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, L: r2(S.left), ot: S.ot ? 1 : 0, db: S.tri ? 2 : S.dbl ? 1 : 0, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ai.st, cr: S.cr,
     tw: S.towers.map(t => t.dead ? -1 : Math.ceil(t.hp)), fl: S.towers.map(t => t.fl > 0 ? 1 : 0), U: Uu, PJ, C, FX: S.fxOut.slice(-40),
-    me: g ? { e: r2(g.e), h: g.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(g.q[0]) } : null, mate: { n: h.name, e: r2(h.e) } };
+    me: g ? { e: r2(g.e), h: g.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(g.q[0]), rg: r2(g.rg || 1) } : null, mate: { n: h.name, e: r2(h.e) }, md: mdOf(), pk: pickFor(1) };
 }
 const TW0 = mkTowers();
 function decode(m) {
-  const towers = TW0.map((t, i) => Object.assign({}, t, { hp: Math.max(0, m.tw[i]), dead: m.tw[i] < 0, fl: m.fl ? m.fl[i] : 0 }));
+  const towers = TW0.map((t, i) => Object.assign({}, t, { hp: Math.max(0, m.tw[i]), mh: m.md && m.md.tm ? m.md.tm[i] : t.mh, dead: m.tw[i] < 0, fl: m.fl ? m.fl[i] : 0 }));
   const units = [], pj = [], casts = [];
-  for (let i = 0; i < m.U.length; i += 9) { const f = m.U[i + 7], dq = (f >> 3) & 15, d0 = m.U[i + 8] || 1; units.push({ id: m.U[i], k: CK[m.U[i + 1]], x: m.U[i + 2], y: m.U[i + 3], hp: m.U[i + 4] / 100, o: m.U[i + 5], ang: m.U[i + 6] / 32 * TAU, a: f & 1 ? .15 : 0, st: !!(f & 2), sl: !!(f & 128), ch: !!(f & 256), hs: !!(f & 512), iv: !!(f & 1024), fl: f & 4 ? .1 : 0, dep: dq ? dq / 15 * d0 : 0, dep0: d0 }); }
+  for (let i = 0; i < m.U.length; i += 9) { const f = m.U[i + 7], dq = (f >> 3) & 15, d0 = m.U[i + 8] || 1; units.push({ id: m.U[i], k: CK[m.U[i + 1]], x: m.U[i + 2], y: m.U[i + 3], hp: m.U[i + 4] / 100, o: m.U[i + 5], ang: m.U[i + 6] / 32 * TAU, a: f & 1 ? .15 : 0, st: !!(f & 2), sl: !!(f & 128), ch: !!(f & 256), hs: !!(f & 512), iv: !!(f & 1024), bs: !!(f & 2048), fl: f & 4 ? .1 : 0, dep: dq ? dq / 15 * d0 : 0, dep0: d0 }); }
   for (let i = 0; i < m.PJ.length; i += 5) pj.push({ id: m.PJ[i], k: PJK[m.PJ[i + 1]], x: m.PJ[i + 2], y: m.PJ[i + 3], team: m.PJ[i + 4] });
   for (let i = 0; i < m.C.length; i += 4) casts.push({ k: CK[m.C[i]], x: m.C[i + 1], y: m.C[i + 2], t: m.C[i + 3] });
   return { left: m.L, ot: !!m.ot, dbl: !!m.db, tri: m.db === 2, ph: m.ph, pz: m.pz, res: m.res, df: m.df, as: m.as, cr: m.cr, towers, units, pj, casts,
-    meRaw: m.me ? { e: m.me.e, hand: m.me.h.map(i => CK[i]), nx: CK[m.me.nx] } : null, mate: m.mate ? { n: m.mate.n, e: m.mate.e } : null };
+    meRaw: m.me ? { e: m.me.e, hand: m.me.h.map(i => CK[i]), nx: CK[m.me.nx], rg: m.me.rg || 1 } : null, mate: m.mate ? { n: m.mate.n, e: m.mate.e } : null, md: m.md || null, pick: m.pk || null };
 }
 // the guest's view: blend between the last two snapshots, then lay its own unconfirmed cards on top
 function guestView(now) {
@@ -1692,7 +1830,7 @@ function guestView(now) {
   const tn = performance.now(); pend = pend.filter(q => tn - q.t0 < 5000);
   let me = null;
   if (cur.meRaw) {
-    const r = cur.meRaw, hand = r.hand.slice(); let nx = r.nx, e = Math.min(EMAX, r.e + el / EREGEN * (cur.tri ? 3 : cur.dbl ? 2 : 1));
+    const r = cur.meRaw, hand = r.hand.slice(); let nx = r.nx, e = Math.min(EMAX, r.e + el / EREGEN * Math.max(cur.md && cur.md.eb || 1, cur.tri ? 3 : cur.dbl ? 2 : 1) * (r.rg || 1));
     for (const q of pend) { const i = hand[q.s] === q.k ? q.s : hand.indexOf(q.k); if (i < 0) continue; hand[i] = nx || null; nx = null; e -= CARDS[q.k].c; }
     me = { e: Math.max(0, e), hand, nx };
   }
@@ -1709,8 +1847,14 @@ function hud(v) {
   const L = Math.max(0, MATCH - v.left), m = Math.floor(L / 60), s = Math.floor(L % 60), ct = m + ':' + String(s).padStart(2, '0');
   if (ct !== lastClock) { if (!!v.ot !== lastClock.startsWith('+')) lastCr = ''; lastClock = ct; const c = $('#clock'); c.textContent = ct; c.className = v.tri ? 'ot' : v.dbl ? 'dbl' : ''; $('#bar').classList.toggle('x2', !!v.dbl); }
   const cr = v.cr.join() + LANG + v.df; if (cr !== lastCr) { lastCr = cr; $('#crUs').textContent = v.cr[0]; $('#crThem').textContent = v.cr[1]; $('#aiTag').textContent = U('aiTag', { d: U('d_' + (v.df || 'normal')) }); $('#usTag').textContent = U(v.mate ? 'usTag2' : 'usTag'); $('#clockL').textContent = U(v.ot ? 'otL' : 'timeL'); }
+  const md = v.md, ml = !md || md.m === 'quick' ? '' : md.m === 'camp' ? U('stageN', { n: md.st + 1 }) : U('waveN', { n: md.w, t: md.wt });
+  if (ml + '|' + lastCr !== hud.ml) { hud.ml = ml + '|' + lastCr; $('#clockL').textContent = ml || U(v.ot ? 'otL' : 'timeL'); }
+  const pk = v.pick, pkey = pk ? pk.o.join() + pk.d + LANG + (pk.d ? '' : pk.t) : '';
+  if (pkey !== hud.pk) { hud.pk = pkey; const p = $('#pickPane'); p.hidden = !pk || v.ph !== 'play';
+    if (pk) { $('#pickH').textContent = U(pk.d ? 'pickWait' : 'pickH'); $('#pickT').textContent = pk.d ? '' : U('pickT', { t: pk.t }); const b = $('#pickBtns');
+      b.innerHTML = pk.d ? '' : pk.o.map((u, i) => `<button type="button" class="btn up" data-i="${i}">${esc(U('up_' + u))}</button>`).join(''); b.querySelectorAll('button').forEach(x => x.onclick = () => act({ t: 'pick', i: +x.dataset.i })); } }
   const mt = v.mate ? `${myIdx() ? 'p0' : ''}|${v.mate.off ? 1 : 0}|${v.mate.n} ⚡${Math.floor(v.mate.e)}` : '';
-  if (mt !== lastMate) { lastMate = mt; const el = $('#mate'); el.hidden = !v.mate; if (v.mate) { el.textContent = `${v.mate.n} ${v.mate.off ? '· ' + U('mateOff') : '⚡' + Math.floor(v.mate.e)}`; el.className = 'mate' + (myIdx() ? ' p0' : '') + (v.mate.off ? ' off' : ''); } }
+  if (mt !== lastMate) { lastMate = mt; const el = $('#mate'); el.hidden = !v.mate; if (v.mate) { el.textContent = `${v.mate.off ? '' : '🎁 '}${v.mate.n} ${v.mate.off ? '· ' + U('mateOff') : '⚡' + Math.floor(v.mate.e)}`; el.title = U('giftHint'); el.className = 'mate' + (myIdx() ? ' p0' : '') + (v.mate.off ? ' off' : ''); } }
   const me = v.me; if (!me) return;
   $('#eFill').style.width = (me.e / EMAX * 100).toFixed(1) + '%';
   const en = String(Math.floor(me.e)); if ($('#eNum').textContent !== en) $('#eNum').textContent = en;
@@ -1725,8 +1869,11 @@ function hud(v) {
   if (v.pz) { const t = U('pausedBy', { p: v.pz }); if ($('#pauseBy').textContent !== t) $('#pauseBy').textContent = t; }
   const over = v.ph === 'over'; $('#endPane').hidden = !over; if (over) $('#sinfo').hidden = true;
   if (over) {
-    const k = v.res + LANG + v.cr.join();
-    if ($('#endPane')._k !== k) { $('#endPane')._k = k; $('#endTitle').textContent = U(v.res || 'draw'); $('#endTitle').style.color = v.res === 'win' ? '#ffcf7a' : v.res === 'lose' ? '#c98bff' : '#fff'; $('#endSub').textContent = U('endSub', { a: v.cr[0], b: v.cr[1], d: U('d_' + (v.df || 'normal')), s: v.as ? U('st_' + v.as) : '' }); }
+    const k = v.res + LANG + v.cr.join() + (v.md ? v.md.id : '');
+    if ($('#endPane')._k !== k) { $('#endPane')._k = k; $('#endTitle').textContent = U(v.res || 'draw'); $('#endTitle').style.color = v.res === 'win' ? '#ffcf7a' : v.res === 'lose' ? '#c98bff' : '#fff'; $('#endSub').textContent = U('endSub', { a: v.cr[0], b: v.cr[1], d: U('d_' + (v.df || 'normal')), s: v.as ? U('st_' + v.as) : '' });
+      const md = v.md, r = grant(v); $('#nextBtn').hidden = !(md && md.m === 'camp' && v.res === 'win' && md.st + 1 < NSTAGE);
+      if (md && md.m === 'waves') { $('#endTitle').textContent = U('wavesOver'); $('#endTitle').style.color = '#ffcf7a'; $('#endSub').textContent = U('wavesEnd', { w: md.w, g: r ? r.g : md.g }) + (r && r.rec ? ' · ' + U('newRec') : ''); }
+      else if (md && md.m === 'camp') $('#endSub').textContent = v.res === 'win' && r ? U('campWin', { s: '★'.repeat(r.stars || 1) + '☆'.repeat(3 - (r.stars || 1)), g: r.g }) + (r.first && md.st + 1 < NSTAGE ? ' · ' + U('nextOpen') : '') : U('campLose', { n: md.st + 1 }); }
   }
 }
 let toastT = 0;
@@ -1811,6 +1958,8 @@ addEventListener('keydown', e => {
 $('#pauseBtn').onclick = () => act({ t: 'pause' });
 $('#resumeBtn').onclick = () => act({ t: 'pause' });
 $('#againBtn').onclick = () => act({ t: 'again' });
+$('#nextBtn').onclick = () => act({ t: 'next' });
+$('#mate').onclick = () => act({ t: 'gift' });
 
 /* ------------------------------------------------------------------ actions (local or over the wire) */
 // the guest's plays are numbered and sent again until a snapshot says the host has them (ak)
@@ -1831,7 +1980,9 @@ function hostAct(i, a) {
     const r = playCard(i, a.s | 0, String(a.k), +a.x, +a.y, i === 1 ? Math.max(.4, 1 - RTT / 2000) : 1);
     if (r) { if (i === 0) toast(U('no_' + r), true); else if (conn && conn.open) try { conn.send({ t: 'no', r }); } catch (e) {} }
   } else if (a.t === 'pause') { if (S.ph === 'play') S.paused = S.paused ? null : (S.pl[i] || {}).name || '?'; }
-  else if (a.t === 'again') { if (S.ph === 'over') newGame(S.pl.map(p => ({ n: p.name, deck: p.deck, g: p.g })), S.df); }
+  else if (a.t === 'again' || a.t === 'next') { if (S.ph === 'over') { const c = Object.assign({}, S.cfg); if (a.t === 'next' && c.m === 'camp' && S.res === 'win') c.st = Math.min(NSTAGE - 1, c.st + 1); newGame(S.pl.map(p => ({ n: p.name, deck: p.deck, g: p.g, lv: p.lv, role: p.role })), S.df, c); } }
+  else if (a.t === 'pick') { if (S.pick) doPick(i, a.i); }
+  else if (a.t === 'gift') { const P = S.pl[i], M = S.pl[1 - i]; if (S.ph === 'play' && !S.paused && P && M && P.e >= 2) { P.e -= 2; M.e = Math.min(EMAX, M.e + (GROW[S.mode] && P.role === 'quarter' ? 3 : 2)); fx({ k: 'gift', n: P.name }); } }
 }
 const playing = () => !$('#bar').hidden;
 
@@ -1872,14 +2023,14 @@ let G = { prev: null, cur: null, at: 0, iv: 0, sendT: 0 };
 function show(id) {
   ['sLobby', 'sWait'].forEach(s => { $('#' + s).hidden = s !== id; });
   const game = id === 'game'; $('#top').hidden = $('#bar').hidden = !game;
-  if (!game) { $('#pausePane').hidden = $('#endPane').hidden = $('#sinfo').hidden = $('#tip').hidden = true; }
+  if (!game) { hud.pk = null; $('#pickPane').hidden = $('#pausePane').hidden = $('#endPane').hidden = $('#sinfo').hidden = $('#tip').hidden = true; }
   sel = -1; aim = null; barKey = ''; lastClock = lastCr = lastMate = ''; resize();
 }
 let lobbyKey = null, lobbyArgs = null, lobbyErr = false;
 function lobbyMsg(k, err, a) { lobbyKey = k; lobbyErr = !!err; lobbyArgs = a; const m = $('#lobbyMsg'); m.textContent = k ? U(k, a) : ''; m.classList.toggle('err', lobbyErr); }
 function reset() { try { conn && conn.close(); peer && peer.destroy(); } catch (e) {} peer = conn = null; pend = []; actQ = []; RTT = 0; LK = ''; S = null; lastSeen = 0; guestLost = null; G = { prev: null, cur: null, at: 0, iv: 0, sendT: 0 }; }
 function deckOk() { if (myDeck.length === 8) return true; lobbyMsg('deckNeed', true, { n: myDeck.length }); return false; }
-function startSolo() { if (!deckOk()) return; reset(); role = 'solo'; newGame([{ n: myName, deck: myDeck }], myDiff); show('game'); }
+function startSolo() { if (!deckOk()) return; reset(); role = 'solo'; newGame([me0()], myDiff, gcfg()); show('game'); }
 // the room code is kept for 3 hours, so a reload keeps the link you already sent working
 function savedCode() { try { const r = JSON.parse(localStorage.getItem('ll-room') || 'null'); if (r && Date.now() - r.t < 3 * 3600e3 && /^[a-z0-9]{4}$/.test(r.c)) return r.c; } catch (e) {} return null; }
 function keepCode(c) { try { localStorage.setItem('ll-room', JSON.stringify({ c, t: Date.now() })); } catch (e) {} }
@@ -1907,8 +2058,8 @@ function host(want) {
         hostSeq = typeof d.n0 === 'number' ? d.n0 : -1;
         const deck = validDeck(d.deck) ? d.deck : DEF_DECK, nm = clean(d.name);
         if (S && S.pl[1]) { S.pl[1].name = nm; S.pl[1].g = d.g; }
-        else if (S) { S.pl.push(mkHand(deck, { name: nm, g: d.g })); aiTune(); }
-        else { newGame([{ n: myName, deck: myDeck }, { n: nm, deck, g: d.g }], myDiff); show('game'); }
+        else if (S) { S.pl.push(mkPl({ n: nm, deck, g: d.g, lv: d.lv, role: d.role })); aiTune(); }
+        else { newGame([me0(), { n: nm, deck, g: d.g, lv: d.lv, role: d.role }], myDiff, gcfg()); show('game'); }
         if (mateWas !== nm) toast(U('mateIn', { p: nm })); mateWas = nm;
         try { c.send(snap()); S.fxOut = []; } catch (e) {}
       }
@@ -1971,7 +2122,7 @@ function join(room) {
   function bindGuest(c) {
     c.on('open', () => {
       if (conn && conn.open && conn !== c) { c.close(); return; }
-      conn = c; lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName, deck: myDeck, g: GID, n0: actQ.length ? actQ[0].n - 1 : actSeq });
+      conn = c; lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName, deck: myDeck, lv: PROG.lv, role: PROG.role, g: GID, n0: actQ.length ? actQ[0].n - 1 : actSeq });
     });
     c.on('data', d => {
       if (!d || c !== conn) return;
@@ -2208,9 +2359,10 @@ function cardPop(k) {
     ${abilities(k).length ? `<h4>${esc(I('abil'))}</h4><ul class="ab">${abilities(k).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${comboHtml ? `<h4>${esc(I('combos'))}</h4>${comboHtml}` : ''}
     ${dk.length ? `<h4>${esc(I('inDeck'))}</h4><div class="dl">${dk.map(x => `<button type="button" class="chip" data-deck="${x.id}">${esc(x[LANG][0])}</button>`).join('')}</div>` : ''}
+    ${lvBlock(k)}
     <p class="pmsg" id="popMsg"></p>
     <div class="btns"><button type="button" class="btn ${inD ? 'ghost' : 'big'}" id="popToggle">${esc(I(inD ? 'rem' : 'add'))}</button><button type="button" class="btn ghost" id="popClose">${esc(I('close'))}</button></div>`);
-  wirePop();
+  wirePop(); wireLv(k);
   $('#popToggle').onclick = () => {
     if (myDeck.includes(k)) myDeck = myDeck.filter(x => x !== k);
     else if (myDeck.length < 8) myDeck.push(k);
@@ -2240,15 +2392,57 @@ function saveDeck() {
 }
 function buildDeck() {
   const box = $('#deck');
-  box.innerHTML = CK.filter(k => !CARDS[k].hide).map(k => `<button type="button" class="dc ${CARDS[k].kind} ${myDeck.includes(k) ? 'sel' : ''}" data-k="${k}" title="${esc(CNm(k))}"><img alt="" src="${portrait(k, 0)}"><b>${CARDS[k].c}</b></button>`).join('');
+  box.innerHTML = CK.filter(k => !CARDS[k].hide).map(k => `<button type="button" class="dc ${CARDS[k].kind} ${myDeck.includes(k) ? 'sel' : ''}" data-k="${k}" title="${esc(CNm(k))}"><img alt="" src="${portrait(k, 0)}"><b>${CARDS[k].c}</b>${PROG.mode !== 'quick' && cardLv(k) > 1 ? `<s class="lv">${cardLv(k)}</s>` : ''}</button>`).join('');
   $('#deckN').textContent = myDeck.length + '/8';
   const avg = myDeck.length ? myDeck.reduce((s, k) => s + CARDS[k].c, 0) / myDeck.length : 0;
   $('#cinfo').innerHTML = `<button type="button" class="btn ghost sm" id="decksBtn">${esc(I('decks'))}</button><span>${myDeck.length ? esc(I('avg', { n: nf(avg) })) : ''}</span>`;
   $('#decksBtn').onclick = () => decksPop();
   box.querySelectorAll('.dc').forEach(b => b.onclick = () => cardPop(b.dataset.k));
 }
+
+/* ------------------------------------------------------------------ the mode picker, the stage map and card levels */
+const gcfg = () => ({ m: PROG.mode, st: PROG.stage });
+const me0 = () => ({ n: myName, deck: myDeck, g: GID, lv: PROG.lv, role: PROG.role });
+function buildMode() {
+  const seg = $('#mode'); seg.innerHTML = MODES.map(m => `<button type="button" data-m="${m}" class="${m === PROG.mode ? 'sel' : ''}">${esc(U('m_' + m))}</button>`).join('');
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => { PROG.mode = b.dataset.m; saveProg(); buildMode(); buildDeck(); });
+  $('#diffBox').hidden = PROG.mode !== 'quick';
+  const box = $('#modeBox'); if (PROG.mode === 'quick') { box.innerHTML = ''; return; }
+  let h = `<p class="gold">${esc(U('goldL', { g: Math.floor(PROG.gold) }))}</p><label>${esc(U('roleL'))}</label><div class="seg roles">${ROLES.map(r => `<button type="button" data-r="${r}" class="${r === PROG.role ? 'sel' : ''}">${esc(U('r_' + r))}</button>`).join('')}</div><p class="rdesc">${esc(U('rd_' + PROG.role))}</p>`;
+  if (PROG.mode === 'camp') {
+    h += '<div class="map">' + REGIONS.map((R, r) => `<div class="reg r${r}"><b>${esc(U('reg_' + R.id))}</b><div class="stg">${[0, 1, 2, 3, 4, 5].map(j => { const i = r * 6 + j, s = PROG.stars[i] | 0, op = stageOpen(i);
+      return `<button type="button" data-s="${i}" class="${i === PROG.stage ? 'sel' : ''} ${op ? '' : 'lock'} ${j === 5 ? 'boss' : ''}" ${op ? '' : 'aria-disabled="true"'}><span>${op ? i + 1 : '🔒'}</span><i>${'★'.repeat(s)}${'☆'.repeat(op ? 3 - s : 0)}</i></button>`; }).join('')}</div></div>`).join('') + '</div>';
+    const st = stageOf(PROG.stage);
+    h += `<p class="sinfo2"><b>${esc(U('stageInfo', { n: st.i + 1, r: U('reg_' + REGIONS[st.r].id), l: st.lv, s: U('st_' + st.st) }))}</b><br>${esc(U('mod_' + st.mod, { b: st.boss ? CNm(st.boss) : '' }))}</p>`;
+  } else h += `<p class="sinfo2">${esc(U('wavesInfo', { b: PROG.best | 0 }))}</p>`;
+  h += `<p class="phint">${esc(U('progHint'))}</p>`;
+  box.innerHTML = h;
+  box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { PROG.role = b.dataset.r; saveProg(); buildMode(); });
+  box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const i = +b.dataset.s; if (!stageOpen(i)) { lobbyMsg('locked', true); return; } PROG.stage = i; saveProg(); lobbyMsg(null); buildMode(); });
+}
+function lvBlock(k) {
+  if (CARDS[k].hide) return '';
+  const lv = cardLv(k), c = upCost(lv);
+  return `<div class="lvl"><b>${esc(U('lvL', { n: lv }))}</b> <span class="gold">${esc(U('goldL', { g: Math.floor(PROG.gold) }))}</span>${lv < 10 ? `<button type="button" class="btn sm ${PROG.gold >= c ? '' : 'ghost'}" id="popUp">${esc(U('upBtn', { c }))}</button>` : `<span>${esc(U('maxLv'))}</span>`}<small>${esc(U('lvHint'))}</small></div>`;
+}
+function wireLv(k) {
+  const b = $('#popUp'); if (!b) return;
+  b.onclick = () => { const lv = cardLv(k), c = upCost(lv); if (lv >= 10) return; if (PROG.gold < c) { $('#popMsg').textContent = U('noGold'); return; } PROG.gold -= c; PROG.lv[k] = lv + 1; saveProg(); tone(880, .12, 'triangle', .06); cardPop(k); buildDeck(); buildMode(); };
+}
+// what a finished match gives you (each phone keeps its own gold and levels)
+let granted = '';
+function grant(v) {
+  const md = v.md; if (!md || !GROW[md.m]) return null;
+  if (granted === md.id) return grant.last; granted = md.id; let r;
+  if (md.m === 'camp') {
+    if (v.res !== 'win') r = { g: 0 };
+    else { const i = md.st, stars = 3 - Math.min(2, v.cr[1]), first = !((PROG.stars[i] | 0) > 0), g = Math.round((50 + 15 * i) * (.5 + stars / 2) * (first ? 1 : .4));
+      PROG.stars[i] = Math.max(PROG.stars[i] | 0, stars); PROG.gold += g; if (PROG.stage === i && i + 1 < NSTAGE) PROG.stage = i + 1; r = { g, stars, first }; }
+  } else { const g = md.g | 0, rec = md.w > (PROG.best | 0); if (rec) PROG.best = md.w; PROG.gold += g; r = { g, rec }; }
+  saveProg(); grant.last = r; return r;
+}
 function buildLobby() {
-  buildDiff(); buildDeck();
+  buildDiff(); buildMode(); buildDeck();
   const b = $('#lobbyBtns'); b.innerHTML = '';
   const add = (k, cls, fn, a) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = U(k, a); x.onclick = () => { readName(); fn(); }; b.appendChild(x); };
   const room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12);
@@ -2277,8 +2471,8 @@ $('#soundBtn').onclick = () => { soundOn = !soundOn; try { localStorage.setItem(
 $('#copyBtn').onclick = async () => { const i = $('#invite'); try { await navigator.clipboard.writeText(i.value); } catch (e) { i.select(); document.execCommand('copy'); } $('#copyBtn').textContent = U('copied'); setTimeout(() => $('#copyBtn').textContent = U('copy'), 1500); };
 $('#shareBtn').onclick = () => navigator.share({ title: 'Lantern Lanes', url: $('#invite').value }).catch(() => {});
 // start alone while the room stays open: the partner takes the second seat when they arrive
-$('#soloInstead').onclick = () => { if (role !== 'host' || S) return; newGame([{ n: myName, deck: myDeck }], myDiff); show('game'); };
+$('#soloInstead').onclick = () => { if (role !== 'host' || S) return; newGame([me0()], myDiff, gcfg()); show('game'); };
 setSound(); applyLang(); resize();
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__ll = { get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
+window.__ll = { PROG, stageOf, doPick, grant, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
 })();

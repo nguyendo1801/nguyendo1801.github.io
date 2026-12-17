@@ -157,3 +157,30 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .osub{color:var(--mute);margin:0}
 
 @media (min-width:700px){.hand{grid-template-columns:52px 1fr}.nimg{width:52px;height:64px}.card{max-height:118px}.card .nm{font-size:11px}}
+
+/* modes, the stage map, levels and upgrade picks */
+#modeBox{display:flex;flex-direction:column;gap:6px}
+#modeBox:empty{display:none}
+.gold{margin:2px 0 0;font-weight:800;color:#ffd77a}
+.seg.roles button{font-size:12px;padding:6px 1px}
+.rdesc,.sinfo2,.phint{margin:0;font-size:12.5px;line-height:1.4;color:#c9d2ea}
+.phint{color:#8f9bbb;font-size:11.5px}
+.sinfo2 b{color:#fff}
+.map{display:flex;flex-direction:column;gap:5px}
+.reg{border-radius:12px;padding:5px 7px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.reg>b{font-size:12px;color:#ffd99a}
+.reg.r1>b{color:#9ff5dd}.reg.r2>b{color:#ff9a7a}.reg.r3>b{color:#a8e4ff}.reg.r4>b{color:#d8a8ff}
+.stg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:3px}
+.stg button{border:2px solid #000;border-radius:9px;background:linear-gradient(180deg,#4b5f8f,#27365a);color:#fff;font-weight:800;padding:3px 0 1px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.05;box-shadow:0 2px 0 #000}
+.stg button span{font-size:14px}
+.stg button i{font-style:normal;font-size:9px;color:#ffd24a;letter-spacing:-1px;min-height:10px}
+.stg button.boss{background:linear-gradient(180deg,#8f3b4b,#511f2c)}
+.stg button.sel{outline:3px solid #ffcf7a;outline-offset:1px}
+.stg button.lock{opacity:.45;cursor:not-allowed}
+.dc s.lv{position:absolute;right:2px;bottom:3px;min-width:17px;height:17px;border-radius:6px;background:#ffcf4a;color:#2a1300;font-size:11px;font-weight:900;line-height:15px;text-align:center;text-decoration:none;border:1.5px solid #000}
+.lvl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px;padding:8px 10px;border-radius:12px;background:rgba(255,207,74,.08);border:1px solid rgba(255,207,74,.25)}
+.lvl b{color:#ffd77a}.lvl .gold{margin:0;font-size:12px}
+.lvl small{flex-basis:100%;color:#9aa6c6;font-size:11px}
+.btns.col{flex-direction:column}
+.btn.up{width:100%;font-size:15px}
+.mate{cursor:pointer;max-width:120px}

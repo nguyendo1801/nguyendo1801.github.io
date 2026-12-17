@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/play/lanterns/lanterns.css?v=10">
+<link rel="stylesheet" href="/play/lanterns/lanterns.css?v=11">
 </head>
 <body>
 <canvas id="cv" aria-label="Battlefield"></canvas>
@@ -23,8 +23,11 @@
     <p class="sub" data-t="tagline"></p>
     <label for="name" data-t="yourName"></label>
     <input id="name" maxlength="14" autocomplete="nickname">
-    <label data-t="diffL"></label>
-    <div class="seg" id="diff"></div>
+    <label data-t="modeL"></label>
+    <div class="seg" id="mode"></div>
+    <div id="modeBox"></div>
+    <div id="diffBox"><label data-t="diffL"></label>
+    <div class="seg" id="diff"></div></div>
     <label><span data-t="deckL"></span> <b id="deckN"></b></label>
     <div class="deck" id="deck"></div>
     <p class="cinfo" id="cinfo"></p>
@@ -67,17 +70,24 @@
     <div class="btns"><button class="btn big" type="button" id="resumeBtn" data-t="resume"></button><button class="btn ghost" type="button" id="pLang"></button><a class="btn ghost" href="/play/lanterns/" data-t="quit"></a></div>
   </div>
 </div>
+<div class="overlay" id="pickPane" hidden>
+  <div class="opanel">
+    <h2 id="pickH"></h2>
+    <p class="osub" id="pickT"></p>
+    <div class="btns col" id="pickBtns"></div>
+  </div>
+</div>
 <div class="overlay" id="endPane" hidden>
   <div class="opanel">
     <h2 id="endTitle"></h2>
     <p class="osub" id="endSub"></p>
-    <div class="btns"><button class="btn big" type="button" id="againBtn" data-t="again"></button><a class="btn ghost" href="/play/lanterns/" data-t="menu"></a></div>
+    <div class="btns"><button class="btn big" type="button" id="nextBtn" data-t="nextSt" hidden></button><button class="btn big" type="button" id="againBtn" data-t="again"></button><a class="btn ghost" href="/play/lanterns/" data-t="menu"></a></div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="/play/relay.js?v=2"></script>
 <script src="/play/mqnet.js?v=1"></script>
-<script src="/play/lanterns/lanterns.js?v=13"></script>
+<script src="/play/lanterns/lanterns.js?v=14"></script>
 </body>
 </html>
