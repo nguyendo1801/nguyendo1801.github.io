@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 6;
+const BUILD = 7;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -114,7 +114,7 @@ const TX = {
   en: {
     tagline: 'A real-time card battle: two friends guard the lanterns together against the computer.',
     yourName: 'Your name', diffL: 'Computer strength', d_easy: 'Easy', d_normal: 'Normal', d_hard: 'Hard', d_nightmare: 'Nightmare',
-    deckL: 'Your deck (tap to pick 8)', deckNeed: 'Your deck needs exactly 8 cards (you have {n}).', deckFull: 'You already have 8: take one out first.',
+    deckL: 'Your deck (tap a card to see it)', deckUsed: 'Switched to “{n}”.', deckNeed: 'Your deck needs exactly 8 cards (you have {n}).', deckFull: 'You already have 8: take one out first.',
     solo: 'Play solo', create: 'Make a co-op room', join: 'Join the room', joinCode: 'Join', codeIn: 'Room code', rejoinRoom: 'Back to room {c}', invited: 'You are invited to room {c}.',
     roomReady: 'Room ready', roomSub: 'Send this link to your partner. The battle starts as soon as they open it.', roomCode: 'Room code', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your partner', soloInstead: 'Start alone, they can jump in',
     connecting: 'Connecting…', netRetry: 'The network dropped, trying again…', netErr: 'Network error ({e}). Try again.', holdRoom: 'Getting room {c} back…', waitHost: 'Looking for the room… (the host must have the page open)', natErr: 'The two phones cannot reach each other yet, trying another way…', roomClosed: 'No room with that code. Check it and try again.', joinedWait: 'In! Loading the battle…', rejoining: 'Reconnecting…', full: 'That room already has two players.', libErr: 'The connection library did not load: only solo works now.',
@@ -127,7 +127,7 @@ const TX = {
   vi: {
     tagline: 'Đấu thẻ bài thời gian thực: hai người cùng giữ đèn lồng, đánh với máy.',
     yourName: 'Tên của bạn', diffL: 'Độ khó của máy', d_easy: 'Dễ', d_normal: 'Vừa', d_hard: 'Khó', d_nightmare: 'Ác mộng',
-    deckL: 'Bộ bài (chạm để chọn 8 lá)', deckNeed: 'Bộ bài cần đúng 8 lá (đang có {n}).', deckFull: 'Đã đủ 8 lá: bỏ bớt một lá trước.',
+    deckL: 'Bộ bài (chạm lá bài để xem)', deckUsed: 'Đã đổi sang bộ “{n}”.', deckNeed: 'Bộ bài cần đúng 8 lá (đang có {n}).', deckFull: 'Đã đủ 8 lá: bỏ bớt một lá trước.',
     solo: 'Chơi một mình', create: 'Tạo phòng chơi đôi', join: 'Vào phòng', joinCode: 'Vào', codeIn: 'Mã phòng', rejoinRoom: 'Vào lại phòng {c}', invited: 'Bạn được mời vào phòng {c}.',
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link này cho đồng đội. Trận bắt đầu ngay khi họ mở link.', roomCode: 'Mã phòng', copy: 'Chép link', copied: 'Đã chép!', share: 'Chia sẻ…', waiting: 'Đang chờ đồng đội', soloInstead: 'Đánh trước, bạn vào sau cũng được',
     connecting: 'Đang kết nối…', netRetry: 'Mạng chập chờn, đang thử lại…', netErr: 'Lỗi mạng ({e}). Thử lại nhé.', holdRoom: 'Đang lấy lại phòng {c}…', waitHost: 'Đang tìm phòng… (chủ phòng phải đang mở trang)', natErr: 'Hai máy chưa nối được với nhau, đang thử đường khác…', roomClosed: 'Không thấy phòng có mã này. Kiểm tra lại nhé.', joinedWait: 'Vào rồi! Đang tải trận…', rejoining: 'Đang nối lại…', full: 'Phòng này đã đủ hai người.', libErr: 'Không tải được thư viện kết nối: giờ chỉ chơi một mình được.',
@@ -1671,6 +1671,7 @@ cv.addEventListener('pointerdown', e => {
   if (sel >= 0) tryPlay(p);
 });
 addEventListener('keydown', e => {
+  if (e.code === 'Escape' && !$('#pop').hidden) { closePop(); return; }
   if (!playing()) return;
   const n = /^Digit([1-4])$/.exec(e.code); if (n) pickCard(+n[1] - 1);
   if (e.code === 'Escape') { if (sel >= 0) { sel = -1; barKey = ''; } else act({ t: 'pause' }); }
@@ -1922,20 +1923,179 @@ function buildDiff() {
   const box = $('#diff'); box.innerHTML = DKEYS.map(k => `<button type="button" data-d="${k}" class="${k === myDiff ? 'sel' : ''}">${esc(U('d_' + k))}</button>`).join('');
   box.querySelectorAll('button').forEach(b => b.onclick = () => { myDiff = b.dataset.d; try { localStorage.setItem('ll-diff', myDiff); } catch (e) {} buildDiff(); });
 }
+/* ------------------------------------------------------------------ card sheet and suggested decks */
+const DECKS = [
+  { id: 'horde', k: ['crypt', 'nest', 'barracks', 'hive', 'portal', 'pump', 'witch', 'graves'],
+    vi: ['Đội quân bất tận', 'Bốn nhà đẻ quái cùng lúc, quái ra liên tục từ khắp nơi. Mở trận đặt Giếng Năng Lượng ở sau, rồi xây nhà gần giữa sân để chúng hút quân địch. Khi bầy quái đã đông, thả Gọi Hồn lên đèn địch. Phù Thủy đi sau bầy để bắn quân bay.'],
+    en: ['Endless Army', 'Four monster buildings at once, so monsters keep coming from everywhere. Open with the Energy Well at the back, then build near the middle so the buildings pull enemies. Once the horde is big, drop Raise the Dead on a lantern. The Witch walks behind to shoot flyers.'] },
+  { id: 'coven', k: ['guard', 'witch', 'herder', 'drummer', 'crypt', 'hive', 'rage', 'arrows'],
+    vi: ['Phù thủy dẫn bầy', 'Rẻ, xoay bài nhanh. Khiên Binh đi đầu đỡ đòn, Phù Thủy và Người Chăn Khủng Long theo sau, cứ vài giây lại gọi thêm quái. Tay Trống Trận hoặc Tù Và Xung Trận làm cả bầy chạy và đánh nhanh hơn. Hầm Mộ và Tổ Ong để giữ nhà.'],
+    en: ['Witch\'s Horde', 'Cheap and fast to cycle. The Shield Guard leads, the Witch and the Dino Herder follow and keep calling monsters. The Drummer or The War Horn makes the whole horde faster. Crypt and Hive defend.'] },
+  { id: 'giant', k: ['giant', 'potter', 'healer', 'hunter', 'mage', 'raptors', 'fire', 'cracker'],
+    vi: ['Khổng lồ dẫn đường', 'Thả Khổng Lồ Núi ở sau đèn lớn, chờ năng lượng rồi cho Thợ Ném Hũ Dầu và Thầy Thuốc theo sau. Khổng Lồ hứng đòn, đội sau bắn. Mưa Pháo Hoa dọn bầy chặn đường.'],
+    en: ['Giant Push', 'Drop the Giant behind your main lantern, build energy, then send the Oil Pot Thrower and Healer behind him. He tanks, they shoot. Firework Rain clears swarms in the way.'] },
+  { id: 'air', k: ['balloon', 'ptero', 'dragon', 'firebirds', 'bats', 'mage', 'freeze', 'arrows'],
+    vi: ['Bầu trời rực lửa', 'Gần như toàn quân bay, quân cận chiến dưới đất không đánh được. Khinh Khí Cầu với Thằn Lằn Bay Thả Đá phá đèn; khi chúng tới đèn thì Băng Phong đóng băng quân phòng thủ. Mưa Tên dọn quân bắn cung.'],
+    en: ['Burning Sky', 'Almost all flyers, so ground melee cannot touch them. Balloon and Rock Pterosaur crush lanterns; when they arrive, Frost Seal freezes the defenders. Arrow Rain clears the archers.'] },
+  { id: 'rush', k: ['rider', 'assassin', 'raptors', 'ghost', 'barrel', 'cracker', 'sapper', 'blade'],
+    vi: ['Đánh chớp nhoáng', 'Toàn lá rẻ và nhanh, đánh liên tục cả hai làn. Thùng Cướp Rừng ném thẳng lên đèn. Bóng Ma tàng hình nên đèn không bắn được. Pháo Tép dọn bầy nhỏ cho Kỵ Sĩ Khủng Long vào.'],
+    en: ['Blitz', 'All cheap, fast cards: keep hitting both lanes. Throw the Raider Barrel straight on a lantern. The Phantom is invisible, so lanterns cannot shoot it. Firecracker clears small swarms for the Raptor Rider.'] },
+  { id: 'siege', k: ['catapult', 'wall', 'cannon', 'forge', 'guard', 'hunter', 'arrows', 'freeze'],
+    vi: ['Pháo đài', 'Đặt Máy Bắn Đá ngay trước sông, Tường Cọc Gỗ chặn trước mặt nó. Ụ Đại Bác và Lò Lửa Thần giữ nhà. Ngồi phòng thủ, để Máy Bắn Đá bắn đèn từ xa.'],
+    en: ['Fortress', 'Put the Catapult just before the stream, with the Stake Wall in front. Cannon and Forge defend. Sit back and let the Catapult shell lanterns from afar.'] },
+  { id: 'warlord', k: ['warlord', 'cart', 'turtle', 'shaman', 'bats', 'tornado', 'poison', 'pump'],
+    vi: ['Búa tạ và đại pháo', 'Lốc Xoáy gom quân địch vào một chỗ rồi Chiến Tướng nhảy vào đập, Xe Đại Pháo bắn một phát trúng cả đám. Đầm Độc làm yếu cả đèn. Giếng Năng Lượng giúp đủ năng lượng cho các lá 6–7.'],
+    en: ['Hammer and Cannon', 'Whirlwind bunches enemies, the Warlord leaps in to smash, and the Siege Cart hits the whole pile. Poison Bog wears down lanterns. The Energy Well pays for the 6–7 cost cards.'] },
+  { id: 'rex', k: ['trex', 'mother', 'lancer', 'healer', 'spring', 'geckos', 'mud', 'thunder'],
+    vi: ['Bầy khủng long', 'Khủng Long Bạo Chúa với Khủng Long Mẹ đi đầu, Kỵ Sĩ Cầm Thương lao theo. Suối Hồi Sinh giữ chúng sống lâu. Hố Bùn làm chậm quân chặn đường, Sấm Sét diệt ba con trâu nhất.'],
+    en: ['Dino Stampede', 'Tyrant Rex and Raptor Mother up front, the Lance Knight charges behind. Healing Spring keeps them alive. Mud Pit slows blockers; Thunderstrike kills the three toughest.'] },
+  { id: 'magma', k: ['magma', 'balloon', 'elder', 'drakes', 'sling', 'mole', 'mud', 'fire'],
+    vi: ['Hỏa thú và khí cầu', 'Hỏa Thú Bay đi trước hứng đạn của đèn, Khinh Khí Cầu núp sau. Khi Hỏa Thú chết, sáu Đốm Lửa bay ra cùng đánh. Chuột Chũi đào thẳng tới sau đèn để kéo quân phòng thủ.'],
+    en: ['Lava and Balloon', 'The Magma Beast flies first and soaks lantern fire while the Balloon hides behind. When it dies, six Embers join in. The Mole digs behind a lantern to distract defenders.'] },
+  { id: 'iron', k: ['golem', 'ankylo', 'paladin', 'pouncer', 'spears', 'trike', 'meteor', 'spring'],
+    vi: ['Giáp sắt', 'Toàn quân trâu và có giáp. Người Đá Khổng Lồ chậm nhưng khi chết tách ra hai Người Đá Con. Thiên Thạch nghiền quân bắn xa đứng sau đèn.'],
+    en: ['Iron Wall', 'All tough, armoured fighters. The Stone Golem is slow but splits into two Pebbles when it falls. Meteor crushes the ranged units behind lanterns.'] },
+];
+const COMBOS = [
+  [['witch', 'guard'], 'Khiên Binh đỡ đòn phía trước, Phù Thủy đứng sau bắn và gọi Lính Xương.', 'The Guard tanks in front while the Witch shoots and calls skeletons.'],
+  [['crypt', 'nest', 'barracks'], 'Ba nhà đặt giữa sân: quái ra từ ba nguồn, đối thủ dọn không kịp.', 'Three buildings mid-field: monsters from three sources, faster than they can be cleared.'],
+  [['pump', 'barracks'], 'Giếng nuôi năng lượng để xây Doanh Trại 6 năng lượng liên tục.', 'The Well pays for 6-cost Barracks again and again.'],
+  [['graves', 'rage'], 'Gọi Hồn lên đèn rồi thả Tù Và Xung Trận: cả bầy Lính Xương đánh nhanh hơn hẳn.', 'Raise the Dead on a lantern, then War Horn: the whole skeleton crowd hits much faster.'],
+  [['graves', 'poison'], 'Đầm Độc diệt quân phòng thủ trong khi Lính Xương bò lên đánh đèn.', 'The Bog kills defenders while skeletons climb out onto the lantern.'],
+  [['witch', 'drummer'], 'Tay Trống Trận làm Phù Thủy và mọi Lính Xương quanh nó nhanh hơn.', 'The drum speeds up the Witch and every skeleton around her.'],
+  [['herder', 'drummer'], 'Tay Trống Trận cho bầy khủng long con chạy nhanh hơn, nhanh tới đèn.', 'The drum makes the baby raptor pack rush the lantern.'],
+  [['hive', 'portal'], 'Hai nhà đẻ quái bay: chặn quân bay của địch và quấy đèn.', 'Two flying-monster buildings: stop enemy flyers and harass lanterns.'],
+  [['witch', 'nest'], 'Lính Xương và khủng long con ra liên tục, làm đối thủ phải dùng phép.', 'Skeletons and raptors pour out nonstop, forcing them to burn spells.'],
+  [['giant', 'potter'], 'Khổng Lồ Núi hứng đòn, Thợ Ném Hũ Dầu phía sau dọn bầy nhỏ.', 'The Giant tanks while the Oil Pot Thrower clears swarms behind him.'],
+  [['giant', 'healer'], 'Thầy Thuốc đi sau hồi máu, Khổng Lồ Núi sống lâu tới tận đèn.', 'The Healer keeps the Giant alive all the way to the lantern.'],
+  [['balloon', 'freeze'], 'Khinh Khí Cầu tới đèn thì đóng băng đèn và quân phòng thủ.', 'When the Balloon arrives, freeze the lantern and its defenders.'],
+  [['magma', 'balloon'], 'Hỏa Thú hứng đạn, Khinh Khí Cầu núp sau phá đèn.', 'The Magma Beast soaks fire while the Balloon smashes the lantern.'],
+  [['tornado', 'cart'], 'Lốc Xoáy gom quân lại, Xe Đại Pháo bắn một phát trúng cả đám.', 'Whirlwind bunches them, the Cart hits them all with one shot.'],
+  [['tornado', 'potter'], 'Gom quân bằng Lốc Xoáy rồi Thợ Ném Hũ Dầu ném lan trúng hết.', 'Pull them together, then the Oil Pot Thrower splashes them all.'],
+  [['warlord', 'bats'], 'Chiến Tướng hứng đòn, Bầy Dơi Hút Máu theo sau.', 'The Warlord tanks while the Vampire Bats feed behind him.'],
+  [['ghost', 'barrel'], 'Hai lá rẻ đánh hai làn khác nhau, đối thủ phải chia quân.', 'Two cheap threats in different lanes split their defence.'],
+  [['mole', 'poison'], 'Chuột Chũi đào tới đèn, Đầm Độc giết quân ra chặn.', 'The Mole digs in and the Bog kills whoever comes to stop it.'],
+  [['catapult', 'wall'], 'Tường Cọc Gỗ giữ quân địch đứng trong tầm Máy Bắn Đá.', 'The Stake Wall holds enemies inside the Catapult\'s reach.'],
+  [['trex', 'spring'], 'Suối Hồi Sinh giữ Khủng Long Bạo Chúa sống thêm vài đòn.', 'The Spring keeps the Tyrant Rex alive for a few more bites.'],
+  [['lancer', 'rage'], 'Tù Và Xung Trận cho Kỵ Sĩ Cầm Thương lao xa hơn và đâm mạnh hơn.', 'The War Horn makes the Lance Knight charge sooner and hit harder.'],
+  [['mother', 'rage'], 'Khủng Long Mẹ chết thì ba con ra, Tù Và Xung Trận cho cả bầy cắn nhanh.', 'When the Raptor Mother falls three raptors come out; The War Horn makes them all bite faster.'],
+  [['trike', 'sapper'], 'Khủng Long Ba Sừng hứng đòn, Lính Đặt Mìn chạy theo nổ tung đèn.', 'The Triceratops tanks while the Sappers run in and blow the lantern.'],
+  [['paladin', 'mage'], 'Hiệp Sĩ Giáp Bạc chịu đòn, Pháp Sư Băng làm chậm quân địch.', 'The Paladin holds, the Frost Mage slows everything he fights.'],
+  [['elder', 'guard'], 'Khiên Binh giữ quân cận chiến lại, Rồng Cổ Đại phun lửa lan từ trên cao.', 'The Guard holds melee in place while the Ancient Dragon burns them from above.'],
+  [['golem', 'shaman'], 'Người Đá Khổng Lồ hứng đòn, Pháp Sư Sấm giật dây chuyền dọn bầy.', 'The Stone Golem tanks while the Shaman chains through swarms.'],
+  [['rider', 'cracker'], 'Pháo Tép dọn bầy nhỏ và làm choáng, Kỵ Sĩ vào thẳng đèn.', 'Firecracker clears and stuns small fry, the Rider goes straight in.'],
+  [['forge', 'tornado'], 'Hút quân vào tầm Lò Lửa Thần, tia lửa càng bắn càng nóng.', 'Pull them into the Forge\'s beam, which gets hotter the longer it fires.'],
+];
+const IX = {
+  vi: { kind: { unit: 'Quân', bld: 'Công trình', spell: 'Phép' }, cost: 'Năng lượng', hp: 'Máu', dps: 'Sát thương/giây', dmg: 'Sát thương', hit: 'Tốc đánh', rng: 'Tầm đánh', spd: 'Tốc chạy', tgt: 'Đánh', life: 'Tồn tại', rad: 'Bán kính', n: 'Số lượng',
+    melee: 'cận chiến', tiles: '{n} ô', sec: '{n} giây', each: 'mỗi con', slow: 'Chậm', mid: 'Vừa', fast: 'Nhanh', vfast: 'Rất nhanh',
+    tGround: 'Quân dưới đất', tAll: 'Dưới đất và trên không', tBld: 'Chỉ đèn và công trình', none: 'Không đánh',
+    abil: 'Chức năng', combos: 'Combo hợp', inDeck: 'Có trong bộ gợi ý', add: 'Thêm vào bộ bài', rem: 'Bỏ khỏi bộ bài', close: 'Đóng', full: 'Bộ bài đã đủ 8 lá, bỏ bớt một lá trước.',
+    decks: '💡 Bộ bài gợi ý', decksH: 'Bộ bài gợi ý', decksSub: 'Chạm vào lá bài để xem chi tiết. Bấm "Dùng bộ này" là thay cả bộ.', use: 'Dùng bộ này', using: 'Đang dùng', avg: 'Trung bình {n} năng lượng', used: 'Đã đổi sang bộ “{n}”.',
+    a: { air: 'Bay: quân cận chiến dưới đất không đánh được', splash: 'Đánh lan: trúng cả đám quanh mục tiêu', summon: 'Gọi quái: {n} × {m} mỗi {s} giây', spawn: 'Đẻ quái: {n} × {m} mỗi {s} giây', burst: 'Khi chết/sập: thả ra {n} × {m}', deathBoom: 'Khi chết: nổ gây {d} sát thương xung quanh', armor: 'Giáp: giảm {p}% mọi sát thương nhận vào', charge: 'Lao tới: chạy đủ xa thì tốc gấp đôi, đòn đầu ×2', leap: 'Nhảy bổ vào mục tiêu từ xa, đòn đầu mạnh hơn', drain: 'Hút máu mỗi lần cắn', chain: 'Tia sét giật lan sang {n} mục tiêu', ramp: 'Tia lửa càng bắn lâu càng mạnh', heal: 'Hồi {n} máu/giây cho quân mình xung quanh', aura: 'Trống: quân xung quanh nhanh hơn 35%', slowHit: 'Đòn đánh làm chậm mục tiêu', ghost: 'Tàng hình khi không đánh: không ai nhắm được', any: 'Đào hầm: thả được ở bất cứ đâu, kể cả sau đèn địch', boom: 'Tự nổ khi tới mục tiêu', pump: '+1 năng lượng mỗi {s} giây', land: 'Rơi xuống gây {d} sát thương xung quanh', twMul: 'Đánh đèn yếu hơn (35%)', wall: 'Không đánh, chỉ chặn và hút quân địch', stun: 'Làm choáng {s} giây', slowT: 'Làm chậm {s} giây', hasteT: 'Quân mình nhanh hơn trong {s} giây', healS: 'Hồi {n} máu cho quân mình trong vùng', zone: 'Trong {s} giây, Lính Xương liên tục chui lên', dps: 'Rút {n} máu/giây trong {s} giây, làm chậm', pull: 'Hút quân địch về giữa trong {s} giây', drop: 'Thả ra {n} × {m} ở bất cứ đâu', bolts: 'Đánh {n} mục tiêu trâu nhất trong vùng' } },
+  en: { kind: { unit: 'Troop', bld: 'Building', spell: 'Spell' }, cost: 'Energy', hp: 'Health', dps: 'Damage/sec', dmg: 'Damage', hit: 'Hit speed', rng: 'Range', spd: 'Speed', tgt: 'Targets', life: 'Lasts', rad: 'Radius', n: 'Count',
+    melee: 'melee', tiles: '{n} tiles', sec: '{n} s', each: 'each', slow: 'Slow', mid: 'Medium', fast: 'Fast', vfast: 'Very fast',
+    tGround: 'Ground troops', tAll: 'Ground and air', tBld: 'Lanterns and buildings only', none: 'Does not attack',
+    abil: 'Abilities', combos: 'Good combos', inDeck: 'In suggested deck', add: 'Add to deck', rem: 'Remove from deck', close: 'Close', full: 'Your deck already has 8 cards; remove one first.',
+    decks: '💡 Suggested decks', decksH: 'Suggested decks', decksSub: 'Tap a card for its details. "Use this deck" replaces your whole deck.', use: 'Use this deck', using: 'In use', avg: 'Average {n} energy', used: 'Switched to “{n}”.',
+    a: { air: 'Flies: ground melee cannot reach it', splash: 'Splash: hits the whole group around its target', summon: 'Summons {n} × {m} every {s} s', spawn: 'Spawns {n} × {m} every {s} s', burst: 'On death: releases {n} × {m}', deathBoom: 'On death: explodes for {d} damage around it', armor: 'Armour: takes {p}% less damage', charge: 'Charge: after a long run it doubles speed and its first hit', leap: 'Leaps onto targets from range; the first hit is stronger', drain: 'Heals itself with every bite', chain: 'Lightning chains to {n} targets', ramp: 'Its beam gets stronger the longer it fires', heal: 'Heals nearby friends {n} per second', aura: 'Drum: nearby friends are 35% faster', slowHit: 'Hits slow the target', ghost: 'Invisible while not attacking: nothing can aim at it', any: 'Digs: can be dropped anywhere, even behind enemy lanterns', boom: 'Blows itself up on its target', pump: '+1 energy every {s} s', land: 'Lands for {d} damage around it', twMul: 'Weaker against lanterns (35%)', wall: 'Does not fight: only blocks and pulls enemies', stun: 'Stuns for {s} s', slowT: 'Slows for {s} s', hasteT: 'Friends are faster for {s} s', healS: 'Heals {n} to friends in the area', zone: 'For {s} s, skeletons keep climbing out', dps: 'Drains {n} health/s for {s} s and slows', pull: 'Pulls enemies to the middle for {s} s', drop: 'Drops {n} × {m} anywhere', bolts: 'Hits the {n} toughest targets in the area' } },
+};
+const I = (k, a) => fmt(k.split('.').reduce((o, p) => o && o[p], IX[LANG]) || k, a);
+const nf = x => { const s = String(Math.round(x * 10) / 10); return LANG === 'vi' ? s.replace('.', ',') : s; };
+const VIS = () => CK.filter(k => !CARDS[k].hide);
+const statMax = {};
+function cstat(k) {
+  const d = CARDS[k], n = d.n || 1, o = {};
+  if (d.kind === 'spell') { if (d.dmg) o.dmg = d.dmg; if (d.dps) o.dmg = Math.round(d.dps * d.dur); return o; }
+  o.hp = d.hp * n; if (d.dmg) o.dps = d.dmg / d.hit * n * (d.ramp ? 3 : 1);
+  if (d.rng) o.rng = d.rng; if (d.spd) o.spd = d.spd;
+  return o;
+}
+for (const k of VIS()) { const s = cstat(k); for (const q in s) statMax[q] = Math.max(statMax[q] || 0, s[q]); }
+function abilities(k) {
+  const d = CARDS[k], A = [], a = (q, x) => A.push(I('a.' + q, x));
+  if (d.air) a('air'); if (d.splash) a('splash'); if (d.armor) a('armor', { p: d.armor * 100 }); if (d.charge) a('charge'); if (d.leap) a('leap'); if (d.land) a('land', { d: d.land });
+  if (d.drain) a('drain'); if (d.chain) a('chain', { n: d.chain }); if (d.ramp) a('ramp'); if (d.heal && d.kind !== 'spell') a('heal', { n: d.heal }); if (d.aura) a('aura'); if (d.slow) a('slowHit');
+  if (d.ghost) a('ghost'); if (d.any) a('any'); if (d.boom) a('boom'); if (d.twMul) a('twMul'); if (d.pump) a('pump', { s: nf(d.pump) });
+  if (d.summon) a('summon', { n: d.sN, m: CNm(d.summon), s: nf(d.sEvery) });
+  if (d.spawn) a('spawn', { n: d.sn || CARDS[d.spawn].n || 1, m: CNm(d.spawn), s: nf(d.every) });
+  if (d.onDeath || (d.burst && d.spawn)) a('burst', { n: d.burst, m: CNm(d.onDeath || d.spawn) });
+  if (d.deathBoom) a('deathBoom', { d: d.deathBoom });
+  if (d.kind === 'bld' && !d.dmg && !d.spawn && !d.pump) a('wall');
+  if (d.bolts) a('bolts', { n: d.bolts }); if (d.stun) a('stun', { s: nf(d.stun) }); if (d.slowT) a('slowT', { s: nf(d.slowT) }); if (d.hasteT) a('hasteT', { s: nf(d.hasteT) });
+  if (d.heal && d.kind === 'spell') a('healS', { n: d.heal }); if (d.zone) a('zone', { s: nf(d.dur) }); if (d.dps) a('dps', { n: d.dps, s: nf(d.dur) }); if (d.pull) a('pull', { s: nf(d.dur) });
+  if (d.drop) a('drop', { n: d.dn, m: CNm(d.drop) });
+  return A;
+}
+function statRows(k) {
+  const d = CARDS[k], s = cstat(k), n = d.n || 1, R = [];
+  const bar = (q, v) => statMax[q] ? `<i class="bar"><i style="width:${Math.max(6, Math.min(100, v / statMax[q] * 100)).toFixed(0)}%"></i></i>` : '';
+  const row = (lab, val, q, v) => R.push(`<div class="sr"><span>${esc(lab)}</span><b>${esc(val)}</b>${q ? bar(q, v) : ''}</div>`);
+  if (d.kind === 'spell') {
+    if (s.dmg) row(I('dmg'), String(s.dmg), 'dmg', s.dmg);
+    row(I('rad'), I('tiles', { n: nf(d.rad) }));
+    if (d.dur) row(I('life'), I('sec', { n: nf(d.dur) }));
+    return R.join('');
+  }
+  if (n > 1) row(I('n'), '× ' + n);
+  row(I('hp'), d.hp + (n > 1 ? ' ' + I('each') : ''), 'hp', s.hp);
+  if (d.dmg) { row(I('dmg'), d.dmg + (n > 1 ? ' ' + I('each') : '')); row(I('dps'), nf(s.dps), 'dps', s.dps); row(I('hit'), I('sec', { n: nf(d.hit) })); row(I('rng'), d.rng < 1.3 ? I('melee') : I('tiles', { n: nf(d.rng) }), 'rng', d.rng); }
+  if (d.spd) row(I('spd'), d.spd < .8 ? I('slow') : d.spd < 1.2 ? I('mid') : d.spd < 1.7 ? I('fast') : I('vfast'), 'spd', d.spd);
+  row(I('tgt'), !d.dmg ? I('none') : d.bt ? I('tBld') : d.hitsAir ? I('tAll') : I('tGround'));
+  if (d.life) row(I('life'), I('sec', { n: d.life }));
+  return R.join('');
+}
+const mini = (k, cls = '') => `<button type="button" class="mc ${CARDS[k].kind} ${cls}" data-k="${k}" title="${esc(CNm(k))}"><img alt="" src="${portrait(k, 0)}"><b>${CARDS[k].c}</b></button>`;
+const popBox = () => $('#pop .pbox');
+function openPop(html) { const p = $('#pop'); popBox().innerHTML = html; p.hidden = false; popBox().scrollTop = 0; }
+function closePop() { $('#pop').hidden = true; }
+function cardPop(k) {
+  const d = CARDS[k], inD = myDeck.includes(k), cb = COMBOS.filter(c => c[0].includes(k)), dk = DECKS.filter(x => x.k.includes(k));
+  const comboHtml = cb.length ? cb.map(c => `<div class="combo"><div class="cr">${c[0].map(x => mini(x, x === k ? 'me' : '')).join('<span>+</span>')}</div><p>${esc(LANG === 'vi' ? c[1] : c[2])}</p></div>`).join('') : '';
+  openPop(`<div class="ph ${d.kind}"><img alt="" src="${portrait(k, 0)}"><div><h3>${esc(CNm(k))}</h3><p class="pk"><span class="cost">${d.c}</span> ${esc(I('kind.' + d.kind))}</p></div></div>
+    <p class="pd">${esc((CN[LANG][k] || CN.en[k])[1])}</p>
+    <div class="stats">${statRows(k)}</div>
+    ${abilities(k).length ? `<h4>${esc(I('abil'))}</h4><ul class="ab">${abilities(k).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${comboHtml ? `<h4>${esc(I('combos'))}</h4>${comboHtml}` : ''}
+    ${dk.length ? `<h4>${esc(I('inDeck'))}</h4><div class="dl">${dk.map(x => `<button type="button" class="chip" data-deck="${x.id}">${esc(x[LANG][0])}</button>`).join('')}</div>` : ''}
+    <p class="pmsg" id="popMsg"></p>
+    <div class="btns"><button type="button" class="btn ${inD ? 'ghost' : 'big'}" id="popToggle">${esc(I(inD ? 'rem' : 'add'))}</button><button type="button" class="btn ghost" id="popClose">${esc(I('close'))}</button></div>`);
+  wirePop();
+  $('#popToggle').onclick = () => {
+    if (myDeck.includes(k)) myDeck = myDeck.filter(x => x !== k);
+    else if (myDeck.length < 8) myDeck.push(k);
+    else { $('#popMsg').textContent = I('full'); return; }
+    saveDeck(); closePop();
+  };
+}
+function decksPop(focus) {
+  openPop(`<h3 class="dh">${esc(I('decksH'))}</h3><p class="pd">${esc(I('decksSub'))}</p>` + DECKS.map(x => {
+    const avg = x.k.reduce((s, k) => s + CARDS[k].c, 0) / 8, cur = x.k.every(k => myDeck.includes(k)) && myDeck.length === 8;
+    return `<div class="sdk" id="dk-${x.id}"><h4>${esc(x[LANG][0])} <small>${esc(I('avg', { n: nf(avg) }))}</small></h4><div class="sg">${x.k.map(k => mini(k)).join('')}</div><p>${esc(x[LANG][1])}</p><button type="button" class="btn ${cur ? 'ghost' : 'big'} sm" data-use="${x.id}">${esc(I(cur ? 'using' : 'use'))}</button></div>`;
+  }).join('') + `<div class="btns"><button type="button" class="btn ghost" id="popClose">${esc(I('close'))}</button></div>`);
+  wirePop();
+  popBox().querySelectorAll('[data-use]').forEach(b => b.onclick = () => { const x = DECKS.find(q => q.id === b.dataset.use); myDeck = x.k.slice(); saveDeck(); closePop(); lobbyMsg('deckUsed', false, { n: x[LANG][0] }); });
+  if (focus) { const el = $('#dk-' + focus); if (el) { el.classList.add('hl'); popBox().scrollTop = el.offsetTop - 12; } }
+}
+function wirePop() {
+  const c = $('#popClose'); if (c) c.onclick = closePop;
+  popBox().querySelectorAll('.mc').forEach(b => b.onclick = () => cardPop(b.dataset.k));
+  popBox().querySelectorAll('[data-deck]').forEach(b => b.onclick = () => decksPop(b.dataset.deck));
+}
+$('#pop').addEventListener('click', e => { if (e.target.id === 'pop') closePop(); });
+function saveDeck() {
+  try { localStorage.setItem('ll-deck', JSON.stringify(myDeck)); } catch (e) {}
+  if (myDeck.length === 8 && lobbyKey === 'deckNeed') lobbyMsg(null);
+  buildDeck();
+}
 function buildDeck() {
   const box = $('#deck');
   box.innerHTML = CK.filter(k => !CARDS[k].hide).map(k => `<button type="button" class="dc ${CARDS[k].kind} ${myDeck.includes(k) ? 'sel' : ''}" data-k="${k}" title="${esc(CNm(k))}"><img alt="" src="${portrait(k, 0)}"><b>${CARDS[k].c}</b></button>`).join('');
   $('#deckN').textContent = myDeck.length + '/8';
-  const k = infoK; $('#cinfo').innerHTML = k ? `<b>${esc(CNm(k))}</b> · ⚡${CARDS[k].c} · ${esc((CN[LANG][k] || CN.en[k])[1])}` : '';
-  box.querySelectorAll('.dc').forEach(b => b.onclick = () => {
-    const k = b.dataset.k; infoK = k;
-    if (myDeck.includes(k)) myDeck = myDeck.filter(x => x !== k);
-    else if (myDeck.length < 8) myDeck.push(k);
-    else { buildDeck(); $('#cinfo').innerHTML += `<br><span style="color:#ffb3a0">${esc(U('deckFull'))}</span>`; return; }
-    try { localStorage.setItem('ll-deck', JSON.stringify(myDeck)); } catch (e) {}
-    if (myDeck.length === 8 && lobbyKey === 'deckNeed') lobbyMsg(null);
-    buildDeck();
-  });
+  const avg = myDeck.length ? myDeck.reduce((s, k) => s + CARDS[k].c, 0) / myDeck.length : 0;
+  $('#cinfo').innerHTML = `<button type="button" class="btn ghost sm" id="decksBtn">${esc(I('decks'))}</button><span>${myDeck.length ? esc(I('avg', { n: nf(avg) })) : ''}</span>`;
+  $('#decksBtn').onclick = () => decksPop();
+  box.querySelectorAll('.dc').forEach(b => b.onclick = () => cardPop(b.dataset.k));
 }
 function buildLobby() {
   buildDiff(); buildDeck();
