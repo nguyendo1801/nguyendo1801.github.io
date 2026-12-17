@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 7;
+const BUILD = 8;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -1620,7 +1620,7 @@ function hud(v) {
     me.hand.forEach((k, i) => { const b = cardEls[i]; b.classList.toggle('unk', !k); b.classList.toggle('sel', i === sel && !!k); b.classList.toggle('p1', o === 1); b.querySelector('img').src = k ? portrait(k, o) : ''; b.querySelector('img').style.visibility = k ? '' : 'hidden'; b.querySelector('b').textContent = k ? CARDS[k].c : ''; b.querySelector('.nm').textContent = k ? CNm(k) : ''; b.title = k ? CNm(k) : ''; b.dataset.kind = k ? CARDS[k].kind : ''; });
     const ni = $('#nextImg'); ni.src = me.nx ? portrait(me.nx, o) : portrait('fire', o); ni.classList.toggle('unk', !me.nx);
   }
-  me.hand.forEach((k, i) => { const b = cardEls[i], c = k ? CARDS[k].c : 99, f = c > me.e ? (1 - me.e / c) * 100 : 0, fs = f.toFixed(0) + '%'; if (b._f !== fs) { b._f = fs; b.querySelector('i').style.height = fs; b.classList.toggle('poor', f > 0); } });
+  me.hand.forEach((k, i) => { const b = cardEls[i], c = k ? CARDS[k].c : 99, f = c > me.e ? (1 - me.e / c) * 100 : 0, fs = f.toFixed(0) + '%'; if (b._f !== fs) { b._f = fs; b.querySelector('i').style.height = fs; b.classList.toggle('poor', f > 0); b.classList.toggle('ready', !!k && f === 0); } });
   $('#pausePane').hidden = !(v.pz && v.ph === 'play');
   if (v.pz) { const t = U('pausedBy', { p: v.pz }); if ($('#pauseBy').textContent !== t) $('#pauseBy').textContent = t; }
   const over = v.ph === 'over'; $('#endPane').hidden = !over;
@@ -1650,21 +1650,42 @@ function tryPlay(p) {
   act({ t: 'play', s: sel, k, x: r2(p.x), y: r2(p.y) });
   sel = -1; aim = null; barKey = '';
 }
-let drag = null;
+let drag = null, hold = null;
+// hold a card to read what it does; let go to close
+function showTip(k) {
+  const d = CARDS[k], s = cstat(k), el = $('#tip'), A = abilities(k).slice(0, 4), bits = [];
+  if (s.hp) bits.push('❤️ ' + (d.n > 1 ? d.n + '×' + d.hp : d.hp));
+  if (s.dps) bits.push('⚔️ ' + nf(s.dps) + '/s');
+  if (s.dmg) bits.push('💥 ' + s.dmg);
+  if (d.rng) bits.push('🎯 ' + (d.rng < 1.3 ? I('melee') : I('tiles', { n: nf(d.rng) })));
+  if (d.spd) bits.push('👟 ' + (d.spd < .8 ? I('slow') : d.spd < 1.2 ? I('mid') : d.spd < 1.7 ? I('fast') : I('vfast')));
+  if (d.rad && d.kind === 'spell') bits.push('◎ ' + I('tiles', { n: nf(d.rad) }));
+  if (d.life) bits.push('⏳ ' + I('sec', { n: d.life }));
+  if (d.dmg) bits.push(d.bt ? I('tBld') : d.hitsAir ? I('tAll') : I('tGround'));
+  el.innerHTML = `<div class="th ${d.kind}"><img alt="" src="${portrait(k, myIdx())}"><div><b>${esc(CNm(k))}</b><small><span class="cost">${d.c}</span> ${esc(I('kind.' + d.kind))}</small></div></div>
+    <p class="td">${esc((CN[LANG][k] || CN.en[k])[1])}</p>${bits.length ? `<p class="ts">${bits.map(esc).join(' · ')}</p>` : ''}${A.length ? `<ul>${A.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
+  el.style.bottom = (innerHeight - $('#bar').getBoundingClientRect().top + 8) + 'px'; el.hidden = false;
+}
+function endHold() { if (!hold) return; clearTimeout(hold.t); if (hold.on) $('#tip').hidden = true; hold = null; }
+cardsEl.addEventListener('contextmenu', e => e.preventDefault());
 cardsEl.addEventListener('pointerdown', e => {
   const b = e.target.closest('.card'); if (!b) return; e.preventDefault();
   const i = +b.dataset.i, was = sel === i; pickCard(i);
   if (!was && sel === i) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+  endHold(); const k = V && V.me && V.me.hand[i];
+  if (k) hold = { id: e.pointerId, i, x: e.clientX, y: e.clientY, t: setTimeout(() => { if (!hold) return; hold.on = 1; if (sel !== i) { sel = i; barKey = ''; } if (drag) drag = null; showTip(k); }, 380) };
 });
 addEventListener('pointermove', e => {
+  if (hold && e.pointerId === hold.id && !hold.on && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 14) endHold();
   if (drag && e.pointerId === drag.id) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 14) drag.moved = true; if (drag.moved) { const p = toTile(e.clientX, e.clientY); aim = inField(p) && e.clientY < $('#bar').getBoundingClientRect().top ? p : null; } return; }
   if (e.pointerType === 'mouse' && sel >= 0) { const p = toTile(e.clientX, e.clientY); aim = inField(p) ? p : null; }
 });
 addEventListener('pointerup', e => {
+  if (hold && e.pointerId === hold.id) endHold();
   if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null;
   if (d.moved) { const p = toTile(e.clientX, e.clientY); if (inField(p) && e.clientY < $('#bar').getBoundingClientRect().top) tryPlay(p); aim = null; }
 });
-addEventListener('pointercancel', () => { drag = null; });
+addEventListener('pointercancel', () => { drag = null; endHold(); });
 cv.addEventListener('pointerdown', e => {
   if (!playing()) return; audio();
   const p = toTile(e.clientX, e.clientY); if (!inField(p)) return;

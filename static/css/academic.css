@@ -229,6 +229,15 @@ html:not(.js) .cmp-play{display:none}
 .hob-play:hover{background:var(--acc2);text-decoration:none}
 .hob-alt{font-weight:600}
 .hob-note{color:var(--dim);margin:10px 0 0!important;font-size:.75rem!important}
+.glist{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.gi{display:flex;align-items:center;border-top:1px solid var(--line)}.gi:first-child{border-top:0}
+.gl{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 14px;color:var(--text)}
+.gl:hover{background:var(--soft);text-decoration:none}
+.gic{flex:none;width:36px;height:36px;border-radius:8px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:19px}
+.gt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.gt b{font-family:var(--serif);font-size:1.02rem}
+.gt small{color:var(--mute);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ga{color:var(--acc);font-weight:600}.gl:hover .ga{transform:translateX(2px)}
+.gx{flex:none;font-size:.82rem;font-weight:600;padding:0 14px 0 4px;white-space:nowrap}
 
 /* footer */
 .ft{border-top:1px solid var(--line);margin-top:40px;padding-bottom:40px}
@@ -250,6 +259,7 @@ html:not(.js) .cmp-play{display:none}
   .hero-fig{max-width:300px}
   .h-name{font-size:2.1rem}
   .rs-track,.ap-grid,.hp-media,.hob-grid,.side{grid-template-columns:1fr}
+  .gt small{white-space:normal}
   .ap.wide{display:flex}
   .plist li>a,.plist li>.row{grid-template-columns:1fr;gap:2px}
   .pv{justify-self:start;order:-1}
@@ -262,4 +272,4 @@ html:not(.js) .cmp-play{display:none}
   .lg-t small{display:none}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.hd,.mnav,.tctl,.flt,.ap-pp,.beats,.hob-card{display:none}}
+@media print{.hd,.mnav,.tctl,.flt,.ap-pp,.beats,.hob-card,.glist{display:none}}

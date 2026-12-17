@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/play/lanterns/lanterns.css?v=7">
+<link rel="stylesheet" href="/play/lanterns/lanterns.css?v=8">
 </head>
 <body>
 <canvas id="cv" aria-label="Battlefield"></canvas>
@@ -56,6 +56,7 @@
   <div class="energy"><b id="eNum">5</b><div class="eb"><i id="eFill"></i><s></s></div><span class="emax">10</span></div>
 </div>
 <p id="toast" hidden aria-live="polite"></p>
+<div id="tip" hidden role="tooltip"></div>
 
 <div class="overlay pop" id="pop" hidden><div class="pbox" role="dialog" aria-modal="true"></div></div>
 <div class="overlay" id="pausePane" hidden>
@@ -76,6 +77,6 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="/play/relay.js?v=2"></script>
 <script src="/play/mqnet.js?v=1"></script>
-<script src="/play/lanterns/lanterns.js?v=7"></script>
+<script src="/play/lanterns/lanterns.js?v=8"></script>
 </body>
 </html>
