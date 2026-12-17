@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 10;
+const BUILD = 11;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -19,7 +19,7 @@ const sendMs = () => conn && conn.relay ? 120 : SEND_MS;
 
 /* ------------------------------------------------------------------ the field (in tiles) */
 const FW = 18, FH = 30, RIVER0 = 14, RIVER1 = 16, BR = [3.5, 14.5], BRW = 1.15;
-const MATCH = 180, DOUBLE_AT = 60, OT = 60, EMAX = 10, EREGEN = 2.8;
+const MATCH = 180, DOUBLE_AT = 60, TRIPLE_AT = -120, OT = 60, EMAX = 10, EREGEN = 2.8;
 // the bottom half belongs to the players (team 0, owners 0 and 1), the top half to the computer (team 1, owner 2)
 const TWD = { side: { hp: 2400, dmg: 72, hit: .8, rng: 7.5, r: 1.4 }, main: { hp: 4000, dmg: 95, hit: 1, rng: 7.2, r: 1.85 } };
 
@@ -78,12 +78,12 @@ const CARDS = {
   rage: { c: 2, kind: 'spell', rad: 3.5, hasteT: 6, delay: .2 },
   crypt: { c: 3, kind: 'bld', n: 1, hp: 750, r: .85, life: 40, spawn: 'skel', every: 3, sn: 1, burst: 4 },
   workshop: { c: 6, kind: 'bld', n: 1, hp: 1250, r: .95, life: 42, spawn: 'stoneguard', every: 10, sn: 1, burst: 1 },
-  barracks: { c: 6, kind: 'bld', n: 1, hp: 1450, r: .95, life: 45, spawn: 'recruit', every: 6, sn: 2, burst: 2 },
-  portal: { c: 5, kind: 'bld', n: 1, hp: 1000, r: .85, life: 38, spawn: 'imp', every: 3.5, sn: 1, burst: 2 },
+  barracks: { c: 5, kind: 'bld', n: 1, hp: 1450, r: .95, life: 60, spawn: 'recruit', every: 6, sn: 2, burst: 2 },
+  portal: { c: 4, kind: 'bld', n: 1, hp: 1000, r: .85, life: 52, spawn: 'imp', every: 3.5, sn: 1, burst: 2 },
   hive: { c: 4, kind: 'bld', n: 1, hp: 800, r: .7, life: 38, spawn: 'wasp', every: 4.5, sn: 2 },
-  witch: { c: 5, kind: 'unit', n: 1, hp: 840, dmg: 90, hit: 1.2, rng: 5, spd: 1, r: .45, hitsAir: true, proj: 'hex', pv: 10, splash: .8, summon: 'skel', sEvery: 6, sN: 3 },
+  witch: { c: 5, kind: 'unit', n: 1, hp: 840, dmg: 90, hit: 1.2, rng: 5, spd: 1, r: .45, hitsAir: true, proj: 'hex', pv: 10, splash: 1.6, summon: 'skel', sEvery: 6, sN: 3 },
   herder: { c: 4, kind: 'unit', n: 1, hp: 900, dmg: 80, hit: 1.2, rng: .5, spd: 1, r: .45, summon: 'raptors', sEvery: 6, sN: 2 },
-  pump: { c: 6, kind: 'bld', n: 1, hp: 1100, r: .8, life: 70, pump: 7.5 },
+  pump: { c: 6, kind: 'bld', n: 1, hp: 1100, r: .8, life: 100, pump: 7.5 },
   graves: { c: 5, kind: 'spell', rad: 2.8, delay: .8, dur: 10, zone: 'skel', zEvery: .5 },
   poison: { c: 4, kind: 'spell', rad: 3, delay: .5, dur: 8, dps: 70, zslow: true },
   tornado: { c: 3, kind: 'spell', rad: 3, delay: .3, dur: 2.2, dps: 45, pull: 3 },
@@ -121,10 +121,10 @@ const TX = {
     roomReady: 'Room ready', roomSub: 'Send this link to your partner. The battle starts as soon as they open it.', roomCode: 'Room code', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your partner', soloInstead: 'Start alone, they can jump in',
     connecting: 'Connecting…', netRetry: 'The network dropped, trying again…', netErr: 'Network error ({e}). Try again.', holdRoom: 'Getting room {c} back…', waitHost: 'Looking for the room… (the host must have the page open)', natErr: 'The two phones cannot reach each other yet, trying another way…', roomClosed: 'No room with that code. Check it and try again.', joinedWait: 'In! Loading the battle…', rejoining: 'Reconnecting…', full: 'That room already has two players.', libErr: 'The connection library did not load: only solo works now.',
     next: 'Next', no_energy: 'Not enough energy.', no_zone: 'Drop units on your own half (dark areas are closed).', no_gone: 'That card is no longer in your hand.', no_over: 'The battle is over.', no_paused: 'The game is paused.', no_wait: 'Wait for the next card.',
-    dbl: 'Double energy!', go: 'Fight!', aiStyle: 'The computer plays: {s}', st_beatdown: 'Heavy push', st_siege: 'Siege', st_air: 'Air raid', st_rush: 'Rush', st_swarm: 'Swarm', st_control: 'Defend and counter', st_chip: 'Spell chip', aiTag: 'Computer · {d}', usTag: 'You', usTag2: 'Your team', timeL: 'Time left', otL: 'Overtime', ot: 'Overtime: next lantern wins!', win: 'Victory!', lose: 'Defeat', draw: 'Draw', endSub: 'Lanterns out: {a} for you, {b} for the computer · {d} · {s}', again: 'Play again', menu: 'Back to menu',
+    dbl: 'Double energy!', go: 'Fight!', aiStyle: 'The computer plays: {s}', st_beatdown: 'Heavy push', st_siege: 'Siege', st_air: 'Air raid', st_rush: 'Rush', st_swarm: 'Swarm', st_control: 'Defend and counter', st_chip: 'Spell chip', aiTag: 'Computer · {d}', usTag: 'You', usTag2: 'Your team', timeL: 'Time', tri: 'Triple energy!', otL: 'Overtime', ot: 'Overtime: next lantern wins!', win: 'Victory!', lose: 'Defeat', draw: 'Draw', endSub: 'Lanterns out: {a} for you, {b} for the computer · {d} · {s}', again: 'Play again', menu: 'Back to menu',
     paused: 'Paused', pausedBy: '{p} paused the game', resume: 'Resume', quit: 'Quit', mateOff: 'offline', mateLeft: '{p} lost the connection: their cards wait until they come back.', mateIn: '{p} joined the battle!',
     slowNet: 'Slow connection: sending your card…', jsErr: 'Error (send a screenshot to Nguyen): {e}', newVer: 'New version: tap', pingT: 'Round trip to your partner', lkLan: 'same Wi-Fi', lkP2p: 'direct', lkSrv: 'relay',
-    how: ['Tap a card, then tap your half of the field to drop it (or drag the card onto the field). Spells go anywhere.', 'Energy ⚡ refills by itself, twice as fast in the last minute.', 'Fighters walk their lane, cross a bridge and fight the nearest enemy. Put out the big lantern to win at once.', 'After 3 minutes the side with more lanterns out wins; if tied, overtime: the next lantern out decides.', 'Co-op: each of you has your own hand and energy, and your fighters have your own colour (amber and mint). The computer gets more energy to make up for it.', 'Every match the computer picks a new way to play and a new deck: rush, siege, air raid, swarm, heavy push… The start of the match tells you which.'],
+    how: ['Tap a card, then tap your half of the field to drop it (or drag the card onto the field). Spells go anywhere.', 'Energy ⚡ refills by itself: twice as fast after 2 minutes, three times as fast after 5.', 'Fighters walk their lane, cross a bridge and fight the nearest enemy. Put out the big lantern to win at once.', 'No time limit: the match goes on until one side\'s big lantern is put out.', 'Co-op: each of you has your own hand and energy, and your fighters have your own colour (amber and mint). The computer gets more energy to make up for it.', 'Every match the computer picks a new way to play and a new deck: rush, siege, air raid, swarm, heavy push… The start of the match tells you which.'],
   },
   vi: {
     tagline: 'Đấu thẻ bài thời gian thực: hai người cùng giữ đèn lồng, đánh với máy.',
@@ -134,10 +134,10 @@ const TX = {
     roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link này cho đồng đội. Trận bắt đầu ngay khi họ mở link.', roomCode: 'Mã phòng', copy: 'Chép link', copied: 'Đã chép!', share: 'Chia sẻ…', waiting: 'Đang chờ đồng đội', soloInstead: 'Đánh trước, bạn vào sau cũng được',
     connecting: 'Đang kết nối…', netRetry: 'Mạng chập chờn, đang thử lại…', netErr: 'Lỗi mạng ({e}). Thử lại nhé.', holdRoom: 'Đang lấy lại phòng {c}…', waitHost: 'Đang tìm phòng… (chủ phòng phải đang mở trang)', natErr: 'Hai máy chưa nối được với nhau, đang thử đường khác…', roomClosed: 'Không thấy phòng có mã này. Kiểm tra lại nhé.', joinedWait: 'Vào rồi! Đang tải trận…', rejoining: 'Đang nối lại…', full: 'Phòng này đã đủ hai người.', libErr: 'Không tải được thư viện kết nối: giờ chỉ chơi một mình được.',
     next: 'Tiếp', no_energy: 'Chưa đủ năng lượng.', no_zone: 'Chỉ thả quân ở nửa sân của mình (vùng tối là không được).', no_gone: 'Lá này không còn trong tay.', no_over: 'Trận đã xong.', no_paused: 'Đang tạm dừng.', no_wait: 'Chờ lá bài tiếp theo.',
-    dbl: 'Năng lượng ×2!', go: 'Bắt đầu!', aiStyle: 'Máy chọn lối đánh: {s}', st_beatdown: 'Đẩy quân trâu', st_siege: 'Công thành', st_air: 'Không quân', st_rush: 'Đánh nhanh', st_swarm: 'Bầy đàn', st_control: 'Thủ rồi phản công', st_chip: 'Phép rỉa máu', aiTag: 'Máy · {d}', usTag: 'Bạn', usTag2: 'Đội mình', timeL: 'Thời gian', otL: 'Hiệp phụ', ot: 'Hiệp phụ: hạ đèn trước là thắng!', win: 'Chiến thắng!', lose: 'Thua rồi', draw: 'Hòa', endSub: 'Đèn bị hạ: máy mất {a}, mình mất {b} · {d} · {s}', again: 'Đấu lại', menu: 'Về sảnh',
+    dbl: 'Năng lượng ×2!', go: 'Bắt đầu!', aiStyle: 'Máy chọn lối đánh: {s}', st_beatdown: 'Đẩy quân trâu', st_siege: 'Công thành', st_air: 'Không quân', st_rush: 'Đánh nhanh', st_swarm: 'Bầy đàn', st_control: 'Thủ rồi phản công', st_chip: 'Phép rỉa máu', aiTag: 'Máy · {d}', usTag: 'Bạn', usTag2: 'Đội mình', timeL: 'Thời gian', tri: 'Năng lượng ×3!', otL: 'Hiệp phụ', ot: 'Hiệp phụ: hạ đèn trước là thắng!', win: 'Chiến thắng!', lose: 'Thua rồi', draw: 'Hòa', endSub: 'Đèn bị hạ: máy mất {a}, mình mất {b} · {d} · {s}', again: 'Đấu lại', menu: 'Về sảnh',
     paused: 'Tạm dừng', pausedBy: '{p} đã tạm dừng', resume: 'Chơi tiếp', quit: 'Thoát', mateOff: 'mất mạng', mateLeft: '{p} mất kết nối: bài của họ chờ tới khi họ vào lại.', mateIn: '{p} đã vào trận!',
     slowNet: 'Mạng chậm: đang gửi lá bài…', jsErr: 'Lỗi (chụp màn hình gửi Nguyên): {e}', newVer: 'Có bản mới: chạm', pingT: 'Thời gian đi và về tới đồng đội', lkLan: 'cùng Wi-Fi', lkP2p: 'trực tiếp', lkSrv: 'qua máy chủ',
-    how: ['Chạm một lá bài rồi chạm vào nửa sân dưới để thả quân (hoặc kéo lá bài ra sân). Phép thả ở đâu cũng được.', 'Năng lượng ⚡ tự hồi, phút cuối hồi gấp đôi.', 'Quân tự đi theo làn, qua cầu và đánh kẻ địch gần nhất. Hạ đèn lớn của máy là thắng ngay.', 'Hết 3 phút, bên hạ được nhiều đèn hơn thắng; nếu hòa thì vào hiệp phụ, ai hạ đèn trước là thắng.', 'Chơi đôi: mỗi người có tay bài và năng lượng riêng, quân mỗi người một màu (cam và xanh ngọc). Máy được thêm năng lượng để bù lại.', 'Mỗi trận máy chọn một lối đánh và một bộ bài mới: đánh nhanh, công thành, không quân, bầy đàn, đẩy quân trâu… Xem nó chọn gì ở đầu trận.'],
+    how: ['Chạm một lá bài rồi chạm vào nửa sân dưới để thả quân (hoặc kéo lá bài ra sân). Phép thả ở đâu cũng được.', 'Năng lượng ⚡ tự hồi: sau 2 phút hồi gấp đôi, sau 5 phút gấp ba.', 'Quân tự đi theo làn, qua cầu và đánh kẻ địch gần nhất. Hạ đèn lớn của máy là thắng ngay.', 'Không giới hạn thời gian: đánh tới khi một bên bị hạ đèn lớn thì thôi.', 'Chơi đôi: mỗi người có tay bài và năng lượng riêng, quân mỗi người một màu (cam và xanh ngọc). Máy được thêm năng lượng để bù lại.', 'Mỗi trận máy chọn một lối đánh và một bộ bài mới: đánh nhanh, công thành, không quân, bầy đàn, đẩy quân trâu… Xem nó chọn gì ở đầu trận.'],
   },
 };
 const CN = {
@@ -146,9 +146,9 @@ const CN = {
 };
 Object.assign(CN.en, { pouncer: ['Sabertooth', 'Pounces on each new target from range; that first hit lands 1.5× harder.'], bats: ['Vampire Bats', 'Four fast flying bats; every bite heals the bat.'], shaman: ['Storm Shaman', 'His lightning jumps through three targets, flyers too.'], forge: ['Fire Forge', 'A building whose flame burns hotter the longer it holds one target. Melts big fighters.'], turtle: ['Powder Turtle', 'Tough and slow; when it falls, the keg on its back blows up everything near.'], balloon: ['Bomb Balloon', 'Floats straight to lanterns and buildings and drops heavy bombs. Explodes when shot down.'], golem: ['Stone Golem', 'Huge; only hits lanterns and buildings. When it breaks it blasts and splits into two Pebble Golems.'], pebble: ['Pebble Golem', 'A small golem left when a Stone Golem breaks.'], mole: ['Tunnel Mole', 'Can be played anywhere on the field, even behind enemy lanterns. Hits lanterns more softly.'], geckos: ['Tiny Geckos', 'Three geckos for 1 energy: lure enemies or swarm a shooter.'], arrows: ['Arrow Rain', 'Covers a wide area and wipes out swarms, flyers too.'], mud: ['Mud Pit', 'Slows every enemy in the area for 5 seconds.'], rage: ['War Horn', 'Your fighters in the area move and hit 35% faster for 6 seconds.'] });
 Object.assign(CN.vi, { pouncer: ['Hổ Răng Kiếm', 'Vồ từ xa vào mỗi mục tiêu mới, cú vồ đầu đau gấp rưỡi.'], bats: ['Bầy Dơi Hút Máu', 'Bốn con dơi bay nhanh, mỗi cú cắn hút máu hồi cho chính nó.'], shaman: ['Pháp Sư Sấm', 'Tia sét nảy qua ba mục tiêu, trúng cả quân bay.'], forge: ['Lò Lửa Thần', 'Công trình phun lửa, đốt một mục tiêu càng lâu càng nóng. Khắc quân trâu.'], turtle: ['Rùa Thùng Thuốc Nổ', 'Trâu và chậm; khi chết, thùng thuốc trên lưng nổ tung cả đám xung quanh.'], balloon: ['Khinh Khí Cầu', 'Bay thẳng tới đèn và công trình, thả bom rất đau. Bị bắn rơi cũng nổ.'], golem: ['Người Đá Khổng Lồ', 'Siêu trâu, chỉ đánh đèn và công trình. Khi vỡ thì nổ và tách thành hai Người Đá Con.'], pebble: ['Người Đá Con', 'Người đá nhỏ còn lại khi Người Đá Khổng Lồ vỡ.'], mole: ['Chuột Chũi Đào Hầm', 'Thả được ở bất cứ đâu trên sân, kể cả sau đèn địch. Đánh đèn yếu hơn.'], geckos: ['Thằn Lằn Tí Hon', 'Ba con thằn lằn chỉ 1 năng lượng: dụ địch hoặc vây quân bắn xa.'], arrows: ['Mưa Tên', 'Phủ vùng rất rộng, quét sạch bầy quân nhỏ, cả quân bay.'], mud: ['Hố Bùn', 'Làm chậm mọi quân địch trong vùng suốt 5 giây.'], rage: ['Tù Và Xung Trận', 'Quân mình trong vùng chạy và đánh nhanh hơn 35% trong 6 giây.'] });
-Object.assign(CN.en, { crypt: ['Bone Crypt', 'Raises a Skeleton Soldier every 3 seconds, and four more when it falls.'], workshop: ['Golem Workshop', 'Every 10 seconds it shapes a Stone Guardian, a tough golem that walks straight at lanterns and soaks hits for your horde. One more comes out when it falls.'], stoneguard: ['Stone Guardian', ''], barracks: ['Barracks', 'Sends out two club-wielding Recruits every 6 seconds.'], portal: ['Imp Portal', 'Lets out a flying Imp every 3.5 seconds; imps hit flyers too.'], hive: ['Wasp Hive', 'Two wasps buzz out every 4.5 seconds and sting flyers too.'], witch: ['Summoning Witch', 'Casts from range and raises three Skeleton Soldiers around her every 6 seconds.'], herder: ['Dino Herder', 'Whistles up two baby raptors every 6 seconds.'], pump: ['Energy Well', 'Gives you 1 extra energy every 7.5 seconds. Keep it at the back.'], graves: ['Raise the Dead', 'For 10 seconds Skeleton Soldiers keep climbing out of the ground in the area. Drop it on a lantern.'], poison: ['Poison Bog', 'An 8-second bog that keeps draining and slowing enemies, lanterns too.'], tornado: ['Whirlwind', 'Pulls every enemy in the area toward its centre for 2 seconds. Bunch them up for splash.'], barrel: ['Raider Barrel', 'Throw a barrel anywhere on the field; three Raiders jump out.'], warlord: ['Hammer Warlord', 'Lands with a crushing slam, leaps at targets, and every swing hits a crowd.'], ghost: ['Phantom Blade', 'Invisible while not attacking: lanterns and enemies cannot aim at it.'], magma: ['Magma Beast', 'A very tough flyer that only hits lanterns and buildings. When it dies it bursts into six Embers.'], cart: ['Siege Cart', 'Takes 5 seconds to load, then fires one huge splash shot.'],
+Object.assign(CN.en, { crypt: ['Bone Crypt', 'Raises a Skeleton Soldier every 3 seconds, and four more when it falls.'], workshop: ['Golem Workshop', 'Every 10 seconds it shapes a Stone Guardian, a tough golem that walks straight at lanterns and soaks hits for your horde. One more comes out when it falls.'], stoneguard: ['Stone Guardian', ''], barracks: ['Barracks', 'Sends out two club-wielding Recruits every 6 seconds.'], portal: ['Imp Portal', 'Lets out a flying Imp every 3.5 seconds; imps hit flyers too.'], hive: ['Wasp Hive', 'Two wasps buzz out every 4.5 seconds and sting flyers too.'], witch: ['Summoning Witch', 'Her hex splashes the whole group around its target, and every 6 seconds she raises three Skeleton Soldiers around her.'], herder: ['Dino Herder', 'Whistles up two baby raptors every 6 seconds.'], pump: ['Energy Well', 'Gives you 1 extra energy every 7.5 seconds. Keep it at the back.'], graves: ['Raise the Dead', 'For 10 seconds Skeleton Soldiers keep climbing out of the ground in the area. Drop it on a lantern.'], poison: ['Poison Bog', 'An 8-second bog that keeps draining and slowing enemies, lanterns too.'], tornado: ['Whirlwind', 'Pulls every enemy in the area toward its centre for 2 seconds. Bunch them up for splash.'], barrel: ['Raider Barrel', 'Throw a barrel anywhere on the field; three Raiders jump out.'], warlord: ['Hammer Warlord', 'Lands with a crushing slam, leaps at targets, and every swing hits a crowd.'], ghost: ['Phantom Blade', 'Invisible while not attacking: lanterns and enemies cannot aim at it.'], magma: ['Magma Beast', 'A very tough flyer that only hits lanterns and buildings. When it dies it bursts into six Embers.'], cart: ['Siege Cart', 'Takes 5 seconds to load, then fires one huge splash shot.'],
   skel: ['Skeleton Soldier', ''], imp: ['Imp', ''], recruit: ['Recruit', ''], wasp: ['Wasp', ''], raider: ['Raider', ''], ember: ['Ember', ''] });
-Object.assign(CN.vi, { crypt: ['Hầm Mộ Xương', 'Cứ 3 giây gọi một Lính Xương lên. Sập thì thả ra thêm bốn con.'], workshop: ['Xưởng Người Đá', 'Cứ 10 giây nặn ra một Hộ Vệ Đá trâu bò, đi thẳng tới đèn và hứng đòn cho cả bầy quái. Sập thì ra thêm một con.'], stoneguard: ['Hộ Vệ Đá', ''], barracks: ['Doanh Trại', 'Cứ 6 giây cho ra hai Lính Mới cầm chùy.'], portal: ['Cổng Quỷ', 'Cứ 3,5 giây thả ra một Tiểu Quỷ biết bay, đánh được cả quân bay.'], hive: ['Tổ Ong Bắp Cày', 'Cứ 4,5 giây bay ra hai con ong, đốt cả quân bay.'], witch: ['Phù Thủy Triệu Hồi', 'Bắn phép từ xa, cứ 6 giây gọi ba Lính Xương quanh mình.'], herder: ['Người Chăn Khủng Long', 'Cứ 6 giây huýt sáo gọi thêm hai khủng long con.'], pump: ['Giếng Năng Lượng', 'Cứ 7,5 giây cho thêm 1 năng lượng. Đặt ở phía sau cho khó bị phá.'], graves: ['Gọi Hồn', 'Trong 10 giây, Lính Xương liên tục chui lên trong vùng. Thả lên đèn địch.'], poison: ['Đầm Độc', 'Vùng độc 8 giây: liên tục rút máu và làm chậm quân địch, cả đèn.'], tornado: ['Lốc Xoáy', 'Hút mọi quân địch trong vùng về giữa trong 2 giây. Gom chúng lại cho đòn lan.'], barrel: ['Thùng Cướp Rừng', 'Ném thùng tới bất cứ đâu trên sân; ba tên Cướp Rừng nhảy ra.'], warlord: ['Chiến Tướng Búa Tạ', 'Rơi xuống đập lan cả vùng, nhảy bổ vào mục tiêu, mỗi búa trúng cả đám.'], ghost: ['Bóng Ma Kiếm Sĩ', 'Tàng hình khi không đánh: đèn và quân địch không nhắm được.'], magma: ['Hỏa Thú Bay', 'Quái bay siêu trâu, chỉ đánh đèn và công trình. Chết thì vỡ ra sáu Đốm Lửa.'], cart: ['Xe Đại Pháo', 'Nạp đạn 5 giây rồi bắn một phát cực đau, lan cả đám.'],
+Object.assign(CN.vi, { crypt: ['Hầm Mộ Xương', 'Cứ 3 giây gọi một Lính Xương lên. Sập thì thả ra thêm bốn con.'], workshop: ['Xưởng Người Đá', 'Cứ 10 giây nặn ra một Hộ Vệ Đá trâu bò, đi thẳng tới đèn và hứng đòn cho cả bầy quái. Sập thì ra thêm một con.'], stoneguard: ['Hộ Vệ Đá', ''], barracks: ['Doanh Trại', 'Cứ 6 giây cho ra hai Lính Mới cầm chùy.'], portal: ['Cổng Quỷ', 'Cứ 3,5 giây thả ra một Tiểu Quỷ biết bay, đánh được cả quân bay.'], hive: ['Tổ Ong Bắp Cày', 'Cứ 4,5 giây bay ra hai con ong, đốt cả quân bay.'], witch: ['Phù Thủy Triệu Hồi', 'Bắn phép từ xa, nổ lan trúng cả đám quanh mục tiêu. Cứ 6 giây gọi ba Lính Xương quanh mình.'], herder: ['Người Chăn Khủng Long', 'Cứ 6 giây huýt sáo gọi thêm hai khủng long con.'], pump: ['Giếng Năng Lượng', 'Cứ 7,5 giây cho thêm 1 năng lượng. Đặt ở phía sau cho khó bị phá.'], graves: ['Gọi Hồn', 'Trong 10 giây, Lính Xương liên tục chui lên trong vùng. Thả lên đèn địch.'], poison: ['Đầm Độc', 'Vùng độc 8 giây: liên tục rút máu và làm chậm quân địch, cả đèn.'], tornado: ['Lốc Xoáy', 'Hút mọi quân địch trong vùng về giữa trong 2 giây. Gom chúng lại cho đòn lan.'], barrel: ['Thùng Cướp Rừng', 'Ném thùng tới bất cứ đâu trên sân; ba tên Cướp Rừng nhảy ra.'], warlord: ['Chiến Tướng Búa Tạ', 'Rơi xuống đập lan cả vùng, nhảy bổ vào mục tiêu, mỗi búa trúng cả đám.'], ghost: ['Bóng Ma Kiếm Sĩ', 'Tàng hình khi không đánh: đèn và quân địch không nhắm được.'], magma: ['Hỏa Thú Bay', 'Quái bay siêu trâu, chỉ đánh đèn và công trình. Chết thì vỡ ra sáu Đốm Lửa.'], cart: ['Xe Đại Pháo', 'Nạp đạn 5 giây rồi bắn một phát cực đau, lan cả đám.'],
   skel: ['Lính Xương', ''], imp: ['Tiểu Quỷ', ''], recruit: ['Lính Mới', ''], wasp: ['Ong Bắp Cày', ''], raider: ['Cướp Rừng', ''], ember: ['Đốm Lửa', ''] });
 Object.assign(TX.en, { st_summon: 'Summoners' }); Object.assign(TX.vi, { st_summon: 'Triệu hồi quái' });
 let LANG = 'vi';
@@ -358,8 +358,9 @@ function collide() {
 function step(dt) {
   if (S.ph !== 'play' || S.paused) return;
   S.t += dt; S.left -= dt;
-  if (!S.dbl && (S.ot || S.left <= DOUBLE_AT)) { S.dbl = true; fx({ k: 'ban', b: 'dbl' }); }
-  const rate = dt / EREGEN * (S.dbl ? 2 : 1);
+  if (!S.dbl && S.left <= DOUBLE_AT) { S.dbl = true; fx({ k: 'ban', b: 'dbl' }); }
+  if (!S.tri && S.left <= TRIPLE_AT) { S.tri = true; fx({ k: 'ban', b: 'tri' }); }
+  const rate = dt / EREGEN * (S.tri ? 3 : S.dbl ? 2 : 1);
   for (const p of S.pl) p.e = Math.min(EMAX, p.e + rate);
   S.ai.e = Math.min(S.ai.max, S.ai.e + rate * S.ai.mul);
   byId.clear(); for (const t of S.towers) byId.set(t.id, t); for (const u of S.units) byId.set(u.id, u);
@@ -388,17 +389,6 @@ function step(dt) {
   for (const u of S.units) if (u.hp <= 0) fx({ k: 'die', x: r2(u.x), y: r2(u.y), o: u.o, b: u.mh >= 1000 ? 1 : 0 });
   S.units = S.units.filter(u => u.hp > 0);
   aiStep(dt);
-  if (S.ph !== 'play') return;
-  if (S.left <= 0 && !S.ot) {
-    if (S.cr[0] !== S.cr[1]) endMatch(S.cr[0] > S.cr[1] ? 'win' : 'lose');
-    else { S.ot = true; S.left = OT; fx({ k: 'ban', b: 'ot' }); }
-  } else if (S.ot) {
-    if (S.cr[0] !== S.cr[1]) endMatch(S.cr[0] > S.cr[1] ? 'win' : 'lose');
-    else if (S.left <= 0) {
-      const low = tm => Math.min(...S.towers.filter(t => t.team === tm && !t.dead).map(t => t.hp / t.mh));
-      const a = low(0), b = low(1); S.left = 0; endMatch(Math.abs(a - b) < .005 ? 'draw' : a > b ? 'win' : 'lose');
-    }
-  }
 }
 
 /* ------------------------------------------------------------------ the computer
@@ -1572,7 +1562,7 @@ function render(v, now) {
 const myIdx = () => role === 'guest' ? 1 : 0;
 function hostView() {
   const me = S.pl[0], mate = S.pl[1];
-  return { left: S.left, ot: S.ot, dbl: S.dbl, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ai.st, cr: S.cr,
+  return { left: S.left, ot: S.ot, dbl: S.dbl, tri: S.tri, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ai.st, cr: S.cr,
     towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0, iv: hidden(u), hs: u.hs > 0, fl: u.fl })),
     pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? { n: mate.name, e: mate.e, off: role === 'host' && !(conn && conn.open) } : null };
 }
@@ -1582,7 +1572,7 @@ function snap() {
   for (const p of S.pj) PJ.push(p.id, PJK.indexOf(p.k), r2(p.x), r2(p.y), p.team);
   for (const c of S.casts) C.push(CK.indexOf(c.k), r2(c.x), r2(c.y), r2(c.t));
   const g = S.pl[1], h = S.pl[0];
-  return { t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, L: r2(S.left), ot: S.ot ? 1 : 0, db: S.dbl ? 1 : 0, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ai.st, cr: S.cr,
+  return { t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, L: r2(S.left), ot: S.ot ? 1 : 0, db: S.tri ? 2 : S.dbl ? 1 : 0, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ai.st, cr: S.cr,
     tw: S.towers.map(t => t.dead ? -1 : Math.ceil(t.hp)), fl: S.towers.map(t => t.fl > 0 ? 1 : 0), U: Uu, PJ, C, FX: S.fxOut.slice(-40),
     me: g ? { e: r2(g.e), h: g.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(g.q[0]) } : null, mate: { n: h.name, e: r2(h.e) } };
 }
@@ -1593,7 +1583,7 @@ function decode(m) {
   for (let i = 0; i < m.U.length; i += 9) { const f = m.U[i + 7], dq = (f >> 3) & 15, d0 = m.U[i + 8] || 1; units.push({ id: m.U[i], k: CK[m.U[i + 1]], x: m.U[i + 2], y: m.U[i + 3], hp: m.U[i + 4] / 100, o: m.U[i + 5], ang: m.U[i + 6] / 32 * TAU, a: f & 1 ? .15 : 0, st: !!(f & 2), sl: !!(f & 128), ch: !!(f & 256), hs: !!(f & 512), iv: !!(f & 1024), fl: f & 4 ? .1 : 0, dep: dq ? dq / 15 * d0 : 0, dep0: d0 }); }
   for (let i = 0; i < m.PJ.length; i += 5) pj.push({ id: m.PJ[i], k: PJK[m.PJ[i + 1]], x: m.PJ[i + 2], y: m.PJ[i + 3], team: m.PJ[i + 4] });
   for (let i = 0; i < m.C.length; i += 4) casts.push({ k: CK[m.C[i]], x: m.C[i + 1], y: m.C[i + 2], t: m.C[i + 3] });
-  return { left: m.L, ot: !!m.ot, dbl: !!m.db, ph: m.ph, pz: m.pz, res: m.res, df: m.df, as: m.as, cr: m.cr, towers, units, pj, casts,
+  return { left: m.L, ot: !!m.ot, dbl: !!m.db, tri: m.db === 2, ph: m.ph, pz: m.pz, res: m.res, df: m.df, as: m.as, cr: m.cr, towers, units, pj, casts,
     meRaw: m.me ? { e: m.me.e, hand: m.me.h.map(i => CK[i]), nx: CK[m.me.nx] } : null, mate: m.mate ? { n: m.mate.n, e: m.mate.e } : null };
 }
 // the guest's view: blend between the last two snapshots, then lay its own unconfirmed cards on top
@@ -1606,7 +1596,7 @@ function guestView(now) {
   const tn = performance.now(); pend = pend.filter(q => tn - q.t0 < 5000);
   let me = null;
   if (cur.meRaw) {
-    const r = cur.meRaw, hand = r.hand.slice(); let nx = r.nx, e = Math.min(EMAX, r.e + el / EREGEN * (cur.dbl ? 2 : 1));
+    const r = cur.meRaw, hand = r.hand.slice(); let nx = r.nx, e = Math.min(EMAX, r.e + el / EREGEN * (cur.tri ? 3 : cur.dbl ? 2 : 1));
     for (const q of pend) { const i = hand[q.s] === q.k ? q.s : hand.indexOf(q.k); if (i < 0) continue; hand[i] = nx || null; nx = null; e -= CARDS[q.k].c; }
     me = { e: Math.max(0, e), hand, nx };
   }
@@ -1620,8 +1610,8 @@ const cardsEl = $('#cards');
 const cardEls = [0, 1, 2, 3].map(i => { const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.dataset.i = i; b.innerHTML = '<span class="pic"><img alt=""></span><span class="nm"></span><b></b><i></i>'; cardsEl.appendChild(b); return b; });
 let barKey = '', lastClock = '', lastCr = '', lastMate = '';
 function hud(v) {
-  const L = Math.max(0, v.left), m = Math.floor(L / 60), s = Math.floor(L % 60), ct = (v.ot ? '+' : '') + m + ':' + String(s).padStart(2, '0');
-  if (ct !== lastClock) { if (!!v.ot !== lastClock.startsWith('+')) lastCr = ''; lastClock = ct; const c = $('#clock'); c.textContent = ct; c.className = v.ot ? 'ot' : v.dbl ? 'dbl' : ''; $('#bar').classList.toggle('x2', !!v.dbl); }
+  const L = Math.max(0, MATCH - v.left), m = Math.floor(L / 60), s = Math.floor(L % 60), ct = m + ':' + String(s).padStart(2, '0');
+  if (ct !== lastClock) { if (!!v.ot !== lastClock.startsWith('+')) lastCr = ''; lastClock = ct; const c = $('#clock'); c.textContent = ct; c.className = v.tri ? 'ot' : v.dbl ? 'dbl' : ''; $('#bar').classList.toggle('x2', !!v.dbl); }
   const cr = v.cr.join() + LANG + v.df; if (cr !== lastCr) { lastCr = cr; $('#crUs').textContent = v.cr[0]; $('#crThem').textContent = v.cr[1]; $('#aiTag').textContent = U('aiTag', { d: U('d_' + (v.df || 'normal')) }); $('#usTag').textContent = U(v.mate ? 'usTag2' : 'usTag'); $('#clockL').textContent = U(v.ot ? 'otL' : 'timeL'); }
   const mt = v.mate ? `${myIdx() ? 'p0' : ''}|${v.mate.off ? 1 : 0}|${v.mate.n} ⚡${Math.floor(v.mate.e)}` : '';
   if (mt !== lastMate) { lastMate = mt; const el = $('#mate'); el.hidden = !v.mate; if (v.mate) { el.textContent = `${v.mate.n} ${v.mate.off ? '· ' + U('mateOff') : '⚡' + Math.floor(v.mate.e)}`; el.className = 'mate' + (myIdx() ? ' p0' : '') + (v.mate.off ? ' off' : ''); } }
@@ -2008,7 +1998,7 @@ const COMBOS = [
   [['workshop', 'pump'], 'Giếng Năng Lượng giúp xây Xưởng Người Đá sớm và xây lại liên tục.', 'The Well pays for the Workshop early and again and again.'],
   [['witch', 'guard'], 'Khiên Binh đỡ đòn phía trước, Phù Thủy đứng sau bắn và gọi Lính Xương.', 'The Guard tanks in front while the Witch shoots and calls skeletons.'],
   [['crypt', 'nest', 'barracks'], 'Ba nhà đặt giữa sân: quái ra từ ba nguồn, đối thủ dọn không kịp.', 'Three buildings mid-field: monsters from three sources, faster than they can be cleared.'],
-  [['pump', 'barracks'], 'Giếng nuôi năng lượng để xây Doanh Trại 6 năng lượng liên tục.', 'The Well pays for 6-cost Barracks again and again.'],
+  [['pump', 'barracks'], 'Giếng nuôi năng lượng để xây Doanh Trại liên tục.', 'The Well pays for Barracks again and again.'],
   [['graves', 'rage'], 'Gọi Hồn lên đèn rồi thả Tù Và Xung Trận: cả bầy Lính Xương đánh nhanh hơn hẳn.', 'Raise the Dead on a lantern, then War Horn: the whole skeleton crowd hits much faster.'],
   [['graves', 'poison'], 'Đầm Độc diệt quân phòng thủ trong khi Lính Xương bò lên đánh đèn.', 'The Bog kills defenders while skeletons climb out onto the lantern.'],
   [['witch', 'drummer'], 'Tay Trống Trận làm Phù Thủy và mọi Lính Xương quanh nó nhanh hơn.', 'The drum speeds up the Witch and every skeleton around her.'],
