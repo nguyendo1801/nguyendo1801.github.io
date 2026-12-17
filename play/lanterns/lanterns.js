@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 11;
+const BUILD = 12;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -77,6 +77,11 @@ const CARDS = {
   mud: { c: 2, kind: 'spell', rad: 3, dmg: 40, slowT: 5, delay: .2 },
   rage: { c: 2, kind: 'spell', rad: 3.5, hasteT: 6, delay: .2 },
   crypt: { c: 3, kind: 'bld', n: 1, hp: 750, r: .85, life: 40, spawn: 'skel', every: 3, sn: 1, burst: 4 },
+  lair: { c: 5, kind: 'bld', n: 1, hp: 1100, r: .95, life: 45, spawn: 'drakes', every: 6, sn: 2, burst: 2 },
+  slingtower: { c: 4, kind: 'bld', n: 1, hp: 1000, r: .85, life: 45, spawn: 'sling', every: 6, sn: 1, burst: 1 },
+  caller: { c: 6, kind: 'unit', n: 1, hp: 1000, dmg: 110, hit: 1.4, rng: 4.5, spd: .9, r: .5, hitsAir: true, proj: 'flame', pv: 10, splash: 1, summon: 'drakes', sEvery: 7, sN: 2 },
+  boneking: { c: 7, kind: 'unit', n: 1, hp: 2800, dmg: 200, hit: 1.5, rng: .6, spd: .8, r: .75, splash: 1.1, summon: 'skel', sEvery: 5, sN: 4, onDeath: 'skel', burst: 6 },
+  reinforce: { c: 4, kind: 'spell', rad: 1.2, delay: .9, drop: 'recruit', dn: 4 },
   workshop: { c: 6, kind: 'bld', n: 1, hp: 1250, r: .95, life: 42, spawn: 'stoneguard', every: 10, sn: 1, burst: 1 },
   barracks: { c: 5, kind: 'bld', n: 1, hp: 1450, r: .95, life: 60, spawn: 'recruit', every: 6, sn: 2, burst: 2 },
   portal: { c: 4, kind: 'bld', n: 1, hp: 1000, r: .85, life: 52, spawn: 'imp', every: 3.5, sn: 1, burst: 2 },
@@ -146,9 +151,9 @@ const CN = {
 };
 Object.assign(CN.en, { pouncer: ['Sabertooth', 'Pounces on each new target from range; that first hit lands 1.5× harder.'], bats: ['Vampire Bats', 'Four fast flying bats; every bite heals the bat.'], shaman: ['Storm Shaman', 'His lightning jumps through three targets, flyers too.'], forge: ['Fire Forge', 'A building whose flame burns hotter the longer it holds one target. Melts big fighters.'], turtle: ['Powder Turtle', 'Tough and slow; when it falls, the keg on its back blows up everything near.'], balloon: ['Bomb Balloon', 'Floats straight to lanterns and buildings and drops heavy bombs. Explodes when shot down.'], golem: ['Stone Golem', 'Huge; only hits lanterns and buildings. When it breaks it blasts and splits into two Pebble Golems.'], pebble: ['Pebble Golem', 'A small golem left when a Stone Golem breaks.'], mole: ['Tunnel Mole', 'Can be played anywhere on the field, even behind enemy lanterns. Hits lanterns more softly.'], geckos: ['Tiny Geckos', 'Three geckos for 1 energy: lure enemies or swarm a shooter.'], arrows: ['Arrow Rain', 'Covers a wide area and wipes out swarms, flyers too.'], mud: ['Mud Pit', 'Slows every enemy in the area for 5 seconds.'], rage: ['War Horn', 'Your fighters in the area move and hit 35% faster for 6 seconds.'] });
 Object.assign(CN.vi, { pouncer: ['Hổ Răng Kiếm', 'Vồ từ xa vào mỗi mục tiêu mới, cú vồ đầu đau gấp rưỡi.'], bats: ['Bầy Dơi Hút Máu', 'Bốn con dơi bay nhanh, mỗi cú cắn hút máu hồi cho chính nó.'], shaman: ['Pháp Sư Sấm', 'Tia sét nảy qua ba mục tiêu, trúng cả quân bay.'], forge: ['Lò Lửa Thần', 'Công trình phun lửa, đốt một mục tiêu càng lâu càng nóng. Khắc quân trâu.'], turtle: ['Rùa Thùng Thuốc Nổ', 'Trâu và chậm; khi chết, thùng thuốc trên lưng nổ tung cả đám xung quanh.'], balloon: ['Khinh Khí Cầu', 'Bay thẳng tới đèn và công trình, thả bom rất đau. Bị bắn rơi cũng nổ.'], golem: ['Người Đá Khổng Lồ', 'Siêu trâu, chỉ đánh đèn và công trình. Khi vỡ thì nổ và tách thành hai Người Đá Con.'], pebble: ['Người Đá Con', 'Người đá nhỏ còn lại khi Người Đá Khổng Lồ vỡ.'], mole: ['Chuột Chũi Đào Hầm', 'Thả được ở bất cứ đâu trên sân, kể cả sau đèn địch. Đánh đèn yếu hơn.'], geckos: ['Thằn Lằn Tí Hon', 'Ba con thằn lằn chỉ 1 năng lượng: dụ địch hoặc vây quân bắn xa.'], arrows: ['Mưa Tên', 'Phủ vùng rất rộng, quét sạch bầy quân nhỏ, cả quân bay.'], mud: ['Hố Bùn', 'Làm chậm mọi quân địch trong vùng suốt 5 giây.'], rage: ['Tù Và Xung Trận', 'Quân mình trong vùng chạy và đánh nhanh hơn 35% trong 6 giây.'] });
-Object.assign(CN.en, { crypt: ['Bone Crypt', 'Raises a Skeleton Soldier every 3 seconds, and four more when it falls.'], workshop: ['Golem Workshop', 'Every 10 seconds it shapes a Stone Guardian, a tough golem that walks straight at lanterns and soaks hits for your horde. One more comes out when it falls.'], stoneguard: ['Stone Guardian', ''], barracks: ['Barracks', 'Sends out two club-wielding Recruits every 6 seconds.'], portal: ['Imp Portal', 'Lets out a flying Imp every 3.5 seconds; imps hit flyers too.'], hive: ['Wasp Hive', 'Two wasps buzz out every 4.5 seconds and sting flyers too.'], witch: ['Summoning Witch', 'Her hex splashes the whole group around its target, and every 6 seconds she raises three Skeleton Soldiers around her.'], herder: ['Dino Herder', 'Whistles up two baby raptors every 6 seconds.'], pump: ['Energy Well', 'Gives you 1 extra energy every 7.5 seconds. Keep it at the back.'], graves: ['Raise the Dead', 'For 10 seconds Skeleton Soldiers keep climbing out of the ground in the area. Drop it on a lantern.'], poison: ['Poison Bog', 'An 8-second bog that keeps draining and slowing enemies, lanterns too.'], tornado: ['Whirlwind', 'Pulls every enemy in the area toward its centre for 2 seconds. Bunch them up for splash.'], barrel: ['Raider Barrel', 'Throw a barrel anywhere on the field; three Raiders jump out.'], warlord: ['Hammer Warlord', 'Lands with a crushing slam, leaps at targets, and every swing hits a crowd.'], ghost: ['Phantom Blade', 'Invisible while not attacking: lanterns and enemies cannot aim at it.'], magma: ['Magma Beast', 'A very tough flyer that only hits lanterns and buildings. When it dies it bursts into six Embers.'], cart: ['Siege Cart', 'Takes 5 seconds to load, then fires one huge splash shot.'],
+Object.assign(CN.en, { crypt: ['Bone Crypt', 'Raises a Skeleton Soldier every 3 seconds, and four more when it falls.'], lair: ['Dragon Lair', 'Two Dragonlings fly out every 6 seconds; two more when the lair falls.'], slingtower: ['Slinger Tower', 'A watchtower that sends out a Slinger every 6 seconds.'], caller: ['Dragon Caller', 'Throws fireballs that splash, and calls two Dragonlings to his side every 7 seconds.'], boneking: ['Bone King', 'A huge skeleton king: tough, hits a crowd, raises four Skeleton Soldiers every 5 seconds and six more when he falls.'], reinforce: ['Reinforcements', 'Spell: four Recruits land anywhere on the field.'], workshop: ['Golem Workshop', 'Every 10 seconds it shapes a Stone Guardian, a tough golem that walks straight at lanterns and soaks hits for your horde. One more comes out when it falls.'], stoneguard: ['Stone Guardian', ''], barracks: ['Barracks', 'Sends out two club-wielding Recruits every 6 seconds.'], portal: ['Imp Portal', 'Lets out a flying Imp every 3.5 seconds; imps hit flyers too.'], hive: ['Wasp Hive', 'Two wasps buzz out every 4.5 seconds and sting flyers too.'], witch: ['Summoning Witch', 'Her hex splashes the whole group around its target, and every 6 seconds she raises three Skeleton Soldiers around her.'], herder: ['Dino Herder', 'Whistles up two baby raptors every 6 seconds.'], pump: ['Energy Well', 'Gives you 1 extra energy every 7.5 seconds. Keep it at the back.'], graves: ['Raise the Dead', 'For 10 seconds Skeleton Soldiers keep climbing out of the ground in the area. Drop it on a lantern.'], poison: ['Poison Bog', 'An 8-second bog that keeps draining and slowing enemies, lanterns too.'], tornado: ['Whirlwind', 'Pulls every enemy in the area toward its centre for 2 seconds. Bunch them up for splash.'], barrel: ['Raider Barrel', 'Throw a barrel anywhere on the field; three Raiders jump out.'], warlord: ['Hammer Warlord', 'Lands with a crushing slam, leaps at targets, and every swing hits a crowd.'], ghost: ['Phantom Blade', 'Invisible while not attacking: lanterns and enemies cannot aim at it.'], magma: ['Magma Beast', 'A very tough flyer that only hits lanterns and buildings. When it dies it bursts into six Embers.'], cart: ['Siege Cart', 'Takes 5 seconds to load, then fires one huge splash shot.'],
   skel: ['Skeleton Soldier', ''], imp: ['Imp', ''], recruit: ['Recruit', ''], wasp: ['Wasp', ''], raider: ['Raider', ''], ember: ['Ember', ''] });
-Object.assign(CN.vi, { crypt: ['Hầm Mộ Xương', 'Cứ 3 giây gọi một Lính Xương lên. Sập thì thả ra thêm bốn con.'], workshop: ['Xưởng Người Đá', 'Cứ 10 giây nặn ra một Hộ Vệ Đá trâu bò, đi thẳng tới đèn và hứng đòn cho cả bầy quái. Sập thì ra thêm một con.'], stoneguard: ['Hộ Vệ Đá', ''], barracks: ['Doanh Trại', 'Cứ 6 giây cho ra hai Lính Mới cầm chùy.'], portal: ['Cổng Quỷ', 'Cứ 3,5 giây thả ra một Tiểu Quỷ biết bay, đánh được cả quân bay.'], hive: ['Tổ Ong Bắp Cày', 'Cứ 4,5 giây bay ra hai con ong, đốt cả quân bay.'], witch: ['Phù Thủy Triệu Hồi', 'Bắn phép từ xa, nổ lan trúng cả đám quanh mục tiêu. Cứ 6 giây gọi ba Lính Xương quanh mình.'], herder: ['Người Chăn Khủng Long', 'Cứ 6 giây huýt sáo gọi thêm hai khủng long con.'], pump: ['Giếng Năng Lượng', 'Cứ 7,5 giây cho thêm 1 năng lượng. Đặt ở phía sau cho khó bị phá.'], graves: ['Gọi Hồn', 'Trong 10 giây, Lính Xương liên tục chui lên trong vùng. Thả lên đèn địch.'], poison: ['Đầm Độc', 'Vùng độc 8 giây: liên tục rút máu và làm chậm quân địch, cả đèn.'], tornado: ['Lốc Xoáy', 'Hút mọi quân địch trong vùng về giữa trong 2 giây. Gom chúng lại cho đòn lan.'], barrel: ['Thùng Cướp Rừng', 'Ném thùng tới bất cứ đâu trên sân; ba tên Cướp Rừng nhảy ra.'], warlord: ['Chiến Tướng Búa Tạ', 'Rơi xuống đập lan cả vùng, nhảy bổ vào mục tiêu, mỗi búa trúng cả đám.'], ghost: ['Bóng Ma Kiếm Sĩ', 'Tàng hình khi không đánh: đèn và quân địch không nhắm được.'], magma: ['Hỏa Thú Bay', 'Quái bay siêu trâu, chỉ đánh đèn và công trình. Chết thì vỡ ra sáu Đốm Lửa.'], cart: ['Xe Đại Pháo', 'Nạp đạn 5 giây rồi bắn một phát cực đau, lan cả đám.'],
+Object.assign(CN.vi, { crypt: ['Hầm Mộ Xương', 'Cứ 3 giây gọi một Lính Xương lên. Sập thì thả ra thêm bốn con.'], lair: ['Hang Rồng', 'Cứ 6 giây bay ra hai Rồng Nhí; hang sập thì ra thêm hai con.'], slingtower: ['Tháp Ná Thủ', 'Tháp canh cứ 6 giây cho ra một Ná Thủ.'], caller: ['Pháp Sư Gọi Rồng', 'Ném cầu lửa nổ lan, cứ 7 giây gọi hai Rồng Nhí bay quanh mình.'], boneking: ['Vua Xương', 'Vua xương khổng lồ: trâu, chém trúng cả đám, cứ 5 giây gọi bốn Lính Xương, chết thì ra thêm sáu con.'], reinforce: ['Quân Tiếp Viện', 'Phép: bốn Lính Mới rơi xuống bất cứ đâu trên sân.'], workshop: ['Xưởng Người Đá', 'Cứ 10 giây nặn ra một Hộ Vệ Đá trâu bò, đi thẳng tới đèn và hứng đòn cho cả bầy quái. Sập thì ra thêm một con.'], stoneguard: ['Hộ Vệ Đá', ''], barracks: ['Doanh Trại', 'Cứ 6 giây cho ra hai Lính Mới cầm chùy.'], portal: ['Cổng Quỷ', 'Cứ 3,5 giây thả ra một Tiểu Quỷ biết bay, đánh được cả quân bay.'], hive: ['Tổ Ong Bắp Cày', 'Cứ 4,5 giây bay ra hai con ong, đốt cả quân bay.'], witch: ['Phù Thủy Triệu Hồi', 'Bắn phép từ xa, nổ lan trúng cả đám quanh mục tiêu. Cứ 6 giây gọi ba Lính Xương quanh mình.'], herder: ['Người Chăn Khủng Long', 'Cứ 6 giây huýt sáo gọi thêm hai khủng long con.'], pump: ['Giếng Năng Lượng', 'Cứ 7,5 giây cho thêm 1 năng lượng. Đặt ở phía sau cho khó bị phá.'], graves: ['Gọi Hồn', 'Trong 10 giây, Lính Xương liên tục chui lên trong vùng. Thả lên đèn địch.'], poison: ['Đầm Độc', 'Vùng độc 8 giây: liên tục rút máu và làm chậm quân địch, cả đèn.'], tornado: ['Lốc Xoáy', 'Hút mọi quân địch trong vùng về giữa trong 2 giây. Gom chúng lại cho đòn lan.'], barrel: ['Thùng Cướp Rừng', 'Ném thùng tới bất cứ đâu trên sân; ba tên Cướp Rừng nhảy ra.'], warlord: ['Chiến Tướng Búa Tạ', 'Rơi xuống đập lan cả vùng, nhảy bổ vào mục tiêu, mỗi búa trúng cả đám.'], ghost: ['Bóng Ma Kiếm Sĩ', 'Tàng hình khi không đánh: đèn và quân địch không nhắm được.'], magma: ['Hỏa Thú Bay', 'Quái bay siêu trâu, chỉ đánh đèn và công trình. Chết thì vỡ ra sáu Đốm Lửa.'], cart: ['Xe Đại Pháo', 'Nạp đạn 5 giây rồi bắn một phát cực đau, lan cả đám.'],
   skel: ['Lính Xương', ''], imp: ['Tiểu Quỷ', ''], recruit: ['Lính Mới', ''], wasp: ['Ong Bắp Cày', ''], raider: ['Cướp Rừng', ''], ember: ['Đốm Lửa', ''] });
 Object.assign(TX.en, { st_summon: 'Summoners' }); Object.assign(TX.vi, { st_summon: 'Triệu hồi quái' });
 let LANG = 'vi';
@@ -333,11 +338,12 @@ function collide() {
   for (let i = 0; i < n; i++) {
     const a = L[i]; if (a.dep > 0) continue;
     for (let j = i + 1; j < n; j++) {
-      const b = L[j]; if (b.dep > 0 || a.air !== b.air) continue;
-      const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r; if (dx > rr || dx < -rr || dy > rr || dy < -rr) continue;
-      let m = Math.hypot(dx, dy); const ov = rr - m; if (ov <= 0) continue;
+      const b = L[j]; if (b.dep > 0 || a.air !== b.air || a.bldg || b.bldg) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, rr = (a.r + b.r) * (a.team === b.team ? .7 : 1); if (dx > rr || dx < -rr || dy > rr || dy < -rr) continue;
+      let m = Math.hypot(dx, dy); let ov = rr - m; if (ov <= 0) continue;
+      if (a.team === b.team) ov *= .12;    // friends only spread out a little and never block each other
       let nx = dx, ny = dy; if (m < 1e-4) { nx = (a.id & 1) ? 1 : -1; ny = 0; m = 1; }
-      const ma = a.bldg ? 1e6 : a.r * a.r, mb = b.bldg ? 1e6 : b.r * b.r, ka = mb / (ma + mb), kb = ma / (ma + mb);
+      const ma = a.r * a.r, mb = b.r * b.r, ka = mb / (ma + mb), kb = ma / (ma + mb);
       a.x -= nx / m * ov * ka; a.y -= ny / m * ov * ka; b.x += nx / m * ov * kb; b.y += ny / m * ov * kb;
     }
   }
@@ -347,7 +353,12 @@ function collide() {
     if (u.air) continue;
     for (const t of S.towers) {
       if (t.dead) continue; const dx = u.x - t.x, dy = u.y - t.y, rr = t.r + u.r * .8, m = Math.hypot(dx, dy);
-      if (m < rr) { const nx = m < 1e-3 ? ((u.id & 1) ? 1 : -1) : dx / m, ny = m < 1e-3 ? 0 : dy / m; u.x = t.x + nx * rr; u.y = t.y + ny * rr; }
+      if (m < rr) {
+        const nx = m < 1e-3 ? ((u.id & 1) ? 1 : -1) : dx / m, ny = m < 1e-3 ? 0 : dy / m; u.x = t.x + nx * rr; u.y = t.y + ny * rr;
+        // slide around the lantern instead of standing still against it
+        const g = u.tgt && u.tgt !== t.id ? byId.get(u.tgt) : null;
+        if (g) { let tx = -ny, ty = nx; if (tx * (g.x - u.x) + ty * (g.y - u.y) < 0) { tx = -tx; ty = -ty; } u.x += tx * .06; u.y += ty * .06; }
+      }
     }
     if (u.y > RIVER0 && u.y < RIVER1) {
       const bx = Math.abs(u.x - BR[0]) <= Math.abs(u.x - BR[1]) ? BR[0] : BR[1];
@@ -404,7 +415,7 @@ const ROLE = {
   mother: 'win tank', spears: 'swarm', wall: 'bld def cheap', cannon: 'bld def cheap', thunder: 'spell big', spring: 'spell support',
   pouncer: 'dps fast cheap', bats: 'swarm air cheap', shaman: 'ranged splash', forge: 'bld def dps', turtle: 'tank', balloon: 'win air fast', golem: 'win tank',
   mole: 'win cheap', geckos: 'swarm cheap', arrows: 'spell small', mud: 'spell control', rage: 'spell support',
-  crypt: 'bld spawner def cheap', workshop: 'win bld spawner tank', barracks: 'win bld spawner', portal: 'win bld spawner', hive: 'bld spawner', witch: 'win ranged support', herder: 'support', pump: 'bld pump',
+  crypt: 'bld spawner def cheap', workshop: 'win bld spawner tank', lair: 'bld spawner air', slingtower: 'bld spawner def', caller: 'win ranged support air', boneking: 'win tank', reinforce: 'spell siege', barracks: 'win bld spawner', portal: 'win bld spawner', hive: 'bld spawner', witch: 'win ranged support', herder: 'support', pump: 'bld pump',
   graves: 'spell siege', poison: 'spell control', tornado: 'spell control', barrel: 'spell siege cheap', warlord: 'win tank', ghost: 'dps', magma: 'win air tank', cart: 'ranged splash',
 };
 const has = (k, r) => (' ' + (ROLE[k] || '') + ' ').includes(' ' + r + ' ');
@@ -416,7 +427,7 @@ const STYLES = {
   rush:     { win: ['rider', 'lancer', 'sapper', 'mole'], extra: ['raptors', 'assassin', 'spears', 'drummer', 'firebirds', 'pouncer', 'geckos', 'sling', 'ghost'], push: 5.5, reserve: 1, bridge: .9, chip: .3 },
   swarm:    { win: ['nest', 'mother', 'barracks'], extra: ['raptors', 'drakes', 'firebirds', 'spears', 'sling', 'drummer', 'bats', 'geckos', 'herder', 'hive'], push: 7.5, reserve: 2, bridge: .4, chip: .2 },
   control:  { win: ['ankylo', 'paladin', 'trike'], extra: ['hunter', 'mage', 'cannon', 'hut', 'blade', 'potter', 'spears', 'forge', 'shaman', 'turtle', 'crypt', 'ghost'], push: 10, reserve: 4, bridge: 0, chip: .4 },
-  summon:   { win: ['witch', 'barracks', 'portal', 'workshop'], extra: ['crypt', 'hive', 'herder', 'nest', 'witch', 'hunter', 'sling', 'guard', 'pump'], push: 8, reserve: 2, bridge: .2, chip: .4 },
+  summon:   { win: ['witch', 'barracks', 'portal', 'workshop', 'boneking', 'caller'], extra: ['crypt', 'hive', 'herder', 'nest', 'witch', 'lair', 'slingtower', 'sling', 'guard', 'pump'], push: 8, reserve: 2, bridge: .2, chip: .4 },
   chip:     { win: ['sapper', 'catapult', 'rider', 'mole'], extra: ['raptors', 'sling', 'wall', 'cannon', 'firebirds', 'assassin', 'geckos'], push: 6.5, reserve: 3, bridge: .6, chip: 1, spells: 3 },
 };
 const SKEYS = Object.keys(STYLES);
@@ -426,7 +437,7 @@ function aiDeck(st) {
   const pick = (list, test = () => true) => shuffle(list).find(k => !deck.includes(k) && test(k));
   add(pick(P.win)); if (Math.random() < .45) add(pick(P.win));
   add(pick(['cracker', 'cracker', 'freeze', 'spring', 'arrows', 'mud', 'rage', 'tornado', 'barrel'], k => (k !== 'spring' && k !== 'rage') || st === 'beatdown' || st === 'swarm' || st === 'rush' || st === 'air'));
-  add(pick(st === 'summon' ? ['graves', 'poison', 'fire'] : ['fire', 'meteor', 'thunder', 'arrows', 'poison']));
+  add(pick(st === 'summon' ? ['graves', 'poison', 'fire', 'reinforce'] : ['fire', 'meteor', 'thunder', 'arrows', 'poison']));
   if (P.spells === 3) add(pick(['fire', 'meteor', 'thunder', 'cracker', 'arrows', 'mud', 'graves', 'barrel', 'poison']));
   const aaPool = P.extra.concat(['sling', 'hunter', 'mage', 'dragon', 'firebirds', 'hut']);
   while (deck.filter(k => CARDS[k].kind !== 'spell' && airOk(k)).length < 2 && deck.length < 8) add(pick(aaPool, k => CARDS[k].kind !== 'spell' && airOk(k)));
@@ -1051,6 +1062,40 @@ function drawCritter(g, k, o, T, atk, ang) {
       poly(g, [[-.22, .02], [-.3, .04], [-.22, .06]], '#2a2230', false);
       E(g, .06, 0, .07, .06, P.a); E(g, .14, -.02, .06, .055, '#2a2230'); E(g, .16, -.035, .02, .02, '#fff', false);
       break; }
+    case 'lair': {
+      g.lineWidth = .06; const glow = .5 + .5 * Math.sin(T * 3);
+      E(g, 0, .1, .9, .55, '#6a6774'); E(g, -.1, -.12, .7, .5, '#8d8a96'); E(g, .4, -.28, .32, .26, '#7c7986');
+      for (const [x, y] of [[-.6, -.1], [.62, .1], [-.3, -.48], [.2, -.5]]) E(g, x, y, .1, .07, '#5e5b68', false);
+      g.fillStyle = '#140c18'; g.beginPath(); g.ellipse(0, .2, .42, .34, 0, Math.PI, 0); g.lineTo(.42, .44); g.lineTo(-.42, .44); g.closePath(); g.fill(); g.stroke();
+      E(g, -.13, .12, .07, .045, `rgba(255,${120 + glow * 80},40,${.6 + glow * .4})`, false); E(g, .13, .12, .07, .045, `rgba(255,${120 + glow * 80},40,${.6 + glow * .4})`, false);
+      for (const x of [-.3, -.1, .1, .3]) poly(g, [[x - .05, -.12], [x + .05, -.12], [x, .0]], CREAM, false);
+      poly(g, [[-.3, -.58], [-.2, -.86], [-.1, -.56]], P.a); poly(g, [[.14, -.6], [.26, -.9], [.34, -.56]], P.a);
+      box(g, -.96, .42, 1.92, .14, .05, '#4a4752');
+      break; }
+    case 'slingtower': {
+      g.lineWidth = .06;
+      for (const x of [-.48, .4]) { g.save(); g.translate(x + .04, .4); g.rotate(x < 0 ? .12 : -.12); box(g, -.05, -1, .1, 1.04, .03, WOOD2); g.restore(); }
+      g.strokeStyle = WOOD; g.lineWidth = .05; ln(g, -.44, .2, .4, -.3); ln(g, .4, .2, -.44, -.3); g.strokeStyle = INK; g.lineWidth = .06;
+      box(g, -.66, -.72, 1.32, .3, .06, WOOD); g.fillStyle = '#6b4426'; for (let x = -.6; x < .62; x += .2) g.fillRect(x, -.7, .04, .26);
+      poly(g, [[-.76, -.7], [0, -1.18], [.76, -.7]], P.b); box(g, -.06, -1.5, .06, .36, .02, WOOD2); poly(g, [[0, -1.5], [.32, -1.42], [0, -1.34]], P.a);
+      g.save(); g.translate(-.2, -.86); g.scale(.5, .5); hero(g, P, 1, 0, { arm: -2.4 + hitK * 1.2, head: helmet(STEEL, P.a) }); g.restore();
+      box(g, -.7, .38, 1.4, .12, .05, '#5e3b20');
+      break; }
+    case 'caller': hero(g, P, 1.08, wig, { robe: true, coat: '#a33a2e', coat2: '#7a2a22', hair: '#2a1e18', beard: '#2a1e18', arm: -2.5 + hitK * .7, belt: GOLD,
+      chest: g => { E(g, 0, -.02, .07, .06, P.a, false); poly(g, [[-.08, .16], [0, .3], [.08, .16]], '#ffb040', false); },
+      head: (g, x, y) => { g.fillStyle = '#7a2a22'; g.beginPath(); g.arc(x, y - .02, .23, Math.PI * 1.05, -.05); g.closePath(); g.fill(); g.stroke(); poly(g, [[x - .18, y - .14], [x - .3, y - .44], [x - .06, y - .2]], '#ffb040'); poly(g, [[x + .14, y - .16], [x + .26, y - .46], [x + .02, y - .2]], '#ffb040'); },
+      hold: (g, x, y) => { stick(g, x, y + .16, .1, .78, .05, WOOD2); E(g, x + .08, y - .56, .11, .1, '#ff7a2a'); poly(g, [[x + .14, y - .6], [x + .3, y - .66], [x + .18, y - .52]], '#ff7a2a'); E(g, x + .1, y - .58, .025, .025, '#fff36b', false); if (atk > 0) E(g, x + .08, y - .56, .2, .2, 'rgba(255,150,60,.5)', false); } }); break;
+    case 'boneking': hero(g, P, 1.45, wig * .6, { bulk: 1.25, skin: '#efeee6', coat: '#5a4a6a', coat2: '#433652', pants: '#d6d3c6', boots: '#bcb8a8', cape: P.b, hairStyle: 'bald', noFace: true, belt: GOLD, arm: -2.5 + hitK * 1.8,
+      chest: g => { g.strokeStyle = '#c8c4b4'; g.lineWidth = .03; for (const y of [-.1, -.02, .06]) ln(g, -.13, y, .13, y); g.strokeStyle = INK; E(g, 0, -.16, .06, .05, P.a, false); },
+      head: (g, x, y) => { E(g, x + .07, y - .02, .06, .065, '#2a2230', false); E(g, x + .18, y - .02, .055, .065, '#2a2230', false); E(g, x + .08, y - .02, .025, .025, P.c, false); E(g, x + .19, y - .02, .025, .025, P.c, false); g.fillStyle = '#2a2230'; for (let i = 0; i < 4; i++) g.fillRect(x + .04 + i * .045, y + .1, .025, .05);
+        poly(g, [[x - .2, y - .14], [x - .2, y - .38], [x - .1, y - .26], [x, y - .42], [x + .1, y - .26], [x + .2, y - .38], [x + .2, y - .14]], GOLD); E(g, x, y - .2, .035, .035, P.a, false); },
+      hold: (g, x, y) => sword(g, x, y, Math.PI - (-2.5 + hitK * 1.8) - Math.PI * 2 + .3, .62, '#c8ccd8') }); break;
+    case 'reinforce': {
+      box(g, -.04, -.62, .08, 1.1, .03, WOOD2);
+      g.fillStyle = P.a; g.beginPath(); g.moveTo(.04, -.6); g.quadraticCurveTo(.4, -.68, .56, -.56); g.lineTo(.5, -.2); g.quadraticCurveTo(.34, -.3, .04, -.24); g.closePath(); g.fill(); g.stroke();
+      E(g, .3, -.42, .07, .07, GOLD, false);
+      for (const [x, s] of [[-.42, .55], [-.14, .6], [.22, .6], [.5, .55]]) { g.save(); g.translate(x, .26); g.scale(s, s); hero(g, P, 1, 0, { coat: '#9a7048', coat2: '#7a5434', arm: -2.4, head: helmet(STEEL, P.a) }); g.restore(); }
+      break; }
     case 'workshop': {
       g.lineWidth = .06; const glow = .55 + .45 * Math.sin(T * 3);
       box(g, -.8, -.34, 1.6, .78, .08, '#8d8a96'); g.fillStyle = '#76737f'; for (const [x, y] of [[-.7, -.24], [-.3, -.08], [.2, -.26], [.48, .02], [-.56, .14], [.02, .18]]) g.fillRect(x, y, .2, .1);
@@ -1214,7 +1259,7 @@ function drawCritter(g, k, o, T, atk, ang) {
 let PX = 40, UPX = 56;    // screen pixels a tile for the field and keeps (PX) and for fighters (UPX); set in resize()
 const SPRX = { lancer: 1.4, ankylo: 1.3, mother: 1.45, wall: 1.05, cannon: .95, firebirds: .8, paladin: 1.05, spears: 1.1, giant: 1.85, trex: 1.75, elder: 1.75, dragon: 1.15, trike: 1.3, ptero: 1.1, hut: 1.3, catapult: 1.45, nest: 1.1, rider: 1.1, mage: 1.05,
   pouncer: 1.05, bats: .62, shaman: 1.1, forge: 1.6, turtle: 1.2, balloon: 1.45, golem: 2, pebble: 1.1, mole: 1, geckos: .62,
-  crypt: 1.3, workshop: 1.45, stoneguard: 1.2, barracks: 1.4, portal: 1.25, hive: 1.15, witch: 1.2, herder: 1.15, skel: .85, imp: .7, recruit: .95, wasp: .55, raider: .8, ember: .55, warlord: 1.7, ghost: 1, magma: 1.75, cart: 1.25, pump: 1.25 };
+  crypt: 1.3, workshop: 1.45, lair: 1.4, slingtower: 1.5, caller: 1.2, boneking: 1.75, stoneguard: 1.2, barracks: 1.4, portal: 1.25, hive: 1.15, witch: 1.2, herder: 1.15, skel: .85, imp: .7, recruit: .95, wasp: .55, raider: .8, ember: .55, warlord: 1.7, ghost: 1, magma: 1.75, cart: 1.25, pump: 1.25 };
 const SPR = new Map(), CTX2 = CanvasRenderingContext2D.prototype;
 // little squares in the drawings come out as rounded pills, so nothing looks blocky
 function softRect(x, y, w, h) { if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } rr(this, x, y, w, h, Math.min(w * .45, h * .45, .09)); this.fill(); }
@@ -1967,6 +2012,9 @@ const DECKS = [
   { id: 'coven', k: ['guard', 'witch', 'herder', 'drummer', 'crypt', 'hive', 'rage', 'arrows'],
     vi: ['Phù thủy dẫn bầy', 'Rẻ, xoay bài nhanh. Khiên Binh đi đầu đỡ đòn, Phù Thủy và Người Chăn Khủng Long theo sau, cứ vài giây lại gọi thêm quái. Tay Trống Trận hoặc Tù Và Xung Trận làm cả bầy chạy và đánh nhanh hơn. Hầm Mộ và Tổ Ong để giữ nhà.'],
     en: ['Witch\'s Horde', 'Cheap and fast to cycle. The Shield Guard leads, the Witch and the Dino Herder follow and keep calling monsters. The Drummer or The War Horn makes the whole horde faster. Crypt and Hive defend.'] },
+  { id: 'legion', k: ['boneking', 'caller', 'lair', 'slingtower', 'crypt', 'portal', 'reinforce', 'rage'],
+    vi: ['Quân đoàn bất tử', 'Hai tướng gọi quái đi cùng bầy: Vua Xương đi đầu, cứ 5 giây gọi bốn Lính Xương, Pháp Sư Gọi Rồng theo sau gọi Rồng Nhí. Hang Rồng, Tháp Ná Thủ, Hầm Mộ và Cổng Quỷ giữ nhà và đẻ thêm quân. Quân Tiếp Viện thả thẳng lên đèn, Tù Và cho cả đoàn chạy nhanh.'],
+    en: ['Undying Legion', 'Two summoning heroes lead the horde: the Bone King up front, raising four skeletons every 5 seconds, and the Dragon Caller behind calling Dragonlings. Dragon Lair, Slinger Tower, Crypt and Imp Portal defend and keep adding troops. Reinforcements land right on a lantern; the War Horn speeds up the whole army.'] },
   { id: 'giant', k: ['giant', 'potter', 'healer', 'hunter', 'mage', 'raptors', 'fire', 'cracker'],
     vi: ['Khổng lồ dẫn đường', 'Thả Khổng Lồ Núi ở sau đèn lớn, chờ năng lượng rồi cho Thợ Ném Hũ Dầu và Thầy Thuốc theo sau. Khổng Lồ hứng đòn, đội sau bắn. Mưa Pháo Hoa dọn bầy chặn đường.'],
     en: ['Giant Push', 'Drop the Giant behind your main lantern, build energy, then send the Oil Pot Thrower and Healer behind him. He tanks, they shoot. Firework Rain clears swarms in the way.'] },
@@ -1993,6 +2041,10 @@ const DECKS = [
     en: ['Iron Wall', 'All tough, armoured fighters. The Stone Golem is slow but splits into two Pebbles when it falls. Meteor crushes the ranged units behind lanterns.'] },
 ];
 const COMBOS = [
+  [['boneking', 'caller'], 'Vua Xương hứng đòn đi đầu, Pháp Sư Gọi Rồng đứng sau: quái dưới đất lẫn trên trời ra liên tục.', 'The Bone King leads and tanks, the Dragon Caller stays behind: monsters keep coming on the ground and in the air.'],
+  [['boneking', 'rage'], 'Tù Và Xung Trận cho Vua Xương và cả bầy xương chạy nhanh, đánh nhanh.', 'The War Horn speeds up the Bone King and his whole skeleton crowd.'],
+  [['lair', 'slingtower'], 'Rồng Nhí bay và Ná Thủ bắn xa: hai nhà giữ được cả quân bay lẫn quân đất.', 'Flying Dragonlings plus long-range Slingers: two buildings that stop both ground and air.'],
+  [['reinforce', 'workshop'], 'Hộ Vệ Đá đi tới đèn thì thả Quân Tiếp Viện ngay sau lưng nó.', 'When the Stone Guardian reaches a lantern, drop Reinforcements right behind it.'],
   [['workshop', 'crypt'], 'Hộ Vệ Đá đi trước hứng đòn của đèn, Lính Xương bu theo sau đánh.', 'The Stone Guardian takes the lantern fire while skeletons swarm in behind it.'],
   [['workshop', 'witch'], 'Hộ Vệ Đá làm khiên, Phù Thủy đứng sau bắn và gọi thêm xương.', 'The Guardian is the shield; the Witch shoots and raises more skeletons behind it.'],
   [['workshop', 'pump'], 'Giếng Năng Lượng giúp xây Xưởng Người Đá sớm và xây lại liên tục.', 'The Well pays for the Workshop early and again and again.'],
