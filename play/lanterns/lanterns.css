@@ -135,6 +135,9 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 #tip .cost{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffc2f0,#e23fb5 55%,#8a1470);color:#fff;text-align:center;line-height:17px;font-weight:800;border:1.5px solid #000;font-size:12px}
 #tip .td{margin:7px 0 4px;color:#e3e8f6}#tip .ts{margin:0 0 4px;color:#ffd27a;font-weight:700}
 #tip ul{margin:0;padding-left:16px;color:#cfd6ea}#tip li{margin:1px 0}
+#sinfo{position:fixed;left:50%;transform:translateX(-50%);z-index:4;width:min(360px,calc(100vw - 12px));background:rgba(14,19,32,.9);border:1.5px solid #3a4870;border-radius:12px;padding:6px 10px;pointer-events:none;font-size:12px;line-height:1.3;display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#sinfo b{font-size:14px;display:flex;align-items:center;gap:6px}#sinfo span{color:#e3e8f6}#sinfo em{font-style:normal;color:#ffd27a;font-weight:700}#sinfo i{font-style:normal;color:#c6b8ff}
+#sinfo .cost{display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffc2f0,#e23fb5 55%,#8a1470);color:#fff;text-align:center;line-height:15px;font-weight:800;border:1.5px solid #000;font-size:11px}
 .card.sel{transform:translateY(-8px);box-shadow:0 0 0 2px #fff,0 0 14px 2px #ffd27a,0 8px 12px rgba(0,0,0,.6)}
 .card.p1.sel{box-shadow:0 0 0 2px #fff,0 0 14px 2px #3fe0b5,0 8px 12px rgba(0,0,0,.6)}
 .card.unk{opacity:.3}

@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 8;
+const BUILD = 9;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -1616,14 +1616,14 @@ function hud(v) {
   const en = String(Math.floor(me.e)); if ($('#eNum').textContent !== en) $('#eNum').textContent = en;
   const o = myIdx(), key = me.hand.join() + '|' + me.nx + '|' + sel + '|' + o + '|' + LANG;
   if (key !== barKey) {
-    barKey = key;
+    barKey = key; selInfo(sel >= 0 ? me.hand[sel] : null);
     me.hand.forEach((k, i) => { const b = cardEls[i]; b.classList.toggle('unk', !k); b.classList.toggle('sel', i === sel && !!k); b.classList.toggle('p1', o === 1); b.querySelector('img').src = k ? portrait(k, o) : ''; b.querySelector('img').style.visibility = k ? '' : 'hidden'; b.querySelector('b').textContent = k ? CARDS[k].c : ''; b.querySelector('.nm').textContent = k ? CNm(k) : ''; b.title = k ? CNm(k) : ''; b.dataset.kind = k ? CARDS[k].kind : ''; });
     const ni = $('#nextImg'); ni.src = me.nx ? portrait(me.nx, o) : portrait('fire', o); ni.classList.toggle('unk', !me.nx);
   }
   me.hand.forEach((k, i) => { const b = cardEls[i], c = k ? CARDS[k].c : 99, f = c > me.e ? (1 - me.e / c) * 100 : 0, fs = f.toFixed(0) + '%'; if (b._f !== fs) { b._f = fs; b.querySelector('i').style.height = fs; b.classList.toggle('poor', f > 0); b.classList.toggle('ready', !!k && f === 0); } });
   $('#pausePane').hidden = !(v.pz && v.ph === 'play');
   if (v.pz) { const t = U('pausedBy', { p: v.pz }); if ($('#pauseBy').textContent !== t) $('#pauseBy').textContent = t; }
-  const over = v.ph === 'over'; $('#endPane').hidden = !over;
+  const over = v.ph === 'over'; $('#endPane').hidden = !over; if (over) $('#sinfo').hidden = true;
   if (over) {
     const k = v.res + LANG + v.cr.join();
     if ($('#endPane')._k !== k) { $('#endPane')._k = k; $('#endTitle').textContent = U(v.res || 'draw'); $('#endTitle').style.color = v.res === 'win' ? '#ffcf7a' : v.res === 'lose' ? '#c98bff' : '#fff'; $('#endSub').textContent = U('endSub', { a: v.cr[0], b: v.cr[1], d: U('d_' + (v.df || 'normal')), s: v.as ? U('st_' + v.as) : '' }); }
@@ -1652,8 +1652,15 @@ function tryPlay(p) {
 }
 let drag = null, hold = null;
 // hold a card to read what it does; let go to close
-function showTip(k) {
-  const d = CARDS[k], s = cstat(k), el = $('#tip'), A = abilities(k).slice(0, 4), bits = [];
+// a short line about the picked card, at the top where it never covers your half
+function selInfo(k) {
+  const el = $('#sinfo'); if (!k) { el.hidden = true; return; }
+  const A = abilities(k).slice(0, 2), bits = tipBits(k);
+  el.innerHTML = `<b><span class="cost">${CARDS[k].c}</span>${esc(CNm(k))}</b><span>${esc((CN[LANG][k] || CN.en[k])[1])}</span>${bits.length ? `<em>${bits.map(esc).join(' · ')}</em>` : ''}${A.length ? `<i>${A.map(esc).join(' · ')}</i>` : ''}`;
+  el.style.top = ($('#top').getBoundingClientRect().bottom + 6) + 'px'; el.hidden = false;
+}
+function tipBits(k) {
+  const d = CARDS[k], s = cstat(k), bits = [];
   if (s.hp) bits.push('❤️ ' + (d.n > 1 ? d.n + '×' + d.hp : d.hp));
   if (s.dps) bits.push('⚔️ ' + nf(s.dps) + '/s');
   if (s.dmg) bits.push('💥 ' + s.dmg);
@@ -1662,18 +1669,22 @@ function showTip(k) {
   if (d.rad && d.kind === 'spell') bits.push('◎ ' + I('tiles', { n: nf(d.rad) }));
   if (d.life) bits.push('⏳ ' + I('sec', { n: d.life }));
   if (d.dmg) bits.push(d.bt ? I('tBld') : d.hitsAir ? I('tAll') : I('tGround'));
+  return bits;
+}
+function showTip(k) {
+  const d = CARDS[k], s = cstat(k), el = $('#tip'), A = abilities(k).slice(0, 4), bits = tipBits(k);
   el.innerHTML = `<div class="th ${d.kind}"><img alt="" src="${portrait(k, myIdx())}"><div><b>${esc(CNm(k))}</b><small><span class="cost">${d.c}</span> ${esc(I('kind.' + d.kind))}</small></div></div>
     <p class="td">${esc((CN[LANG][k] || CN.en[k])[1])}</p>${bits.length ? `<p class="ts">${bits.map(esc).join(' · ')}</p>` : ''}${A.length ? `<ul>${A.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
   el.style.bottom = (innerHeight - $('#bar').getBoundingClientRect().top + 8) + 'px'; el.hidden = false;
 }
-function endHold() { if (!hold) return; clearTimeout(hold.t); if (hold.on) $('#tip').hidden = true; hold = null; }
+function endHold() { if (!hold) return; clearTimeout(hold.t); if (hold.on) { $('#tip').hidden = true; barKey = ''; } hold = null; }
 cardsEl.addEventListener('contextmenu', e => e.preventDefault());
 cardsEl.addEventListener('pointerdown', e => {
   const b = e.target.closest('.card'); if (!b) return; e.preventDefault();
   const i = +b.dataset.i, was = sel === i; pickCard(i);
   if (!was && sel === i) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
   endHold(); const k = V && V.me && V.me.hand[i];
-  if (k) hold = { id: e.pointerId, i, x: e.clientX, y: e.clientY, t: setTimeout(() => { if (!hold) return; hold.on = 1; if (sel !== i) { sel = i; barKey = ''; } if (drag) drag = null; showTip(k); }, 380) };
+  if (k) hold = { id: e.pointerId, i, x: e.clientX, y: e.clientY, t: setTimeout(() => { if (!hold) return; hold.on = 1; if (sel !== i) { sel = i; barKey = ''; } if (drag) drag = null; $('#sinfo').hidden = true; showTip(k); }, 380) };
 });
 addEventListener('pointermove', e => {
   if (hold && e.pointerId === hold.id && !hold.on && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 14) endHold();
@@ -1761,7 +1772,7 @@ let G = { prev: null, cur: null, at: 0, iv: 0, sendT: 0 };
 function show(id) {
   ['sLobby', 'sWait'].forEach(s => { $('#' + s).hidden = s !== id; });
   const game = id === 'game'; $('#top').hidden = $('#bar').hidden = !game;
-  if (!game) { $('#pausePane').hidden = $('#endPane').hidden = true; }
+  if (!game) { $('#pausePane').hidden = $('#endPane').hidden = $('#sinfo').hidden = $('#tip').hidden = true; }
   sel = -1; aim = null; barKey = ''; lastClock = lastCr = lastMate = ''; resize();
 }
 let lobbyKey = null, lobbyArgs = null, lobbyErr = false;
