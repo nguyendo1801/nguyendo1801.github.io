@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 25;
+const BUILD = 26;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -104,6 +104,7 @@ const CARDS = {
   magma: { c: 7, kind: 'unit', n: 1, hp: 3200, dmg: 45, hit: 1.3, rng: 1.5, spd: .9, r: .9, air: true, bt: true, onDeath: 'ember', burst: 6 },
   cart: { c: 6, kind: 'unit', n: 1, hp: 1700, dmg: 1200, hit: 3.5, rng: 6, spd: 1, r: .7, splash: 2.3, proj: 'shell', pv: 13, wind: 1.4, kb: 1.2 },
   maiden: { c: 3, kind: 'unit', n: 1, hp: 270, dmg: 150, hit: 3, rng: 9, spd: 1, r: .42, hitsAir: true, proj: 'farrow', pv: 10, splash: 1.8 },
+  twin: { c: 3, kind: 'spell', rad: 3, delay: .35, twin: true },
   roll: { c: 2, kind: 'spell', rad: 1.7, dmg: 280, delay: .3, dur: 2, roll: 5.2, own: true, kb: .9 },
   sundrake: { c: 4, kind: 'unit', n: 1, hp: 1250, dmg: 22, hit: .4, rng: 3.5, spd: 1, r: .6, air: true, hitsAir: true, ramp: 1 },
   countess: { c: 4, kind: 'unit', n: 1, hp: 900, dmg: 280, hit: 1.4, rng: .9, spd: 1, r: .5, summon: 'bats', sEvery: 5.5, sN: 2, onDeath: 'bats', burst: 1 },
@@ -124,7 +125,7 @@ const CARDS = {
   ember: { c: 1, kind: 'unit', n: 1, hp: 180, dmg: 45, hit: 1.3, rng: 1.6, spd: 1.4, r: .3, air: true, hitsAir: true, proj: 'spark', pv: 10, hide: true },
 };
 // how rare a card is: 1 common, 2 rare, 3 epic, 4 legendary. Rarity is for looks, every card levels up the same way
-const RARE = { 2: 'trike potter blade fire rider nest hunter healer assassin meteor spring crypt slingtower batcave knighthall barracks portal pump hive forge', 3: 'dragon giant ptero trex elder freeze lancer ankylo sapper drummer paladin mother spears thunder shaman turtle balloon golem rage lair caller tigerden general brachio impstorm workshop witch poison tornado barrel', 4: 'cart mage mole ghost magma warlord graves herder pouncer boneking maiden roll sundrake countess piercer angler toadmum everbird logger ironhorse' };
+const RARE = { 2: 'trike potter blade fire rider nest hunter healer assassin meteor spring crypt slingtower batcave knighthall barracks portal pump hive forge', 3: 'dragon giant ptero trex elder freeze lancer ankylo sapper drummer paladin mother spears thunder shaman turtle balloon golem rage lair caller tigerden general brachio impstorm workshop witch poison tornado barrel twin', 4: 'cart mage mole ghost magma warlord graves herder pouncer boneking maiden roll sundrake countess piercer angler toadmum everbird logger ironhorse' };
 for (const r in RARE) for (const k of RARE[r].split(' ')) CARDS[k].rar = +r;
 const rarOf = k => CARDS[k].rar || 1;
 const CK = Object.keys(CARDS), PJK = ['stone', 'mortar', 'flame', 'arrow', 'bolt', 'ice', 'boulder', 'dart', 'ball', 'spark', 'zap', 'hex', 'shell', 'farrow', 'curse'];
@@ -146,30 +147,44 @@ const REGIONS = [
   { id: 'peaks', boss: 'dragon', st: ['air', 'siege', 'chip'] },
   { id: 'frost', boss: 'golem', st: ['control', 'beatdown', 'siege'] },
   { id: 'citadel', boss: 'boneking', st: ['summon', 'air', 'rush'] },
+  // beyond the citadel: every stage has its own rules, and each region's boss opens higher card levels
+  { id: 'sands', boss: 'warlord', st: ['beatdown', 'rush', 'siege'], ru: [['meteor'], ['fort'], ['rich', 'meteor'], ['thief'], ['fast', 'horde'], ['meteor']] },
+  { id: 'jungle', boss: 'toadmum', st: ['swarm', 'control', 'summon'], ru: [['undead'], ['mend'], ['mirror'], ['undead', 'fast'], ['mend', 'fort'], ['undead']] },
+  { id: 'glacier', boss: 'elder', st: ['control', 'air', 'beatdown'], ru: [['snow'], ['snow', 'tough'], ['duel'], ['snow', 'horde'], ['mend', 'thief'], ['snow']] },
+  { id: 'graves', boss: 'countess', st: ['summon', 'chip', 'swarm'], ru: [['dark'], ['dark', 'undead'], ['dark', 'horde'], ['mirror', 'undead'], ['duel', 'dark'], ['dark', 'undead']] },
+  { id: 'sky', boss: 'everbird', st: ['air', 'rush', 'control'], ru: [['wrath'], ['rich', 'duel'], ['fast', 'wrath'], ['shield', 'meteor'], ['esc'], ['wrath', 'fast']] },
+  { id: 'hellforge', boss: 'cart', st: ['siege', 'beatdown', 'chip'], ru: [['fort', 'esc'], ['shield', 'tough'], ['rich', 'meteor', 'horde'], ['mirror', 'wrath'], ['duel', 'fort'], ['fort', 'shield']] },
+  { id: 'void', boss: 'magma', boss2: 'boneking', st: ['summon', 'beatdown', 'air'], ru: [['dark', 'snow', 'undead'], ['duel', 'mend'], ['mirror', 'esc'], ['shield', 'meteor', 'thief'], ['duel', 'wrath', 'horde'], ['esc', 'shield']] },
 ];
+const RICO = { tough: '🛡️', rich: '⚡', horde: '🦖', fast: '💨', boss: '👑', twin: '👑', duel: '⚔️', fort: '🏰', meteor: '☄️', snow: '❄️', undead: '💀', thief: '🌫️', mend: '💚', wrath: '🔥', mirror: '🎭', esc: '📈', shield: '🔮', dark: '🌙' };
 const MODS = ['none', 'tough', 'rich', 'horde', 'fast', 'boss'], NSTAGE = REGIONS.length * 6;
-function stageOf(i) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r]; return { i, r, j, st: R.st[j % 3], mod: MODS[j], boss: j === 5 ? R.boss : null, lv: 1 + Math.floor(i / 3), df: i < 4 ? 'easy' : i < 12 ? 'normal' : i < 22 ? 'hard' : 'nightmare', tw: 1 + i * .03 }; }
+function stageOf(i) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r]; const ru = (R.ru ? R.ru[j] : j && j < 5 ? [MODS[j]] : []).concat(j < 5 ? [] : R.boss2 ? 'twin' : 'boss'), lv = 1 + Math.floor(i / 3), n = i - 29;
+  return { i, r, j, st: R.st[j % 3], ru, boss: j === 5 ? R.boss : null, boss2: j === 5 && R.boss2 || null, lv, df: i < 4 ? 'easy' : i < 12 ? 'normal' : i < 22 ? 'hard' : 'nightmare', tw: 1 + i * .03, pow: n > 0 ? (1.54 + POWA + POWB * n) * TUNE[n - 1] : lvMul(lv), em: n > 0 ? 1 + EMB * n : 1 }; }
+const POWA = .2, POWB = .03, EMB = .006, TUNE = [1.19, 1.31, 1.14, 1.14, 1.54, .92, 1.61, 1.32, 1.35, 1.54, 1.17, 1.15, 1.26, 1.37, 1.11, 1.26, 1.37, .95, 1.83, 1.5, 1.69, 1.3, 1.45, 1.34, 1.34, 1.15, 1.15, 1.36, 1.44, .94, .95, 1.23, 1.39, 1.14, 1.14, .95, 1.53, 1.19, 1.33, 1.38, .95, 1.08];    // TUNE: one factor per stage, found by letting a plain bot play each stage until it won as often as planned; past the citadel the computer grows along with the levels its bosses unlock
 const ROLES = ['summoner', 'warlord', 'mage', 'quarter'];
 const UPS = ['hp', 'dmg', 'rate', 'regen', 'bld', 'spell', 'repair', 'tower'];
 const BOSSES = ['trex', 'mother', 'dragon', 'golem', 'boneking'];
 const lvMul = lv => 1 + .06 * ((lv || 1) - 1);
 const upCost = lv => 30 * lv + 10 * lv * lv;
 // you grow faster than the computer does: that is what keeps the late stages fair
-const LVMAX = 15, LVUP = .1, plMul = lv => 1 + LVUP * ((lv || 1) - 1);
+const LVMAX = 29, LVUP = .1, plMul = lv => 1 + LVUP * ((lv || 1) - 1);
 // and the castle itself can be built up: tougher lanterns that hit harder, and a spring that refills energy faster
-const BASE = { lamp: .1, core: .04, hunt: .15 }, BMAX = 10, baseCost = lv => 300 * (lv + 1);
-const recLv = i => Math.min(LVMAX, Math.round(1 + i * .47) + (i % 6 === 5 ? 2 : 0));    // the deck level a stage is made for; its gold is enough to get there
+const BASE = { lamp: .1, core: .04, hunt: .15 }, BMAX = 17, baseCost = lv => 300 * (lv + 1);
+// cards go up to level 15 and the castle to 10; the boss of the Shadow Citadel and of each region after it opens two card levels and one castle level more
+const deeds = () => { let n = 0; for (let r = 4; r < REGIONS.length - 1; r++) if ((PROG.stars[r * 6 + 5] | 0) > 0) n++; return n; }, lvCap = () => 15 + 2 * deeds(), bCap = () => 10 + deeds();
+const recLv = i => i >= 30 ? 15 + 2 * (Math.floor(i / 6) - 4) : Math.min(15, Math.round(1 + i * .47) + (i % 6 === 5 ? 2 : 0));    // the deck level a stage is made for; its gold is enough to get there
 const cleanBase = o => { const r = {}; for (const k in BASE) r[k] = Math.max(0, Math.min(BMAX, (o && o[k]) | 0)); return r; };
 let PROG = { gold: 0, base: {}, lv: {}, stars: {}, best: 0, role: 'summoner', mode: 'quick', stage: 0 };
 try { const p = JSON.parse(localStorage.getItem('ll-prog') || 'null'); if (p && typeof p === 'object') Object.assign(PROG, p); } catch (e) {}
 if (!MODES.includes(PROG.mode)) PROG.mode = 'quick'; if (!ROLES.includes(PROG.role)) PROG.role = 'summoner';
 PROG.gold = Math.max(0, +PROG.gold || 0); PROG.base = cleanBase(PROG.base); PROG.stage = Math.max(0, Math.min(NSTAGE - 1, PROG.stage | 0)); if (!PROG.lv || typeof PROG.lv !== 'object') PROG.lv = {}; if (!PROG.stars || typeof PROG.stars !== 'object') PROG.stars = {};
+if (PROG.stage === 29 && PROG.stars[29] && !PROG.stars[30]) PROG.stage = 30;    // the citadel used to be the end
 const saveProg = () => { try { localStorage.setItem('ll-prog', JSON.stringify(PROG)); } catch (e) {} };
 const fmtG = n => Math.floor(n).toLocaleString(LANG === 'vi' ? 'vi-VN' : 'en-US');
 const cardLv = k => Math.max(1, Math.min(LVMAX, (PROG.lv[k] | 0) || 1));
 const cleanLv = o => { const r = {}; if (o && typeof o === 'object') for (const k in o) if (CARDS[k] && !CARDS[k].hide) r[k] = Math.max(1, Math.min(LVMAX, o[k] | 0)); return r; };
 const stageOpen = i => i === 0 || (PROG.stars[i - 1] | 0) > 0;
-const regenOf = p => !GROW[S && S.mode] ? 1 : (p.role === 'quarter' ? 1.2 : 1) * (1 + BASE.core * ((p.base && p.base.core) || 0)) * (1 + .12 * ((p.up && p.up.regen) || 0));
+const regenOf = p => !GROW[S && S.mode] ? 1 : (p.role === 'quarter' ? 1.2 : 1) * (1 + BASE.core * ((p.base && p.base.core) || 0)) * (1 + .12 * ((p.up && p.up.regen) || 0)) * (S.R.thief ? .8 : 1);
 // what levels, roles and upgrades do to a card that owner o plays (k is the card that was played, also for what it summons)
 function mulFor(o, k) {
   const m = { hp: 1, dmg: 1, rate: 1, life: 1, every: 1 };
@@ -194,7 +209,7 @@ function bossSpawn(k, hpM, pwM) {
   const lane = (S.bn = (S.bn || 0) + 1) % 2;
   spawn(2, k, lane ? 12.5 : 5.5, 7, 1.2, 1, null, S.ais.length > 1 ? lane : 0); const u = S.units[S.units.length - 1];
   u.boss = 1; u.hp = u.mh = Math.round(u.mh * hpM); u.pw = (u.pw || 1) * pwM; u.r = CARDS[k].r * 1.35;
-  fx({ k: 'ban', b: 'bossB' });
+  fx({ k: 'boss', x: r2(u.x), y: r2(u.y) }); fx({ k: 'ban', b: 'bossB' });
 }
 const WPOOL = () => CK.filter(k => CARDS[k].kind === 'unit' && !CARDS[k].hide);
 function wavesTick(dt) {
@@ -263,8 +278,8 @@ const CN = {
   en: { guard: ['Shield Guard', 'Melee and very tough: holds the line for the fighters behind.'], sling: ['Slingers', 'Two slingers who hit from range, flyers too.'], raptors: ['Raptor Pack', 'Five quick, cheap baby dinos. Weak to splash.'], drakes: ['Dragonlings', 'Four little flying dragons that bite anything. Ground melee cannot reach them.'], trike: ['Triceratops', 'Huge and slow, it charges only lanterns and buildings.'], potter: ['Oil Pot Thrower', 'Lobs burning pots that splash whole groups on the ground.'], dragon: ['Fire Dragon', 'Flies and breathes fireballs that burst over a group, ground or air.'], blade: ['Twin Blade', 'Huge, slow double slashes. Cuts down tough fighters.'], hut: ['Watch Hut', 'A crossbow hut that shoots for 35 s. Pulls the Triceratops off course.'], fire: ['Firework Rain', 'Spell: fireworks rain on an area for heavy damage and throw light fighters back.'], cracker: ['Firecracker', 'Cheap spell: a little damage and a short stun.'], giant: ['Mountain Giant', 'Enormous and slow: each stomp hits everything around his target.'], rider: ['Raptor Rider', 'A knight on a raptor: very fast, rides straight for lanterns and buildings.'], ptero: ['Rock Pterosaur', 'Flies over everything to drop boulders on lanterns and buildings.'], nest: ['Raptor Nest', 'A nest that hatches a baby raptor every few seconds, two more when it breaks.'], mage: ['Frost Mage', 'Chills everyone around on arrival; ice bolts burst and slow the whole group.'], hunter: ['Dragon Hunter', 'A heavy crossbow with the longest reach of any fighter.'], healer: ['Herbal Healer', 'Heals every friend around her each second.'], assassin: ['Shadow Striker', 'Very fast, cuts hard, but cannot take many hits.'], trex: ['Tyrant Rex', 'The biggest dinosaur: huge bites, very tough.'], elder: ['Ancient Dragon', 'A huge flying dragon whose fire splashes groups.'], catapult: ['Catapult', 'A building that hurls boulders across the stream for 30 s. Cannot hit what stands right next to it.'], freeze: ['Frost Seal', 'Spell: freezes everything in the area for 3 s.'], meteor: ['Meteor', 'Spell: a slow falling rock that crushes a small area.'], lancer: ['Lance Knight', 'After a long enough run he charges: twice as fast, and the first strike hits twice as hard.'], ankylo: ['Armored Ankylo', 'Thick armour takes 30% off every hit; its tail club hits whole groups.'], sapper: ['Sappers', 'Two sappers run for lanterns and buildings, then blow up.'], drummer: ['War Drummer', 'The drum makes nearby friends fight and move 35% faster.'], paladin: ['Silver Paladin', 'Heavy armour takes 30% off every hit; a steady sword.'], firebirds: ['Firebirds', 'Three flying birds that spit sparks at short range.'], mother: ['Raptor Mother', 'Tough and bites hard; when she falls, three baby raptors come out.'], spears: ['Spear Squad', 'Three spearmen whose long spears reach further than swords.'], wall: ['Stake Wall', 'A cheap building that does not fight: it blocks and pulls enemies for 25 s.'], cannon: ['Cannon Post', 'A building that fires round shot at ground fighters for 30 s.'], thunder: ['Thunderstrike', 'Spell: three bolts hit the three toughest targets in the area.'], spring: ['Healing Spring', 'Spell: heals 450 to every friend in the area.'] },
   vi: { guard: ['Khiên Binh', 'Cận chiến, rất trâu: đứng chắn cho quân phía sau.'], sling: ['Ná Thủ', 'Hai người bắn ná từ xa, bắn được cả quân bay.'], raptors: ['Bầy Khủng Long Con', 'Năm con khủng long nhỏ, nhanh và rẻ. Sợ đòn lan.'], drakes: ['Rồng Nhí', 'Bốn chú rồng nhỏ biết bay, cắn mọi thứ. Quân đất cận chiến không với tới.'], trike: ['Khủng Long Ba Sừng', 'Cực trâu và chậm, chỉ húc đèn và công trình.'], potter: ['Thợ Ném Hũ Dầu', 'Ném hũ dầu cháy, lan trúng cả đám quân đất.'], dragon: ['Rồng Lửa', 'Bay, phun cầu lửa nổ lan vào cả quân đất lẫn quân bay.'], blade: ['Kiếm Khách Song Đao', 'Chém hai đao cực đau nhưng chậm tay. Khắc quân trâu.'], hut: ['Chòi Gác', 'Chòi có nỏ, bắn trong 35 giây. Kéo Khủng Long Ba Sừng đi lệch.'], fire: ['Mưa Pháo Hoa', 'Phép: pháo hoa trút xuống một vùng, sát thương lớn và hất văng quân nhỏ.'], cracker: ['Pháo Tép', 'Phép rẻ: sát thương nhỏ và làm choáng một chút.'], giant: ['Khổng Lồ Núi', 'To lớn và chậm: mỗi cú dậm đất trúng mọi thứ quanh mục tiêu.'], rider: ['Kỵ Sĩ Khủng Long', 'Hiệp sĩ cưỡi khủng long: chạy rất nhanh, lao thẳng vào đèn và công trình.'], ptero: ['Thằn Lằn Bay Thả Đá', 'Bay qua mọi thứ, thả đá tảng lên đèn và công trình.'], nest: ['Ổ Trứng Khủng Long', 'Cứ vài giây nở ra một con khủng long con, vỡ ổ thì nở thêm hai.'], mage: ['Pháp Sư Băng', 'Vừa ra sân đã làm lạnh xung quanh; băng nổ lan và làm chậm cả đám.'], hunter: ['Thợ Săn Rồng', 'Nỏ lớn, bắn xa nhất trong các quân.'], healer: ['Thầy Thuốc', 'Mỗi giây hồi máu cho mọi quân mình ở gần.'], assassin: ['Sát Thủ Bóng Đêm', 'Cực nhanh, chém đau nhưng ít máu.'], trex: ['Khủng Long Bạo Chúa', 'Khủng long to nhất: cắn cực đau, cực trâu.'], elder: ['Rồng Cổ Đại', 'Rồng bay khổng lồ, lửa lan trúng cả đám.'], catapult: ['Máy Bắn Đá', 'Công trình ném đá tảng qua suối trong 30 giây. Không bắn được quân đứng sát bên.'], freeze: ['Băng Phong', 'Phép: đóng băng mọi thứ trong vùng 3 giây.'], meteor: ['Thiên Thạch', 'Phép: đá rơi chậm, nghiền nát một vùng nhỏ.'], lancer: ['Kỵ Sĩ Cầm Thương', 'Chạy đủ xa thì xung phong: nhanh gấp đôi, cú đâm đầu đau gấp đôi.'], ankylo: ['Khủng Long Giáp', 'Giáp dày đỡ bớt 30% sát thương, quật đuôi trúng cả đám.'], sapper: ['Lính Đặt Mìn', 'Hai lính lao thẳng tới đèn hoặc công trình rồi nổ tung.'], drummer: ['Tay Trống Trận', 'Tiếng trống giúp quân mình quanh đó đánh và chạy nhanh hơn 35%.'], paladin: ['Hiệp Sĩ Giáp Bạc', 'Giáp nặng đỡ bớt 30% sát thương, chém chắc tay.'], firebirds: ['Chim Lửa', 'Ba con chim lửa biết bay, phun tia lửa ở tầm gần.'], mother: ['Khủng Long Mẹ', 'Trâu và cắn đau; khi ngã xuống thả ra ba con khủng long con.'], spears: ['Đội Giáo', 'Ba người cầm giáo dài, đâm được xa hơn kiếm.'], wall: ['Tường Cọc Gỗ', 'Công trình rẻ, không đánh, chỉ chắn và kéo quân địch trong 25 giây.'], cannon: ['Ụ Đại Bác', 'Công trình bắn đạn tròn vào quân đất trong 30 giây.'], thunder: ['Sấm Sét', 'Phép: ba tia sét đánh ba mục tiêu nhiều máu nhất trong vùng.'], spring: ['Suối Hồi Sinh', 'Phép: hồi 450 máu cho mọi quân mình trong vùng.'] },
 };
-Object.assign(CN.en, { pouncer: ['Sabertooth', 'Pounces on each new target from range: nothing can hurt it in the air and that first hit is doubled.'], bats: ['Vampire Bats', 'Four fast flying bats; every bite heals the bat.'], shaman: ['Storm Shaman', 'His lightning jumps through three targets, flyers too, and stuns them for a moment.'], forge: ['Fire Forge', 'A building whose flame burns hotter the longer it holds one target. Melts big fighters.'], turtle: ['Powder Turtle', 'Tough and slow; when it falls, the keg on its back blows up everything near.'], balloon: ['Bomb Balloon', 'Floats straight to lanterns and buildings and drops heavy bombs. Explodes when shot down.'], golem: ['Stone Golem', 'Huge; only hits lanterns and buildings. When it breaks it blasts and splits into two Pebble Golems.'], pebble: ['Pebble Golem', 'A small golem left when a Stone Golem breaks.'], mole: ['Tunnel Mole', 'Can be played anywhere on the field, even behind enemy lanterns. Hits lanterns more softly.'], geckos: ['Tiny Geckos', 'Three geckos for 1 energy: lure enemies or swarm a shooter.'], arrows: ['Arrow Rain', 'Covers a wide area and wipes out swarms, flyers too.'], mud: ['Mud Pit', 'Slows every enemy in the area for 5 seconds.'], rage: ['War Horn', 'Leaves a pink zone for 6 seconds: your fighters inside run and hit 50% faster, and your buildings spawn 50% faster.'] });
-Object.assign(CN.vi, { pouncer: ['Hổ Răng Kiếm', 'Vồ từ xa vào mỗi mục tiêu mới: lúc đang vồ không ai đánh trúng, cú vồ đầu đau gấp đôi.'], bats: ['Bầy Dơi Hút Máu', 'Bốn con dơi bay nhanh, mỗi cú cắn hút máu hồi cho chính nó.'], shaman: ['Pháp Sư Sấm', 'Tia sét nảy qua ba mục tiêu, trúng cả quân bay và làm khựng lại.'], forge: ['Lò Lửa Thần', 'Công trình phun lửa, đốt một mục tiêu càng lâu càng nóng. Khắc quân trâu.'], turtle: ['Rùa Thùng Thuốc Nổ', 'Trâu và chậm; khi chết, thùng thuốc trên lưng nổ tung cả đám xung quanh.'], balloon: ['Khinh Khí Cầu', 'Bay thẳng tới đèn và công trình, thả bom rất đau. Bị bắn rơi cũng nổ.'], golem: ['Người Đá Khổng Lồ', 'Siêu trâu, chỉ đánh đèn và công trình. Khi vỡ thì nổ và tách thành hai Người Đá Con.'], pebble: ['Người Đá Con', 'Người đá nhỏ còn lại khi Người Đá Khổng Lồ vỡ.'], mole: ['Chuột Chũi Đào Hầm', 'Thả được ở bất cứ đâu trên sân, kể cả sau đèn địch. Đánh đèn yếu hơn.'], geckos: ['Thằn Lằn Tí Hon', 'Ba con thằn lằn chỉ 1 năng lượng: dụ địch hoặc vây quân bắn xa.'], arrows: ['Mưa Tên', 'Phủ vùng rất rộng, quét sạch bầy quân nhỏ, cả quân bay.'], mud: ['Hố Bùn', 'Làm chậm mọi quân địch trong vùng suốt 5 giây.'], rage: ['Tù Và Xung Trận', 'Tạo vùng hồng trong 6 giây: quân mình đứng trong đó chạy và đánh nhanh hơn 50%, nhà đẻ quái cũng nhanh hơn 50%.'] });
+Object.assign(CN.en, { pouncer: ['Sabertooth', 'Pounces on each new target from range: nothing can hurt it in the air and that first hit is doubled.'], bats: ['Vampire Bats', 'Four fast flying bats; every bite heals the bat.'], shaman: ['Storm Shaman', 'His lightning jumps through three targets, flyers too, and stuns them for a moment.'], forge: ['Fire Forge', 'A building whose flame burns hotter the longer it holds one target. Melts big fighters.'], turtle: ['Powder Turtle', 'Tough and slow; when it falls, the keg on its back blows up everything near.'], balloon: ['Bomb Balloon', 'Floats straight to lanterns and buildings and drops heavy bombs. Explodes when shot down.'], golem: ['Stone Golem', 'Huge; only hits lanterns and buildings. When it breaks it blasts and splits into two Pebble Golems.'], pebble: ['Pebble Golem', 'A small golem left when a Stone Golem breaks.'], mole: ['Tunnel Mole', 'Can be played anywhere on the field, even behind enemy lanterns. Hits lanterns more softly.'], geckos: ['Tiny Geckos', 'Three geckos for 1 energy: lure enemies or swarm a shooter.'], arrows: ['Arrow Rain', 'Covers a wide area and wipes out swarms, flyers too.'], mud: ['Mud Pit', 'Slows every enemy in the area for 5 seconds.'], twin: ['Twin Potion', 'Copies every fighter of your team in the area. A copy hits just as hard but falls to any hit. Buildings cannot be copied.'], rage: ['War Horn', 'Leaves a pink zone for 6 seconds: your fighters inside run and hit 50% faster, and your buildings spawn 50% faster.'] });
+Object.assign(CN.vi, { pouncer: ['Hổ Răng Kiếm', 'Vồ từ xa vào mỗi mục tiêu mới: lúc đang vồ không ai đánh trúng, cú vồ đầu đau gấp đôi.'], bats: ['Bầy Dơi Hút Máu', 'Bốn con dơi bay nhanh, mỗi cú cắn hút máu hồi cho chính nó.'], shaman: ['Pháp Sư Sấm', 'Tia sét nảy qua ba mục tiêu, trúng cả quân bay và làm khựng lại.'], forge: ['Lò Lửa Thần', 'Công trình phun lửa, đốt một mục tiêu càng lâu càng nóng. Khắc quân trâu.'], turtle: ['Rùa Thùng Thuốc Nổ', 'Trâu và chậm; khi chết, thùng thuốc trên lưng nổ tung cả đám xung quanh.'], balloon: ['Khinh Khí Cầu', 'Bay thẳng tới đèn và công trình, thả bom rất đau. Bị bắn rơi cũng nổ.'], golem: ['Người Đá Khổng Lồ', 'Siêu trâu, chỉ đánh đèn và công trình. Khi vỡ thì nổ và tách thành hai Người Đá Con.'], pebble: ['Người Đá Con', 'Người đá nhỏ còn lại khi Người Đá Khổng Lồ vỡ.'], mole: ['Chuột Chũi Đào Hầm', 'Thả được ở bất cứ đâu trên sân, kể cả sau đèn địch. Đánh đèn yếu hơn.'], geckos: ['Thằn Lằn Tí Hon', 'Ba con thằn lằn chỉ 1 năng lượng: dụ địch hoặc vây quân bắn xa.'], arrows: ['Mưa Tên', 'Phủ vùng rất rộng, quét sạch bầy quân nhỏ, cả quân bay.'], mud: ['Hố Bùn', 'Làm chậm mọi quân địch trong vùng suốt 5 giây.'], twin: ['Thuốc Nhân Bản', 'Nhân đôi mọi quân mình trong vùng. Bản sao đánh đau y như thật nhưng trúng một đòn là tan. Không nhân đôi được nhà.'], rage: ['Tù Và Xung Trận', 'Tạo vùng hồng trong 6 giây: quân mình đứng trong đó chạy và đánh nhanh hơn 50%, nhà đẻ quái cũng nhanh hơn 50%.'] });
 Object.assign(CN.en, { crypt: ['Bone Crypt', 'Raises a Skeleton Soldier every 3 seconds, and four more when it falls.'], batcave: ['Bat Cave', 'Two Vampire Bats fly out every 5 seconds; three more when the cave falls.'], tigerden: ['Sabertooth Den', 'A Sabertooth prowls out every 9 seconds.'], knighthall: ['Knight Hall', 'Sends out a Shield Guard every 9 seconds: a wall of tanks for your horde.'], general: ['War General', 'Leads from the front: nearby friends are 35% faster, and he calls two Recruits every 7 seconds.'], brachio: ['Longneck Carrier', 'A huge longneck that walks only at lanterns and buildings. When it falls, its two Slingers jump off and keep fighting.'], impstorm: ['Imp Storm', 'Spell: for 6 seconds, Imps keep flying out of a rift in the area.'], lair: ['Dragon Lair', 'Two Dragonlings fly out every 6 seconds; two more when the lair falls.'], slingtower: ['Slinger Tower', 'A watchtower that sends out a Slinger every 6 seconds.'], caller: ['Dragon Caller', 'Throws fireballs that splash, and calls two Dragonlings to his side every 7 seconds.'], boneking: ['Bone King', 'A huge skeleton king: tough, hits a crowd, raises four Skeleton Soldiers every 5 seconds and six more when he falls.'], reinforce: ['Reinforcements', 'Spell: four Recruits land anywhere on the field.'], workshop: ['Golem Workshop', 'Every 10 seconds it shapes a Stone Guardian, a tough golem that walks straight at lanterns and soaks hits for your horde. One more comes out when it falls.'], stoneguard: ['Stone Guardian', ''], barracks: ['Barracks', 'Sends out two club-wielding Recruits every 6 seconds.'], portal: ['Imp Portal', 'Lets out a flying Imp every 3.5 seconds; imps hit flyers too.'], hive: ['Wasp Hive', 'Two wasps buzz out every 4.5 seconds and sting flyers too.'], witch: ['Summoning Witch', 'Her hex splashes the whole group around its target, and every 6 seconds she raises three Skeleton Soldiers around her.'], herder: ['Dino Herder', 'Whistles up two baby raptors every 6 seconds, and two more when the herder falls.'], pump: ['Energy Well', 'Gives you 1 extra energy every 7.5 seconds. Keep it at the back.'], graves: ['Raise the Dead', 'For 10 seconds Skeleton Soldiers keep climbing out of the ground in the area. Drop it on a lantern.'], poison: ['Poison Bog', 'An 8-second bog that keeps draining and slowing enemies, lanterns too.'], tornado: ['Whirlwind', 'Pulls every enemy in the area toward its centre for 2 seconds. Bunch them up for splash.'], barrel: ['Raider Barrel', 'Throw a barrel anywhere on the field; three Raiders jump out.'], warlord: ['Hammer Warlord', 'Lands with a crushing slam, leaps at targets, and every swing hits a crowd.'], ghost: ['Phantom Blade', 'Invisible while not attacking: lanterns and enemies cannot aim at it.'], magma: ['Magma Beast', 'A very tough flyer that only hits lanterns and buildings. When it dies it bursts into six Embers.'], cart: ['Siege Cart', 'Gathers power, then fires one huge splash shot that tears through a whole group and throws the survivors back. 3.5 seconds between shots; a stun breaks the charge.'],
   skel: ['Skeleton Soldier', ''], imp: ['Imp', ''], recruit: ['Recruit', ''], wasp: ['Wasp', ''], raider: ['Raider', ''], ember: ['Ember', ''] });
 Object.assign(CN.vi, { crypt: ['Hầm Mộ Xương', 'Cứ 3 giây gọi một Lính Xương lên. Sập thì thả ra thêm bốn con.'], batcave: ['Hang Dơi', 'Cứ 5 giây bay ra hai Bầy Dơi Hút Máu; hang sập thì ra thêm ba con.'], tigerden: ['Hang Hổ Răng Kiếm', 'Cứ 9 giây một con Hổ Răng Kiếm lao ra.'], knighthall: ['Sảnh Hiệp Sĩ', 'Cứ 9 giây cho ra một Khiên Binh: một hàng tank đi đầu cho cả bầy.'], general: ['Đại Tướng', 'Đi đầu dẫn quân: quân quanh mình nhanh hơn 35%, cứ 7 giây gọi hai Lính Mới.'], brachio: ['Khủng Long Cổ Dài Chở Quân', 'Khủng long cổ dài khổng lồ, chỉ đi đánh đèn và công trình. Ngã xuống thì hai Ná Thủ trên lưng nhảy xuống đánh tiếp.'], impstorm: ['Bão Tiểu Quỷ', 'Phép: trong 6 giây, Tiểu Quỷ liên tục bay ra từ khe nứt trong vùng.'], lair: ['Hang Rồng', 'Cứ 6 giây bay ra hai Rồng Nhí; hang sập thì ra thêm hai con.'], slingtower: ['Tháp Ná Thủ', 'Tháp canh cứ 6 giây cho ra một Ná Thủ.'], caller: ['Pháp Sư Gọi Rồng', 'Ném cầu lửa nổ lan, cứ 7 giây gọi hai Rồng Nhí bay quanh mình.'], boneking: ['Vua Xương', 'Vua xương khổng lồ: trâu, chém trúng cả đám, cứ 5 giây gọi bốn Lính Xương, chết thì ra thêm sáu con.'], reinforce: ['Quân Tiếp Viện', 'Phép: bốn Lính Mới rơi xuống bất cứ đâu trên sân.'], workshop: ['Xưởng Người Đá', 'Cứ 10 giây nặn ra một Hộ Vệ Đá trâu bò, đi thẳng tới đèn và hứng đòn cho cả bầy quái. Sập thì ra thêm một con.'], stoneguard: ['Hộ Vệ Đá', ''], barracks: ['Doanh Trại', 'Cứ 6 giây cho ra hai Lính Mới cầm chùy.'], portal: ['Cổng Quỷ', 'Cứ 3,5 giây thả ra một Tiểu Quỷ biết bay, đánh được cả quân bay.'], hive: ['Tổ Ong Bắp Cày', 'Cứ 4,5 giây bay ra hai con ong, đốt cả quân bay.'], witch: ['Phù Thủy Triệu Hồi', 'Bắn phép từ xa, nổ lan trúng cả đám quanh mục tiêu. Cứ 6 giây gọi ba Lính Xương quanh mình.'], herder: ['Người Chăn Khủng Long', 'Cứ 6 giây huýt sáo gọi thêm hai khủng long con, ngã xuống thì ra thêm hai con nữa.'], pump: ['Giếng Năng Lượng', 'Cứ 7,5 giây cho thêm 1 năng lượng. Đặt ở phía sau cho khó bị phá.'], graves: ['Gọi Hồn', 'Trong 10 giây, Lính Xương liên tục chui lên trong vùng. Thả lên đèn địch.'], poison: ['Đầm Độc', 'Vùng độc 8 giây: liên tục rút máu và làm chậm quân địch, cả đèn.'], tornado: ['Lốc Xoáy', 'Hút mọi quân địch trong vùng về giữa trong 2 giây. Gom chúng lại cho đòn lan.'], barrel: ['Thùng Cướp Rừng', 'Ném thùng tới bất cứ đâu trên sân; ba tên Cướp Rừng nhảy ra.'], warlord: ['Chiến Tướng Búa Tạ', 'Rơi xuống đập lan cả vùng, nhảy bổ vào mục tiêu, mỗi búa trúng cả đám.'], ghost: ['Bóng Ma Kiếm Sĩ', 'Tàng hình khi không đánh: đèn và quân địch không nhắm được.'], magma: ['Hỏa Thú Bay', 'Quái bay siêu trâu, chỉ đánh đèn và công trình. Chết thì vỡ ra sáu Đốm Lửa.'], cart: ['Xe Đại Pháo', 'Tụ lực rồi bắn một phát cực đau, nổ lan cả đám, hất văng quân còn sống. Cứ 3,5 giây một phát; bị choáng thì phải tụ lại.'],
@@ -298,7 +313,9 @@ Object.assign(TX.en, {
   modeL: 'Mode', m_quick: 'Quick', m_camp: 'Campaign', m_waves: 'Defence', goldL: '🪙 {g} gold', roleL: 'Your role',
   r_summoner: 'Summoner', r_warlord: 'Warlord', r_mage: 'Mage', r_quarter: 'Quartermaster',
   rd_summoner: 'Buildings last 30% longer and spawn 25% faster.', rd_warlord: 'Troops get 15% more health and hit 10% harder.', rd_mage: 'Spells hit 30% harder.', rd_quarter: 'Energy refills 20% faster; a 2⚡ gift to your partner arrives as 3⚡.',
-  reg_woods: 'Lantern Woods', reg_marsh: 'Misty Marsh', reg_peaks: 'Fire Peaks', reg_frost: 'Frost Plains', reg_citadel: 'Shadow Citadel',
+  reg_woods: 'Lantern Woods', reg_marsh: 'Misty Marsh', reg_peaks: 'Fire Peaks', reg_frost: 'Frost Plains', reg_citadel: 'Shadow Citadel', reg_sands: 'Ancient Sands', reg_jungle: 'Toad Jungle', reg_glacier: 'Endless Glacier', reg_graves: 'Midnight Graves', reg_sky: 'City in the Clouds', reg_hellforge: 'Hellforge', reg_void: 'The Void',
+  mod_duel: 'Two computers with two decks fight you at once.', mod_fort: 'The computer builds free cannons and forges in front of its lanterns.', mod_meteor: 'A meteor falls on your side every 13 s. Watch the circle and spread out.', mod_snow: 'A blizzard every 22 s slows all your fighters for 4.5 s.', mod_undead: 'The computer\'s fallen fighters rise as skeletons.', mod_thief: 'A fog drains you: your energy refills 20% slower.', mod_mend: 'The computer\'s lanterns heal when left alone for 3 s.', mod_wrath: 'Each lantern you put out makes the computer 25% stronger.', mod_mirror: 'The computer plays your own deck against you.', mod_esc: 'The computer gets 5% stronger every 30 s. Be quick.', mod_shield: 'Its big lantern cannot be hurt until both small ones are out.', mod_dark: 'Night: you only see enemies near your fighters and lanterns.', mod_twin: 'Two bosses at once: {b} and {b2}, every 90 s.',
+  ko1: 'Nice!', ko2: 'Amazing!', ko3: 'Unstoppable!', ko4: 'GODLIKE!', lampDown: 'LANTERN DOWN!', lampLost: 'Lantern lost!', bossDown: 'BOSS DEFEATED!', snowB: 'Blizzard!', wrathB: 'The computer is furious: +25%', escB: 'The computer grows stronger', capLv: 'Beat the next region boss to go higher', capUp: 'Region boss down! Cards can now reach level {n}', regPrev: 'Previous region', regNext: 'Next region', regN: 'Region {a}/{b}',
   mod_none: 'A plain battle.', mod_tough: 'The computer\'s lanterns are 1.6× tougher.', mod_rich: 'Double energy from the start, and everyone starts full.', mod_horde: 'Every 20 s the computer sends free raptors over both bridges.', mod_fast: 'Everyone moves 30% faster.', mod_boss: 'Boss: {b} comes every 75 s.',
   stageInfo: 'Stage {n} · {r} · computer level {l} · plays {s}', stageB: 'Stage {s}', wavesB: 'Hold the castle!',
   wavesInfo: 'The computer sends waves, each stronger than the last. Every 3 waves each player picks an upgrade; every 5th wave brings a boss. Knock down its castle for a big bonus — it comes back tougher. Best: wave {b}.',
@@ -311,14 +328,16 @@ Object.assign(TX.en, {
   baseH: 'Your castle', b_lamp: 'Lanterns', bd_lamp: '+{p}% lantern health and damage', b_core: 'Energy spring', bd_core: 'Energy refills {p}% faster', b_hunt: 'Boss hunters', bd_hunt: '+{p}% damage to bosses, from everything you have', baseUp: 'Build · {c}', recL: 'Made for deck level {n} · yours is {m}', recB: 'build Boss hunters too',
   earnH: 'How to earn gold', giftH: 'Gift code', codeHint: 'Type or paste the code here. Use it as many times as you like.', giftMore: 'Get {g} more', giftUse: 'Tap a card below to level it up, or build up your castle in Campaign and Defence.', giftIn: 'Gift code', giftBtn: 'Redeem', giftOk: 'You got {g} gold!', giftBad: 'That gift code is not right.', upMax: 'To level {n} · {c}', goldTot: 'You now have {g}',
   g_waves: 'Held to wave {w}', g_stars: 'New stars {s}', g_again: 'Stage replay', g_boss: 'First win over the region boss', g_lose: 'For the fight', g_quick: 'Quick match win', g_duo: 'Playing together +25%', g_day: 'First win today · day {n} in a row',
-  earn: ['Campaign: each new star pays, more on later stages (500 to 8,100 for three stars). Replays pay 40%. The first win over a region boss adds 500 to 2,500.', 'Defence: every wave held pays more than the last, with a bonus every 5 waves and for knocking down the castle. Leaving halfway keeps the gold.', 'Quick: 60 / 120 / 220 / 350 for a win, by difficulty.', 'A loss still pays a little if you fought for at least a minute, more for each lantern you took.', 'Playing together: +25%. First win of the day (or wave 5 in Defence): 300, growing to 900 after 7 days in a row.', 'Gold and levels stay on this phone, in this browser.'],
+  earn: ['Campaign: each new star pays, more on later stages (500 to 43,000 for three stars). Replays pay 40%. The first win over a region boss adds 500 to 6,000.', 'Cards go up to level 15. Beating the Shadow Citadel boss and each region boss after it opens 2 more card levels and 1 more castle level.', 'Defence: every wave held pays more than the last, with a bonus every 5 waves and for knocking down the castle. Leaving halfway keeps the gold.', 'Quick: 60 / 120 / 220 / 350 for a win, by difficulty.', 'A loss still pays a little if you fought for at least a minute, more for each lantern you took.', 'Playing together: +25%. First win of the day (or wave 5 in Defence): 300, growing to 900 after 7 days in a row.', 'Gold and levels stay on this phone, in this browser.'],
   nextSt: 'Next stage', lvL: 'Level {n}', upBtn: '+1 level · {c}', maxLv: 'Top level', noGold: 'Not enough gold yet.', lvHint: '+10% health and damage per level, in Campaign and Defence', locked: 'Win the stage before to open this one.',
 });
 Object.assign(TX.vi, {
   modeL: 'Chế độ', m_quick: 'Đấu nhanh', m_camp: 'Chiến dịch', m_waves: 'Thủ thành', goldL: '🪙 {g} vàng', roleL: 'Vai trò của bạn',
   r_summoner: 'Triệu hồi sư', r_warlord: 'Chiến tướng', r_mage: 'Pháp sư', r_quarter: 'Hậu cần',
   rd_summoner: 'Công trình sống lâu hơn 30% và đẻ quái nhanh hơn 25%.', rd_warlord: 'Quân lính thêm 15% máu và đánh mạnh hơn 10%.', rd_mage: 'Phép mạnh hơn 30%.', rd_quarter: 'Hồi năng lượng nhanh hơn 20%; chuyền 2⚡ cho đồng đội thành 3⚡.',
-  reg_woods: 'Rừng Đèn', reg_marsh: 'Đầm Sương', reg_peaks: 'Núi Lửa', reg_frost: 'Băng Nguyên', reg_citadel: 'Thành Bóng Tối',
+  reg_woods: 'Rừng Đèn', reg_marsh: 'Đầm Sương', reg_peaks: 'Núi Lửa', reg_frost: 'Băng Nguyên', reg_citadel: 'Thành Bóng Tối', reg_sands: 'Sa Mạc Cổ', reg_jungle: 'Rừng Cóc Thần', reg_glacier: 'Sông Băng Vĩnh Cửu', reg_graves: 'Nghĩa Địa Nửa Đêm', reg_sky: 'Thành Trên Mây', reg_hellforge: 'Lò Rèn Quỷ', reg_void: 'Vực Hư Không',
+  mod_duel: 'Hai máy với hai bộ bài cùng đánh bạn.', mod_fort: 'Máy được xây miễn phí đại bác và lò lửa trước đèn.', mod_meteor: 'Cứ 13 giây một thiên thạch rơi xuống phe mình. Thấy vòng tròn thì tản quân ra.', mod_snow: 'Cứ 22 giây có bão tuyết, mọi quân mình bị chậm 4,5 giây.', mod_undead: 'Quân của máy chết sẽ đứng dậy thành Lính Xương.', mod_thief: 'Sương hút năng lượng: năng lượng mình hồi chậm hơn 20%.', mod_mend: 'Đèn của máy tự hồi máu nếu 3 giây không bị đánh.', mod_wrath: 'Mỗi đèn bạn phá làm máy mạnh thêm 25%.', mod_mirror: 'Máy dùng chính bộ bài của bạn để đánh lại.', mod_esc: 'Cứ 30 giây máy mạnh thêm 5%. Đánh nhanh lên.', mod_shield: 'Đèn lớn của máy có khiên, phải phá cả hai đèn nhỏ mới đánh được.', mod_dark: 'Ban đêm: chỉ thấy quân địch ở gần quân và đèn của mình.', mod_twin: 'Hai trùm cùng lúc: {b} và {b2}, cứ 90 giây một lần.',
+  ko1: 'Đẹp!', ko2: 'Quá đỉnh!', ko3: 'Bá đạo!', ko4: 'THẦN THÁNH!', lampDown: 'HẠ ĐÈN!', lampLost: 'Mất đèn!', bossDown: 'HẠ TRÙM!', snowB: 'Bão tuyết!', wrathB: 'Máy nổi giận: mạnh thêm 25%', escB: 'Máy đang mạnh lên', capLv: 'Hạ trùm vùng kế để lên cao hơn', capUp: 'Hạ trùm vùng! Lá bài giờ lên được cấp {n}', regPrev: 'Vùng trước', regNext: 'Vùng sau', regN: 'Vùng {a}/{b}',
   mod_none: 'Trận thường.', mod_tough: 'Đèn của máy trâu gấp 1,6 lần.', mod_rich: 'Năng lượng ×2 ngay từ đầu, ai cũng bắt đầu đầy năng lượng.', mod_horde: 'Cứ 20 giây máy được thả miễn phí bầy khủng long nhỏ qua hai cầu.', mod_fast: 'Mọi quân chạy nhanh hơn 30%.', mod_boss: 'Trùm: {b}, cứ 75 giây xuất hiện một lần.',
   stageInfo: 'Ải {n} · {r} · máy cấp {l} · lối đánh {s}', stageB: 'Ải {s}', wavesB: 'Giữ thành!',
   wavesInfo: 'Máy thả quân theo từng đợt, đợt sau mạnh hơn đợt trước. Cứ 3 đợt mỗi người chọn một nâng cấp; cứ 5 đợt có trùm. Phá được nhà chính của máy thì được thưởng lớn, rồi thành máy dựng lại trâu hơn. Kỷ lục: đợt {b}.',
@@ -331,7 +350,7 @@ Object.assign(TX.vi, {
   baseH: 'Căn cứ', b_lamp: 'Đèn lồng', bd_lamp: 'Đèn thêm {p}% máu và sát thương', b_core: 'Suối năng lượng', bd_core: 'Hồi năng lượng nhanh hơn {p}%', b_hunt: 'Thợ săn trùm', bd_hunt: 'Mọi quân và đèn đánh trùm đau thêm {p}%', baseUp: 'Xây · {c}', recL: 'Nên có bộ bài cấp {n} · của bạn: {m}', recB: 'nhớ xây Thợ săn trùm',
   earnH: 'Cách kiếm vàng', giftH: 'Nhập mã quà', codeHint: 'Gõ hoặc dán mã vào đây. Dùng bao nhiêu lần cũng được.', giftMore: 'Nhận thêm {g}', giftUse: 'Chạm vào lá bài bên dưới để nâng cấp, hoặc xây Căn cứ trong Chiến dịch và Thủ thành.', giftIn: 'Mã quà', giftBtn: 'Nhận', giftOk: 'Bạn nhận được {g} vàng!', giftBad: 'Mã quà không đúng.', upMax: 'Lên cấp {n} · {c}', goldTot: 'Giờ có {g}',
   g_waves: 'Giữ tới đợt {w}', g_stars: 'Sao mới {s}', g_again: 'Đánh lại ải', g_boss: 'Lần đầu hạ trùm vùng', g_lose: 'Công chiến đấu', g_quick: 'Thắng Đấu nhanh', g_duo: 'Chơi đôi +25%', g_day: 'Trận thắng đầu ngày · {n} ngày liền',
-  earn: ['Chiến dịch: mỗi sao mới đều có vàng, ải càng sau càng nhiều (3 sao được 500 đến 8.100). Đánh lại được 40%. Lần đầu hạ trùm vùng thưởng thêm 500 đến 2.500.', 'Thủ thành: đợt sau nhiều vàng hơn đợt trước, cứ 5 đợt thưởng thêm, phá thành máy cũng có thưởng. Thoát giữa chừng vẫn giữ vàng.', 'Đấu nhanh: thắng được 60 / 120 / 220 / 350 tùy độ khó.', 'Thua vẫn có chút vàng nếu đánh ít nhất 1 phút, hạ được đèn nào thì thêm.', 'Chơi đôi: +25%. Trận thắng đầu ngày (hoặc tới đợt 5 Thủ thành): 300, chơi đủ 7 ngày liền lên 900.', 'Vàng và cấp lá bài lưu trên máy này, trong trình duyệt này.'],
+  earn: ['Chiến dịch: mỗi sao mới đều có vàng, ải càng sau càng nhiều (3 sao được 500 đến 43.000). Đánh lại được 40%. Lần đầu hạ trùm vùng thưởng thêm 500 đến 6.000.', 'Lá bài lên tới cấp 15. Hạ trùm Thành Bóng Tối và mỗi trùm vùng sau đó mở thêm 2 cấp lá bài và 1 cấp Căn cứ.', 'Thủ thành: đợt sau nhiều vàng hơn đợt trước, cứ 5 đợt thưởng thêm, phá thành máy cũng có thưởng. Thoát giữa chừng vẫn giữ vàng.', 'Đấu nhanh: thắng được 60 / 120 / 220 / 350 tùy độ khó.', 'Thua vẫn có chút vàng nếu đánh ít nhất 1 phút, hạ được đèn nào thì thêm.', 'Chơi đôi: +25%. Trận thắng đầu ngày (hoặc tới đợt 5 Thủ thành): 300, chơi đủ 7 ngày liền lên 900.', 'Vàng và cấp lá bài lưu trên máy này, trong trình duyệt này.'],
   nextSt: 'Ải tiếp', lvL: 'Cấp {n}', upBtn: '+1 cấp · {c}', maxLv: 'Cấp tối đa', noGold: 'Chưa đủ vàng.', lvHint: 'Mỗi cấp +10% máu và sát thương, ở Chiến dịch và Thủ thành', locked: 'Thắng ải trước để mở ải này.',
 });
 
@@ -356,31 +375,32 @@ function mkTowers() {
 // one computer for one player; when a second player sits down, a second computer with its own deck, style and lane joins the other side
 function aiTune() {
   const D = DIFF[S.df] || DIFF.normal, duo = S.pl.length > 1;
-  if (duo && S.ais.length < 2) {
+  if ((duo || S.R.duel) && S.ais.length < 2) {
     const st = S.mode === 'camp' ? stageOf(S.stage) : null, a = newAI(st ? REGIONS[st.r].st[(st.j + 1) % 3] : null);
-    if (a.st === S.ais[0].st) { const o = SKEYS.filter(k => k !== a.st); a.st = o[Math.floor(Math.random() * o.length)]; Object.assign(a, mkHand(aiDeck(a.st), {})); }
+    if (S.R.mirror && S.pl[1]) Object.assign(a, mkHand(S.pl[1].deck, {}));
+    else if (a.st === S.ais[0].st) { const o = SKEYS.filter(k => k !== a.st); a.st = o[Math.floor(Math.random() * o.length)]; Object.assign(a, mkHand(aiDeck(a.st), {})); }
     a.lane = 1 - S.ais[0].lane; a.k2 = 1; if (S.mode === 'waves') a.e = 0; S.ais.push(a);
     fx({ k: 'ban', b: 'aiStyleB', s: a.st, dl: S.t > 1 ? 0 : 3.4 });
   }
-  for (const A of S.ais) { A.mul = S.mode === 'waves' ? 0 : D.mul * (duo ? .9 : 1); A.max = EMAX; }
+  for (const A of S.ais) { A.mul = S.mode === 'waves' ? 0 : D.mul * S.em * (duo ? S.R.duel ? 1.05 : .9 : S.R.duel ? .62 : 1); A.max = EMAX; }
   S.ai = S.ais[0];
 }
 function newGame(players, df, cfg) {
   cfg = cfg || {}; const mode = GROW[cfg.m] ? cfg.m : 'quick', stg = mode === 'camp' ? stageOf(clamp(cfg.st | 0, 0, NSTAGE - 1)) : null;
   if (stg) df = stg.df;
   S = { t: 0, left: MATCH, ot: false, dbl: false, ph: 'play', paused: null, res: null, df: DIFF[df] ? df : 'normal', cr: [0, 0], towers: mkTowers(), units: [], pj: [], casts: [], fxOut: [], nid: 100, pid: 0,
-    mode, stage: stg ? stg.i : 0, cfg: { m: mode, st: stg ? stg.i : 0 }, mid: Math.random().toString(36).slice(2, 9), wave: 0, wt: 8, gold: 0, raze: 0, eb: 1, spM: 1, aiPow: 1, twM: [1, 1], pick: null, ht: null, bt: null, bk: null,
+    mode, stage: stg ? stg.i : 0, cfg: { m: mode, st: stg ? stg.i : 0 }, mid: Math.random().toString(36).slice(2, 9), R: Object.fromEntries((stg ? stg.ru : []).map(k => [k, 1])), em: stg ? stg.em : 1, mt: 12, sn: 18, ft: 0, es: 30, wave: 0, wt: 8, gold: 0, raze: 0, eb: 1, spM: 1, aiPow: 1, twM: [1, 1], pick: null, ht: null, bt: null, bk: null,
     pl: [], ais: [newAI(stg && stg.st)] };
   S.ai = S.ais[0];
-  S.pl = players.map(mkPl); tuneLamps();
-  fxAll = []; parts = []; ground = []; flashA = 0; uMem = new Map(); pMem = new Map(); kicks = new Map(); banners = []; sel = -1; pend = []; aiTune();
+  S.pl = players.map(mkPl); tuneLamps(); if (S.R.mirror) Object.assign(S.ai, mkHand(S.pl[0].deck, {}));
+  fxAll = []; parts = []; ground = []; pops = []; party = null; gloom = 0; punch = 0; flashA = 0; uMem = new Map(); pMem = new Map(); kicks = new Map(); banners = []; sel = -1; pend = []; aiTune();
   if (stg) {
-    S.aiPow = lvMul(stg.lv); const th = stg.tw * (stg.mod === 'tough' ? 1.6 : 1);
+    S.aiPow = stg.pow; const th = stg.tw * (S.R.tough ? 1.6 : 1);
     for (const t of S.towers) if (t.team === 1) t.hp = t.mh = Math.round(t.mh * th);
-    if (stg.mod === 'rich') { S.eb = 2; for (const p of S.pl) p.e = EMAX; for (const A of S.ais) A.e = 8; }
-    if (stg.mod === 'fast') S.spM = 1.3;
-    if (stg.mod === 'horde') S.ht = 15;
-    if (stg.boss) { S.bt = 25; S.bk = stg.boss; }
+    if (S.R.rich) { S.eb = 2; for (const p of S.pl) p.e = EMAX; for (const A of S.ais) A.e = 8; }
+    if (S.R.fast) S.spM = 1.3;
+    if (S.R.horde) S.ht = 15;
+    if (stg.boss) { S.bt = 25; S.bk = stg.boss; S.bk2 = stg.boss2; }
     fx({ k: 'ban', b: 'stageB', s: stg.i + 1 }); fx({ k: 'ban', b: 'aiStyle', s: S.ai.st, dl: 1.7 });
   } else if (mode === 'waves') { for (const A of S.ais) A.e = 0; fx({ k: 'ban', b: 'wavesB' }); }
   else { fx({ k: 'ban', b: 'go' }); fx({ k: 'ban', b: 'aiStyle', s: S.ai.st, dl: 1.7 }); }
@@ -414,9 +434,9 @@ function playCard(o, s, k, x, y, dep) {
 }
 function spawn(o, k, x, y, dep, cnt, src, a2) {
   if (a2 == null) a2 = o === 2 && S.ai && S.ai.k2 ? 1 : 0;
-  const d = CARDS[k], team = o === 2 ? 1 : 0, n = cnt || d.n || 1, m = mulFor(o, src || k), hp = Math.round(d.hp * m.hp);
+  const d = CARDS[k], team = o === 2 ? 1 : 0, n = cnt || d.n || 1, m = mulFor(o, src || k), hp = S.mkCl ? 1 : Math.round(d.hp * m.hp);
   const offs = n === 1 ? [[0, 0]] : n === 2 ? [[-.45, 0], [.45, 0]] : n === 4 ? [[-.42, -.42], [.42, -.42], [-.42, .42], [.42, .42]] : Array.from({ length: n }, (_, i) => [Math.cos(i / n * TAU) * .6, Math.sin(i / n * TAU) * .6]);
-  for (const [ox, oy] of offs) S.units.push({ id: S.nid++, k, o, team, x: clamp(x + ox, .3, FW - .3), y: clamp(y + oy, .3, FH - .3), hp, mh: hp, a2: o === 2 ? a2 : 0, pw: m.dmg, rm: m.rate, lm: m.life, em: m.every, src: src || k, r: d.r, air: !!d.air, bldg: d.kind === 'bld', cd: 0, tgt: 0, rt: 0, dep, dep0: dep, sp: (d.every || 0) * m.every || d.pump || (d.summon ? 2 : 0), stun: 0, a: 0, fl: 0, ang: team === 0 ? -Math.PI / 2 : Math.PI / 2, inR: false });
+  for (const [ox, oy] of offs) S.units.push({ id: S.nid++, k, o, team, x: clamp(x + ox, .3, FW - .3), y: clamp(y + oy, .3, FH - .3), hp, mh: hp, a2: o === 2 ? a2 : 0, pw: m.dmg, rm: m.rate, lm: m.life, em: m.every, src: src || k, r: d.r, air: !!d.air, bldg: d.kind === 'bld', cd: 0, tgt: 0, rt: 0, dep, dep0: dep, sp: (d.every || 0) * m.every || d.pump || (d.summon ? 2 : 0), stun: 0, a: 0, fl: 0, ang: team === 0 ? -Math.PI / 2 : Math.PI / 2, inR: false, cl: S.mkCl ? 1 : 0 });
 }
 // a phantom can't be aimed at until it strikes
 const hidden = e => !e.tower && CARDS[e.k].ghost && !(e.iv > 0);
@@ -453,8 +473,10 @@ function moveUnit(u, tx, ty, s) {
   const dx = gx - u.x, dy = gy - u.y, m = Math.hypot(dx, dy); if (m < 1e-4) return;
   const k = Math.min(s, m) / m; u.x += dx * k; u.y += dy * k; u.ang = Math.atan2(dy, dx);
 }
+// the magic shield over the computer's big lantern holds while either small one still burns
+const shielded = T => !T[3].dead || !T[4].dead;
 function damage(t, n) {
-  if (t.dead || t.hp <= 0) return; if (t.jp > 0 && CARDS[t.k].dodge) return; if (!t.tower && CARDS[t.k].armor) n *= 1 - CARDS[t.k].armor; if (t.boss && S.hunt) n *= 1 + BASE.hunt * S.hunt; t.hp -= n; t.fl = .1;
+  if (t.dead || t.hp <= 0) return; if (t.id === S.towers[5].id && shielded(S.towers) && S.R.shield) return; if (t.jp > 0 && CARDS[t.k].dodge) return; if (!t.tower && CARDS[t.k].armor) n *= 1 - CARDS[t.k].armor; if (t.boss && S.hunt) n *= 1 + BASE.hunt * S.hunt; t.hp -= n; t.fl = .1;
   if (t.tower && t.hp <= 0) towerDown(t);
 }
 // a stun also breaks a heavy shot that was being charged
@@ -517,6 +539,7 @@ function chainHit(p, t) {
 function towerDown(t) {
   t.dead = true; t.hp = 0; S.cr[1 - t.team]++;
   fx({ k: 'tw', x: t.x, y: t.y, team: t.team, m: t.k === 'M' ? 1 : 0 });
+  if (S.R.wrath && t.team === 1 && t.k !== 'M') { S.aiPow *= 1.25; for (const A of S.ais) A.mul *= 1.12; fx({ k: 'ban', b: 'wrathB' }); }
   if (t.k === 'M' && t.team === 1 && S.mode === 'waves') { razeEnemy(); return; }
   if (t.k === 'M') { for (const o of S.towers) if (o.team === t.team && !o.dead) { o.dead = true; o.hp = 0; S.cr[1 - t.team]++; } endMatch(t.team === 1 ? 'win' : 'lose'); }
 }
@@ -578,6 +601,13 @@ function zoneTick(c, d, dt) {
 function castLand(c) {
   const d = CARDS[c.k], near = e => Math.hypot(e.x - c.x, e.y - c.y) <= d.rad + e.r;
   if (d.dur) { fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) }); return; }
+  if (d.twin) {    // a copy of every fighter: same strength, one point of health; a copy can't be copied again
+    for (const u of S.units.slice()) if (u.team === c.team && !u.bldg && !u.cl && !u.boss && u.hp > 0 && u.dep <= 0 && near(u) && S.units.length < 160) {
+      const a = u.id * 2.4, b = Object.assign({}, u, { id: S.nid++, hp: 1, mh: 1, cl: 1, pw: (u.pw || 1) * (1 + ((c.pw || 1) - 1) * .2), x: clamp(u.x + Math.cos(a) * (u.r + .25), .3, FW - .3), y: clamp(u.y + Math.sin(a) * .3, .3, FH - .3), stun: 0, slow: 0, cu: 0, tgt: 0 }); if (CARDS[u.k].onDeath === 'egg') b.rb = 1;
+      S.units.push(b); fx({ k: 'twin', x: r2(b.x), y: r2(b.y) });
+    }
+    fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) }); return;
+  }
   if (d.drop) { spawn(c.o, d.drop, clamp(c.x, .5, FW - .5), clamp(c.y, .5, FH - .5), .15, d.dn, c.k, c.a2); fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) }); return; }
   if (d.bolts) {    // the toughest targets in the area
     const tg = S.units.filter(e => e.team !== c.team && e.dep <= 0 && e.hp > 0 && near(e)).concat(S.towers.filter(t => t.team !== c.team && !t.dead && near(t)));
@@ -621,6 +651,15 @@ function collide() {
     }
   }
 }
+// the rules of the far regions
+function rulesTick(dt) {
+  const Q = S.R, mine = () => S.units.filter(u => u.team === 0 && u.dep <= 0 && u.hp > 0);
+  if (Q.meteor && (S.mt -= dt) <= 0) { S.mt = 13; const L = mine().concat(S.towers.filter(t => t.team === 0 && !t.dead && t.k !== 'M')), t = L[Math.floor(Math.random() * L.length)]; if (t) S.casts.push({ id: ++S.pid, k: 'meteor', x: t.x, y: t.y, team: 1, o: 2, t: CARDS.meteor.delay, pw: S.aiPow * .6, a2: 0 }); }
+  if (Q.snow && (S.sn -= dt) <= 0) { S.sn = 22; for (const u of mine()) u.slow = Math.max(u.slow || 0, 4.5); fx({ k: 'snow' }); fx({ k: 'ban', b: 'snowB' }); }
+  if (Q.fort && (S.ft -= dt) <= 0) { S.ft = 34; S.fn = (S.fn || 0) + 1; for (const l of [0, 1]) { const x = l ? 12.2 : 5.8; if (!S.towers[3 + l].dead) spawn(2, S.fn % 3 === 1 ? 'forge' : 'cannon', x, 11, .6, 1, null, S.ais.length > 1 ? l : 0); } }
+  if (Q.esc && (S.es -= dt) <= 0) { S.es = 30; if (S.t < 400) S.aiPow *= 1.05; fx({ k: 'ban', b: 'escB' }); }
+  if (Q.mend) for (const t of S.towers) if (t.team === 1 && !t.dead) { t.qt = t.fl > 0 ? 0 : (t.qt || 0) + dt; if (t.qt > 3 && t.hp < t.mh) { t.hp = Math.min(t.mh, t.hp + t.mh * .01 * dt); t.ht = (t.ht || 0) - dt; if (t.ht <= 0) { t.ht = 2; fx({ k: 'heal', x: t.x, y: t.y }); } } }
+}
 function step(dt) {
   if (S.ph !== 'play' || S.paused) return;
   if (S.pick) { S.pick.t -= dt; if (S.pick.t <= 0) S.pick.o.forEach((x, o) => { if (S.pick && S.pick.d[o] === false) doPick(o, Math.floor(Math.random() * 3)); }); return; }
@@ -631,12 +670,13 @@ function step(dt) {
   for (const p of S.pl) p.e = Math.min(EMAX, p.e + rate * (p.rg || 1));
   if (S.mode === 'waves') wavesTick(dt);
   if (S.ht != null) { S.ht -= dt; if (S.ht <= 0) { S.ht = 20; BR.forEach((x, l) => spawn(2, 'raptors', x, 9, .6, 3, null, S.ais.length > 1 ? l : 0)); fx({ k: 'ban', b: 'hordeB' }); } }
-  if (S.bt != null) { S.bt -= dt; if (S.bt <= 0) { S.bt = 75; const r = stageOf(S.stage).r; bossSpawn(S.bk, 3 + r, 1.3 + .15 * r); } }
+  if (S.bt != null) { S.bt -= dt; if (S.bt <= 0) { S.bt = S.bk2 ? 90 : 75; const r = stageOf(S.stage).r, q = Math.max(0, r - 4); for (const k of [S.bk, S.bk2]) if (k) bossSpawn(k, q ? (7 + q * .5) * Math.max(1, 2400 / CARDS[k].hp) * (S.bk2 ? .7 : 1) : 3 + r, q ? (1.9 + q * .05) * (k === 'cart' ? .35 : 1) : 1.3 + .15 * r); } }
+  if (S.mode === 'camp') rulesTick(dt);
   for (const A of S.ais) A.e = Math.min(A.max, A.e + rate * A.mul);
   byId.clear(); for (const t of S.towers) byId.set(t.id, t); for (const u of S.units) byId.set(u.id, u);
   for (const c of S.casts) { const d = CARDS[c.k]; c.t -= dt; if (c.t <= 0 && !c.on) { castLand(c); c.on = 1; if (!d.dur) c.done = true; } if (c.on && d.dur) { zoneTick(c, d, dt); if (c.t <= -d.dur) c.done = true; } }
   S.casts = S.casts.filter(c => !c.done);
-  for (const u of S.units) stepUnit(u, dt);
+  for (const u of S.units) { S.mkCl = u.cl; stepUnit(u, dt); } S.mkCl = 0;
   collide();
   for (const p of S.pj) {
     const t = byId.get(p.tg); if (t && !t.dead && t.hp > 0) { p.tx = t.x; p.ty = t.y; }
@@ -656,10 +696,11 @@ function step(dt) {
     }
     if (e && t.cd <= 0) { t.cd = d.hit; S.pj.push({ id: ++S.pid, k: 'bolt', x: t.x, y: t.y - (t.k === 'M' ? 1.3 : 1), tg: e.id, tx: e.x, ty: e.y, v: 13, dmg: d.dmg * (S.twM ? S.twM[t.team] : 1), sp: 0, team: t.team }); }
   }
-  for (const u of S.units.slice()) { const dd = CARDS[u.k]; if (u.hp > 0) continue; if (dd.deathBoom) { splashAt(u.team, u.x, u.y, dd.dbR || 1.8, dd.deathBoom * (u.pw || 1), false, 1); fx({ k: 'blast', x: r2(u.x), y: r2(u.y) }); } if (dd.burst && !u.rb) spawn(u.o, dd.onDeath || dd.spawn, u.x, dd.onDeath === 'egg' && u.y > RIVER0 - .4 && u.y < RIVER1 + .4 ? (u.y < 15 ? RIVER0 - .6 : RIVER1 + .6) : u.y, .3, dd.burst, u.src, u.a2);
+  for (const u of S.units.slice()) { const dd = CARDS[u.k]; if (u.hp > 0) continue; S.mkCl = u.cl; if (dd.deathBoom) { splashAt(u.team, u.x, u.y, dd.dbR || 1.8, dd.deathBoom * (u.pw || 1), false, 1); fx({ k: 'blast', x: r2(u.x), y: r2(u.y) }); } if (dd.burst && !u.rb) spawn(u.o, dd.onDeath || dd.spawn, u.x, dd.onDeath === 'egg' && u.y > RIVER0 - .4 && u.y < RIVER1 + .4 ? (u.y < 15 ? RIVER0 - .6 : RIVER1 + .6) : u.y, .3, dd.burst, u.src, u.a2); S.mkCl = 0;
+    if (S.R.undead && !u.cl && u.team === 1 && !u.bldg && !dd.hide) spawn(2, 'skel', u.x, u.y, .3, dd.c >= 4 && (dd.n || 1) < 3 ? 3 : 1, null, u.a2);
     if (dd.deathCast) S.casts.push({ id: ++S.pid, k: dd.deathCast, x: u.x, y: u.y, team: u.team, o: u.o, t: .05, pw: 1, a2: u.a2 });
     if (u.cu > 0) { spawn(u.cuo, 'toad', u.x, u.y, .3, 1, 'toadmum', u.cua); fx({ k: 'toad', x: r2(u.x), y: r2(u.y) }); } }
-  for (const u of S.units) if (u.hp <= 0) fx({ k: 'die', x: r2(u.x), y: r2(u.y), o: u.o, a2: u.a2, b: u.mh >= 1000 ? 1 : 0 });
+  for (const u of S.units) if (u.hp <= 0) fx({ k: 'die', x: r2(u.x), y: r2(u.y), o: u.o, a2: u.a2, b: u.mh >= 1000 ? 1 : 0, s: u.boss ? 1 : 0 });
   S.units = S.units.filter(u => u.hp > 0);
   aiStep(dt);
 }
@@ -679,7 +720,7 @@ const ROLE = {
   mole: 'win cheap', geckos: 'swarm cheap', arrows: 'spell small', mud: 'spell control', rage: 'spell support',
   crypt: 'bld spawner def cheap', workshop: 'win bld spawner tank', lair: 'bld spawner air', batcave: 'bld spawner air cheap', tigerden: 'bld spawner', knighthall: 'win bld spawner tank', general: 'win support', brachio: 'win tank', impstorm: 'spell siege', slingtower: 'bld spawner def', caller: 'win ranged support air', boneking: 'win tank', reinforce: 'spell siege', barracks: 'win bld spawner', portal: 'win bld spawner', hive: 'bld spawner', witch: 'win ranged support', herder: 'support', pump: 'bld pump',
   graves: 'spell siege', poison: 'spell control', tornado: 'spell control', barrel: 'spell siege cheap', warlord: 'win tank', ghost: 'dps', magma: 'win air tank', cart: 'ranged splash',
-  maiden: 'win ranged splash', roll: 'spell small', sundrake: 'air dps', countess: 'win support dps', piercer: 'ranged splash', angler: 'mini dps', toadmum: 'ranged splash', everbird: 'win air dps', logger: 'win fast dps', ironhorse: 'win tank dps',
+  maiden: 'win ranged splash', roll: 'spell small', twin: 'spell support', sundrake: 'air dps', countess: 'win support dps', piercer: 'ranged splash', angler: 'mini dps', toadmum: 'ranged splash', everbird: 'win air dps', logger: 'win fast dps', ironhorse: 'win tank dps',
 };
 const has = (k, r) => (' ' + (ROLE[k] || '') + ' ').includes(' ' + r + ' ');
 const airOk = k => { const d = CARDS[k]; return !!(d.hitsAir || (d.kind === 'spell' && d.dmg && !d.roll) || (d.spawn && CARDS[d.spawn].hitsAir)); };
@@ -699,7 +740,7 @@ function aiDeck(st) {
   const P = STYLES[st], deck = [], add = k => { if (k && CARDS[k] && !deck.includes(k) && deck.length < 8) deck.push(k); };
   const pick = (list, test = () => true) => shuffle(list).find(k => !deck.includes(k) && test(k));
   add(pick(P.win)); if (Math.random() < .45) add(pick(P.win));
-  add(pick(['cracker', 'cracker', 'freeze', 'spring', 'arrows', 'mud', 'rage', 'tornado', 'barrel', 'roll', 'roll'], k => (k !== 'spring' && k !== 'rage') || st === 'beatdown' || st === 'swarm' || st === 'rush' || st === 'air'));
+  add(pick(['cracker', 'cracker', 'freeze', 'spring', 'arrows', 'mud', 'rage', 'twin', 'tornado', 'barrel', 'roll', 'roll'], k => (k !== 'spring' && k !== 'rage' && k !== 'twin') || st === 'summon' || st === 'beatdown' || st === 'swarm' || st === 'rush' || st === 'air'));
   add(pick(st === 'summon' ? ['graves', 'poison', 'fire', 'reinforce', 'impstorm'] : ['fire', 'meteor', 'thunder', 'arrows', 'poison']));
   if (P.spells === 3) add(pick(['fire', 'meteor', 'thunder', 'cracker', 'arrows', 'mud', 'graves', 'barrel', 'poison']));
   const aaPool = P.extra.concat(['sling', 'hunter', 'mage', 'dragon', 'firebirds', 'hut']);
@@ -718,7 +759,7 @@ function newAI(force) {
 // the computer remembers what the players have shown and where they last played
 function aiSaw(o, k, x) { if (o === 2) return; for (const A of S.ais) { A.seen[k] = 1; A.last = { lane: x < 9 ? 0 : 1, t: S.t, c: CARDS[k].c, k }; } }
 
-const cval = u => { const d = CARDS[u.k]; return d.c / (d.n || 1) * (.4 + .6 * u.hp / u.mh); };
+const cval = u => { const d = CARDS[u.k]; return (u.cl ? .3 : 1) * d.c / (d.n || 1) * (.4 + .6 * u.hp / u.mh); };
 const foesOf = () => S.units.filter(u => u.team === 0 && u.dep <= 0 && u.hp > 0);
 const mineOf = () => S.units.filter(u => u.team === 1 && u.hp > 0);
 const laneX = l => l === 0 ? 3.5 : 14.5;
@@ -768,6 +809,11 @@ function spellAim(c, F, chip) {
   const dd = d.dmg || (d.dps ? d.dps * d.dur * .55 : 0);
   if (d.hasteT) {
     for (const m of mineOf()) { if (m.bldg || m.y < 11) continue; let v = 0; for (const e of mineOf()) if (!e.bldg && e.y > 11 && Math.hypot(e.x - m.x, e.y - m.y) <= d.rad) v += CARDS[e.k].c / (CARDS[e.k].n || 1) * .45; if (!best || v > best.v) best = { v, x: m.x, y: m.y }; }
+    return best;
+  }
+  if (d.twin) {
+    const can = e => !e.bldg && !e.cl && !e.boss && e.dep <= 0 && e.y > 9.5;
+    for (const m of mineOf()) { if (!can(m)) continue; let v = 0; for (const e of mineOf()) if (can(e) && Math.hypot(e.x - m.x, e.y - m.y) <= d.rad) v += CARDS[e.k].hide ? .5 : CARDS[e.k].c / (CARDS[e.k].n || 1) * .6; if (!best || v > best.v) best = { v, x: m.x, y: m.y }; }
     return best;
   }
   if (d.heal) {
@@ -1653,6 +1699,13 @@ function drawCritter(g, k, o, T, atk, ang) {
       for (const [x, y, r] of [[-.22, -.22, .2], [.05, -.3, .24], [.3, -.2, .18], [.04, -.14, .26]]) E(g, x, y, r, r * .8, '#5a5f78');
       poly(g, [[.02, -.04], [.16, -.04], [.06, .14], [.18, .14], [-.08, .5], [0, .2], [-.12, .2]], '#fff36b');
       break; }
+    case 'twin': {    // two bottles, one real and one blue shadow
+      const flask = (x, y, a, b, cork) => { g.fillStyle = a; g.beginPath(); g.moveTo(x - .09, y - .4); g.lineTo(x - .09, y - .16); g.bezierCurveTo(x - .4, y - .02, x - .34, y + .38, x, y + .38); g.bezierCurveTo(x + .34, y + .38, x + .4, y - .02, x + .09, y - .16); g.lineTo(x + .09, y - .4); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = b; g.beginPath(); g.moveTo(x - .25, y + .08); g.quadraticCurveTo(x - .12, y + .01, x, y + .08); g.quadraticCurveTo(x + .12, y + .15, x + .25, y + .08); g.bezierCurveTo(x + .25, y + .3, x + .12, y + .32, x, y + .32); g.bezierCurveTo(x - .12, y + .32, x - .25, y + .3, x - .25, y + .08); g.fill();
+        box(g, x - .13, y - .48, .26, .1, .03, cork); E(g, x - .14, y - .0, .035, .07, 'rgba(255,255,255,.85)', false); E(g, x + .08, y + .2, .04, .04, 'rgba(255,255,255,.7)', false); E(g, x - .04, y + .25, .025, .025, 'rgba(255,255,255,.7)', false); };
+      g.save(); g.globalAlpha *= .6; flask(.24, -.1, '#9fe8ff', '#38c8ff', '#7fd6ff'); g.restore();
+      flask(-.14, .08, '#dff6ff', '#22b4ee', WOOD);
+      break; }
     case 'spring': {
       E(g, 0, .28, .44, .16, '#6b4a2b'); E(g, 0, .25, .36, .11, '#5ab8f0');
       poly(g, [[0, -.5], [.22, -.14], [.18, .06], [0, .14], [-.18, .06], [-.22, -.14]], '#7fd6ff');
@@ -1702,6 +1755,9 @@ function towerSprite(team, main, dead) {
 }
 // a sprite at (x, y) in tile units, facing f (1 right, -1 left)
 function drawSprite(g, sp, x, y, f, scale, sx = 1, sy = 1) { const k = scale / sp.px; g.save(); g.translate(x, y + (1 - sy) * scale * .45); g.scale(f * k * sx, k * sy); g.drawImage(sp.c, -sp.n / 2, -sp.n / 2); g.restore(); }
+// the same picture in plain blue, for copies
+const GHO = new WeakMap();
+function ghostOf(sp) { let o = GHO.get(sp); if (o) return o; const c = document.createElement('canvas'); c.width = sp.c.width; c.height = sp.c.height; const g = c.getContext('2d'); g.drawImage(sp.c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#38c8ff'; g.globalAlpha = .85; g.fillRect(0, 0, c.width, c.height); o = { c, n: sp.n, px: sp.px }; GHO.set(sp, o); return o; }
 // card pictures, made once per card and colour
 const PORT = {};
 function portrait(k, o) {
@@ -1722,6 +1778,8 @@ function portrait(k, o) {
 }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 // the meadow, the stream and the bridges, painted once at the screen's resolution
+const TINT = { sands: ['#ffb45a', .55, '#f2c27a', .3], jungle: ['#2f8a3a', .5, '#103a20', .22], glacier: ['#9fd8ff', .6, '#eaf6ff', .42], graves: ['#5a4a9a', .6, '#1a1440', .26], sky: ['#ffc6ee', .5, '#cfe4ff', .34], hellforge: ['#ff5a32', .6, '#3a0e10', .36], void: ['#8a3cff', .7, '#1a0a3e', .3], marsh: ['#4fa58a', .35, '#24433c', .12], peaks: ['#ff8a4a', .4, '#4a2016', .14], frost: ['#a8e4ff', .45, '#e8f6ff', .22], citadel: ['#7a5ad0', .45, '#1c1440', .2] };
+let bgReg = '';
 function drawBg() {
   const w = Math.round(FW * PX), h = Math.round(FH * PX);
   bgC = bgC || document.createElement('canvas'); bgC.width = w; bgC.height = h;
@@ -1783,6 +1841,7 @@ function drawBg() {
   g.setLineDash([.3, .25]); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = .05;
   for (const y of [RIVER1 + .5, RIVER0 - .5]) { g.beginPath(); g.moveTo(0, y); g.lineTo(FW, y); g.stroke(); }
   g.setLineDash([]);
+  const tn = TINT[bgReg]; if (tn) { g.globalCompositeOperation = 'color'; g.globalAlpha = tn[1]; g.fillStyle = tn[0]; g.fillRect(0, 0, FW, FH); g.globalCompositeOperation = 'source-over'; g.globalAlpha = tn[3]; g.fillStyle = tn[2]; g.fillRect(0, 0, FW, FH); g.globalAlpha = 1; }
 }
 // a stone keep with a lantern on top; the sprite is baked once, the glow is drawn live
 function towerBody(g, team, main, dead) {
@@ -1849,7 +1908,8 @@ function glowSprite(c) {
 }
 function glow(g, x, y, r, c, a, ry = r) { if (a <= .01 || r <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(glowSprite(c), x - r, y - ry, r * 2, ry * 2); g.globalAlpha = 1; }
 // particles: dots by default, 's' smoke, 'g' light, 'l' streak, 'q' tumbling chip, 'p' plus sign
-function emit(n, f) { if (parts.length > 380) n = Math.ceil(n / 3); const t = secs(); for (let i = 0; i < n; i++) parts.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, t, life: .5, c: '#fff', r: .08 }, f(i))); }
+let FXQ = 1, fxMs = 14, fxAt = 0;    // 1 = everything, .35 = a slow phone
+function emit(n, f) { if (FXQ < 1 && n > 2) n = Math.ceil(n * FXQ); if (parts.length > 480) n = Math.ceil(n / 3); const t = secs(); for (let i = 0; i < n; i++) parts.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, t, life: .5, c: '#fff', r: .08 }, f(i))); }
 const around = (x, y, v0, v1, up = 0) => { const a = Math.random() * TAU, v = rnd(v0, v1); return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8 - up }; };
 const smoke = (x, y, n, r = .3, c = '90,84,96', dl = 0) => emit(n, () => ({ ...around(x, y, .1, .9, .6), ty: 's', c, r: rnd(r * .6, r), life: rnd(.5, 1), t: secs() + dl }));
 const addShake = v => { if (!CALM) shake = Math.max(shake, v); };
@@ -1863,22 +1923,79 @@ function explode(x, y, r, c = '255,140,50', o = {}) {
   emit(Math.round(n * .6), () => ({ ...around(x, y, 1.2, 2.8 * r, 2), ty: 'q', c: o.chip || '#3a3038', r: rnd(.05, .1), life: rnd(.45, .8), gr: 5 }));
   smoke(x, y, Math.round(2 + r * 2), .26 + r * .12);
 }
+// ---- big words on the field, a camera that punches in, kill streaks, the sky over each region
+let punch = 0, pops = [], ko = { n: 0, t: -9 }, gloom = 0, party = null;
+const addPunch = v => { if (!CALM) punch = Math.max(punch, v); };
+const pop = (txt, x, y, c, z = 1, life = 1.1) => { pops.push({ txt, x, y, c, z, life, t: secs() }); if (pops.length > 14) pops.shift(); };
+function koStreak(x, y) {
+  const t = secs(); ko.n = t - ko.t > 1.5 ? 1 : ko.n + 1; ko.t = t; const i = [5, 10, 18, 28].indexOf(ko.n); if (i < 0) return;
+  pop('×' + ko.n + ' ' + U('ko' + (i + 1)), FW / 2, 18.6 - i * .2, ['#ffe27a', '#7ff0ff', '#ff9ae8', '#ffb03a'][i], 1.15 + i * .3, 1.5); addPunch(.02 + i * .012); if (i) addShake(.1 + i * .08);
+  const n = 14 + i * 8; emit(n, j => { const a = j / n * TAU; return { x: FW / 2, y: 18.6, vx: Math.cos(a) * 7, vy: Math.sin(a) * 3, ty: 'l', c: HUES[j % 4][1], r: .09, life: .5, gr: 0 }; }); [659, 784, 988, 1319].slice(0, i + 2).forEach((f, j) => tone(f, .16, 'triangle', .05, 1.05, j * .06));
+}
+function bossIn(x, y) {
+  const t = secs(); gloom = t + 1.7; addShake(.7); addPunch(.05); for (let i = 0; i < 6; i++) fxAll.push({ k: 'bolt', x: x + rnd(-1.6, 1.6), y: y + rnd(-.6, .6), t: t + i * .13, life: .22, s: Math.random() * 99 });
+  for (let i = 0; i < 4; i++) fxAll.push({ k: 'wave', x, y, t: t + .2 + i * .16, life: .8, r: 4 + i, c: i % 2 ? '255,90,60' : '255,200,90' }); for (let i = 0; i < 3; i++) fxAll.push({ k: 'pillar', x: x + (i - 1) * .7, y, t: t + .3 + i * .1, life: 1, r: 1.5, c: i === 1 ? '255,220,120' : '255,60,60' });
+  ground.push({ k: 'crack', x, y, r: 2.2, s: x, t: t + .2, life: 3 }, { k: 'rune', x, y, r: 2.4, t, life: 2, c: '255,90,60', n: 8 }); smoke(x, y, 10, .7, '70,40,50', .2); tone(70, 1.3, 'sawtooth', .1, .5); tone(105, 1.1, 'sawtooth', .07, .6, .1); noise(.9, .5);
+}
+function bossOut(x, y) {
+  const t = secs(); for (let i = 0; i < 7; i++) { const a = i * 2.4, r = i ? 1.1 : 0; fxAll.push({ k: 'glow', x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, t: t + i * .09, life: .45, r: 2.2, c: i % 2 ? '255,140,50' : '255,230,140' }, { k: 'wave', x, y, t: t + i * .09, life: .6, r: 2 + i * .7, c: '255,200,100' }); }
+  emit(60, i => ({ ...around(x, y, 2, 7, 5), ty: i % 3 ? 'g' : 'q', c: i % 3 ? '255,215,90' : '#ffd25e', r: rnd(.1, .22), life: rnd(.8, 1.5), gr: 6 })); fxAll.push({ k: 'rays', x, y, t, life: 1.6, r: 6, c: '255,220,120' });
+  addShake(.8); addPunch(.06); screenFlash(.3); pop(U('bossDown'), FW / 2, 12.4, '#ffd25e', 1.7, 2); noise(.9, .6); [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .35, 'triangle', .07, 1, i * .09));
+}
+// the weather of each region, drawn without keeping any particles
+const SKY = { woods: 'fly', marsh: 'spore', peaks: 'ember', frost: 'flake', citadel: 'mote', sands: 'sand', jungle: 'spore', glacier: 'flake', graves: 'wisp', sky: 'cloud', hellforge: 'ember', void: 'void' };
+function skyFx(g, reg, T) {
+  const k = SKY[reg]; if (!k || k === 'fly') return; const n = Math.round(26 * FXQ), hz = (a, b, i) => ((Math.sin(i * a + b) * 43758.5) % 1 + 1) % 1; g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const a = hz(12.9, 1, i), b = hz(78.2, 4, i), z = .5 + b * .8;
+    if (k === 'ember') { const p = (T * (.07 + a * .09) + b) % 1, x = a * FW + Math.sin(T * 1.3 + i) * .7, y = FH * (1 - p); glow(g, x, y, .16 * z, i % 3 ? '255,120,40' : '255,210,90', Math.sin(p * Math.PI) * .95); }
+    else if (k === 'sand') { const p = (T * (.16 + a * .2) + b) % 1, x = p * (FW + 4) - 2, y = a * FH + Math.sin(T + i) * .5; glow(g, x, y, 1.3 * z, '255,205,130', Math.sin(p * Math.PI) * .2, .09); }
+    else if (k === 'spore') { const x = (a * FW + Math.sin(T * .4 + i * 2) * 1.4), y = (b * FH + Math.cos(T * .3 + i) * 1.2); glow(g, x, y, .2 * z, i % 4 ? '150,255,120' : '255,170,230', .35 + .35 * Math.sin(T * 1.7 + i)); }
+    else if (k === 'flake') { const p = (T * (.04 + a * .05) + b) % 1, x = (a * FW + Math.sin(T * .7 + i) * .9), y = p * FH; glow(g, x, y, .13 * z, '235,250,255', .85); }
+    else if (k === 'wisp' && i < 9) { const p = (T * (.03 + a * .03) + b) % 1, x = a * FW + Math.sin(T * .8 + i * 2) * 1.6, y = FH * (1 - p), q = Math.sin(p * Math.PI); glow(g, x, y, .42, '150,200,255', q * .55); glow(g, x, y + .35, .26, '170,150,255', q * .4, .6); glow(g, x, y - .04, .13, '255,255,255', q * .8); }
+    else if (k === 'mote') { const p = (T * .06 + b) % 1, x = a * FW + Math.sin(T + i) * .5, y = FH * (1 - p); glow(g, x, y, .14 * z, '200,130,255', Math.sin(p * Math.PI) * .8); }
+    else if (k === 'cloud') { const p = (T * .05 + b) % 1, x = a * FW, y = FH * (1 - p); glow(g, x, y, .12 * z, i % 2 ? '255,235,160' : '255,190,235', Math.sin(p * Math.PI) * .9); }
+    else if (k === 'void') { const p = (T * (.06 + a * .05) + b) % 1, an = i * 2.4 + p * 5, r = (1 - p) * 13; glow(g, FW / 2 + Math.cos(an) * r * .7, FH / 2 + Math.sin(an) * r, .15 + .1 * z, i % 3 ? '190,110,255' : '120,220,255', Math.min(1, p * 4) * .9); }
+  }
+  if (reg === 'glacier') for (let i = 0; i < 7; i++) { const x = i * 3 + Math.sin(T * .35 + i) * 1.5; glow(g, x, 2.5 + Math.sin(T * .5 + i * 1.3) * .8, 2.6, i % 2 ? '90,255,190' : '130,150,255', .16, 5); }    // northern lights
+  if (reg === 'hellforge' || reg === 'peaks') for (const x of [0, FW]) glow(g, x, FH / 2, 3, '255,70,20', .2 + .08 * Math.sin(T * 2 + x), FH * .6);
+  if (reg === 'sky') for (let i = 0; i < 4; i++) { g.save(); g.translate(2 + i * 5, -1); g.rotate(.35 + .05 * Math.sin(T * .4 + i)); glow(g, 0, 9, 1, '255,240,200', .12 + .05 * Math.sin(T + i * 2), 13); g.restore(); }
+  if (reg === 'void') { glow(g, FW / 2, FH / 2, 3.4 + .3 * Math.sin(T * 2), '130,50,255', .35); if ((T * .23) % 1 < .03) glow(g, (Math.floor(T * .23) * 7.3) % FW, 3, 9, '200,170,255', .4); }
+  g.globalCompositeOperation = 'source-over';
+  if (reg === 'graves' || reg === 'marsh') for (let i = 0; i < 7; i++) glow(g, ((i * 4.1 + T * .35) % (FW + 8)) - 4, 4 + i * 3.9, 4, reg === 'graves' ? '170,160,215' : '190,225,215', .17, 1.1);
+  if (reg === 'sky') for (let i = 0; i < 6; i++) glow(g, ((i * 5.3 + T * .5) % (FW + 10)) - 5, 2 + i * 5.2, 3.4, '255,255,255', .2, 1.2);
+}
+// a turning circle of signs on the ground
+function rune(g, x, y, r, c, a, T, n = 6) {
+  g.save(); g.translate(x, y); g.scale(1, .62); g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${c})`; g.lineWidth = .07; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); g.lineWidth = .04; g.beginPath(); g.arc(0, 0, r * .8, 0, TAU); g.stroke();
+  g.rotate(T * 1.6); g.beginPath(); for (let q = 0; q < 2; q++) for (let i = 0; i <= 3; i++) { const an = (i % 3) / 3 * TAU + q * Math.PI / 3; i ? g.lineTo(Math.cos(an) * r * .8, Math.sin(an) * r * .8) : g.moveTo(Math.cos(an) * r * .8, Math.sin(an) * r * .8); } g.stroke();
+  g.rotate(T * -2.6); g.fillStyle = `rgb(${c})`; for (let i = 0; i < n; i++) { g.rotate(TAU / n); g.fillRect(r * .85, -.05, r * .11, .1); } g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+const RARC = { 1: null, 2: '255,170,70', 3: '205,110,255', 4: '255,215,90' };
+// fireworks and confetti after a win, ashes after a loss
+function partyFx() {
+  const t = secs(); if (!party || t > party.end || CALM) return; if (t < party.nx) return;
+  if (party.win) { party.nx = t + .28; const x = rnd(2, FW - 2), y = rnd(2, FH - 4); firework(x, y, rnd(1.4, 2.6), Math.floor(Math.random() * 4), 0); firework(x, y, rnd(.8, 1.3), Math.floor(Math.random() * 4), .07); emit(12, i => ({ x: rnd(0, FW), y: -1, vx: rnd(-1, 1), vy: rnd(2, 6), ty: 'q', c: HUES[i % 4][1], r: rnd(.08, .15), life: rnd(2, 3.4), gr: .8 })); if (Math.random() < .5) noise(.14, .12); }
+  else { party.nx = t + .2; emit(4, i => ({ x: rnd(0, FW), y: rnd(-1, 10), vx: rnd(-.6, .2), vy: rnd(1, 2.4), ty: i % 2 ? 's' : 'q', c: i % 2 ? '70,66,84' : '#6f6a80', r: rnd(.06, .16), life: rnd(1.6, 2.6), gr: 0 })); }
+}
+let hitMem = [];
 const HUES = [['255,210,80', '#ffd23f'], ['255,110,200', '#ff7ad1'], ['110,215,255', '#7ae0ff'], ['150,255,140', '#9dff8a']];
 function firework(x, y, r, i, dl) {
   const [c, h] = HUES[i % 4], t = secs() + dl; fxAll.push({ k: 'glow', x, y, t, life: .35, r: r * 1.5, c });
   emit(11, j => { const a = j / 11 * TAU + i, v = r * 2.8; return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ty: 'l', c: h, r: .07, life: .42, t, gr: 1.5 }; });
 }
-const SPC = { cracker: '255,245,120', freeze: '170,240,255', meteor: '255,140,60', spring: '140,255,140', thunder: '255,250,170', mud: '170,120,60', rage: '255,90,200', arrows: '235,225,205', graves: '170,110,255', impstorm: '255,90,110', poison: '120,230,90', tornado: '205,228,255', barrel: '230,180,110', reinforce: '255,210,120', roll: '240,180,90' };
+const SPC = { twin: '110,230,255', cracker: '255,245,120', freeze: '170,240,255', meteor: '255,140,60', spring: '140,255,140', thunder: '255,250,170', mud: '170,120,60', rage: '255,90,200', arrows: '235,225,205', graves: '170,110,255', impstorm: '255,90,110', poison: '120,230,90', tornado: '205,228,255', barrel: '230,180,110', reinforce: '255,210,120', roll: '240,180,90' };
 // a spell touches down
 function spellFx(e) {
   const d = CARDS[e.c], x = e.x, y = e.y, R = d.rad, t = secs(), c = SPC[e.c] || '255,210,90', spread = (q = 1) => { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * R * q; return { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r }; };
-  fxAll.push({ k: 'wave', x, y, t, life: .45, r: R, c }); addShake(.12);
+  fxAll.push({ k: 'wave', x, y, t, life: .45, r: R, c }, { k: 'wave', x, y, t: t + .08, life: .55, r: R * 1.25, c: '255,255,255' }, { k: 'rays', x, y, t, life: .55, r: R * 1.35, c }); ground.push({ k: 'rune', x, y, r: R * .9, t, life: 1.1, c, n: 10 }); addShake(.12); if (d.c >= 4) addPunch(.025);
   switch (e.c) {
     case 'fire': for (let i = 0; i < 7; i++) { const p = spread(.75); firework(p.x, p.y, .9, i, i * .06); } ground.push({ k: 'scorch', x, y, r: R * .7, t, life: 1.6 }); addShake(.25); noise(.45, .35); [0, .1, .2].forEach((dl, i) => tone(700 + i * 240, .12, 'square', .025, .5, dl)); break;
     case 'cracker': for (let i = 0; i < 9; i++) { const p = spread(.9), dl = i * .035; fxAll.push({ k: 'glow', x: p.x, y: p.y, t: t + dl, life: .16, r: .7, c: '255,240,150' }); emit(4, () => ({ ...around(p.x, p.y, 1.5, 4), ty: 'l', c: i % 2 ? '#fff6a8' : '#ff8a5a', r: .05, life: .22, t: t + dl })); } noise(.25, .3); tone(900, .15, 'square', .05, .3); break;
     case 'spring': ground.push({ k: 'spring', x, y, r: R, t, life: 1.3 }); emit(20, i => ({ ...spread(.9), vy: -1.5, ty: i % 3 ? 'g' : 'p', c: i % 3 ? '140,255,150' : '#c8ffc0', r: i % 3 ? .16 : .13, life: rnd(.6, 1.1), gr: 0, t: t + Math.random() * .4 })); tone(660, .25, 'sine', .05, 1.5); tone(990, .3, 'sine', .04, 1.3, .1); break;
     case 'thunder': screenFlash(.22); smoke(x, y - 2.4, 6, .5, '60,64,92'); break;
     case 'mud': ground.push({ k: 'mud', x, y, r: R, t, life: 2.2 }); emit(22, i => ({ ...around(x, y, .5, 3, 1.8), c: i % 2 ? '#7a5532' : '#a07a4a', r: rnd(.07, .15), life: .65, gr: 4 })); noise(.3, .25); tone(140, .3, 'sine', .06, .6); break;
+    case 'twin': for (let i = 0; i < 3; i++) fxAll.push({ k: 'wave', x, y, t: t + i * .1, life: .5, r: R, c }); emit(26, i => ({ ...spread(), vy: rnd(-2.2, -.8), ty: 'g', c: i % 3 ? '110,230,255' : '240,255,255', r: rnd(.1, .22), life: rnd(.5, .9), gr: 0 })); [523, 784, 1047, 1568].forEach((f, i) => tone(f, .3, 'sine', .045, 1.02, i * .06)); break;
     case 'rage': for (let i = 0; i < 3; i++) fxAll.push({ k: 'wave', x, y, t: t + i * .13, life: .5, r: R * 1.05, c }); emit(22, i => ({ ...spread(), vy: rnd(-2.6, -1.2), ty: 'g', c: i % 3 ? '255,90,200' : '255,215,245', r: rnd(.1, .22), life: rnd(.5, .9), gr: 0 })); [196, 294, 392].forEach((f, i) => tone(f, .55, 'sawtooth', .035, 1.12, i * .07)); break;
     case 'arrows': ground.push({ k: 'arrows', x, y, r: R, t, life: 1.5 }); smoke(x, y, 5, .3, '190,175,140'); emit(16, () => ({ ...spread(), vy: -1.2, ty: 'q', c: '#cdbb8c', r: .05, life: .4 })); addShake(.2); noise(.35, .25); break;
     case 'freeze': ground.push({ k: 'ice', x, y, r: R, t, life: d.stun }); fxAll.push({ k: 'glow', x, y, t, life: .4, r: R * 1.4, c: '200,245,255' }); emit(22, i => ({ ...around(x, y, 1, 4.2, 1), ty: i % 2 ? 'q' : 'g', c: i % 2 ? '#dff8ff' : '170,235,255', r: i % 2 ? .08 : .2, life: rnd(.4, .8), gr: 2.5 })); tone(1500, .5, 'sine', .05, .45); tone(2200, .25, 'triangle', .03, .6, .04); noise(.2, .12); break;
@@ -1891,6 +2008,7 @@ function spellFx(e) {
 }
 // marks on the ground, under everybody's feet
 function drawGround(g, f, k, T) {
+  if (f.k === 'rune') { rune(g, f.x, f.y, f.r * Math.min(1, .5 + k * 3), f.c, Math.min(1, (1 - k) * 1.6) * .85, T, f.n); return; }
   const a = Math.min(1, (1 - k) * 2.5); g.save(); g.translate(f.x, f.y);
   if (f.k === 'scorch') { glow(g, 0, 0, f.r * 1.25, '22,14,16', a * .75, f.r * 1.05); if (k < .5) { g.globalCompositeOperation = 'lighter'; glow(g, 0, 0, f.r * .8, '255,90,20', (.5 - k) * 1.1); } }
   else if (f.k === 'crack') { g.globalAlpha = a * .7; g.strokeStyle = '#2a1f1c'; g.lineWidth = .07; g.beginPath(); for (let i = 0; i < 7; i++) { const an = i * .9 + f.s, r = f.r * (.65 + .35 * Math.sin(i * 5 + f.s)); g.moveTo(Math.cos(an) * .12, Math.sin(an) * .1); g.lineTo(Math.cos(an + .22) * r * .5, Math.sin(an + .22) * r * .4); g.lineTo(Math.cos(an - .05) * r, Math.sin(an - .05) * r * .75); } g.stroke(); }
@@ -1937,8 +2055,10 @@ function drawZone(g, c, d, T, top) {
 function fx(e) { addFx(e); if (S && conn && role === 'host') S.fxOut.push(e); }
 function addFx(e) {
   const now = performance.now() / 1000;
-  if (e.k === 'die') { const P = PAL[e.a2 ? 3 : e.o] || PAL[2]; smoke(e.x, e.y, e.b ? 6 : 2, e.b ? .42 : .24); fxAll.push({ k: 'glow', x: e.x, y: e.y - .2, t: now, life: .3, r: e.b ? 1.5 : .7, c: P.glow }); if (e.b) { ground.push({ k: 'crack', x: e.x, y: e.y, r: 1.1, s: e.x, t: now, life: 1.6 }); addShake(.16); emit(8, () => ({ ...around(e.x, e.y, 1, 3, 2), ty: 'q', c: P.m, r: rnd(.07, .13), life: .7, gr: 5 })); } for (let i = 0; i < (e.b ? 14 : 6); i++) { const a = Math.random() * TAU, v = .6 + Math.random() * 1.6; parts.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: now, life: .5 + Math.random() * .3, c: i % 2 ? P.a : P.c, r: .07 + Math.random() * .06 }); } if (now - (addFx.pop || 0) > .06) { addFx.pop = now; tone(220 + Math.random() * 80, .08, 'triangle', .04, .5); } }
-  else if (e.k === 'tw') { explode(e.x, e.y - .6, e.m ? 3.4 : 2.4, e.team === 0 ? '255,170,70' : '190,110,255', { burn: 6, chip: '#6c7488' }); fxAll.push({ k: 'wave', x: e.x, y: e.y - .6, t: now + .14, life: .6, r: e.m ? 6 : 4, c: '255,245,215' }); smoke(e.x, e.y - 1, 10, .7, '84,80,94', .1); emit(16, () => ({ ...around(e.x, e.y - 1, 1.5, 5, 3), ty: 'q', c: '#8d96ab', r: rnd(.1, .2), life: rnd(.7, 1.1), gr: 6 })); screenFlash(e.m ? .4 : .22); addShake(e.m ? 1 : .6); for (let i = 0; i < 40; i++) { const a = Math.random() * TAU, v = 1 + Math.random() * 4; parts.push({ x: e.x, y: e.y - .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, t: now, life: .8 + Math.random() * .6, c: i % 3 ? (e.team === 0 ? '#ffc86b' : '#c98bff') : '#fff', r: .1 + Math.random() * .1 }); } fxAll.push({ k: 'ring', x: e.x, y: e.y - .6, t: now, life: .7, r: 3.5, c: '255,240,200' }); noise(.6, .45); tone(90, .6, 'sawtooth', .07, .4); }
+  if (e.k === 'die' && e.o === 2) koStreak(e.x, e.y); if (e.k === 'die' && e.s) bossOut(e.x, e.y);
+  if (e.k === 'boss') bossIn(e.x, e.y);
+  else if (e.k === 'die') { fxAll.push({ k: 'soul', x: e.x, y: e.y, t: now, life: .8, r: e.b ? .5 : .28, c: (PAL[e.a2 ? 3 : e.o] || PAL[2]).glow }); const P = PAL[e.a2 ? 3 : e.o] || PAL[2]; smoke(e.x, e.y, e.b ? 6 : 2, e.b ? .42 : .24); fxAll.push({ k: 'glow', x: e.x, y: e.y - .2, t: now, life: .3, r: e.b ? 1.5 : .7, c: P.glow }); if (e.b) { ground.push({ k: 'crack', x: e.x, y: e.y, r: 1.1, s: e.x, t: now, life: 1.6 }); addShake(.16); emit(8, () => ({ ...around(e.x, e.y, 1, 3, 2), ty: 'q', c: P.m, r: rnd(.07, .13), life: .7, gr: 5 })); } for (let i = 0; i < (e.b ? 14 : 6); i++) { const a = Math.random() * TAU, v = .6 + Math.random() * 1.6; parts.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: now, life: .5 + Math.random() * .3, c: i % 2 ? P.a : P.c, r: .07 + Math.random() * .06 }); } if (now - (addFx.pop || 0) > .06) { addFx.pop = now; tone(220 + Math.random() * 80, .08, 'triangle', .04, .5); } }
+  else if (e.k === 'tw') { addPunch(e.m ? .08 : .05); fxAll.push({ k: 'rays', x: e.x, y: e.y - .6, t: now, life: 1.3, r: e.m ? 8 : 5.5, c: e.team === 0 ? '255,120,70' : '215,160,255' }, { k: 'pillar', x: e.x, y: e.y, t: now, life: 1, r: 2, c: '255,235,180' }); for (let i = 1; i < 5; i++) fxAll.push({ k: 'glow', x: e.x + rnd(-1.3, 1.3), y: e.y + rnd(-1.5, .8), t: now + i * .13, life: .35, r: 1.7, c: i % 2 ? '255,150,60' : '255,225,130' }); pop(U(e.team === 0 ? 'lampLost' : 'lampDown'), clamp(e.x, 5.5, FW - 5.5), e.y + (e.y < 15 ? 2.6 : -3.2), e.team === 0 ? '#ff8f7a' : '#ffe27a', 1.35, 1.8); explode(e.x, e.y - .6, e.m ? 3.4 : 2.4, e.team === 0 ? '255,170,70' : '190,110,255', { burn: 6, chip: '#6c7488' }); fxAll.push({ k: 'wave', x: e.x, y: e.y - .6, t: now + .14, life: .6, r: e.m ? 6 : 4, c: '255,245,215' }); smoke(e.x, e.y - 1, 10, .7, '84,80,94', .1); emit(16, () => ({ ...around(e.x, e.y - 1, 1.5, 5, 3), ty: 'q', c: '#8d96ab', r: rnd(.1, .2), life: rnd(.7, 1.1), gr: 6 })); screenFlash(e.m ? .4 : .22); addShake(e.m ? 1 : .6); for (let i = 0; i < 40; i++) { const a = Math.random() * TAU, v = 1 + Math.random() * 4; parts.push({ x: e.x, y: e.y - .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, t: now, life: .8 + Math.random() * .6, c: i % 3 ? (e.team === 0 ? '#ffc86b' : '#c98bff') : '#fff', r: .1 + Math.random() * .1 }); } fxAll.push({ k: 'ring', x: e.x, y: e.y - .6, t: now, life: .7, r: 3.5, c: '255,240,200' }); noise(.6, .45); tone(90, .6, 'sawtooth', .07, .4); }
   else if (e.k === 'land') spellFx(e);
   else if (e.k === 'shot') {    // a heavy shot: flash, smoke, kick
     const big = e.c === 'cart', mx = e.x + Math.cos(e.a) * (big ? 1.05 : .7), my = e.y - .4 + Math.sin(e.a) * (big ? .8 : .5); kicks.set(e.i, { t: now, p: KICK[e.c] || .1, a: e.a });
@@ -1959,12 +2079,14 @@ function addFx(e) {
   else if (e.k === 'hook') { fxAll.push({ k: 'hook', x: e.x, y: e.y, x1: e.x1, y1: e.y1, t: now, life: .55 }, { k: 'wave', x: e.x1, y: e.y1, t: now + .14, life: .3, r: 1, c: '190,235,255' }); emit(8, () => ({ ...around(e.x1, e.y1, 1, 2.6, 1.6), t: now + .14, ty: 'q', c: '#bfeaff', r: .06, life: .5, gr: 5 })); tone(900, .16, 'triangle', .05, .35); noise(.1, .12); }
   else if (e.k === 'grow') { fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now, life: .5, r: 1, c: '255,200,70' }, { k: 'wave', x: e.x, y: e.y, t: now, life: .4, r: 1.5, c: '255,220,120' }); emit(8, () => ({ ...around(e.x, e.y, .6, 1.6, 2), ty: 'p', c: '#ffe27a', r: .09, life: .6, gr: 0 })); if (now - (addFx.gw || 0) > .15) { addFx.gw = now; tone(440, .2, 'triangle', .05, 1.6); } }
   else if (e.k === 'toad') { smoke(e.x, e.y, 4, .3, '120,200,80'); fxAll.push({ k: 'glow', x: e.x, y: e.y, t: now, life: .3, r: 1, c: '150,255,90' }); emit(7, i => ({ ...around(e.x, e.y, .8, 2, 1.4), c: i % 2 ? '#a8ff5a' : '#ff9be0', r: .07, life: .5, gr: 3 })); if (now - (addFx.td || 0) > .15) { addFx.td = now; tone(150, .12, 'square', .04, .7); tone(190, .12, 'square', .04, .7, .13); } }
+  else if (e.k === 'twin') { fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .35, r: 1, c: '150,240,255' }); emit(7, () => ({ x: e.x + rnd(-.3, .3), y: e.y + rnd(-.4, .2), vy: rnd(-1.8, -.6), ty: 'g', c: '190,245,255', r: rnd(.08, .16), life: rnd(.3, .6), gr: 0 })); }
+  else if (e.k === 'snow') { screenFlash(.25); for (let i = 0; i < 5; i++) fxAll.push({ k: 'wave', x: 3 + i * 3, y: 17 + (i % 2) * 7, t: now + i * .07, life: .8, r: 5, c: '200,240,255' }); emit(60, () => ({ x: rnd(0, FW), y: rnd(13, FH), vx: rnd(2, 5), vy: rnd(-.5, 1), ty: 'q', c: '#eefaff', r: rnd(.05, .12), life: rnd(.7, 1.4), gr: 0 })); noise(.8, .2); tone(1300, .7, 'sine', .03, .4); }
   else if (e.k === 'hatch') { explode(e.x, e.y, 1.3, '255,140,40', { burn: 1.5, chip: '#ffb04a' }); for (let i = 0; i < 2; i++) fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now + i * .1, life: .7, r: 1.1, c: i ? '255,230,120' : '255,110,30' }); [523, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .05, 1, i * .07)); }
   else if (e.k === 'zap') { for (let i = 0; i < 3; i++) fxAll.push({ k: 'bolt', x: e.x, y: e.y, t: now + i * .07, life: .18, s: Math.random() * 99 }); explode(e.x, e.y, .9, '255,245,140'); emit(10, () => ({ ...around(e.x, e.y, 2, 6, 1), ty: 'l', c: '#fffbd0', r: .05, life: .22 })); if (now - (addFx.zp || 0) > .08) { addFx.zp = now; noise(.35, .45); tone(1400, .1, 'square', .04, .2); tone(70, .35, 'sawtooth', .06, .5, .04); } addShake(.35); }
   else if (e.k === 'blast') { explode(e.x, e.y, 1.6); addShake(.35); noise(.4, .4); tone(80, .3, 'sawtooth', .05, .5); }
   else if (e.k === 'boom') {
     const r = e.r || 1, q = now - (addFx.bm || 0) > .1; if (q) addFx.bm = now;
-    if (e.p === 'shell') { explode(e.x, e.y, r, '255,140,50', { burn: 3.5 }); fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now + .08, life: .5, r: r * 1.5, c: '255,235,190' }); addShake(.6); screenFlash(.14); noise(.65, .6); tone(58, .55, 'sawtooth', .1, .45); }
+    if (e.p === 'shell') { explode(e.x, e.y, r, '255,140,50', { burn: 3.5 }); addPunch(.035); fxAll.push({ k: 'rays', x: e.x, y: e.y, t: now, life: .5, r: r * 2.2, c: '255,180,80' }, { k: 'wave', x: e.x, y: e.y, t: now + .08, life: .5, r: r * 1.5, c: '255,235,190' }); addShake(.6); screenFlash(.14); noise(.65, .6); tone(58, .55, 'sawtooth', .1, .45); }
     else if (e.p === 'mortar') { explode(e.x, e.y, r * .8); if (q) noise(.2, .2); }
     else if (e.p === 'boulder') { addFx.bm = 0; addFx({ k: 'slam', x: e.x, y: e.y, r: r * 1.1 }); emit(7, () => ({ ...around(e.x, e.y, 1.2, 3.4, 2.6), ty: 'q', c: '#9aa0ab', r: rnd(.08, .16), life: .7, gr: 7 })); addShake(.24); }
     else if (e.p === 'flame') { explode(e.x, e.y, r * .6, '255,110,30', { burn: .9 }); if (q) noise(.14, .12); }
@@ -1976,16 +2098,19 @@ function addFx(e) {
     else { fxAll.push({ k: 'glow', x: e.x, y: e.y, t: now, life: .2, r: 1.2, c: '255,235,180' }); emit(8, () => ({ ...around(e.x, e.y, 2, 5), ty: 'l', c: '#fff0b8', r: .06, life: .2 })); if (q) noise(.12, .14); addShake(.1); }
   }
   else if (e.k === 'dep') {
+    const rc = RARC[rarOf(e.c || 'guard')] || (PAL[e.o] || PAL[2]).glow; if (e.o === myIdx()) fxAll.push({ k: 'comet', x: 9, y: FH + 2, x1: e.x, y1: e.y, t: now, life: .3, c: rc }); ground.push({ k: 'rune', x: e.x, y: e.y + .1, r: 1 + .22 * rarOf(e.c || 'guard'), t: now, life: 1.2, c: rc, n: 4 + 2 * rarOf(e.c || 'guard') });
+    if (e.c && rarOf(e.c) === 3) { fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now, life: .6, r: 1.1, c: '205,110,255' }); emit(10, i => { const a = i / 10 * TAU; return { x: e.x + Math.cos(a) * .9, y: e.y + Math.sin(a) * .55, vy: rnd(-2.6, -1.2), ty: 'g', c: i % 2 ? '205,110,255' : '240,210,255', r: rnd(.09, .17), life: rnd(.4, .8), gr: 0 }; }); }
+    if (e.c && rarOf(e.c) === 4) { fxAll.push({ k: 'rays', x: e.x, y: e.y, t: now, life: 1, r: 3.6, c: '255,215,90' }); addPunch(.03); if (e.o !== 2) pop(CNm(e.c), clamp(e.x, 5, FW - 5), e.y - 2.4, '#ffd25e', 1, 1.4); }
     if (e.c && rarOf(e.c) === 4) {    // a legendary arrives
       for (let i = 0; i < 3; i++) fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now + i * .08, life: .7, r: 1.2 - i * .25, c: ['255,200,70', '255,120,220', '120,230,255'][i] }); fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .6, r: 2.4, c: '255,225,130' });
       emit(20, i => { const a = i / 20 * TAU; return { x: e.x + Math.cos(a) * .9, y: e.y + Math.sin(a) * .6, vx: Math.cos(a) * .5, vy: rnd(-3, -1.4), ty: 'g', c: ['255,215,90', '255,130,225', '130,235,255'][i % 3], r: rnd(.1, .2), life: rnd(.5, 1), gr: 0 }; }); if (e.o !== 2) [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .045, 1, i * .06));
     } fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now, life: .4, r: .9, c: (PAL[e.o] || PAL[2]).glow }); fxAll.push({ k: 'ring', x: e.x, y: e.y, t: now, life: .5, r: 1, c: (PAL[e.o] || PAL[2]).glow }); if (e.o !== 2) tone(e.o ? 660 : 520, .12, 'sine', .06, 1.4); }
-  else if (e.k === 'cast') { if (e.o !== 2) tone(760, .15, 'triangle', .05, 1.5); }
+  else if (e.k === 'cast') { if (e.o === myIdx()) fxAll.push({ k: 'comet', x: 9, y: FH + 2, x1: e.x, y1: e.y, t: now, life: .34, c: SPC[e.c] || '255,220,110' }); if (e.o !== 2) tone(760, .15, 'triangle', .05, 1.5); }
   else if (e.k === 'ban') { const dl = e.dl || 0; banners.push({ txt: e.b, s: e.s, t: now + dl }); tone(e.b === 'ot' ? 330 : 520, .3, 'triangle', .07, 1.5, dl); tone(e.b === 'ot' ? 440 : 780, .35, 'triangle', .06, 1.2, .15 + dl); }
   else if (e.k === 'gift') { toast(U('giftT', { p: e.n })); tone(990, .12, 'triangle', .06); tone(1320, .14, 'triangle', .05, 1, .08); }
   else if (e.k === 'up') { toast(U('upT', { p: e.n, u: U('up_' + e.u) })); tone(784, .14, 'triangle', .06); }
-  else if (e.k === 'end') { const w = e.r === 'win'; [0, .15, .3].forEach((d, i) => tone(w ? [523, 659, 784][i] : [392, 330, 262][i], .35, 'triangle', .08, 1, d)); }
-  if (parts.length > 460) parts.splice(0, parts.length - 460); if (ground.length > 26) ground.splice(0, ground.length - 26);
+  else if (e.k === 'end') { const w = e.r === 'win'; party = { win: w, end: now + (w ? 7 : 5), nx: now + .2 }; if (w) { screenFlash(.35); fxAll.push({ k: 'rays', x: FW / 2, y: FH / 2, t: now, life: 2.5, r: 15, c: '255,225,130' }); } [0, .15, .3].forEach((d, i) => tone(w ? [523, 659, 784][i] : [392, 330, 262][i], .35, 'triangle', .08, 1, d)); }
+  if (parts.length > 600) parts.splice(0, parts.length - 600); if (fxAll.length > 160) fxAll.splice(0, fxAll.length - 160); if (ground.length > 26) ground.splice(0, ground.length - 26);
 }
 // what the screen remembers about each fighter and shot between frames (to see a landing, a hit, a charge begin)
 let uMem = new Map(), pMem = new Map(), kicks = new Map();
@@ -2017,9 +2142,12 @@ function resize() {
 addEventListener('resize', resize);
 const flies = Array.from({ length: 14 }, (_, i) => ({ x: (i * 7.3) % FW, y: (i * 11.7) % FH, p: i * 1.7 }));
 function render(v, now) {
-  const T = now / 1000, g = cx;
+  const T = now / 1000, g = cx, sg = v.md && v.md.m === 'camp' ? stageOf(v.md.st) : null, RU = sg ? sg.ru : [], reg = sg ? REGIONS[sg.r].id : '';
+  if (reg !== bgReg) { bgReg = reg; drawBg(); }
+  const raw = now - (render.last || now); if (raw > 4 && raw < 120) { fxMs += (raw - fxMs) * .04; if (T - fxAt > 1.5) { fxAt = T; if (fxMs > 23 && FXQ > .35) FXQ = Math.max(.35, FXQ - .22); else if (fxMs < 18 && FXQ < 1) FXQ = Math.min(1, FXQ + .08); } }
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.fillStyle = '#0b1117'; g.fillRect(0, 0, W, H);
+  if (punch > 0) { const z = 1 + punch; g.translate(W / 2, OY + FH * TS / 2); g.scale(z, z); g.translate(-W / 2, -OY - FH * TS / 2); punch = Math.max(0, punch - raw / 1000 * .22); }
   let sx = 0, sy = 0; if (shake > 0) { sx = (Math.random() - .5) * shake * 12; sy = (Math.random() - .5) * shake * 12; }
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(bgC, OX + sx, OY + sy, FW * TS, FH * TS);
@@ -2049,6 +2177,7 @@ function render(v, now) {
     if (c.k === 'thunder') { g.fillStyle = 'rgba(70,75,100,.85)'; for (const [dx, r] of [[-.9, .5], [0, .72], [.9, .48], [-.42, .5], [.46, .55]]) { g.beginPath(); g.arc(c.x + dx, c.y - 2.5 + Math.abs(dx) * .15, r, 0, TAU); g.fill(); } }
     if (c.k === 'arrows') for (let i = 0; i < 14; i++) { const a = i * 2.39996, r = d.rad * Math.sqrt((i * .618) % 1), ax = c.x + Math.cos(a) * r, ay = c.y + Math.sin(a) * r - (1 - k) * 5 - (i % 3) * .4; g.strokeStyle = '#3a2416'; g.lineWidth = .06; ln(g, ax, ay - .45, ax, ay); g.fillStyle = '#c3ccd9'; g.beginPath(); g.moveTo(ax - .08, ay - .04); g.lineTo(ax + .08, ay - .04); g.lineTo(ax, ay + .12); g.fill(); }
     if (c.k === 'meteor') { const mx = c.x - (1 - k) * 3, my = c.y - (1 - k) * 7; glow(g, c.x, c.y, .5 + 1.3 * k, '20,10,14', .5 * k); g.globalCompositeOperation = 'lighter'; glow(g, mx, my, 1.9, '255,120,40', .9); for (let i = 1; i < 6; i++) glow(g, mx - i * .32, my - i * .72, 1.3 - i * .18, i < 3 ? '255,170,60' : '255,80,30', .65 - i * .09); g.globalCompositeOperation = 'source-over'; if (!v.pz && often(40)) emit(1, () => ({ x: mx - .4, y: my - .8, vx: rnd(-.8, .2), vy: rnd(-1.4, -.4), ty: Math.random() < .5 ? 's' : 'g', c: Math.random() < .5 ? '90,70,70' : '255,120,40', r: rnd(.2, .4), life: .5, gr: 0 })); }
+    if (c.k === 'twin') { g.save(); g.translate(c.x, c.y - (1 - k) * 4); g.rotate(k * 5); drawSprite(g, sprite('twin', 0, 0, 0), 0, 0, 1, 1); g.restore(); }
     if (c.k === 'rage') for (let i = 0; i < 2; i++) { const q = (k + i * .5) % 1; g.strokeStyle = `rgba(255,120,210,${1 - q})`; g.lineWidth = .12; g.beginPath(); g.arc(c.x, c.y, d.rad * (1 - q), 0, TAU); g.stroke(); }
     if (c.k === 'freeze') for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + T * 2, r = d.rad * (1 - k); g.fillStyle = '#dff8ff'; g.beginPath(); g.arc(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r, .12, 0, TAU); g.fill(); }
     if (c.k === 'meteor') drawSprite(g, sprite('meteor', 2, 0, 0), c.x - (1 - k) * 3, c.y - (1 - k) * 7, 1, 1.8);
@@ -2056,10 +2185,15 @@ function render(v, now) {
   for (const t of v.towers) { drawTower(g, t, T); if (!v.pz && !t.dead && t.hp < t.mh * .4 && often(t.hp < t.mh * .2 ? 12 : 6)) { const tx = t.x + rnd(-.8, .8), ty = t.y - rnd(.3, 1.3); emit(1, () => ({ x: tx, y: ty, vy: rnd(-1.4, -.7), vx: rnd(-.2, .2), ty: Math.random() < .45 ? 'g' : 's', c: Math.random() < .45 ? '255,130,40' : '70,64,74', r: rnd(.2, .42), life: rnd(.5, .9), gr: 0 })); } }
   // ground first, flyers on top
   g.lineWidth = .05;
+  if (RU.includes('shield') && shielded(v.towers)) { const t = v.towers[5]; g.globalCompositeOperation = 'lighter'; glow(g, t.x, t.y - .5, 3, '130,120,255', .4 + .1 * Math.sin(T * 3)); g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgba(200,190,255,.85)'; g.lineWidth = .1; g.beginPath(); g.arc(t.x, t.y - .4, 2.55, 0, TAU); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = .06; g.beginPath(); g.arc(t.x, t.y - .4, 2.3, T, T + 1.3); g.stroke(); }
+  // a night stage: the computer's fighters only show near your own fighters and lanterns
+  const night = RU.includes('dark'), lamps = night ? v.units.filter(u => u.o !== 2).map(u => [u.x, u.y, 5.2]).concat(v.towers.filter(t => t.team === 0 && !t.dead).map(t => [t.x, t.y, 7.5])) : [], unseen = u => night && u.o === 2 && !u.bs && !lamps.some(l => Math.hypot(l[0] - u.x, l[1] - u.y) < l[2]);
+  if (night) { g.fillStyle = 'rgba(4,5,26,.5)'; g.fillRect(0, 0, FW, FH); g.globalCompositeOperation = 'lighter'; for (const l of lamps) glow(g, l[0], l[1], l[2], '255,190,110', l[2] > 6 ? .26 : .16); g.globalCompositeOperation = 'source-over'; }
   const mem2 = new Map(), ices = ground.filter(f => f.k === 'ice');
   for (const pass of [0, 1]) {
     for (const u of v.units) {
       const air = !!CARDS[u.k].air; if (air !== !!pass) continue;
+      if (unseen(u)) { if (u.dep <= 0 && (T * .6 + u.id * .37) % 1 > .12) for (const sx of [-.11, .11]) { glow(g, u.x + sx, u.y - .25, .16, '255,70,90', .9); g.fillStyle = '#ffe3a0'; g.beginPath(); g.arc(u.x + sx, u.y - .25, .04, 0, TAU); g.fill(); } continue; }
       const d = CARDS[u.k], lift = air ? .5 + .06 * Math.sin(T * 3 + u.id) : u.ch && d.leap ? .4 : 0;
       g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(u.x + .05, u.y + .12, d.r * VS * (air ? .7 : 1), d.r * VS * (air ? .45 : .7), 0, 0, TAU); g.fill();
       // what changed since the last frame: it touched down, was hit, or began to gather power
@@ -2069,10 +2203,20 @@ function render(v, now) {
       if (M.fl && !m0.fl && u.dep <= 0) emit(2, () => ({ ...around(u.x, u.y - lift - .1, 1.5, 3.6, .6), ty: 'l', c: '#fff3c4', r: .05, life: .18 }));
       if (M.cg > 0 && !m0.cg && u.k === 'cart') { tone(110, 1.3, 'sawtooth', .035, 4.5); tone(220, 1.3, 'sine', .04, 5); }
       if (u.dep > 0 && d.any) { g.fillStyle = '#6b4a2a'; g.beginPath(); g.ellipse(u.x, u.y + .1, .55, .3, 0, 0, TAU); g.fill(); g.fillStyle = '#8a6238'; g.beginPath(); g.ellipse(u.x, u.y, .4, .22 + .05 * Math.sin(T * 12), 0, Math.PI, 0); g.fill(); for (let i = 0; i < 3; i++) { const q = (T * 2 + i / 3) % 1; g.fillStyle = '#a07a4a'; g.beginPath(); g.arc(u.x + (i - 1) * .3, u.y - q * .5, .07, 0, TAU); g.fill(); } continue; }
+      M.a = u.a > 0 ? 1 : 0; M.x = u.x; M.y = u.y;
+      if (u.dep <= 0 && !v.pz) {
+        if (M.a && !m0.a && !d.proj && !u.bl && d.dmg && d.rng < 1.6 && d.kind !== 'bld' && fxAll.length < 110) fxAll.push({ k: 'slash', x: u.x + Math.cos(u.ang) * d.r * .7, y: u.y - lift + Math.sin(u.ang) * d.r * .7, a: u.ang, r: .34 + d.r * .75, t: T, life: .2, c: u.cl ? '120,230,255' : RARC[rarOf(u.k)] || '255,240,200' });
+        const mv = m0.x != null && Math.hypot(u.x - m0.x, u.y - m0.y) > .002;
+        if (mv && rarOf(u.k) === 4 && often(5)) emit(1, () => ({ x: u.x + rnd(-.3, .3), y: u.y + rnd(0, .3), vy: -.5, ty: 'g', c: u.o === 2 ? '205,120,255' : '255,215,100', r: rnd(.08, .15), life: .6, gr: 0 }));
+        if (mv && air && d.r >= .45 && often(4)) emit(1, () => ({ x: u.x - Math.cos(u.ang) * d.r, y: u.y - lift, vx: -Math.cos(u.ang) * .6, vy: -Math.sin(u.ang) * .6, ty: 's', c: '235,240,250', r: .16, life: .5, gr: 0 }));
+        if (mv && !air && (d.r >= .7 || u.bs) && often(7)) emit(1, () => ({ x: u.x + rnd(-.4, .4), y: u.y + .35, vy: -.3, ty: 's', c: '205,185,145', r: .24, life: .5, gr: 0 }));
+        if (u.bs && often(10)) emit(1, () => ({ x: u.x + rnd(-.9, .9), y: u.y + rnd(-.2, .5), vy: rnd(-2, -1), ty: 'g', c: Math.random() < .5 ? '255,80,50' : '255,200,80', r: rnd(.12, .24), life: .8, gr: 0 }));
+      }
       const sp = sprite(u.k, u.a2 ? 3 : u.o, Math.floor(T * (u.hz ? 20 : 12) + u.id * .7) & 7, u.a > 0 ? 1 : 0), f = d.kind === 'bld' || Math.cos(u.ang) >= -.15 ? 1 : -1;
       if (u.dep > 0) g.globalAlpha = .55;
       if (u.iv) g.globalAlpha = u.o === 2 ? .2 : .38;
       const vs = (u.bs ? VS * 1.45 : VS) * (1 + (u.gr || 0) * .06);
+      if (u.bs && u.dep <= 0) rune(g, u.x, u.y + .15, d.r * vs * 1.5, '255,110,60', .7, T, 8);
       if (u.bs) { g.globalAlpha = .55 + .2 * Math.sin(T * 5); g.strokeStyle = '#ffcf4a'; g.lineWidth = .12; g.beginPath(); g.ellipse(u.x, u.y + .15, d.r * vs * .9, d.r * vs * .55, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; if (u.dep > 0) g.globalAlpha = .55; }
       let ux = u.x, uy = u.y - lift, sx = 1, sy = 1; const al = g.globalAlpha;
       if (u.dep > 0 && drops) { const q = Math.min(1, u.dep / .3); uy -= q * q * 2.4; if (q < 1) { sx = .92; sy = 1.1; } }
@@ -2088,7 +2232,10 @@ function render(v, now) {
         g.globalCompositeOperation = 'lighter'; glow(g, u.x, u.y + .1, d.r * vs * 1.5, '255,60,180', .7, d.r * vs); g.globalCompositeOperation = 'source-over';
         if (d.kind !== 'bld') for (const i of [2, 1]) { g.globalAlpha = al * (.36 - i * .12); drawSprite(g, sp, ux - Math.cos(u.ang) * .2 * i + Math.sin(T * 30 + i) * .03, uy - Math.sin(u.ang) * .2 * i, f, vs); } g.globalAlpha = al;
       } else if (u.hs) { g.globalCompositeOperation = 'lighter'; glow(g, u.x, u.y + .1, d.r * vs * 1.2, '255,150,50', .4, d.r * vs * .8); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; }
-      drawSprite(g, sp, ux, uy, f, vs, sx, sy);
+      if (u.cl) {    // a copy is a see-through blue figure
+        g.globalCompositeOperation = 'lighter'; glow(g, u.x, u.y + .1, d.r * vs * 1.25, '70,200,255', .5, d.r * vs * .9); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al * .55; drawSprite(g, sp, ux, uy, f, vs, sx, sy);
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (.42 + .12 * Math.sin(T * 6 + u.id)); drawSprite(g, ghostOf(sp), ux, uy, f, vs, sx, sy); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al;
+      } else drawSprite(g, sp, ux, uy, f, vs, sx, sy);
       if (u.fl > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; drawSprite(g, sp, ux, uy, f, vs, sx, sy); g.globalCompositeOperation = 'source-over'; }
       if (u.cg > 0) {    // and the light runs together at the muzzle
         const c = u.cg, cart = u.k === 'cart', cc = u.k === 'shaman' ? '120,215,255' : u.k === 'elder' ? '255,100,40' : u.k === 'angler' ? '130,220,255' : '255,190,80', mx = ux + f * d.r * (cart ? 1.35 : .9), my = uy - (cart ? .5 : .35), z = cart ? 1.35 : .6;
@@ -2106,6 +2253,7 @@ function render(v, now) {
       g.globalAlpha = 1;
       if (u.dep > 0) { g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = .07; g.beginPath(); g.arc(u.x, u.y - lift, d.r * VS + .15, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - u.dep / (u.dep0 || 1))); g.stroke(); }
       if (u.st) { g.fillStyle = '#fff36b'; for (let i = 0; i < 3; i++) { const a = T * 6 + i * 2.1; g.beginPath(); g.arc(u.x + Math.cos(a) * d.r, u.y - lift - d.r - .1 + Math.sin(a) * .1, .07, 0, TAU); g.fill(); } }
+      if (u.bs) { g.font = '800 .62px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = .16; g.strokeStyle = '#1a0a10'; g.lineJoin = 'round'; const ny = u.y - lift - d.r * vs - .5; g.strokeText('👑 ' + CNm(u.k), u.x, ny); g.fillStyle = '#ffd98a'; g.fillText('👑 ' + CNm(u.k), u.x, ny); g.lineWidth = .05; }
       if (u.hp < .995 && u.dep <= 0) { const bw = Math.max(.6, d.r * (u.bs ? 3 : 1.7)), by = u.y - lift - d.r * vs - .3; box(g, u.x - bw / 2 - .04, by - .04, bw + .08, .18, .09, 'rgba(0,0,0,.65)', false); box(g, u.x - bw / 2, by, bw * Math.max(0, u.hp), .1, .05, u.a2 ? '#ff7a95' : u.o === 2 ? '#c98bff' : PAL[u.o].a, false); }
     }
   }
@@ -2165,6 +2313,10 @@ function render(v, now) {
     if (f.k === 'wave') { const r = f.r * (1 - (1 - k) ** 3); g.globalAlpha = (1 - k) * .16; g.fillStyle = `rgb(${f.c})`; g.beginPath(); g.arc(f.x, f.y, r, 0, TAU); g.fill(); g.globalAlpha = 1 - k; g.strokeStyle = `rgb(${f.c})`; g.lineWidth = .26 * (1 - k) + .02; g.stroke(); g.globalAlpha = 1; continue; }
     if (f.k === 'pillar') { g.globalCompositeOperation = 'lighter'; glow(g, f.x, f.y - 1.3, f.r * (1 - k * .6), f.c, (1 - k) * .9, 2.6); glow(g, f.x, f.y, f.r * 1.4, f.c, 1 - k, f.r * .7); g.globalCompositeOperation = 'source-over'; continue; }
     if (f.k === 'muzzle') { g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.globalCompositeOperation = 'lighter'; const L = f.r * (.7 + .3 * k), w = f.r * .34 * (1 - k); g.globalAlpha = 1 - k; poly(g, [[-.1, -w * .5], [L * .45, -w], [L * .4, -w * .35], [L, 0], [L * .4, w * .35], [L * .45, w], [-.1, w * .5]], '#ffb040', false); poly(g, [[-.1, -w * .3], [L * .62, 0], [-.1, w * .3]], '#fff6d0', false); g.restore(); continue; }
+    if (f.k === 'rays') { g.save(); g.translate(f.x, f.y); g.rotate(T * .5 + f.x); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgb(${f.c})`; const L = f.r * (.45 + .55 * Math.sqrt(k)); for (let i = 0; i < 10; i++) { g.rotate(TAU / 10); const w = .05 + (i % 3) * .035; g.globalAlpha = (1 - k) * .34; g.beginPath(); g.moveTo(0, 0); g.lineTo(L * Math.cos(w), -L * Math.sin(w)); g.lineTo(L * Math.cos(w), L * Math.sin(w)); g.fill(); } g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; continue; }
+    if (f.k === 'comet') { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) { const q = Math.max(0, Math.min(1, k * 1.15 - i * .035)), m = 1 - (1 - q) ** 2; glow(g, f.x + (f.x1 - f.x) * m, f.y + (f.y1 - f.y) * m - Math.sin(m * Math.PI) * 1.5, .55 - i * .05, i ? f.c : '255,255,240', (1 - i / 10) * (k > .85 ? (1 - k) / .15 : 1)); } g.globalCompositeOperation = 'source-over'; continue; }
+    if (f.k === 'soul') { g.globalCompositeOperation = 'lighter'; const y = f.y - .3 - k * 1.9, x = f.x + Math.sin(k * 7 + f.x) * .22; glow(g, x, y, f.r, f.c, (1 - k) * .8, f.r * 1.6); glow(g, x, y - .05, f.r * .4, '255,255,255', 1 - k); g.globalCompositeOperation = 'source-over'; continue; }
+    if (f.k === 'slash') { g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const a0 = -1.15 + k * 1.2, a1 = Math.min(1.15, a0 + 1.5 * (1 - k * .5)); g.strokeStyle = `rgba(${f.c},${(1 - k) * .75})`; g.lineWidth = f.r * .34 * (1 - k); g.beginPath(); g.arc(0, 0, f.r, a0, a1); g.stroke(); g.strokeStyle = `rgba(255,255,255,${1 - k})`; g.lineWidth = f.r * .12 * (1 - k); g.beginPath(); g.arc(0, 0, f.r, a0, a1); g.stroke(); g.restore(); g.globalCompositeOperation = 'source-over'; continue; }
     if (f.k === 'ring') { g.strokeStyle = `rgba(${f.c},${(1 - k) * .8})`; g.lineWidth = .12 * (1 - k) + .02; g.beginPath(); g.arc(f.x, f.y, f.r * (.3 + .7 * k), 0, TAU); g.stroke(); }
     else if (f.k === 'chain') { g.strokeStyle = `rgba(170,230,255,${1 - k})`; g.lineWidth = .1; g.beginPath(); for (let i = 0; i < f.p.length; i += 2) { if (!i) { g.moveTo(f.p[0], f.p[1] - .3); continue; } const x0 = f.p[i - 2], y0 = f.p[i - 1] - .3, x1 = f.p[i], y1 = f.p[i + 1] - .3; g.lineTo((x0 + x1) / 2 + (Math.random() - .5) * .4, (y0 + y1) / 2 + (Math.random() - .5) * .4); g.lineTo(x1, y1); } g.stroke(); }
     else if (f.k === 'lance') {    // the arrow of light: a long streak with a bright head running ahead
@@ -2194,9 +2346,19 @@ function render(v, now) {
     else { g.fillStyle = p.c; g.beginPath(); g.arc(x, y, z, 0, TAU); g.fill(); }
   }
   g.globalAlpha = 1;
+  if (RU.includes('snow')) { g.fillStyle = '#ffffff'; for (let i = 0; i < 46; i++) { const p = (T * (.09 + (i % 5) * .02) + i * .618) % 1; g.globalAlpha = .75; g.beginPath(); g.arc(((i * 3.77) % FW + Math.sin(T + i) * .6 + p * 2) % FW, p * FH, .05 + (i % 3) * .025, 0, TAU); g.fill(); } g.globalAlpha = 1; }
+  skyFx(g, reg, T); partyFx();
+  if (gloom > T) { g.globalAlpha = Math.min(1, (gloom - T) * 1.5) * .5; g.fillStyle = '#12040c'; g.fillRect(0, 0, FW, FH); g.globalAlpha = 1; }
+  // numbers over a lantern that is being hit, and big words
+  v.towers.forEach((t, i) => { const q = hitMem[i] = hitMem[i] && hitMem[i].id === (v.md && v.md.id) ? hitMem[i] : { id: v.md && v.md.id, hp: t.hp, n: 0, t: T }; if (t.hp < q.hp) q.n += q.hp - t.hp; q.hp = t.hp; if (q.n >= 1 && T - q.t > .45) { q.t = T; pop('-' + Math.round(q.n), t.x + rnd(-.8, .8), t.y - 1.6, t.team === 0 ? '#ff9a8a' : '#fff2b0', Math.min(1.1, .55 + q.n / 900), .8); q.n = 0; } });
+  pops = pops.filter(p => T - p.t < p.life);
+  for (const p of pops) { const k = (T - p.t) / p.life, z = p.z * (k < .12 ? .4 + k / .12 * .85 : k < .2 ? 1.25 - (k - .12) / .08 * .25 : 1); g.save(); g.translate(p.x, p.y - k * 1.1); g.scale(z, z); g.globalAlpha = k > .7 ? (1 - k) / .3 : 1; g.font = '800 1px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#1b1020'; g.lineWidth = .24; const mw = (FW - 1) / z; g.strokeText(p.txt, 0, 0, mw); g.fillStyle = p.c; g.fillText(p.txt, 0, 0, mw); g.restore(); }
   // fireflies over the meadow
   for (const f of flies) { const x = (f.x + Math.sin(T * .3 + f.p) * 1.5 + FW) % FW, y = (f.y + Math.cos(T * .23 + f.p) * 1.2 + FH) % FH, a = .35 + .35 * Math.sin(T * 2 + f.p); g.fillStyle = `rgba(255,250,170,${a * .3})`; g.beginPath(); g.arc(x, y, .16, 0, TAU); g.fill(); g.fillStyle = `rgba(255,250,190,${a})`; g.beginPath(); g.arc(x, y, .06, 0, TAU); g.fill(); }
   g.restore();
+  // the edges of the field: gold in double energy, red when your big lantern is dying
+  const mn = v.towers[2], lowL = !mn.dead && mn.hp < mn.mh * .35, edge = lowL ? '255,40,40' : v.tri ? '255,90,200' : v.dbl || v.ot ? '255,190,70' : '';
+  if (edge && v.ph === 'play') { const a = (lowL ? .34 : .16) + (lowL ? .16 : .07) * Math.sin(T * (lowL ? 6 : 3)); g.globalCompositeOperation = 'lighter'; for (const x of [0, W]) glow(g, x, H / 2, W * .16, edge, a, H * .62); g.globalCompositeOperation = 'source-over'; }
   if (flashA > 0) { g.globalAlpha = flashA; g.fillStyle = '#fff8e8'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; flashA = Math.max(0, flashA - (now - (render.last || now)) / 1000 * 1.8); }
   if (CALM) shake = 0; if (shake > 0) shake = Math.max(0, shake - (now - (render.last || now)) / 1000 * 1.2);
   render.last = now;
@@ -2217,12 +2379,12 @@ const pickFor = o => S.pick && S.pick.o[o] ? { o: S.pick.o[o], d: S.pick.d[o], t
 function hostView() {
   const me = S.pl[0], mate = S.pl[1];
   return { left: S.left, ot: S.ot, dbl: S.dbl, tri: S.tri, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ais[0].st, as2: S.ais[1] ? S.ais[1].st : null, cr: S.cr,
-    towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0, iv: hidden(u), hs: u.hs > 0, hz: u.hz > 0, cg: u.cg || 0, cu: u.cu > 0, gr: u.gr || 0, fl: u.fl, bs: u.boss, a2: u.a2 })),
+    towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0, iv: hidden(u), hs: u.hs > 0, hz: u.hz > 0, cg: u.cg || 0, cu: u.cu > 0, cl: !!u.cl, gr: u.gr || 0, fl: u.fl, bs: u.boss, a2: u.a2 })),
     md: mdOf(), pick: pickFor(0), pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? { n: mate.name, e: mate.e, off: role === 'host' && !(conn && conn.open) } : null };
 }
 function snap() {
   const Uu = [], PJ = [], C = [];
-  for (const u of S.units) Uu.push(u.id, CK.indexOf(u.k), r2(u.x), r2(u.y), Math.ceil(u.hp / u.mh * 100), u.o, Math.round(((u.ang % TAU) + TAU) % TAU / TAU * 32) & 31, (u.a > 0 ? 1 : 0) | (u.stun > 0 ? 2 : 0) | (u.fl > 0 ? 4 : 0) | (u.slow > 0 ? 128 : 0) | (u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 ? 256 : 0) | (u.hs > 0 ? 512 : 0) | (hidden(u) ? 1024 : 0) | (u.boss ? 2048 : 0) | (u.a2 ? 4096 : 0) | (u.hz > 0 ? 8192 : 0) | (Math.round((u.cg || 0) * 7) << 14) | (u.cu > 0 ? 131072 : 0) | ((u.gr || 0) << 18) | (u.dep > 0 ? Math.max(1, Math.round(u.dep / (u.dep0 || 1) * 15)) << 3 : 0), u.dep > 0 ? r2(u.dep0) : 0);
+  for (const u of S.units) Uu.push(u.id, CK.indexOf(u.k), r2(u.x), r2(u.y), Math.ceil(u.hp / u.mh * 100), u.o, Math.round(((u.ang % TAU) + TAU) % TAU / TAU * 32) & 31, (u.a > 0 ? 1 : 0) | (u.stun > 0 ? 2 : 0) | (u.fl > 0 ? 4 : 0) | (u.slow > 0 ? 128 : 0) | (u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 ? 256 : 0) | (u.hs > 0 ? 512 : 0) | (hidden(u) ? 1024 : 0) | (u.boss ? 2048 : 0) | (u.a2 ? 4096 : 0) | (u.hz > 0 ? 8192 : 0) | (Math.round((u.cg || 0) * 7) << 14) | (u.cu > 0 ? 131072 : 0) | ((u.gr || 0) << 18) | (u.cl ? 2097152 : 0) | (u.dep > 0 ? Math.max(1, Math.round(u.dep / (u.dep0 || 1) * 15)) << 3 : 0), u.dep > 0 ? r2(u.dep0) : 0);
   for (const p of S.pj) PJ.push(p.id, PJK.indexOf(p.k), r2(p.x), r2(p.y), p.team);
   for (const c of S.casts) C.push(CK.indexOf(c.k), r2(c.x), r2(c.y), r2(c.t), c.team);
   const g = S.pl[1], h = S.pl[0];
@@ -2234,7 +2396,7 @@ const TW0 = mkTowers();
 function decode(m) {
   const towers = TW0.map((t, i) => Object.assign({}, t, { hp: Math.max(0, m.tw[i]), mh: m.md && m.md.tm ? m.md.tm[i] : t.mh, dead: m.tw[i] < 0, fl: m.fl ? m.fl[i] : 0 }));
   const units = [], pj = [], casts = [];
-  for (let i = 0; i < m.U.length; i += 9) { const f = m.U[i + 7], dq = (f >> 3) & 15, d0 = m.U[i + 8] || 1; units.push({ id: m.U[i], k: CK[m.U[i + 1]], x: m.U[i + 2], y: m.U[i + 3], hp: m.U[i + 4] / 100, o: m.U[i + 5], ang: m.U[i + 6] / 32 * TAU, a: f & 1 ? .15 : 0, st: !!(f & 2), sl: !!(f & 128), ch: !!(f & 256), hs: !!(f & 512), iv: !!(f & 1024), bs: !!(f & 2048), a2: !!(f & 4096), hz: !!(f & 8192), cg: ((f >> 14) & 7) / 7, cu: !!(f & 131072), gr: (f >> 18) & 7, fl: f & 4 ? .1 : 0, dep: dq ? dq / 15 * d0 : 0, dep0: d0 }); }
+  for (let i = 0; i < m.U.length; i += 9) { const f = m.U[i + 7], dq = (f >> 3) & 15, d0 = m.U[i + 8] || 1; units.push({ id: m.U[i], k: CK[m.U[i + 1]], x: m.U[i + 2], y: m.U[i + 3], hp: m.U[i + 4] / 100, o: m.U[i + 5], ang: m.U[i + 6] / 32 * TAU, a: f & 1 ? .15 : 0, st: !!(f & 2), sl: !!(f & 128), ch: !!(f & 256), hs: !!(f & 512), iv: !!(f & 1024), bs: !!(f & 2048), a2: !!(f & 4096), hz: !!(f & 8192), cg: ((f >> 14) & 7) / 7, cu: !!(f & 131072), gr: (f >> 18) & 7, cl: !!(f & 2097152), fl: f & 4 ? .1 : 0, dep: dq ? dq / 15 * d0 : 0, dep0: d0 }); }
   for (let i = 0; i < m.PJ.length; i += 5) pj.push({ id: m.PJ[i], k: PJK[m.PJ[i + 1]], x: m.PJ[i + 2], y: m.PJ[i + 3], team: m.PJ[i + 4] });
   for (let i = 0; i < m.C.length; i += 5) casts.push({ k: CK[m.C[i]], x: m.C[i + 1], y: m.C[i + 2], t: m.C[i + 3], team: m.C[i + 4] });
   return { left: m.L, ot: !!m.ot, dbl: !!m.db, tri: m.db === 2, ph: m.ph, pz: m.pz, res: m.res, df: m.df, as: m.as, as2: m.as2 || null, cr: m.cr, towers, units, pj, casts,
@@ -2288,13 +2450,14 @@ function hud(v) {
   me.hand.forEach((k, i) => { const b = cardEls[i], c = k ? CARDS[k].c : 99, f = c > me.e ? (1 - me.e / c) * 100 : 0, fs = f.toFixed(0) + '%'; if (b._f !== fs) { b._f = fs; b.querySelector('i').style.height = fs; b.classList.toggle('poor', f > 0); b.classList.toggle('ready', !!k && f === 0); } });
   $('#pausePane').hidden = !(v.pz && v.ph === 'play');
   if (v.pz) { const t = U('pausedBy', { p: v.pz }); if ($('#pauseBy').textContent !== t) $('#pauseBy').textContent = t; }
-  const over = v.ph === 'over'; $('#endPane').hidden = !over; if (over) $('#sinfo').hidden = true;
+  const over = v.ph === 'over'; if (!over) hud.ov = 0; else if (!hud.ov) hud.ov = performance.now();
+  $('#endPane').hidden = !over || performance.now() - hud.ov < (CALM ? 300 : 1500); $('#endPane').classList.toggle('won', v.res === 'win');    // first the last lantern falls, then the result if (over) $('#sinfo').hidden = true;
   if (over) {
     const k = v.res + LANG + v.cr.join() + (v.md ? v.md.id : '');
     if ($('#endPane')._k !== k) { $('#endPane')._k = k; $('#endTitle').textContent = U(v.res || 'draw'); $('#endTitle').style.color = v.res === 'win' ? '#ffcf7a' : v.res === 'lose' ? '#c98bff' : '#fff'; $('#endSub').textContent = U('endSub', { a: v.cr[0], b: v.cr[1], d: U('d_' + (v.df || 'normal')), s: v.as ? U('st_' + v.as) + (v.as2 ? ' + ' + U('st_' + v.as2) : '') : '' });
       const md = v.md, r = grant(v); $('#nextBtn').hidden = !(md && md.m === 'camp' && v.res === 'win' && md.st + 1 < NSTAGE);
       if (md && md.m === 'waves') { $('#endTitle').textContent = U('wavesOver'); $('#endTitle').style.color = '#ffcf7a'; $('#endSub').textContent = U('wavesEnd', { w: md.w }) + (r && r.rec ? ' · ' + U('newRec') : ''); }
-      else if (md && md.m === 'camp') $('#endSub').textContent = v.res === 'win' && r ? '★'.repeat(r.stars || 1) + '☆'.repeat(3 - (r.stars || 1)) + (r.first && md.st + 1 < NSTAGE ? ' · ' + U('nextOpen') : '') : U('campLose', { n: md.st + 1 });
+      else if (md && md.m === 'camp') $('#endSub').textContent = v.res === 'win' && r ? '★'.repeat(r.stars || 1) + '☆'.repeat(3 - (r.stars || 1)) + (r.cap ? ' · ' + U('capUp', { n: r.cap }) : r.first && md.st + 1 < NSTAGE ? ' · ' + U('nextOpen') : '') : U('campLose', { n: md.st + 1 });
       $('#endGold').innerHTML = r && r.g ? r.items.map(x => `<li><span>${esc(U('g_' + x[0], x[2]))}</span><b>+${fmtG(x[1])}</b></li>`).join('') + `<li class="tot"><span>${esc(U('goldTot', { g: fmtG(PROG.gold) }))}</span><b>+${fmtG(r.g)} 🪙</b></li>` : ''; }
   }
 }
@@ -2648,6 +2811,9 @@ const DECKS = [
   { id: 'legend', k: ['countess', 'toadmum', 'logger', 'angler', 'everbird', 'piercer', 'roll', 'poison'],
     vi: ['Toàn huyền thoại', 'Bảy lá huyền thoại mới và Đầm Độc. Ông Lão Thả Câu kéo từng quân địch vào giữa đội mình, Bà Đồng Cóc biến xác chúng thành cóc. Nữ Bá Tước gọi dơi, Phượng Hoàng chết vẫn sống lại. Tiều Phu chạy trước, ngã xuống thì cả đội tăng tốc.'],
     en: ['All Legends', 'Seven new legends and Poison Bog. The Angler drags enemies into your group one by one and the Toad Enchantress turns the dead into toads. The Countess calls bats, the Everflame Bird comes back. The Woodcutter runs ahead; when he falls the whole team speeds up.'] },
+  { id: 'twins', k: ['boneking', 'countess', 'balloon', 'witch', 'spears', 'twin', 'rage', 'arrows'],
+    vi: ['Bóng Ma Nhân Đôi', 'Để Vua Xương, Nữ Bá Tước hay Khinh Khí Cầu đi qua sông rồi ném Thuốc Nhân Bản: bản sao đánh đau y như thật. Thổi thêm Tù Và Xung Trận để kịp phá đèn trước khi bản sao tan. Giữ Mưa Tên dọn quân nhỏ.'],
+    en: ['Double Trouble', 'Let the Bone King, the Countess or the balloon cross the river, then throw the Twin Potion: copies hit as hard as the real ones. Blow the War Horn so they reach the lantern before they fade. Keep the arrows for small fry.'] },
   { id: 'nightfall', k: ['witch', 'countess', 'toadmum', 'boneking', 'crypt', 'batcave', 'rage', 'roll'],
     vi: ['Đêm của bầy quái', 'Bộ triệu hồi: Phù Thủy, Nữ Bá Tước và Vua Xương thay nhau gọi quái, Hầm Mộ và Hang Dơi ra thêm. Quân địch chết bầy mình lại có thêm cóc. Trống Đồng Lăn dọn quân nhỏ, Tù Và Xung Trận khi cả bầy đã qua sông.'],
     en: ['Night of the Horde', 'A summoning deck: the Witch, the Countess and the Bone King keep calling monsters while the Crypt and the Bat Cave add more. Fallen enemies become your toads. The Bronze Drum clears small fry; blow The War Horn once the horde is across.'] },
@@ -2704,6 +2870,9 @@ const COMBOS = [
   [['impstorm', 'graves'], 'Thả Bão Tiểu Quỷ và Gọi Hồn cùng lúc lên một đèn: quái trên trời lẫn dưới đất.', 'Imp Storm and Raise the Dead on the same lantern: monsters from the sky and the ground.'],
   [['batcave', 'tigerden'], 'Dơi chặn quân bay, Hổ Răng Kiếm vồ quân đất: giữ nhà rất chắc.', 'Bats stop flyers, Sabertooths pounce on ground troops: a solid defence.'],
   [['boneking', 'caller'], 'Vua Xương hứng đòn đi đầu, Pháp Sư Gọi Rồng đứng sau: quái dưới đất lẫn trên trời ra liên tục.', 'The Bone King leads and tanks, the Dragon Caller stays behind: monsters keep coming on the ground and in the air.'],
+  [['balloon', 'twin'], 'Nhân đôi quân bay ngay trước đèn địch: hai con cùng thả bom, máy khó đỡ cả hai.', 'Copy the balloon right at the lantern: two sets of bombs are hard to stop.'],
+  [['twin', 'witch', 'boneking'], 'Nhân đôi cả Phù Thủy lẫn Vua Xương: cả hai bản sao vẫn tiếp tục gọi quái.', 'Copy the Witch and the Bone King together: both copies keep calling monsters.'],
+  [['giant', 'twin', 'rage'], 'Người khổng lồ thật đi trước đỡ đòn, bản sao theo sau đấm đèn, thêm Tù Và Xung Trận để đấm nhanh.', 'The real giant soaks the hits while his copy punches the lantern; the War Horn speeds both up.'],
   [['boneking', 'rage'], 'Tù Và Xung Trận cho Vua Xương và cả bầy xương chạy nhanh, đánh nhanh.', 'The War Horn speeds up the Bone King and his whole skeleton crowd.'],
   [['lair', 'slingtower'], 'Rồng Nhí bay và Ná Thủ bắn xa: hai nhà giữ được cả quân bay lẫn quân đất.', 'Flying Dragonlings plus long-range Slingers: two buildings that stop both ground and air.'],
   [['reinforce', 'workshop'], 'Hộ Vệ Đá đi tới đèn thì thả Quân Tiếp Viện ngay sau lưng nó.', 'When the Stone Guardian reaches a lantern, drop Reinforcements right behind it.'],
@@ -2746,14 +2915,14 @@ const IX = {
     tabA: 'Sức mạnh', tabB: 'Combo & bộ bài', abil: 'Chức năng', combos: 'Combo hợp', inDeck: 'Có trong bộ gợi ý', add: 'Thêm vào bộ bài', rem: 'Bỏ khỏi bộ bài', close: 'Đóng', full: 'Bộ bài đã đủ 8 lá, bỏ bớt một lá trước.',
     decks: '💡 Bộ bài gợi ý', decksH: 'Bộ bài gợi ý', decksSub: 'Chạm vào lá bài để xem chi tiết. Bấm "Dùng bộ này" là thay cả bộ.', use: 'Dùng bộ này', using: 'Đang dùng', avg: 'Trung bình {n} năng lượng', used: 'Đã đổi sang bộ “{n}”.',
     rar: ['', 'Thường', 'Hiếm', 'Sử thi', 'Huyền thoại'],
-    a: { pierce: 'Xuyên qua mọi quân địch trên đường dài {n} ô', hook: 'Kéo quân địch cách tới {n} ô về sát mình', curse: 'Yểm bùa {s} giây: chết là biến thành cóc phe mình', reborn: 'Để lại trứng, {s} giây sau sống lại với 80% máu (một lần)', deathCast: 'Khi chết: để lại vùng hồng tăng tốc', grow: 'Mỗi lần hạ địch: +9% sức đánh, +7% máu, hồi máu', roll: 'Lăn thẳng {n} ô, chỉ đặt bên sân nhà', rollG: 'Không trúng quân bay', knock: 'Hất văng quân nhỏ ra xa', minR: 'Không bắn được quân đứng sát bên', chill: 'Ra sân: làm chậm mọi quân địch xung quanh', zapHit: 'Làm mục tiêu khựng {s} giây', dodge: 'Đang vồ thì không ai đánh trúng', air: 'Bay: quân cận chiến dưới đất không đánh được', splash: 'Đánh lan: trúng cả đám quanh mục tiêu', summon: 'Gọi quái: {n} × {m} mỗi {s} giây', spawn: 'Đẻ quái: {n} × {m} mỗi {s} giây', burst: 'Khi chết/sập: thả ra {n} × {m}', deathBoom: 'Khi chết: nổ gây {d} sát thương xung quanh', armor: 'Giáp: giảm {p}% mọi sát thương nhận vào', charge: 'Lao tới: chạy đủ xa thì tốc gấp đôi, đòn đầu ×2', leap: 'Nhảy bổ vào mục tiêu từ xa, đòn đầu mạnh hơn', drain: 'Hút máu mỗi lần cắn', chain: 'Tia sét giật lan sang {n} mục tiêu', ramp: 'Tia lửa càng bắn lâu càng mạnh', heal: 'Hồi {n} máu/giây cho quân mình xung quanh', aura: 'Trống: quân xung quanh nhanh hơn 35%', slowHit: 'Đòn đánh làm chậm mục tiêu', ghost: 'Tàng hình khi không đánh: không ai nhắm được', any: 'Đào hầm: thả được ở bất cứ đâu, kể cả sau đèn địch', boom: 'Tự nổ khi tới mục tiêu', pump: '+1 năng lượng mỗi {s} giây', land: 'Rơi xuống gây {d} sát thương xung quanh', twMul: 'Đánh đèn yếu hơn (35%)', wall: 'Không đánh, chỉ chặn và hút quân địch', stun: 'Làm choáng {s} giây', slowT: 'Làm chậm {s} giây', hasteT: 'Quân mình nhanh hơn trong {s} giây', healS: 'Hồi {n} máu cho quân mình trong vùng', zone: 'Trong {s} giây, Lính Xương liên tục chui lên', dps: 'Rút {n} máu/giây trong {s} giây, làm chậm', pull: 'Hút quân địch về giữa trong {s} giây', drop: 'Thả ra {n} × {m} ở bất cứ đâu', bolts: 'Đánh {n} mục tiêu trâu nhất trong vùng' } },
+    a: { pierce: 'Xuyên qua mọi quân địch trên đường dài {n} ô', hook: 'Kéo quân địch cách tới {n} ô về sát mình', curse: 'Yểm bùa {s} giây: chết là biến thành cóc phe mình', reborn: 'Để lại trứng, {s} giây sau sống lại với 80% máu (một lần)', deathCast: 'Khi chết: để lại vùng hồng tăng tốc', grow: 'Mỗi lần hạ địch: +9% sức đánh, +7% máu, hồi máu', roll: 'Lăn thẳng {n} ô, chỉ đặt bên sân nhà', rollG: 'Không trúng quân bay', knock: 'Hất văng quân nhỏ ra xa', minR: 'Không bắn được quân đứng sát bên', chill: 'Ra sân: làm chậm mọi quân địch xung quanh', zapHit: 'Làm mục tiêu khựng {s} giây', dodge: 'Đang vồ thì không ai đánh trúng', air: 'Bay: quân cận chiến dưới đất không đánh được', splash: 'Đánh lan: trúng cả đám quanh mục tiêu', summon: 'Gọi quái: {n} × {m} mỗi {s} giây', spawn: 'Đẻ quái: {n} × {m} mỗi {s} giây', burst: 'Khi chết/sập: thả ra {n} × {m}', deathBoom: 'Khi chết: nổ gây {d} sát thương xung quanh', armor: 'Giáp: giảm {p}% mọi sát thương nhận vào', charge: 'Lao tới: chạy đủ xa thì tốc gấp đôi, đòn đầu ×2', leap: 'Nhảy bổ vào mục tiêu từ xa, đòn đầu mạnh hơn', drain: 'Hút máu mỗi lần cắn', chain: 'Tia sét giật lan sang {n} mục tiêu', ramp: 'Tia lửa càng bắn lâu càng mạnh', heal: 'Hồi {n} máu/giây cho quân mình xung quanh', aura: 'Trống: quân xung quanh nhanh hơn 35%', slowHit: 'Đòn đánh làm chậm mục tiêu', ghost: 'Tàng hình khi không đánh: không ai nhắm được', any: 'Đào hầm: thả được ở bất cứ đâu, kể cả sau đèn địch', boom: 'Tự nổ khi tới mục tiêu', pump: '+1 năng lượng mỗi {s} giây', land: 'Rơi xuống gây {d} sát thương xung quanh', twMul: 'Đánh đèn yếu hơn (35%)', wall: 'Không đánh, chỉ chặn và hút quân địch', stun: 'Làm choáng {s} giây', slowT: 'Làm chậm {s} giây', hasteT: 'Quân mình nhanh hơn trong {s} giây', twin: 'Nhân đôi mọi quân mình trong vùng', twin1: 'Bản sao chỉ có 1 máu, sát thương như bản thật; mỗi cấp của thuốc thêm 2%', healS: 'Hồi {n} máu cho quân mình trong vùng', zone: 'Trong {s} giây, Lính Xương liên tục chui lên', dps: 'Rút {n} máu/giây trong {s} giây, làm chậm', pull: 'Hút quân địch về giữa trong {s} giây', drop: 'Thả ra {n} × {m} ở bất cứ đâu', bolts: 'Đánh {n} mục tiêu trâu nhất trong vùng' } },
   en: { kind: { unit: 'Troop', bld: 'Building', spell: 'Spell' }, cost: 'Energy', hp: 'Health', dps: 'Damage/sec', dmg: 'Damage', hit: 'Hit speed', rng: 'Range', spd: 'Speed', tgt: 'Targets', life: 'Lasts', rad: 'Radius', n: 'Count',
     melee: 'melee', tiles: '{n} tiles', sec: '{n} s', each: 'each', slow: 'Slow', mid: 'Medium', fast: 'Fast', vfast: 'Very fast',
     tGround: 'Ground troops', tAll: 'Ground and air', tBld: 'Lanterns and buildings only', none: 'Does not attack',
     tabA: 'Power', tabB: 'Combos & decks', abil: 'Abilities', combos: 'Good combos', inDeck: 'In suggested deck', add: 'Add to deck', rem: 'Remove from deck', close: 'Close', full: 'Your deck already has 8 cards; remove one first.',
     decks: '💡 Suggested decks', decksH: 'Suggested decks', decksSub: 'Tap a card for its details. "Use this deck" replaces your whole deck.', use: 'Use this deck', using: 'In use', avg: 'Average {n} energy', used: 'Switched to “{n}”.',
     rar: ['', 'Common', 'Rare', 'Epic', 'Legendary'],
-    a: { pierce: 'Goes through every enemy in a {n}-tile line', hook: 'Drags an enemy up to {n} tiles away to him', curse: 'Curses for {s} s: the dead become your toads', reborn: 'Leaves an egg and is reborn after {s} s with 80% health (once)', deathCast: 'On death: leaves a pink speed zone', grow: 'Each kill: +9% damage, +7% health, and heals', roll: 'Rolls {n} tiles straight ahead; place it on your side', rollG: 'Does not hit flyers', knock: 'Throws light fighters back', minR: 'Cannot hit what stands right next to it', chill: 'On arrival: slows every enemy around', zapHit: 'Stuns what it hits for {s} s', dodge: 'Cannot be hurt while pouncing', air: 'Flies: ground melee cannot reach it', splash: 'Splash: hits the whole group around its target', summon: 'Summons {n} × {m} every {s} s', spawn: 'Spawns {n} × {m} every {s} s', burst: 'On death: releases {n} × {m}', deathBoom: 'On death: explodes for {d} damage around it', armor: 'Armour: takes {p}% less damage', charge: 'Charge: after a long run it doubles speed and its first hit', leap: 'Leaps onto targets from range; the first hit is stronger', drain: 'Heals itself with every bite', chain: 'Lightning chains to {n} targets', ramp: 'Its beam gets stronger the longer it fires', heal: 'Heals nearby friends {n} per second', aura: 'Drum: nearby friends are 35% faster', slowHit: 'Hits slow the target', ghost: 'Invisible while not attacking: nothing can aim at it', any: 'Digs: can be dropped anywhere, even behind enemy lanterns', boom: 'Blows itself up on its target', pump: '+1 energy every {s} s', land: 'Lands for {d} damage around it', twMul: 'Weaker against lanterns (35%)', wall: 'Does not fight: only blocks and pulls enemies', stun: 'Stuns for {s} s', slowT: 'Slows for {s} s', hasteT: 'Friends are faster for {s} s', healS: 'Heals {n} to friends in the area', zone: 'For {s} s, skeletons keep climbing out', dps: 'Drains {n} health/s for {s} s and slows', pull: 'Pulls enemies to the middle for {s} s', drop: 'Drops {n} × {m} anywhere', bolts: 'Hits the {n} toughest targets in the area' } },
+    a: { pierce: 'Goes through every enemy in a {n}-tile line', hook: 'Drags an enemy up to {n} tiles away to him', curse: 'Curses for {s} s: the dead become your toads', reborn: 'Leaves an egg and is reborn after {s} s with 80% health (once)', deathCast: 'On death: leaves a pink speed zone', grow: 'Each kill: +9% damage, +7% health, and heals', roll: 'Rolls {n} tiles straight ahead; place it on your side', rollG: 'Does not hit flyers', knock: 'Throws light fighters back', minR: 'Cannot hit what stands right next to it', chill: 'On arrival: slows every enemy around', zapHit: 'Stuns what it hits for {s} s', dodge: 'Cannot be hurt while pouncing', air: 'Flies: ground melee cannot reach it', splash: 'Splash: hits the whole group around its target', summon: 'Summons {n} × {m} every {s} s', spawn: 'Spawns {n} × {m} every {s} s', burst: 'On death: releases {n} × {m}', deathBoom: 'On death: explodes for {d} damage around it', armor: 'Armour: takes {p}% less damage', charge: 'Charge: after a long run it doubles speed and its first hit', leap: 'Leaps onto targets from range; the first hit is stronger', drain: 'Heals itself with every bite', chain: 'Lightning chains to {n} targets', ramp: 'Its beam gets stronger the longer it fires', heal: 'Heals nearby friends {n} per second', aura: 'Drum: nearby friends are 35% faster', slowHit: 'Hits slow the target', ghost: 'Invisible while not attacking: nothing can aim at it', any: 'Digs: can be dropped anywhere, even behind enemy lanterns', boom: 'Blows itself up on its target', pump: '+1 energy every {s} s', land: 'Lands for {d} damage around it', twMul: 'Weaker against lanterns (35%)', wall: 'Does not fight: only blocks and pulls enemies', stun: 'Stuns for {s} s', slowT: 'Slows for {s} s', hasteT: 'Friends are faster for {s} s', twin: 'Copies every friendly fighter in the area', twin1: 'Copies have 1 health and full damage, +2% per level of this card', healS: 'Heals {n} to friends in the area', zone: 'For {s} s, skeletons keep climbing out', dps: 'Drains {n} health/s for {s} s and slows', pull: 'Pulls enemies to the middle for {s} s', drop: 'Drops {n} × {m} anywhere', bolts: 'Hits the {n} toughest targets in the area' } },
 };
 const I = (k, a) => fmt(k.split('.').reduce((o, p) => o && o[p], IX[LANG]) || k, a);
 const nf = x => { const s = String(Math.round(x * 10) / 10); return LANG === 'vi' ? s.replace('.', ',') : s; };
@@ -2781,6 +2950,7 @@ function abilities(k) {
   if (d.kind === 'bld' && !d.dmg && !d.spawn && !d.pump) a('wall');
   if (d.bolts) a('bolts', { n: d.bolts }); if (d.stun) a('stun', { s: nf(d.stun) }); if (d.slowT) a('slowT', { s: nf(d.slowT) }); if (d.hasteT) a('hasteT', { s: nf(d.hasteT) });
   if (d.heal && d.kind === 'spell') a('healS', { n: d.heal }); if (d.zone) a('zone', { s: nf(d.dur) }); if (d.dps) a('dps', { n: d.dps, s: nf(d.dur) }); if (d.pull) a('pull', { s: nf(d.dur) });
+  if (d.twin) { a('twin'); a('twin1'); }
   if (d.drop) a('drop', { n: d.dn, m: CNm(d.drop) });
   return A;
 }
@@ -2882,6 +3052,7 @@ function startSwap(k) { swapK = k; closePop(); buildDeck(); $('#bdeck').scrollIn
 /* ------------------------------------------------------------------ the mode picker, the stage map and card levels */
 const gcfg = () => ({ m: PROG.mode, st: PROG.stage });
 const me0 = () => ({ n: myName, deck: myDeck, g: GID, lv: PROG.lv, role: PROG.role, base: PROG.base });
+let mapR = null;    // the region the map shows
 function buildMode() {
   const seg = $('#mode'); seg.innerHTML = MODES.map(m => `<button type="button" data-m="${m}" class="${m === PROG.mode ? 'sel' : ''}">${esc(U('m_' + m))}</button>`).join('');
   seg.querySelectorAll('button').forEach(b => b.onclick = () => { PROG.mode = b.dataset.m; saveProg(); buildMode(); buildDeck(); });
@@ -2891,32 +3062,37 @@ function buildMode() {
   if (PROG.mode === 'quick') { box.innerHTML = gold + earn; wire(); return; }
   let h = gold + baseBlock() + `<label>${esc(U('roleL'))}</label><div class="seg roles">${ROLES.map(r => `<button type="button" data-r="${r}" class="${r === PROG.role ? 'sel' : ''}">${esc(U('r_' + r))}</button>`).join('')}</div><p class="rdesc">${esc(U('rd_' + PROG.role))}</p>`;
   if (PROG.mode === 'camp') {
-    h += '<div class="map">' + REGIONS.map((R, r) => `<div class="reg r${r}"><b>${esc(U('reg_' + R.id))}</b><div class="stg">${[0, 1, 2, 3, 4, 5].map(j => { const i = r * 6 + j, s = PROG.stars[i] | 0, op = stageOpen(i);
-      return `<button type="button" data-s="${i}" class="${i === PROG.stage ? 'sel' : ''} ${op ? '' : 'lock'} ${j === 5 ? 'boss' : ''}" ${op ? '' : 'aria-disabled="true"'}><span>${op ? i + 1 : '🔒'}</span><i>${'★'.repeat(s)}${'☆'.repeat(op ? 3 - s : 0)}</i></button>`; }).join('')}</div></div>`).join('') + '</div>';
-    const st = stageOf(PROG.stage);
-    h += `<p class="sinfo2"><b>${esc(U('stageInfo', { n: st.i + 1, r: U('reg_' + REGIONS[st.r].id), l: st.lv, s: U('st_' + st.st) }))}</b><br>${esc(U('mod_' + st.mod, { b: st.boss ? CNm(st.boss) : '' }))}<br><span class="${deckLv() + .5 >= recLv(st.i) ? 'ok' : 'low'}">${esc(U('recL', { n: recLv(st.i), m: nf(deckLv()) }))}${st.boss ? ' · ' + esc(U('recB')) : ''}</span></p>`;
+    const NR = REGIONS.length, rs = r => [0, 1, 2, 3, 4, 5].reduce((n, j) => n + (PROG.stars[r * 6 + j] | 0), 0); if (mapR == null || mapR >= NR) mapR = Math.floor(PROG.stage / 6);
+    const r = mapR, R = REGIONS[r], st = stageOf(PROG.stage);
+    h += `<div class="map"><div class="reg g-${R.id}"><div class="rnav"><button type="button" data-g="-1" aria-label="${esc(U('regPrev'))}" ${r ? '' : 'disabled'}>‹</button><div><small>${esc(U('regN', { a: r + 1, b: NR }))} · ★ ${rs(r)}/18</small><b>${esc(U('reg_' + R.id))}</b></div><button type="button" data-g="1" aria-label="${esc(U('regNext'))}" ${r < NR - 1 ? '' : 'disabled'}>›</button></div>
+      <div class="stg">${[0, 1, 2, 3, 4, 5].map(j => { const i = r * 6 + j, s = PROG.stars[i] | 0, op = stageOpen(i);
+      return `<button type="button" data-s="${i}" class="${i === PROG.stage ? 'sel' : ''} ${op ? '' : 'lock'} ${j === 5 ? 'boss' : ''}" ${op ? '' : 'aria-disabled="true"'}><span>${op ? i + 1 : '🔒'}</span><em>${stageOf(i).ru.map(k => RICO[k] || '').join('')}</em><i>${'★'.repeat(s)}${'☆'.repeat(op ? 3 - s : 0)}</i></button>`; }).join('')}</div>
+      <div class="rdots">${REGIONS.map((x, n) => `<button type="button" data-d="${n}" class="${n === r ? 'on' : ''} ${rs(n) >= 18 ? 'full' : stageOpen(n * 6) ? 'open' : ''}" aria-label="${esc(U('reg_' + x.id))}"><i></i></button>`).join('')}</div></div></div>`;
+    h += `<div class="sinfo2"><b>${esc(U('stageInfo', { n: st.i + 1, r: U('reg_' + REGIONS[st.r].id), l: st.lv, s: U('st_' + st.st) }))}</b><ul class="rules">${(st.ru.length ? st.ru : ['none']).map(k => `<li><span>${RICO[k] || '🏮'}</span>${esc(U('mod_' + k, { b: st.boss ? CNm(st.boss) : '', b2: st.boss2 ? CNm(st.boss2) : '' }))}</li>`).join('')}</ul><span class="${deckLv() + .5 >= recLv(st.i) ? 'ok' : 'low'}">${esc(U('recL', { n: recLv(st.i), m: nf(deckLv()) }))}${st.boss ? ' · ' + esc(U('recB')) : ''}</span></div>`;
   } else h += `<p class="sinfo2">${esc(U('wavesInfo', { b: PROG.best | 0 }))}</p>`;
   h += `<p class="phint">${esc(U('progHint'))}</p>` + earn;
   box.innerHTML = h; wire();
-  box.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const k = b.dataset.b, c = baseCost(PROG.base[k]); if (PROG.base[k] >= BMAX) return; if (PROG.gold < c) return lobbyMsg('noGold', true); PROG.gold -= c; PROG.base[k]++; saveProg(); tone(880, .12, 'triangle', .06); lobbyMsg(null); buildMode(); });
+  box.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const k = b.dataset.b, c = baseCost(PROG.base[k]); if (PROG.base[k] >= bCap()) return; if (PROG.gold < c) return lobbyMsg('noGold', true); PROG.gold -= c; PROG.base[k]++; saveProg(); tone(880, .12, 'triangle', .06); lobbyMsg(null); buildMode(); });
   box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { PROG.role = b.dataset.r; saveProg(); buildMode(); });
   box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const i = +b.dataset.s; if (!stageOpen(i)) { lobbyMsg('locked', true); return; } PROG.stage = i; saveProg(); lobbyMsg(null); buildMode(); });
+  box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { mapR = clamp(mapR + +b.dataset.g, 0, REGIONS.length - 1); buildMode(); });
+  box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { mapR = +b.dataset.d; buildMode(); });
 }
 // the highest level your gold can reach in one go
-function maxUp(lv) { let c = 0; while (lv < LVMAX && PROG.gold >= c + upCost(lv)) c += upCost(lv++); return { lv, c }; }
+function maxUp(lv) { let c = 0; while (lv < lvCap() && PROG.gold >= c + upCost(lv)) c += upCost(lv++); return { lv, c }; }
 function baseBlock() {
-  return `<div class="base"><b>${esc(U('baseH'))}</b>${Object.keys(BASE).map(k => { const lv = PROG.base[k], c = baseCost(lv), p = Math.round(BASE[k] * 100 * lv); return `<div class="brow"><span><b>${esc(U('b_' + k))} ${lv}/${BMAX}</b><small>${esc(U('bd_' + k, { p }))}</small></span>${lv < BMAX ? `<button type="button" class="btn sm ${PROG.gold >= c ? '' : 'ghost'}" data-b="${k}">${esc(U('baseUp', { c: fmtG(c) }))}</button>` : `<em>${esc(U('maxLv'))}</em>`}</div>`; }).join('')}</div>`;
+  return `<div class="base"><b>${esc(U('baseH'))}</b>${Object.keys(BASE).map(k => { const lv = PROG.base[k], c = baseCost(lv), p = Math.round(BASE[k] * 100 * lv); return `<div class="brow"><span><b>${esc(U('b_' + k))} ${lv}/${bCap()}</b><small>${esc(U('bd_' + k, { p }))}</small></span>${lv < bCap() ? `<button type="button" class="btn sm ${PROG.gold >= c ? '' : 'ghost'}" data-b="${k}">${esc(U('baseUp', { c: fmtG(c) }))}</button>` : `<em>${esc(U(bCap() < BMAX && deeds() ? 'capLv' : 'maxLv'))}</em>`}</div>`; }).join('')}</div>`;
 }
 const deckLv = () => myDeck.length ? myDeck.reduce((n, k) => n + cardLv(k), 0) / myDeck.length : 1;
 function lvBlock(k) {
   if (CARDS[k].hide) return '';
   const lv = cardLv(k), c = upCost(lv), mx = maxUp(lv);
-  return `<div class="lvl"><b>${esc(U('lvL', { n: lv }))}</b> <span class="gold">${esc(U('goldL', { g: fmtG(PROG.gold) }))}</span>${lv < LVMAX ? `<button type="button" class="btn sm ${PROG.gold >= c ? '' : 'ghost'}" id="popUp">${esc(U('upBtn', { c: fmtG(c) }))}</button>${mx.lv > lv + 1 ? `<button type="button" class="btn sm" id="popMax">${esc(U('upMax', { n: mx.lv, c: fmtG(mx.c) }))}</button>` : ''}` : `<span>${esc(U('maxLv'))}</span>`}<small>${esc(U('lvHint'))}</small></div>`;
+  return `<div class="lvl"><b>${esc(U('lvL', { n: lv }))}</b> <span class="gold">${esc(U('goldL', { g: fmtG(PROG.gold) }))}</span>${lv < lvCap() ? `<button type="button" class="btn sm ${PROG.gold >= c ? '' : 'ghost'}" id="popUp">${esc(U('upBtn', { c: fmtG(c) }))}</button>${mx.lv > lv + 1 ? `<button type="button" class="btn sm" id="popMax">${esc(U('upMax', { n: mx.lv, c: fmtG(mx.c) }))}</button>` : ''}` : `<span>${esc(U(lvCap() < LVMAX ? 'capLv' : 'maxLv'))}</span>`}<small>${esc(U('lvHint'))}</small></div>`;
 }
 function wireLv(k) {
   const b = $('#popUp'); if (!b) return;
   const bm = $('#popMax'); if (bm) bm.onclick = () => { const m = maxUp(cardLv(k)); PROG.gold -= m.c; PROG.lv[k] = m.lv; saveProg(); tone(1100, .16, 'triangle', .06); cardPop(k); buildDeck(); buildMode(); };
-  b.onclick = () => { const lv = cardLv(k), c = upCost(lv); if (lv >= LVMAX) return; if (PROG.gold < c) { $('#popMsg').textContent = U('noGold'); return; } PROG.gold -= c; PROG.lv[k] = lv + 1; saveProg(); tone(880, .12, 'triangle', .06); cardPop(k); buildDeck(); buildMode(); };
+  b.onclick = () => { const lv = cardLv(k), c = upCost(lv); if (lv >= lvCap()) return; if (PROG.gold < c) { $('#popMsg').textContent = U('noGold'); return; } PROG.gold -= c; PROG.lv[k] = lv + 1; saveProg(); tone(880, .12, 'triangle', .06); cardPop(k); buildDeck(); buildMode(); };
 }
 // what a match gives you (each phone keeps its own gold and levels). Every mode pays, a loss pays a little if you really fought,
 // and each reward is a line of its own so the end screen can show where the gold came from
@@ -2938,7 +3114,7 @@ function grant(v) {
       const st = r.stars = 3 - Math.min(2, v.cr[1]); r.first = !old;
       add('stars', starG(i, st) - starG(i, old), { s: '★'.repeat(st) }); if (old) add('again', starG(i, st) * .4);
       if (!old && i % 6 === 5) add('boss', 500 * (Math.floor(i / 6) + 1));
-      PROG.stars[i] = Math.max(old, st); if (PROG.stage === i && i + 1 < NSTAGE) PROG.stage = i + 1;
+      PROG.stars[i] = Math.max(old, st); if (!old && i % 6 === 5 && i >= 29 && i + 1 < NSTAGE) r.cap = lvCap(); if (PROG.stage === i && i + 1 < NSTAGE) PROG.stage = i + 1;
     } else if (fought) add('lose', stageG(i) * (.2 + .15 * down));
   } else { const b = QUICKG[v.df] || QUICKG.normal; if (win) add('quick', b); else if (fought) add('lose', b * (.2 + .15 * down)); }
   if (r.g && v.mate && !v.mate.off) add('duo', r.g * .25);
@@ -3002,5 +3178,5 @@ setSound(); applyLang(); resize();
 if (!q.get('gift')) freshen();
 if (q.get('gift')) { redeem(q.get('gift')); q.delete('gift'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); }
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__ll = { playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
+window.__ll = { TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
 })();
