@@ -184,3 +184,13 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .btns.col{flex-direction:column}
 .btn.up{width:100%;font-size:15px}
 .mate{cursor:pointer;max-width:120px}
+
+/* where the gold came from, and how to earn it */
+#endGold{list-style:none;margin:0 0 14px;padding:8px 12px;border-radius:12px;background:rgba(255,207,74,.08);border:1px solid rgba(255,207,74,.25);text-align:left;font-size:14px}
+#endGold:empty{display:none}
+#endGold li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+#endGold b{color:#ffd77a;white-space:nowrap}
+#endGold .tot{border-top:1px solid rgba(255,207,74,.25);margin-top:4px;padding-top:6px;font-weight:800}
+.earn{font-size:12.5px;line-height:1.4;color:#c9d2ea}
+.earn summary{cursor:pointer;font-weight:700;color:#ffd99a;padding:4px 0}
+.earn ul{margin:2px 0 8px;padding-left:18px}
