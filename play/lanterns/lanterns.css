@@ -194,3 +194,39 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .earn{font-size:12.5px;line-height:1.4;color:#c9d2ea}
 .earn summary{cursor:pointer;font-weight:700;color:#ffd99a;padding:4px 0}
 .earn ul{margin:2px 0 8px;padding-left:18px}
+
+/* the castle's own upgrades */
+.base{border-radius:12px;padding:7px 10px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12.5px}
+.base>b{color:#ffd99a}
+.brow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}
+.brow small{display:block;color:#9aa6c6;font-size:11px}
+.brow .btn{white-space:nowrap;flex:none}
+.brow em{font-style:normal;color:#ffd77a}
+.sinfo2 .ok{color:#9ff5a8}.sinfo2 .low{color:#ffb08a}
+
+/* the card sheet: fits one phone screen */
+.pbox.sheet{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:12px}
+.pbox.sheet>*{flex:none;margin:0}
+.pbox.sheet .ph img{width:56px;height:62px}
+.pbox.sheet .ph>div{flex:1;min-width:0}
+.pbox.sheet h3{font-size:19px}
+.px{align-self:flex-start;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font-size:16px;cursor:pointer;flex:none}
+.ptabs{display:flex;gap:6px}
+.ptabs button{flex:1;min-height:36px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mute);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.ptabs button[aria-selected=true]{background:rgba(255,207,74,.16);border-color:rgba(255,207,74,.5);color:#ffd77a}
+.pbox.sheet .pbody{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.pbox.sheet .pd{margin:0 0 7px;font-size:13px;line-height:1.35}
+.pbox.sheet .stats{grid-template-columns:repeat(3,1fr);gap:5px;background:none;padding:0}
+.pbox.sheet .sr{display:block;position:relative;background:rgba(0,0,0,.28);border-radius:9px;padding:4px 7px 6px;font-size:12.5px;line-height:1.25;min-width:0}
+.pbox.sheet .sr span{display:block;font-size:10.5px}
+.pbox.sheet .sr b{white-space:normal}
+.pbox.sheet .sr>.bar{position:absolute;left:7px;right:7px;bottom:2px;height:2.5px}
+.pbox.sheet .ab{margin-top:7px;font-size:12.5px;line-height:1.3}.pbox.sheet .ab li{margin:2px 0}
+.pbox.sheet .combo{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px}
+.pbox.sheet .combo .cr{gap:2px;flex:none}.pbox.sheet .combo .mc{width:34px;height:41px}.pbox.sheet .combo p{margin:0;font-size:12px;line-height:1.3}
+.pbox.sheet h4{margin:4px 0 5px;font-size:13px}
+.pbox.sheet .lvl{gap:5px 8px;padding:7px 9px}
+.pbox.sheet .lvl .btn{flex:1;white-space:nowrap;padding-left:6px;padding-right:6px}
+.pbox.sheet .lvl small{order:9}
+.pbox.sheet .pmsg:empty{display:none}
+.ptog{width:100%}

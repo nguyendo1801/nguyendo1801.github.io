@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 16;
+const BUILD = 17;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -132,29 +132,35 @@ const REGIONS = [
   { id: 'citadel', boss: 'boneking', st: ['summon', 'air', 'rush'] },
 ];
 const MODS = ['none', 'tough', 'rich', 'horde', 'fast', 'boss'], NSTAGE = REGIONS.length * 6;
-function stageOf(i) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r]; return { i, r, j, st: R.st[j % 3], mod: MODS[j], boss: j === 5 ? R.boss : null, lv: 1 + Math.floor(i / 3), df: i < 4 ? 'easy' : i < 14 ? 'normal' : 'hard', tw: 1 + i * .03 }; }
+function stageOf(i) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r]; return { i, r, j, st: R.st[j % 3], mod: MODS[j], boss: j === 5 ? R.boss : null, lv: 1 + Math.floor(i / 3), df: i < 4 ? 'easy' : i < 12 ? 'normal' : i < 22 ? 'hard' : 'nightmare', tw: 1 + i * .03 }; }
 const ROLES = ['summoner', 'warlord', 'mage', 'quarter'];
 const UPS = ['hp', 'dmg', 'rate', 'regen', 'bld', 'spell', 'repair', 'tower'];
 const BOSSES = ['trex', 'mother', 'dragon', 'golem', 'boneking'];
 const lvMul = lv => 1 + .06 * ((lv || 1) - 1);
 const upCost = lv => 30 * lv + 10 * lv * lv;
-let PROG = { gold: 0, lv: {}, stars: {}, best: 0, role: 'summoner', mode: 'quick', stage: 0 };
+// you grow faster than the computer does: that is what keeps the late stages fair
+const LVMAX = 15, LVUP = .1, plMul = lv => 1 + LVUP * ((lv || 1) - 1);
+// and the castle itself can be built up: tougher lanterns that hit harder, and a spring that refills energy faster
+const BASE = { lamp: .1, core: .04, hunt: .15 }, BMAX = 10, baseCost = lv => 300 * (lv + 1);
+const recLv = i => Math.min(LVMAX, Math.round(1 + i * .47) + (i % 6 === 5 ? 2 : 0));    // the deck level a stage is made for; its gold is enough to get there
+const cleanBase = o => { const r = {}; for (const k in BASE) r[k] = Math.max(0, Math.min(BMAX, (o && o[k]) | 0)); return r; };
+let PROG = { gold: 0, base: {}, lv: {}, stars: {}, best: 0, role: 'summoner', mode: 'quick', stage: 0 };
 try { const p = JSON.parse(localStorage.getItem('ll-prog') || 'null'); if (p && typeof p === 'object') Object.assign(PROG, p); } catch (e) {}
 if (!MODES.includes(PROG.mode)) PROG.mode = 'quick'; if (!ROLES.includes(PROG.role)) PROG.role = 'summoner';
-PROG.gold = Math.max(0, +PROG.gold || 0); PROG.stage = Math.max(0, Math.min(NSTAGE - 1, PROG.stage | 0)); if (!PROG.lv || typeof PROG.lv !== 'object') PROG.lv = {}; if (!PROG.stars || typeof PROG.stars !== 'object') PROG.stars = {};
+PROG.gold = Math.max(0, +PROG.gold || 0); PROG.base = cleanBase(PROG.base); PROG.stage = Math.max(0, Math.min(NSTAGE - 1, PROG.stage | 0)); if (!PROG.lv || typeof PROG.lv !== 'object') PROG.lv = {}; if (!PROG.stars || typeof PROG.stars !== 'object') PROG.stars = {};
 const saveProg = () => { try { localStorage.setItem('ll-prog', JSON.stringify(PROG)); } catch (e) {} };
 const fmtG = n => Math.floor(n).toLocaleString(LANG === 'vi' ? 'vi-VN' : 'en-US');
-const cardLv = k => Math.max(1, Math.min(10, (PROG.lv[k] | 0) || 1));
-const cleanLv = o => { const r = {}; if (o && typeof o === 'object') for (const k in o) if (CARDS[k] && !CARDS[k].hide) r[k] = Math.max(1, Math.min(10, o[k] | 0)); return r; };
+const cardLv = k => Math.max(1, Math.min(LVMAX, (PROG.lv[k] | 0) || 1));
+const cleanLv = o => { const r = {}; if (o && typeof o === 'object') for (const k in o) if (CARDS[k] && !CARDS[k].hide) r[k] = Math.max(1, Math.min(LVMAX, o[k] | 0)); return r; };
 const stageOpen = i => i === 0 || (PROG.stars[i - 1] | 0) > 0;
-const regenOf = p => !GROW[S && S.mode] ? 1 : (p.role === 'quarter' ? 1.2 : 1) * (1 + .12 * ((p.up && p.up.regen) || 0));
+const regenOf = p => !GROW[S && S.mode] ? 1 : (p.role === 'quarter' ? 1.2 : 1) * (1 + BASE.core * ((p.base && p.base.core) || 0)) * (1 + .12 * ((p.up && p.up.regen) || 0));
 // what levels, roles and upgrades do to a card that owner o plays (k is the card that was played, also for what it summons)
 function mulFor(o, k) {
   const m = { hp: 1, dmg: 1, rate: 1, life: 1, every: 1 };
   if (!S || !GROW[S.mode]) return m;
   if (o === 2) { m.hp = m.dmg = S.aiPow || 1; return m; }
   const P = S.pl[o], d = CARDS[k]; if (!P || !d) return m;
-  const up = P.up || {}, f = lvMul(P.lv && P.lv[k]);
+  const up = P.up || {}, f = plMul(P.lv && P.lv[k]);
   m.hp = m.dmg = f;
   if (d.kind === 'spell') { m.dmg *= (P.role === 'mage' ? 1.3 : 1) * (1 + .2 * (up.spell || 0)); return m; }
   m.hp *= 1 + .12 * (up.hp || 0); m.dmg *= 1 + .12 * (up.dmg || 0); m.rate = 1 / (1 + .1 * (up.rate || 0));
@@ -162,12 +168,16 @@ function mulFor(o, k) {
   if (d.kind === 'bld') { const b = 1 + .2 * (up.bld || 0), sm = P.role === 'summoner'; m.life = b * (sm ? 1.3 : 1); m.every = 1 / (b * (sm ? 1.25 : 1)); }
   return m;
 }
-function mkPl(p) { const pl = mkHand(validDeck(p.deck) ? p.deck : DEF_DECK, { name: p.n, g: p.g, lv: cleanLv(p.lv), role: ROLES.includes(p.role) ? p.role : 'summoner', up: {} }); pl.rg = regenOf(pl); return pl; }
-// a boss is sized by where you meet it, not by the card it grew from (a dragon is naturally frail, a T-Rex is not)
-function bossSpawn(k, hp, pwM) {
+function mkPl(p) { const pl = mkHand(validDeck(p.deck) ? p.deck : DEF_DECK, { name: p.n, g: p.g, lv: cleanLv(p.lv), role: ROLES.includes(p.role) ? p.role : 'summoner', base: cleanBase(p.base), up: {} }); pl.rg = regenOf(pl); return pl; }
+// the team's lanterns follow whoever built them up the most
+function tuneLamps() {
+  if (!GROW[S.mode]) return; S.hunt = Math.max(0, ...S.pl.map(p => p.base.hunt | 0)); const lv = Math.max(0, ...S.pl.map(p => p.base.lamp | 0)), add = BASE.lamp * (lv - (S.lamp || 0)); if (add <= 0) return; S.lamp = lv; S.twM[0] += add;
+  for (const t of S.towers) if (t.team === 0) { const mh = Math.round(side(t).hp * (1 + BASE.lamp * lv)); if (!t.dead) t.hp = Math.round(t.hp * mh / t.mh); t.mh = mh; }
+}
+function bossSpawn(k, hpM, pwM) {
   const lane = (S.bn = (S.bn || 0) + 1) % 2;
   spawn(2, k, lane ? 12.5 : 5.5, 7, 1.2, 1, null, S.ais.length > 1 ? lane : 0); const u = S.units[S.units.length - 1];
-  u.boss = 1; u.hp = u.mh = Math.round(Math.max(u.mh * 1.1, hp * S.aiPow)); u.pw = (u.pw || 1) * pwM; u.r = CARDS[k].r * 1.35;
+  u.boss = 1; u.hp = u.mh = Math.round(u.mh * hpM); u.pw = (u.pw || 1) * pwM; u.r = CARDS[k].r * 1.35;
   fx({ k: 'ban', b: 'bossB' });
 }
 const WPOOL = () => CK.filter(k => CARDS[k].kind === 'unit' && !CARDS[k].hide);
@@ -176,13 +186,13 @@ function wavesTick(dt) {
   if (S.wave > 0 && S.wave % 3 === 0 && S.pk !== S.wave) { S.pk = S.wave; openPick(); return; }
   S.wave++; S.wt = 22; if (S.wave > 1) { const w = S.wave - 1; S.gold += 15 + 5 * w + (w % 5 ? 0 : 20 * w); }    // the wave just held, with a bonus after each boss wave
   S.aiPow = 1 + .045 * (S.wave - 1);
-  const pool = WPOOL(), both = S.wave % 4 === 0, lane = Math.random() < .5 ? 0 : 1; const size = S.pl.length > 1 ? 1.2 : .75; let bud = (2 + S.wave * 2.3 + S.wave * S.wave * .04) * size, n = 0;    // two players meet more than one does
+  const pool = WPOOL(), both = S.wave % 4 === 0, lane = Math.random() < .5 ? 0 : 1; let bud = 2 + S.wave * 2.3 + S.wave * S.wave * .04, n = 0;
   while (bud >= 1 && n < 14) {
     const opts = pool.filter(k => CARDS[k].c <= bud); if (!opts.length) break;
     const k = opts[Math.floor(Math.random() * opts.length)], l = both ? n % 2 : lane; bud -= CARDS[k].c;
     spawn(2, k, (l ? 13 : 5) + (Math.random() - .5) * 2, 7.5 + (Math.random() - .5) * 1.5, .8 + n * .25, null, null, S.ais.length > 1 ? l : 0); n++;
   }
-  if (S.wave % 5 === 0) bossSpawn(BOSSES[(S.wave / 5 - 1) % BOSSES.length], (2600 + 420 * S.wave) * size, 1 + S.wave * .02);
+  if (S.wave % 5 === 0) bossSpawn(BOSSES[(S.wave / 5 - 1) % BOSSES.length], 3 + S.wave * .25, 1.3 + S.wave * .03);
   fx({ k: 'ban', b: 'waveB', s: S.wave });
 }
 function openPick() { S.pick = { t: 25, o: S.pl.map(() => shuffle(UPS).slice(0, 3)), d: S.pl.map(() => false) }; fx({ k: 'ban', b: 'pickB' }); }
@@ -249,7 +259,7 @@ Object.assign(TX.en, {
   r_summoner: 'Summoner', r_warlord: 'Warlord', r_mage: 'Mage', r_quarter: 'Quartermaster',
   rd_summoner: 'Buildings last 30% longer and spawn 25% faster.', rd_warlord: 'Troops get 15% more health and hit 10% harder.', rd_mage: 'Spells hit 30% harder.', rd_quarter: 'Energy refills 20% faster; a 2⚡ gift to your partner arrives as 3⚡.',
   reg_woods: 'Lantern Woods', reg_marsh: 'Misty Marsh', reg_peaks: 'Fire Peaks', reg_frost: 'Frost Plains', reg_citadel: 'Shadow Citadel',
-  mod_none: 'A plain battle.', mod_tough: 'The computer\'s lanterns are 1.6× tougher.', mod_rich: 'Double energy from the start, and everyone starts full.', mod_horde: 'Every 20 s the computer sends free raptors over both bridges.', mod_fast: 'Everyone moves 30% faster.', mod_boss: 'Boss: {b} comes every 100 s.',
+  mod_none: 'A plain battle.', mod_tough: 'The computer\'s lanterns are 1.6× tougher.', mod_rich: 'Double energy from the start, and everyone starts full.', mod_horde: 'Every 20 s the computer sends free raptors over both bridges.', mod_fast: 'Everyone moves 30% faster.', mod_boss: 'Boss: {b} comes every 75 s.',
   stageInfo: 'Stage {n} · {r} · computer level {l} · plays {s}', stageB: 'Stage {s}', wavesB: 'Hold the castle!',
   wavesInfo: 'The computer sends waves, each stronger than the last. Every 3 waves each player picks an upgrade; every 5th wave brings a boss. Knock down its castle for a big bonus — it comes back tougher. Best: wave {b}.',
   progHint: 'Card levels, roles and upgrades count only in Campaign and Defence. Win gold and tap a card to level it up. Play alone or make a room to play with a friend.',
@@ -258,17 +268,18 @@ Object.assign(TX.en, {
   up_hp: 'Troop health +12%', up_dmg: 'Troop damage +12%', up_rate: 'Troops hit 10% faster', up_regen: 'Energy refills 12% faster', up_bld: 'Buildings last and spawn 20% better', up_spell: 'Spells 20% stronger', up_repair: 'Repair: every lantern gets 40% back', up_tower: 'Lanterns shoot 25% harder',
   upT: '{p} picked: {u}', giftT: '{p} sent 2⚡ to their partner', giftHint: 'Tap to give 2⚡',
   campLose: 'Stage {n} not cleared yet. Level up your cards or try another role.', wavesEnd: 'Held until wave {w}', newRec: 'New record!', nextOpen: 'The next stage is open.', wavesOver: 'The castle fell',
-  earnH: 'How to earn gold · gift code', giftIn: 'Gift code', giftBtn: 'Redeem', giftOk: 'You got {g} gold!', giftUsed: 'This phone has already used that code.', giftBad: 'That gift code is not right.', upMax: 'To level {n} · {c} gold', goldTot: 'You now have {g}',
+  baseH: 'Your castle', b_lamp: 'Lanterns', bd_lamp: '+{p}% lantern health and damage', b_core: 'Energy spring', bd_core: 'Energy refills {p}% faster', b_hunt: 'Boss hunters', bd_hunt: '+{p}% damage to bosses, from everything you have', baseUp: 'Build · {c}', recL: 'Made for deck level {n} · yours is {m}', recB: 'build Boss hunters too',
+  earnH: 'How to earn gold · gift code', giftIn: 'Gift code', giftBtn: 'Redeem', giftOk: 'You got {g} gold!', giftUsed: 'This phone has already used that code.', giftBad: 'That gift code is not right.', upMax: 'To level {n} · {c}', goldTot: 'You now have {g}',
   g_waves: 'Held to wave {w}', g_stars: 'New stars {s}', g_again: 'Stage replay', g_boss: 'First win over the region boss', g_lose: 'For the fight', g_quick: 'Quick match win', g_duo: 'Playing together +25%', g_day: 'First win today · day {n} in a row',
-  earn: ['Campaign: each new star pays, more on later stages (100 to 970 for three stars). Replays pay 40%. The first win over a region boss adds 500 to 2,500.', 'Defence: every wave held pays more than the last, with a bonus every 5 waves and for knocking down the castle. Leaving halfway keeps the gold.', 'Quick: 60 / 120 / 220 / 350 for a win, by difficulty.', 'A loss still pays a little if you fought for at least a minute, more for each lantern you took.', 'Playing together: +25%. First win of the day (or wave 5 in Defence): 300, growing to 900 after 7 days in a row.', 'Gold and levels stay on this phone, in this browser.'],
-  nextSt: 'Next stage', lvL: 'Level {n}', upBtn: 'Level up · {c} gold', maxLv: 'Top level', noGold: 'Not enough gold yet.', lvHint: 'Each level: +6% health and damage (Campaign and Defence).', locked: 'Win the stage before to open this one.',
+  earn: ['Campaign: each new star pays, more on later stages (500 to 8,100 for three stars). Replays pay 40%. The first win over a region boss adds 500 to 2,500.', 'Defence: every wave held pays more than the last, with a bonus every 5 waves and for knocking down the castle. Leaving halfway keeps the gold.', 'Quick: 60 / 120 / 220 / 350 for a win, by difficulty.', 'A loss still pays a little if you fought for at least a minute, more for each lantern you took.', 'Playing together: +25%. First win of the day (or wave 5 in Defence): 300, growing to 900 after 7 days in a row.', 'Gold and levels stay on this phone, in this browser.'],
+  nextSt: 'Next stage', lvL: 'Level {n}', upBtn: '+1 level · {c}', maxLv: 'Top level', noGold: 'Not enough gold yet.', lvHint: '+10% health and damage per level, in Campaign and Defence', locked: 'Win the stage before to open this one.',
 });
 Object.assign(TX.vi, {
   modeL: 'Chế độ', m_quick: 'Đấu nhanh', m_camp: 'Chiến dịch', m_waves: 'Thủ thành', goldL: '🪙 {g} vàng', roleL: 'Vai trò của bạn',
   r_summoner: 'Triệu hồi sư', r_warlord: 'Chiến tướng', r_mage: 'Pháp sư', r_quarter: 'Hậu cần',
   rd_summoner: 'Công trình sống lâu hơn 30% và đẻ quái nhanh hơn 25%.', rd_warlord: 'Quân lính thêm 15% máu và đánh mạnh hơn 10%.', rd_mage: 'Phép mạnh hơn 30%.', rd_quarter: 'Hồi năng lượng nhanh hơn 20%; chuyền 2⚡ cho đồng đội thành 3⚡.',
   reg_woods: 'Rừng Đèn', reg_marsh: 'Đầm Sương', reg_peaks: 'Núi Lửa', reg_frost: 'Băng Nguyên', reg_citadel: 'Thành Bóng Tối',
-  mod_none: 'Trận thường.', mod_tough: 'Đèn của máy trâu gấp 1,6 lần.', mod_rich: 'Năng lượng ×2 ngay từ đầu, ai cũng bắt đầu đầy năng lượng.', mod_horde: 'Cứ 20 giây máy được thả miễn phí bầy khủng long nhỏ qua hai cầu.', mod_fast: 'Mọi quân chạy nhanh hơn 30%.', mod_boss: 'Trùm: {b}, cứ 100 giây xuất hiện một lần.',
+  mod_none: 'Trận thường.', mod_tough: 'Đèn của máy trâu gấp 1,6 lần.', mod_rich: 'Năng lượng ×2 ngay từ đầu, ai cũng bắt đầu đầy năng lượng.', mod_horde: 'Cứ 20 giây máy được thả miễn phí bầy khủng long nhỏ qua hai cầu.', mod_fast: 'Mọi quân chạy nhanh hơn 30%.', mod_boss: 'Trùm: {b}, cứ 75 giây xuất hiện một lần.',
   stageInfo: 'Ải {n} · {r} · máy cấp {l} · lối đánh {s}', stageB: 'Ải {s}', wavesB: 'Giữ thành!',
   wavesInfo: 'Máy thả quân theo từng đợt, đợt sau mạnh hơn đợt trước. Cứ 3 đợt mỗi người chọn một nâng cấp; cứ 5 đợt có trùm. Phá được nhà chính của máy thì được thưởng lớn, rồi thành máy dựng lại trâu hơn. Kỷ lục: đợt {b}.',
   progHint: 'Cấp lá bài, vai trò và nâng cấp chỉ có tác dụng trong Chiến dịch và Thủ thành. Thắng để nhận vàng, chạm vào lá bài để nâng cấp. Chơi một mình hoặc tạo phòng để đánh cùng bạn.',
@@ -277,10 +288,11 @@ Object.assign(TX.vi, {
   up_hp: 'Máu quân +12%', up_dmg: 'Sát thương quân +12%', up_rate: 'Quân đánh nhanh hơn 10%', up_regen: 'Hồi năng lượng nhanh hơn 12%', up_bld: 'Công trình sống lâu và đẻ nhanh hơn 20%', up_spell: 'Phép mạnh hơn 20%', up_repair: 'Sửa đèn: mọi đèn hồi 40% máu', up_tower: 'Đèn bắn mạnh hơn 25%',
   upT: '{p} chọn: {u}', giftT: '{p} chuyền 2⚡ cho đồng đội', giftHint: 'Chạm để cho 2⚡',
   campLose: 'Chưa qua được ải {n}. Nâng cấp lá bài hoặc đổi vai trò rồi thử lại.', wavesEnd: 'Giữ được tới đợt {w}', newRec: 'Kỷ lục mới!', nextOpen: 'Ải tiếp theo đã mở.', wavesOver: 'Thành đã vỡ',
-  earnH: 'Cách kiếm vàng · mã quà', giftIn: 'Mã quà', giftBtn: 'Nhận', giftOk: 'Bạn nhận được {g} vàng!', giftUsed: 'Máy này đã dùng mã này rồi.', giftBad: 'Mã quà không đúng.', upMax: 'Lên cấp {n} · {c} vàng', goldTot: 'Giờ có {g}',
+  baseH: 'Căn cứ', b_lamp: 'Đèn lồng', bd_lamp: 'Đèn thêm {p}% máu và sát thương', b_core: 'Suối năng lượng', bd_core: 'Hồi năng lượng nhanh hơn {p}%', b_hunt: 'Thợ săn trùm', bd_hunt: 'Mọi quân và đèn đánh trùm đau thêm {p}%', baseUp: 'Xây · {c}', recL: 'Nên có bộ bài cấp {n} · của bạn: {m}', recB: 'nhớ xây Thợ săn trùm',
+  earnH: 'Cách kiếm vàng · mã quà', giftIn: 'Mã quà', giftBtn: 'Nhận', giftOk: 'Bạn nhận được {g} vàng!', giftUsed: 'Máy này đã dùng mã này rồi.', giftBad: 'Mã quà không đúng.', upMax: 'Lên cấp {n} · {c}', goldTot: 'Giờ có {g}',
   g_waves: 'Giữ tới đợt {w}', g_stars: 'Sao mới {s}', g_again: 'Đánh lại ải', g_boss: 'Lần đầu hạ trùm vùng', g_lose: 'Công chiến đấu', g_quick: 'Thắng Đấu nhanh', g_duo: 'Chơi đôi +25%', g_day: 'Trận thắng đầu ngày · {n} ngày liền',
-  earn: ['Chiến dịch: mỗi sao mới đều có vàng, ải càng sau càng nhiều (3 sao được 100 đến 970). Đánh lại được 40%. Lần đầu hạ trùm vùng thưởng thêm 500 đến 2.500.', 'Thủ thành: đợt sau nhiều vàng hơn đợt trước, cứ 5 đợt thưởng thêm, phá thành máy cũng có thưởng. Thoát giữa chừng vẫn giữ vàng.', 'Đấu nhanh: thắng được 60 / 120 / 220 / 350 tùy độ khó.', 'Thua vẫn có chút vàng nếu đánh ít nhất 1 phút, hạ được đèn nào thì thêm.', 'Chơi đôi: +25%. Trận thắng đầu ngày (hoặc tới đợt 5 Thủ thành): 300, chơi đủ 7 ngày liền lên 900.', 'Vàng và cấp lá bài lưu trên máy này, trong trình duyệt này.'],
-  nextSt: 'Ải tiếp', lvL: 'Cấp {n}', upBtn: 'Nâng cấp · {c} vàng', maxLv: 'Cấp tối đa', noGold: 'Chưa đủ vàng.', lvHint: 'Mỗi cấp: +6% máu và sát thương (Chiến dịch và Thủ thành).', locked: 'Thắng ải trước để mở ải này.',
+  earn: ['Chiến dịch: mỗi sao mới đều có vàng, ải càng sau càng nhiều (3 sao được 500 đến 8.100). Đánh lại được 40%. Lần đầu hạ trùm vùng thưởng thêm 500 đến 2.500.', 'Thủ thành: đợt sau nhiều vàng hơn đợt trước, cứ 5 đợt thưởng thêm, phá thành máy cũng có thưởng. Thoát giữa chừng vẫn giữ vàng.', 'Đấu nhanh: thắng được 60 / 120 / 220 / 350 tùy độ khó.', 'Thua vẫn có chút vàng nếu đánh ít nhất 1 phút, hạ được đèn nào thì thêm.', 'Chơi đôi: +25%. Trận thắng đầu ngày (hoặc tới đợt 5 Thủ thành): 300, chơi đủ 7 ngày liền lên 900.', 'Vàng và cấp lá bài lưu trên máy này, trong trình duyệt này.'],
+  nextSt: 'Ải tiếp', lvL: 'Cấp {n}', upBtn: '+1 cấp · {c}', maxLv: 'Cấp tối đa', noGold: 'Chưa đủ vàng.', lvHint: 'Mỗi cấp +10% máu và sát thương, ở Chiến dịch và Thủ thành', locked: 'Thắng ải trước để mở ải này.',
 });
 
 let LANG = 'vi';
@@ -320,7 +332,7 @@ function newGame(players, df, cfg) {
     mode, stage: stg ? stg.i : 0, cfg: { m: mode, st: stg ? stg.i : 0 }, mid: Math.random().toString(36).slice(2, 9), wave: 0, wt: 8, gold: 0, raze: 0, eb: 1, spM: 1, aiPow: 1, twM: [1, 1], pick: null, ht: null, bt: null, bk: null,
     pl: [], ais: [newAI(stg && stg.st)] };
   S.ai = S.ais[0];
-  S.pl = players.map(mkPl);
+  S.pl = players.map(mkPl); tuneLamps();
   fxAll = []; parts = []; banners = []; sel = -1; pend = []; aiTune();
   if (stg) {
     S.aiPow = lvMul(stg.lv); const th = stg.tw * (stg.mod === 'tough' ? 1.6 : 1);
@@ -402,7 +414,7 @@ function moveUnit(u, tx, ty, s) {
   const k = Math.min(s, m) / m; u.x += dx * k; u.y += dy * k; u.ang = Math.atan2(dy, dx);
 }
 function damage(t, n) {
-  if (t.dead || t.hp <= 0) return; if (!t.tower && CARDS[t.k].armor) n *= 1 - CARDS[t.k].armor; t.hp -= n; t.fl = .1;
+  if (t.dead || t.hp <= 0) return; if (!t.tower && CARDS[t.k].armor) n *= 1 - CARDS[t.k].armor; if (t.boss && S.hunt) n *= 1 + BASE.hunt * S.hunt; t.hp -= n; t.fl = .1;
   if (t.tower && t.hp <= 0) towerDown(t);
 }
 function splashAt(team, x, y, rad, dmg, air, twMul, stun) {
@@ -531,7 +543,7 @@ function step(dt) {
   for (const p of S.pl) p.e = Math.min(EMAX, p.e + rate * (p.rg || 1));
   if (S.mode === 'waves') wavesTick(dt);
   if (S.ht != null) { S.ht -= dt; if (S.ht <= 0) { S.ht = 20; BR.forEach((x, l) => spawn(2, 'raptors', x, 9, .6, 3, null, S.ais.length > 1 ? l : 0)); fx({ k: 'ban', b: 'hordeB' }); } }
-  if (S.bt != null) { S.bt -= dt; if (S.bt <= 0) { S.bt = 100; const r = stageOf(S.stage).r; bossSpawn(S.bk, (5000 + 900 * r) * (S.pl.length > 1 ? 1.4 : 1), 1 + .07 * r); } }
+  if (S.bt != null) { S.bt -= dt; if (S.bt <= 0) { S.bt = 75; const r = stageOf(S.stage).r; bossSpawn(S.bk, 3 + r, 1.3 + .15 * r); } }
   for (const A of S.ais) A.e = Math.min(A.max, A.e + rate * A.mul);
   byId.clear(); for (const t of S.towers) byId.set(t.id, t); for (const u of S.units) byId.set(u.id, u);
   for (const c of S.casts) { const d = CARDS[c.k]; c.t -= dt; if (c.t <= 0 && !c.on) { castLand(c); c.on = 1; if (!d.dur) c.done = true; } if (c.on && d.dur) { zoneTick(c, d, dt); if (c.t <= -d.dur) c.done = true; } }
@@ -2005,7 +2017,7 @@ function hostAct(i, a) {
     const r = playCard(i, a.s | 0, String(a.k), +a.x, +a.y, i === 1 ? Math.max(.4, 1 - RTT / 2000) : 1);
     if (r) { if (i === 0) toast(U('no_' + r), true); else if (conn && conn.open) try { conn.send({ t: 'no', r }); } catch (e) {} }
   } else if (a.t === 'pause') { if (S.ph === 'play') S.paused = S.paused ? null : (S.pl[i] || {}).name || '?'; }
-  else if (a.t === 'again' || a.t === 'next') { if (S.ph === 'over') { const c = Object.assign({}, S.cfg); if (a.t === 'next' && c.m === 'camp' && S.res === 'win') c.st = Math.min(NSTAGE - 1, c.st + 1); newGame(S.pl.map(p => ({ n: p.name, deck: p.deck, g: p.g, lv: p.lv, role: p.role })), S.df, c); } }
+  else if (a.t === 'again' || a.t === 'next') { if (S.ph === 'over') { const c = Object.assign({}, S.cfg); if (a.t === 'next' && c.m === 'camp' && S.res === 'win') c.st = Math.min(NSTAGE - 1, c.st + 1); newGame(S.pl.map(p => ({ n: p.name, deck: p.deck, g: p.g, lv: p.lv, role: p.role, base: p.base })), S.df, c); } }
   else if (a.t === 'pick') { if (S.pick) doPick(i, a.i); }
   else if (a.t === 'gift') { const P = S.pl[i], M = S.pl[1 - i]; if (S.ph === 'play' && !S.paused && P && M && P.e >= 2) { P.e -= 2; M.e = Math.min(EMAX, M.e + (GROW[S.mode] && P.role === 'quarter' ? 3 : 2)); fx({ k: 'gift', n: P.name }); } }
 }
@@ -2083,8 +2095,8 @@ function host(want) {
         hostSeq = typeof d.n0 === 'number' ? d.n0 : -1;
         const deck = validDeck(d.deck) ? d.deck : DEF_DECK, nm = clean(d.name);
         if (S && S.pl[1]) { S.pl[1].name = nm; S.pl[1].g = d.g; }
-        else if (S) { S.pl.push(mkPl({ n: nm, deck, g: d.g, lv: d.lv, role: d.role })); aiTune(); }
-        else { newGame([me0(), { n: nm, deck, g: d.g, lv: d.lv, role: d.role }], myDiff, gcfg()); show('game'); }
+        else if (S) { S.pl.push(mkPl({ n: nm, deck, g: d.g, lv: d.lv, role: d.role, base: d.base })); tuneLamps(); aiTune(); }
+        else { newGame([me0(), { n: nm, deck, g: d.g, lv: d.lv, role: d.role, base: d.base }], myDiff, gcfg()); show('game'); }
         if (mateWas !== nm) toast(U('mateIn', { p: nm })); mateWas = nm;
         try { c.send(snap()); S.fxOut = []; } catch (e) {}
       }
@@ -2147,7 +2159,7 @@ function join(room) {
   function bindGuest(c) {
     c.on('open', () => {
       if (conn && conn.open && conn !== c) { c.close(); return; }
-      conn = c; lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName, deck: myDeck, lv: PROG.lv, role: PROG.role, g: GID, n0: actQ.length ? actQ[0].n - 1 : actSeq });
+      conn = c; lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName, deck: myDeck, lv: PROG.lv, role: PROG.role, base: PROG.base, g: GID, n0: actQ.length ? actQ[0].n - 1 : actSeq });
     });
     c.on('data', d => {
       if (!d || c !== conn) return;
@@ -2316,13 +2328,13 @@ const IX = {
   vi: { kind: { unit: 'Quân', bld: 'Công trình', spell: 'Phép' }, cost: 'Năng lượng', hp: 'Máu', dps: 'Sát thương/giây', dmg: 'Sát thương', hit: 'Tốc đánh', rng: 'Tầm đánh', spd: 'Tốc chạy', tgt: 'Đánh', life: 'Tồn tại', rad: 'Bán kính', n: 'Số lượng',
     melee: 'cận chiến', tiles: '{n} ô', sec: '{n} giây', each: 'mỗi con', slow: 'Chậm', mid: 'Vừa', fast: 'Nhanh', vfast: 'Rất nhanh',
     tGround: 'Quân dưới đất', tAll: 'Dưới đất và trên không', tBld: 'Chỉ đèn và công trình', none: 'Không đánh',
-    abil: 'Chức năng', combos: 'Combo hợp', inDeck: 'Có trong bộ gợi ý', add: 'Thêm vào bộ bài', rem: 'Bỏ khỏi bộ bài', close: 'Đóng', full: 'Bộ bài đã đủ 8 lá, bỏ bớt một lá trước.',
+    tabA: 'Sức mạnh', tabB: 'Combo & bộ bài', abil: 'Chức năng', combos: 'Combo hợp', inDeck: 'Có trong bộ gợi ý', add: 'Thêm vào bộ bài', rem: 'Bỏ khỏi bộ bài', close: 'Đóng', full: 'Bộ bài đã đủ 8 lá, bỏ bớt một lá trước.',
     decks: '💡 Bộ bài gợi ý', decksH: 'Bộ bài gợi ý', decksSub: 'Chạm vào lá bài để xem chi tiết. Bấm "Dùng bộ này" là thay cả bộ.', use: 'Dùng bộ này', using: 'Đang dùng', avg: 'Trung bình {n} năng lượng', used: 'Đã đổi sang bộ “{n}”.',
     a: { air: 'Bay: quân cận chiến dưới đất không đánh được', splash: 'Đánh lan: trúng cả đám quanh mục tiêu', summon: 'Gọi quái: {n} × {m} mỗi {s} giây', spawn: 'Đẻ quái: {n} × {m} mỗi {s} giây', burst: 'Khi chết/sập: thả ra {n} × {m}', deathBoom: 'Khi chết: nổ gây {d} sát thương xung quanh', armor: 'Giáp: giảm {p}% mọi sát thương nhận vào', charge: 'Lao tới: chạy đủ xa thì tốc gấp đôi, đòn đầu ×2', leap: 'Nhảy bổ vào mục tiêu từ xa, đòn đầu mạnh hơn', drain: 'Hút máu mỗi lần cắn', chain: 'Tia sét giật lan sang {n} mục tiêu', ramp: 'Tia lửa càng bắn lâu càng mạnh', heal: 'Hồi {n} máu/giây cho quân mình xung quanh', aura: 'Trống: quân xung quanh nhanh hơn 35%', slowHit: 'Đòn đánh làm chậm mục tiêu', ghost: 'Tàng hình khi không đánh: không ai nhắm được', any: 'Đào hầm: thả được ở bất cứ đâu, kể cả sau đèn địch', boom: 'Tự nổ khi tới mục tiêu', pump: '+1 năng lượng mỗi {s} giây', land: 'Rơi xuống gây {d} sát thương xung quanh', twMul: 'Đánh đèn yếu hơn (35%)', wall: 'Không đánh, chỉ chặn và hút quân địch', stun: 'Làm choáng {s} giây', slowT: 'Làm chậm {s} giây', hasteT: 'Quân mình nhanh hơn trong {s} giây', healS: 'Hồi {n} máu cho quân mình trong vùng', zone: 'Trong {s} giây, Lính Xương liên tục chui lên', dps: 'Rút {n} máu/giây trong {s} giây, làm chậm', pull: 'Hút quân địch về giữa trong {s} giây', drop: 'Thả ra {n} × {m} ở bất cứ đâu', bolts: 'Đánh {n} mục tiêu trâu nhất trong vùng' } },
   en: { kind: { unit: 'Troop', bld: 'Building', spell: 'Spell' }, cost: 'Energy', hp: 'Health', dps: 'Damage/sec', dmg: 'Damage', hit: 'Hit speed', rng: 'Range', spd: 'Speed', tgt: 'Targets', life: 'Lasts', rad: 'Radius', n: 'Count',
     melee: 'melee', tiles: '{n} tiles', sec: '{n} s', each: 'each', slow: 'Slow', mid: 'Medium', fast: 'Fast', vfast: 'Very fast',
     tGround: 'Ground troops', tAll: 'Ground and air', tBld: 'Lanterns and buildings only', none: 'Does not attack',
-    abil: 'Abilities', combos: 'Good combos', inDeck: 'In suggested deck', add: 'Add to deck', rem: 'Remove from deck', close: 'Close', full: 'Your deck already has 8 cards; remove one first.',
+    tabA: 'Power', tabB: 'Combos & decks', abil: 'Abilities', combos: 'Good combos', inDeck: 'In suggested deck', add: 'Add to deck', rem: 'Remove from deck', close: 'Close', full: 'Your deck already has 8 cards; remove one first.',
     decks: '💡 Suggested decks', decksH: 'Suggested decks', decksSub: 'Tap a card for its details. "Use this deck" replaces your whole deck.', use: 'Use this deck', using: 'In use', avg: 'Average {n} energy', used: 'Switched to “{n}”.',
     a: { air: 'Flies: ground melee cannot reach it', splash: 'Splash: hits the whole group around its target', summon: 'Summons {n} × {m} every {s} s', spawn: 'Spawns {n} × {m} every {s} s', burst: 'On death: releases {n} × {m}', deathBoom: 'On death: explodes for {d} damage around it', armor: 'Armour: takes {p}% less damage', charge: 'Charge: after a long run it doubles speed and its first hit', leap: 'Leaps onto targets from range; the first hit is stronger', drain: 'Heals itself with every bite', chain: 'Lightning chains to {n} targets', ramp: 'Its beam gets stronger the longer it fires', heal: 'Heals nearby friends {n} per second', aura: 'Drum: nearby friends are 35% faster', slowHit: 'Hits slow the target', ghost: 'Invisible while not attacking: nothing can aim at it', any: 'Digs: can be dropped anywhere, even behind enemy lanterns', boom: 'Blows itself up on its target', pump: '+1 energy every {s} s', land: 'Lands for {d} damage around it', twMul: 'Weaker against lanterns (35%)', wall: 'Does not fight: only blocks and pulls enemies', stun: 'Stuns for {s} s', slowT: 'Slows for {s} s', hasteT: 'Friends are faster for {s} s', healS: 'Heals {n} to friends in the area', zone: 'For {s} s, skeletons keep climbing out', dps: 'Drains {n} health/s for {s} s and slows', pull: 'Pulls enemies to the middle for {s} s', drop: 'Drops {n} × {m} anywhere', bolts: 'Hits the {n} toughest targets in the area' } },
 };
@@ -2373,20 +2385,22 @@ function statRows(k) {
 }
 const mini = (k, cls = '') => `<button type="button" class="mc ${CARDS[k].kind} ${cls}" data-k="${k}" title="${esc(CNm(k))}"><img alt="" src="${portrait(k, 0)}"><b>${CARDS[k].c}</b></button>`;
 const popBox = () => $('#pop .pbox');
-function openPop(html) { const p = $('#pop'); popBox().innerHTML = html; p.hidden = false; popBox().scrollTop = 0; }
+function openPop(html, cls = '') { const p = $('#pop'); popBox().className = 'pbox ' + cls; popBox().innerHTML = html; p.hidden = false; popBox().scrollTop = 0; }
 function closePop() { $('#pop').hidden = true; }
+// one phone screen, no scrolling: numbers and abilities on the first tab, combos and decks on the second
 function cardPop(k) {
-  const d = CARDS[k], inD = myDeck.includes(k), cb = COMBOS.filter(c => c[0].includes(k)), dk = DECKS.filter(x => x.k.includes(k));
-  const comboHtml = cb.length ? cb.map(c => `<div class="combo"><div class="cr">${c[0].map(x => mini(x, x === k ? 'me' : '')).join('<span>+</span>')}</div><p>${esc(LANG === 'vi' ? c[1] : c[2])}</p></div>`).join('') : '';
-  openPop(`<div class="ph ${d.kind}"><img alt="" src="${portrait(k, 0)}"><div><h3>${esc(CNm(k))}</h3><p class="pk"><span class="cost">${d.c}</span> ${esc(I('kind.' + d.kind))}</p></div></div>
-    <p class="pd">${esc((CN[LANG][k] || CN.en[k])[1])}</p>
-    <div class="stats">${statRows(k)}</div>
-    ${abilities(k).length ? `<h4>${esc(I('abil'))}</h4><ul class="ab">${abilities(k).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${comboHtml ? `<h4>${esc(I('combos'))}</h4>${comboHtml}` : ''}
-    ${dk.length ? `<h4>${esc(I('inDeck'))}</h4><div class="dl">${dk.map(x => `<button type="button" class="chip" data-deck="${x.id}">${esc(x[LANG][0])}</button>`).join('')}</div>` : ''}
+  const d = CARDS[k], inD = myDeck.includes(k), cb = COMBOS.filter(c => c[0].includes(k)).slice(0, 3), dk = DECKS.filter(x => x.k.includes(k)).slice(0, 4), ab = abilities(k);
+  const comboHtml = cb.map(c => `<div class="combo"><div class="cr">${c[0].map(x => mini(x, x === k ? 'me' : '')).join('<span>+</span>')}</div><p>${esc(LANG === 'vi' ? c[1] : c[2])}</p></div>`).join('');
+  const deckHtml = dk.length ? `<h4>${esc(I('inDeck'))}</h4><div class="dl">${dk.map(x => `<button type="button" class="chip" data-deck="${x.id}">${esc(x[LANG][0])}</button>`).join('')}</div>` : '';
+  const two = !!(comboHtml || deckHtml);
+  openPop(`<div class="ph ${d.kind}"><img alt="" src="${portrait(k, 0)}"><div><h3>${esc(CNm(k))}</h3><p class="pk"><span class="cost">${d.c}</span> ${esc(I('kind.' + d.kind))}</p></div><button type="button" class="px" id="popClose" aria-label="${esc(I('close'))}">✕</button></div>
+    ${two ? `<div class="ptabs" role="tablist"><button type="button" role="tab" data-tab="0" aria-selected="true">${esc(I('tabA'))}</button><button type="button" role="tab" data-tab="1" aria-selected="false">${esc(I('tabB'))}</button></div>` : ''}
+    <div class="pbody"><section><p class="pd">${esc((CN[LANG][k] || CN.en[k])[1])}</p><div class="stats">${statRows(k)}</div>${ab.length ? `<ul class="ab">${ab.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>${two ? `<section hidden>${comboHtml}${deckHtml}</section>` : ''}</div>
     ${lvBlock(k)}
     <p class="pmsg" id="popMsg"></p>
-    <div class="btns"><button type="button" class="btn ${inD ? 'ghost' : 'big'}" id="popToggle">${esc(I(inD ? 'rem' : 'add'))}</button><button type="button" class="btn ghost" id="popClose">${esc(I('close'))}</button></div>`);
+    <button type="button" class="btn ${inD ? 'ghost' : 'big'} ptog" id="popToggle">${esc(I(inD ? 'rem' : 'add'))}</button>`, 'sheet');
+  const tb = [...popBox().querySelectorAll('[data-tab]')], sec = popBox().querySelectorAll('.pbody section');
+  tb.forEach((b, i) => b.onclick = () => { tb.forEach((x, n) => x.setAttribute('aria-selected', n === i)); sec.forEach((x, n) => x.hidden = n !== i); popBox().querySelector('.pbody').scrollTop = 0; });
   wirePop(); wireLv(k);
   $('#popToggle').onclick = () => {
     if (myDeck.includes(k)) myDeck = myDeck.filter(x => x !== k);
@@ -2427,7 +2441,7 @@ function buildDeck() {
 
 /* ------------------------------------------------------------------ the mode picker, the stage map and card levels */
 const gcfg = () => ({ m: PROG.mode, st: PROG.stage });
-const me0 = () => ({ n: myName, deck: myDeck, g: GID, lv: PROG.lv, role: PROG.role });
+const me0 = () => ({ n: myName, deck: myDeck, g: GID, lv: PROG.lv, role: PROG.role, base: PROG.base });
 function buildMode() {
   const seg = $('#mode'); seg.innerHTML = MODES.map(m => `<button type="button" data-m="${m}" class="${m === PROG.mode ? 'sel' : ''}">${esc(U('m_' + m))}</button>`).join('');
   seg.querySelectorAll('button').forEach(b => b.onclick = () => { PROG.mode = b.dataset.m; saveProg(); buildMode(); buildDeck(); });
@@ -2435,34 +2449,39 @@ function buildMode() {
   const box = $('#modeBox'), gold = `<p class="gold">${esc(U('goldL', { g: fmtG(PROG.gold) }))}</p>`, earn = `<details class="earn"><summary>${esc(U('earnH'))}</summary><ul>${TX[LANG].earn.map(x => `<li>${esc(x)}</li>`).join('')}</ul><form class="codejoin" id="giftForm"><input maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(U('giftIn'))}" aria-label="${esc(U('giftIn'))}"><button class="btn" type="submit">${esc(U('giftBtn'))}</button></form></details>`;
   const wire = () => { $('#giftForm').onsubmit = e => { e.preventDefault(); redeem($('#giftForm input').value); }; };
   if (PROG.mode === 'quick') { box.innerHTML = gold + earn; wire(); return; }
-  let h = gold + `<label>${esc(U('roleL'))}</label><div class="seg roles">${ROLES.map(r => `<button type="button" data-r="${r}" class="${r === PROG.role ? 'sel' : ''}">${esc(U('r_' + r))}</button>`).join('')}</div><p class="rdesc">${esc(U('rd_' + PROG.role))}</p>`;
+  let h = gold + baseBlock() + `<label>${esc(U('roleL'))}</label><div class="seg roles">${ROLES.map(r => `<button type="button" data-r="${r}" class="${r === PROG.role ? 'sel' : ''}">${esc(U('r_' + r))}</button>`).join('')}</div><p class="rdesc">${esc(U('rd_' + PROG.role))}</p>`;
   if (PROG.mode === 'camp') {
     h += '<div class="map">' + REGIONS.map((R, r) => `<div class="reg r${r}"><b>${esc(U('reg_' + R.id))}</b><div class="stg">${[0, 1, 2, 3, 4, 5].map(j => { const i = r * 6 + j, s = PROG.stars[i] | 0, op = stageOpen(i);
       return `<button type="button" data-s="${i}" class="${i === PROG.stage ? 'sel' : ''} ${op ? '' : 'lock'} ${j === 5 ? 'boss' : ''}" ${op ? '' : 'aria-disabled="true"'}><span>${op ? i + 1 : '🔒'}</span><i>${'★'.repeat(s)}${'☆'.repeat(op ? 3 - s : 0)}</i></button>`; }).join('')}</div></div>`).join('') + '</div>';
     const st = stageOf(PROG.stage);
-    h += `<p class="sinfo2"><b>${esc(U('stageInfo', { n: st.i + 1, r: U('reg_' + REGIONS[st.r].id), l: st.lv, s: U('st_' + st.st) }))}</b><br>${esc(U('mod_' + st.mod, { b: st.boss ? CNm(st.boss) : '' }))}</p>`;
+    h += `<p class="sinfo2"><b>${esc(U('stageInfo', { n: st.i + 1, r: U('reg_' + REGIONS[st.r].id), l: st.lv, s: U('st_' + st.st) }))}</b><br>${esc(U('mod_' + st.mod, { b: st.boss ? CNm(st.boss) : '' }))}<br><span class="${deckLv() + .5 >= recLv(st.i) ? 'ok' : 'low'}">${esc(U('recL', { n: recLv(st.i), m: nf(deckLv()) }))}${st.boss ? ' · ' + esc(U('recB')) : ''}</span></p>`;
   } else h += `<p class="sinfo2">${esc(U('wavesInfo', { b: PROG.best | 0 }))}</p>`;
   h += `<p class="phint">${esc(U('progHint'))}</p>` + earn;
   box.innerHTML = h; wire();
+  box.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const k = b.dataset.b, c = baseCost(PROG.base[k]); if (PROG.base[k] >= BMAX) return; if (PROG.gold < c) return lobbyMsg('noGold', true); PROG.gold -= c; PROG.base[k]++; saveProg(); tone(880, .12, 'triangle', .06); lobbyMsg(null); buildMode(); });
   box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { PROG.role = b.dataset.r; saveProg(); buildMode(); });
   box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const i = +b.dataset.s; if (!stageOpen(i)) { lobbyMsg('locked', true); return; } PROG.stage = i; saveProg(); lobbyMsg(null); buildMode(); });
 }
 // the highest level your gold can reach in one go
-function maxUp(lv) { let c = 0; while (lv < 10 && PROG.gold >= c + upCost(lv)) c += upCost(lv++); return { lv, c }; }
+function maxUp(lv) { let c = 0; while (lv < LVMAX && PROG.gold >= c + upCost(lv)) c += upCost(lv++); return { lv, c }; }
+function baseBlock() {
+  return `<div class="base"><b>${esc(U('baseH'))}</b>${Object.keys(BASE).map(k => { const lv = PROG.base[k], c = baseCost(lv), p = Math.round(BASE[k] * 100 * lv); return `<div class="brow"><span><b>${esc(U('b_' + k))} ${lv}/${BMAX}</b><small>${esc(U('bd_' + k, { p }))}</small></span>${lv < BMAX ? `<button type="button" class="btn sm ${PROG.gold >= c ? '' : 'ghost'}" data-b="${k}">${esc(U('baseUp', { c: fmtG(c) }))}</button>` : `<em>${esc(U('maxLv'))}</em>`}</div>`; }).join('')}</div>`;
+}
+const deckLv = () => myDeck.length ? myDeck.reduce((n, k) => n + cardLv(k), 0) / myDeck.length : 1;
 function lvBlock(k) {
   if (CARDS[k].hide) return '';
   const lv = cardLv(k), c = upCost(lv), mx = maxUp(lv);
-  return `<div class="lvl"><b>${esc(U('lvL', { n: lv }))}</b> <span class="gold">${esc(U('goldL', { g: fmtG(PROG.gold) }))}</span>${lv < 10 ? `<button type="button" class="btn sm ${PROG.gold >= c ? '' : 'ghost'}" id="popUp">${esc(U('upBtn', { c: fmtG(c) }))}</button>${mx.lv > lv + 1 ? `<button type="button" class="btn sm" id="popMax">${esc(U('upMax', { n: mx.lv, c: fmtG(mx.c) }))}</button>` : ''}` : `<span>${esc(U('maxLv'))}</span>`}<small>${esc(U('lvHint'))}</small></div>`;
+  return `<div class="lvl"><b>${esc(U('lvL', { n: lv }))}</b> <span class="gold">${esc(U('goldL', { g: fmtG(PROG.gold) }))}</span>${lv < LVMAX ? `<button type="button" class="btn sm ${PROG.gold >= c ? '' : 'ghost'}" id="popUp">${esc(U('upBtn', { c: fmtG(c) }))}</button>${mx.lv > lv + 1 ? `<button type="button" class="btn sm" id="popMax">${esc(U('upMax', { n: mx.lv, c: fmtG(mx.c) }))}</button>` : ''}` : `<span>${esc(U('maxLv'))}</span>`}<small>${esc(U('lvHint'))}</small></div>`;
 }
 function wireLv(k) {
   const b = $('#popUp'); if (!b) return;
   const bm = $('#popMax'); if (bm) bm.onclick = () => { const m = maxUp(cardLv(k)); PROG.gold -= m.c; PROG.lv[k] = m.lv; saveProg(); tone(1100, .16, 'triangle', .06); cardPop(k); buildDeck(); buildMode(); };
-  b.onclick = () => { const lv = cardLv(k), c = upCost(lv); if (lv >= 10) return; if (PROG.gold < c) { $('#popMsg').textContent = U('noGold'); return; } PROG.gold -= c; PROG.lv[k] = lv + 1; saveProg(); tone(880, .12, 'triangle', .06); cardPop(k); buildDeck(); buildMode(); };
+  b.onclick = () => { const lv = cardLv(k), c = upCost(lv); if (lv >= LVMAX) return; if (PROG.gold < c) { $('#popMsg').textContent = U('noGold'); return; } PROG.gold -= c; PROG.lv[k] = lv + 1; saveProg(); tone(880, .12, 'triangle', .06); cardPop(k); buildDeck(); buildMode(); };
 }
 // what a match gives you (each phone keeps its own gold and levels). Every mode pays, a loss pays a little if you really fought,
 // and each reward is a line of its own so the end screen can show where the gold came from
 const QUICKG = { easy: 60, normal: 120, hard: 220, nightmare: 350 };
-const starG = (i, s) => s > 0 ? (50 + 15 * i) * (.5 + s / 2) : 0;
+const stageG = i => 250 + 15 * i + 4 * i * i, starG = (i, s) => s > 0 ? stageG(i) * (.5 + s / 2) : 0;
 const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 let granted = '';
 function grant(v) {
@@ -2480,7 +2499,7 @@ function grant(v) {
       add('stars', starG(i, st) - starG(i, old), { s: '★'.repeat(st) }); if (old) add('again', starG(i, st) * .4);
       if (!old && i % 6 === 5) add('boss', 500 * (Math.floor(i / 6) + 1));
       PROG.stars[i] = Math.max(old, st); if (PROG.stage === i && i + 1 < NSTAGE) PROG.stage = i + 1;
-    } else if (fought) add('lose', (50 + 15 * i) * (.2 + .15 * down));
+    } else if (fought) add('lose', stageG(i) * (.2 + .15 * down));
   } else { const b = QUICKG[v.df] || QUICKG.normal; if (win) add('quick', b); else if (fought) add('lose', b * (.2 + .15 * down)); }
   if (r.g && v.mate && !v.mate.off) add('duo', r.g * .25);
   const today = dayKey(Date.now());
