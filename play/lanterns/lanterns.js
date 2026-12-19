@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 24;
+const BUILD = 25;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -2428,6 +2428,18 @@ function checkVersion() {     // every 3 minutes: is a newer game on the site? t
   const n = performance.now(); if (newVer || n - verChk < 180000) return; verChk = n;
   fetch('./?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /lanterns\.js\?v=(\d+)/.exec(t); if (m && +m[1] > BUILD) { newVer = true; const el = $('#newVer'); el.hidden = false; el.textContent = U('newVer'); } }).catch(() => {});
 }
+// in the lobby nothing can be lost, so a page left open or kept by the browser moves to the newest game by itself.
+// It tries once for each new version, and a gift code typed into an old page goes along
+async function freshen(gift) {
+  const idle = () => !S && !conn && !peer && !$('#sLobby').hidden && (gift || $('#pop').hidden); if (!idle()) return false;
+  try {
+    const m = /lanterns\.js\?v=(\d+)/.exec(await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text()), n = m ? +m[1] : 0;
+    if (n <= BUILD || !idle() || sessionStorage.getItem('ll-upd') === String(n)) return false;
+    sessionStorage.setItem('ll-upd', n); const p = new URLSearchParams(location.search); p.set('v', n); if (gift) p.set('gift', gift); location.replace(location.pathname + '?' + p); return true;
+  } catch (e) { return false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+addEventListener('pageshow', e => { if (e.persisted) freshen(); });
 $('#newVer').addEventListener('click', () => { if (!V || V.ph !== 'play' || V.pz) location.reload(); else toast(U('newVer') + ' ⏸'); });
 function pingHud() {
   checkVersion();
@@ -2943,7 +2955,7 @@ async function redeem(code) {
   const c = String(code || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().replace(/[^A-Z0-9]/g, '');    // accents, spaces and case do not matter
   if (!c) return;
   let h = ''; try { h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lanterns:' + c)))].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) {}
-  if (!GIFTS[h]) return giftPop('giftBad');
+  if (!GIFTS[h]) return (await freshen(c)) ? null : giftPop('giftBad');
   PROG.gold += GIFTS[h]; saveProg(); buildMode(); giftPop('giftOk', GIFTS[h], c); [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .05, 1, i * .08));
 }
 // the gift window: type a code, or see what a gift link just gave you
@@ -2951,7 +2963,7 @@ function giftPop(res, g, code) {
   const ok = res === 'giftOk';
   openPop(`<div class="gift"><span class="gbox" aria-hidden="true">🎁</span><h3>${esc(ok ? U('giftOk', { g: fmtG(g) }) : U('giftH'))}</h3>
     ${res && !ok ? `<p class="gerr" role="alert">${esc(U(res))}</p>` : ''}${ok ? `<p class="gold">${esc(U('goldTot', { g: fmtG(PROG.gold) }))}</p>` : ''}<p>${esc(U(ok ? 'giftUse' : 'codeHint'))}</p>
-    ${ok ? `<button type="button" class="btn big ptog" id="giftMore">🎁 ${esc(U('giftMore', { g: fmtG(g) }))}</button>` : `<form class="codejoin" id="giftForm"><input maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(U('giftIn'))}" aria-label="${esc(U('giftIn'))}"><button class="btn big" type="submit">${esc(U('giftBtn'))}</button></form>`}
+    ${ok ? `<button type="button" class="btn big ptog" id="giftMore">🎁 ${esc(U('giftMore', { g: fmtG(g) }))}</button>` : `<form class="codejoin" id="giftForm"><input maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="${esc(U('giftIn'))}" aria-label="${esc(U('giftIn'))}"><button class="btn big" type="submit">${esc(U('giftBtn'))}</button></form>`}
     <button type="button" class="btn ghost ptog" id="popClose">${esc(I('close'))}</button></div>`);
   wirePop(); const m = $('#giftMore'); if (m) m.onclick = () => redeem(code); const f = $('#giftForm'); if (f) f.onsubmit = e => { e.preventDefault(); redeem(f.querySelector('input').value); };
 }
@@ -2987,6 +2999,7 @@ $('#shareBtn').onclick = () => navigator.share({ title: 'Lantern Lanes', url: $(
 // start alone while the room stays open: the partner takes the second seat when they arrive
 $('#soloInstead').onclick = () => { if (role !== 'host' || S) return; newGame([me0()], myDiff, gcfg()); show('game'); };
 setSound(); applyLang(); resize();
+if (!q.get('gift')) freshen();
 if (q.get('gift')) { redeem(q.get('gift')); q.delete('gift'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); }
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
 window.__ll = { playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console

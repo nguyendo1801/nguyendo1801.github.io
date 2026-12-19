@@ -285,3 +285,4 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .cfil button.r4[aria-pressed=true]{background:linear-gradient(90deg,#ffe06a,#ff9bdc 55%,#8bebff)}
 @media (prefers-reduced-motion:reduce){.bdeck .dc.r4::after,.bdeck.swap .dc{animation:none}.bdeck.swap .dc{box-shadow:0 0 0 3px #ffd27a}}
 .bdeck .dc.r4:not(.sel),.coll .dc.r4:not(.sel){opacity:1}
+#giftForm input{text-transform:none}
