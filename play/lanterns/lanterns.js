@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 18;
+const BUILD = 19;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -50,7 +50,7 @@ const CARDS = {
   elder:  { c: 7, kind: 'unit', n: 1, hp: 2600, dmg: 170, hit: 1.8, rng: 3, spd: .8, r: .9, air: true, hitsAir: true, splash: 1.2, proj: 'flame', pv: 8, wind: .7 },
   catapult: { c: 6, kind: 'bld', n: 1, hp: 1300, dmg: 170, hit: 3.2, rng: 10.5, r: .95, life: 40, splash: 1.3, proj: 'boulder', pv: 7, wind: .8 },
   freeze: { c: 4, kind: 'spell', rad: 2.5, dmg: 90, stun: 3, delay: .2 },
-  meteor: { c: 5, kind: 'spell', rad: 2, dmg: 620, delay: 1.3 },
+  meteor: { c: 4, kind: 'spell', rad: 2, dmg: 620, delay: 1.3 },
   lancer: { c: 5, kind: 'unit', n: 1, hp: 1250, dmg: 240, hit: 1.4, rng: .6, spd: 1.15, r: .6, charge: 2.5 },
   ankylo: { c: 5, kind: 'unit', n: 1, hp: 2300, dmg: 150, hit: 1.5, rng: .6, spd: .75, r: .8, armor: .3, splash: 1.2 },
   sapper: { c: 3, kind: 'unit', n: 2, hp: 230, dmg: 280, hit: .5, rng: .3, spd: 1.8, r: .33, bt: true, boom: true, splash: 1.3 },
