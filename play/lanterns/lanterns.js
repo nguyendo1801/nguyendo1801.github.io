@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 26;
+const BUILD = 27;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -158,9 +158,10 @@ const REGIONS = [
 ];
 const RICO = { tough: '🛡️', rich: '⚡', horde: '🦖', fast: '💨', boss: '👑', twin: '👑', duel: '⚔️', fort: '🏰', meteor: '☄️', snow: '❄️', undead: '💀', thief: '🌫️', mend: '💚', wrath: '🔥', mirror: '🎭', esc: '📈', shield: '🔮', dark: '🌙' };
 const MODS = ['none', 'tough', 'rich', 'horde', 'fast', 'boss'], NSTAGE = REGIONS.length * 6;
-function stageOf(i) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r]; const ru = (R.ru ? R.ru[j] : j && j < 5 ? [MODS[j]] : []).concat(j < 5 ? [] : R.boss2 ? 'twin' : 'boss'), lv = 1 + Math.floor(i / 3), n = i - 29;
-  return { i, r, j, st: R.st[j % 3], ru, boss: j === 5 ? R.boss : null, boss2: j === 5 && R.boss2 || null, lv, df: i < 4 ? 'easy' : i < 12 ? 'normal' : i < 22 ? 'hard' : 'nightmare', tw: 1 + i * .03, pow: n > 0 ? (1.54 + POWA + POWB * n) * TUNE[n - 1] : lvMul(lv), em: n > 0 ? 1 + EMB * n : 1 }; }
-const POWA = .2, POWB = .03, EMB = .006, TUNE = [1.19, 1.31, 1.14, 1.14, 1.54, .92, 1.61, 1.32, 1.35, 1.54, 1.17, 1.15, 1.26, 1.37, 1.11, 1.26, 1.37, .95, 1.83, 1.5, 1.69, 1.3, 1.45, 1.34, 1.34, 1.15, 1.15, 1.36, 1.44, .94, .95, 1.23, 1.39, 1.14, 1.14, .95, 1.53, 1.19, 1.33, 1.38, .95, 1.08];    // TUNE: one factor per stage, found by letting a plain bot play each stage until it won as often as planned; past the citadel the computer grows along with the levels its bosses unlock
+function stageOf(i) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r]; const ru = (R.ru ? R.ru[j] : j && j < 5 ? [MODS[j]] : []).concat(j < 5 ? [] : R.boss2 ? 'twin' : 'boss'), lv = 1 + Math.floor(i / 3), n = i - 29, cas = n > 0 ? 6 + r : 0;
+  return { i, r, j, st: R.st[j % 3], ru, boss: j === 5 ? R.boss : null, boss2: j === 5 && R.boss2 || null, lv, df: i < 4 ? 'easy' : i < 12 ? 'normal' : i < 22 ? 'hard' : 'nightmare', tw: n > 0 ? 1.15 * (1 + BASE.lamp * cas) : 1 + i * .03, pow: n > 0 ? (1.54 + POWA + POWB * n) * TUNE[n - 1] : lvMul(lv),
+    cas, em: cas ? (1 + BASE.core * cas) * (1 + .032 * (r - 5)) : 1 }; }    // cas: how far the computer has built its own castle, always as high as yours can be in that region
+const POWA = .2, POWB = .03, AIHUNT = .03, TUNE = [0.744, 0.891, 0.709, 0.741, 0.971, 0.654, 1.029, 0.751, 0.777, 1.098, 0.739, 0.815, 0.739, 0.845, 0.68, 0.736, 0.817, 0.66, 1.022, 0.811, 1.034, 0.721, 0.822, 0.96, 0.726, 0.673, 0.61, 0.819, 0.864, 0.533, 0.498, 0.771, 0.822, 0.575, 0.59, 0.657, 1.151, 0.64, 0.664, 0.849, 0.53, 0.695];    // TUNE: one factor per stage, found by letting a plain bot play each stage until it won as often as planned; past the citadel the computer grows along with the levels its bosses unlock
 const ROLES = ['summoner', 'warlord', 'mage', 'quarter'];
 const UPS = ['hp', 'dmg', 'rate', 'regen', 'bld', 'spell', 'repair', 'tower'];
 const BOSSES = ['trex', 'mother', 'dragon', 'golem', 'boneking'];
@@ -209,7 +210,7 @@ function bossSpawn(k, hpM, pwM) {
   const lane = (S.bn = (S.bn || 0) + 1) % 2;
   spawn(2, k, lane ? 12.5 : 5.5, 7, 1.2, 1, null, S.ais.length > 1 ? lane : 0); const u = S.units[S.units.length - 1];
   u.boss = 1; u.hp = u.mh = Math.round(u.mh * hpM); u.pw = (u.pw || 1) * pwM; u.r = CARDS[k].r * 1.35;
-  fx({ k: 'boss', x: r2(u.x), y: r2(u.y) }); fx({ k: 'ban', b: 'bossB' });
+  fx({ k: 'boss', x: r2(u.x), y: r2(u.y) }); fx({ k: 'ban', b: 'bossB' }); aiFeel([29, 30, 'proud'], .8, 1.6);
 }
 const WPOOL = () => CK.filter(k => CARDS[k].kind === 'unit' && !CARDS[k].hide);
 function wavesTick(dt) {
@@ -315,7 +316,7 @@ Object.assign(TX.en, {
   rd_summoner: 'Buildings last 30% longer and spawn 25% faster.', rd_warlord: 'Troops get 15% more health and hit 10% harder.', rd_mage: 'Spells hit 30% harder.', rd_quarter: 'Energy refills 20% faster; a 2⚡ gift to your partner arrives as 3⚡.',
   reg_woods: 'Lantern Woods', reg_marsh: 'Misty Marsh', reg_peaks: 'Fire Peaks', reg_frost: 'Frost Plains', reg_citadel: 'Shadow Citadel', reg_sands: 'Ancient Sands', reg_jungle: 'Toad Jungle', reg_glacier: 'Endless Glacier', reg_graves: 'Midnight Graves', reg_sky: 'City in the Clouds', reg_hellforge: 'Hellforge', reg_void: 'The Void',
   mod_duel: 'Two computers with two decks fight you at once.', mod_fort: 'The computer builds free cannons and forges in front of its lanterns.', mod_meteor: 'A meteor falls on your side every 13 s. Watch the circle and spread out.', mod_snow: 'A blizzard every 22 s slows all your fighters for 4.5 s.', mod_undead: 'The computer\'s fallen fighters rise as skeletons.', mod_thief: 'A fog drains you: your energy refills 20% slower.', mod_mend: 'The computer\'s lanterns heal when left alone for 3 s.', mod_wrath: 'Each lantern you put out makes the computer 25% stronger.', mod_mirror: 'The computer plays your own deck against you.', mod_esc: 'The computer gets 5% stronger every 30 s. Be quick.', mod_shield: 'Its big lantern cannot be hurt until both small ones are out.', mod_dark: 'Night: you only see enemies near your fighters and lanterns.', mod_twin: 'Two bosses at once: {b} and {b2}, every 90 s.',
-  ko1: 'Nice!', ko2: 'Amazing!', ko3: 'Unstoppable!', ko4: 'GODLIKE!', lampDown: 'LANTERN DOWN!', lampLost: 'Lantern lost!', bossDown: 'BOSS DEFEATED!', snowB: 'Blizzard!', wrathB: 'The computer is furious: +25%', escB: 'The computer grows stronger', capLv: 'Beat the next region boss to go higher', capUp: 'Region boss down! Cards can now reach level {n}', regPrev: 'Previous region', regNext: 'Next region', regN: 'Region {a}/{b}',
+  emoBtn: 'Send an emote or a line', emoOff: 'Mute the computer', emoOn: 'Unmute the computer', emoFc: 'Faces', emoTxt: 'Chat', waitE: 'It drops by itself once you have the energy. Tap the card to take it back.', e_haha: 'Haha', e_tease: 'Nyah nyah', e_cool: 'Cool', e_gg: 'Clap', e_love: 'Love it', e_proud: 'Champion', e_angry: 'Angry', e_cry: 'Crying', e_wow: 'Wow', e_scared: 'Scared', e_sleep: 'Sleepy', e_help: 'Help!', ko1: 'Nice!', ko2: 'Amazing!', ko3: 'Unstoppable!', ko4: 'GODLIKE!', lampDown: 'LANTERN DOWN!', lampLost: 'Lantern lost!', bossDown: 'BOSS DEFEATED!', aiCas: 'The computer has a full level {n} castle too: full energy at the start and ×{e} energy all match, lanterns +{l}% health and damage, and +{h}% damage to your legendaries and cards of 5⚡ or more.', recC: 'Build all three parts of your Castle to about level {n} first.', snowB: 'Blizzard!', wrathB: 'The computer is furious: +25%', escB: 'The computer grows stronger', capLv: 'Beat the next region boss to go higher', capUp: 'Region boss down! Cards can now reach level {n}', regPrev: 'Previous region', regNext: 'Next region', regN: 'Region {a}/{b}',
   mod_none: 'A plain battle.', mod_tough: 'The computer\'s lanterns are 1.6× tougher.', mod_rich: 'Double energy from the start, and everyone starts full.', mod_horde: 'Every 20 s the computer sends free raptors over both bridges.', mod_fast: 'Everyone moves 30% faster.', mod_boss: 'Boss: {b} comes every 75 s.',
   stageInfo: 'Stage {n} · {r} · computer level {l} · plays {s}', stageB: 'Stage {s}', wavesB: 'Hold the castle!',
   wavesInfo: 'The computer sends waves, each stronger than the last. Every 3 waves each player picks an upgrade; every 5th wave brings a boss. Knock down its castle for a big bonus — it comes back tougher. Best: wave {b}.',
@@ -337,7 +338,7 @@ Object.assign(TX.vi, {
   rd_summoner: 'Công trình sống lâu hơn 30% và đẻ quái nhanh hơn 25%.', rd_warlord: 'Quân lính thêm 15% máu và đánh mạnh hơn 10%.', rd_mage: 'Phép mạnh hơn 30%.', rd_quarter: 'Hồi năng lượng nhanh hơn 20%; chuyền 2⚡ cho đồng đội thành 3⚡.',
   reg_woods: 'Rừng Đèn', reg_marsh: 'Đầm Sương', reg_peaks: 'Núi Lửa', reg_frost: 'Băng Nguyên', reg_citadel: 'Thành Bóng Tối', reg_sands: 'Sa Mạc Cổ', reg_jungle: 'Rừng Cóc Thần', reg_glacier: 'Sông Băng Vĩnh Cửu', reg_graves: 'Nghĩa Địa Nửa Đêm', reg_sky: 'Thành Trên Mây', reg_hellforge: 'Lò Rèn Quỷ', reg_void: 'Vực Hư Không',
   mod_duel: 'Hai máy với hai bộ bài cùng đánh bạn.', mod_fort: 'Máy được xây miễn phí đại bác và lò lửa trước đèn.', mod_meteor: 'Cứ 13 giây một thiên thạch rơi xuống phe mình. Thấy vòng tròn thì tản quân ra.', mod_snow: 'Cứ 22 giây có bão tuyết, mọi quân mình bị chậm 4,5 giây.', mod_undead: 'Quân của máy chết sẽ đứng dậy thành Lính Xương.', mod_thief: 'Sương hút năng lượng: năng lượng mình hồi chậm hơn 20%.', mod_mend: 'Đèn của máy tự hồi máu nếu 3 giây không bị đánh.', mod_wrath: 'Mỗi đèn bạn phá làm máy mạnh thêm 25%.', mod_mirror: 'Máy dùng chính bộ bài của bạn để đánh lại.', mod_esc: 'Cứ 30 giây máy mạnh thêm 5%. Đánh nhanh lên.', mod_shield: 'Đèn lớn của máy có khiên, phải phá cả hai đèn nhỏ mới đánh được.', mod_dark: 'Ban đêm: chỉ thấy quân địch ở gần quân và đèn của mình.', mod_twin: 'Hai trùm cùng lúc: {b} và {b2}, cứ 90 giây một lần.',
-  ko1: 'Đẹp!', ko2: 'Quá đỉnh!', ko3: 'Bá đạo!', ko4: 'THẦN THÁNH!', lampDown: 'HẠ ĐÈN!', lampLost: 'Mất đèn!', bossDown: 'HẠ TRÙM!', snowB: 'Bão tuyết!', wrathB: 'Máy nổi giận: mạnh thêm 25%', escB: 'Máy đang mạnh lên', capLv: 'Hạ trùm vùng kế để lên cao hơn', capUp: 'Hạ trùm vùng! Lá bài giờ lên được cấp {n}', regPrev: 'Vùng trước', regNext: 'Vùng sau', regN: 'Vùng {a}/{b}',
+  emoBtn: 'Gửi biểu cảm hoặc chat', emoOff: 'Không cho máy khiêu khích', emoOn: 'Cho máy khiêu khích lại', emoFc: 'Biểu cảm', emoTxt: 'Chat', waitE: 'Đủ năng lượng sẽ tự thả. Bấm lại lá bài để lấy lại.', e_haha: 'Cười haha', e_tease: 'Lêu lêu', e_cool: 'Ngầu', e_gg: 'Vỗ tay', e_love: 'Thích quá', e_proud: 'Vô địch', e_angry: 'Tức giận', e_cry: 'Khóc', e_wow: 'Ngạc nhiên', e_scared: 'Sợ quá', e_sleep: 'Buồn ngủ', e_help: 'Cứu với!', ko1: 'Đẹp!', ko2: 'Quá đỉnh!', ko3: 'Bá đạo!', ko4: 'THẦN THÁNH!', lampDown: 'HẠ ĐÈN!', lampLost: 'Mất đèn!', bossDown: 'HẠ TRÙM!', aiCas: 'Máy cũng có Căn cứ cấp {n} (tối đa): vào trận đầy năng lượng và hồi ×{e} suốt trận, đèn +{l}% máu và sát thương, đánh quân huyền thoại và quân từ 5⚡ của bạn đau thêm {h}%.', recC: 'Nên xây cả ba mục Căn cứ lên khoảng cấp {n} trước.', snowB: 'Bão tuyết!', wrathB: 'Máy nổi giận: mạnh thêm 25%', escB: 'Máy đang mạnh lên', capLv: 'Hạ trùm vùng kế để lên cao hơn', capUp: 'Hạ trùm vùng! Lá bài giờ lên được cấp {n}', regPrev: 'Vùng trước', regNext: 'Vùng sau', regN: 'Vùng {a}/{b}',
   mod_none: 'Trận thường.', mod_tough: 'Đèn của máy trâu gấp 1,6 lần.', mod_rich: 'Năng lượng ×2 ngay từ đầu, ai cũng bắt đầu đầy năng lượng.', mod_horde: 'Cứ 20 giây máy được thả miễn phí bầy khủng long nhỏ qua hai cầu.', mod_fast: 'Mọi quân chạy nhanh hơn 30%.', mod_boss: 'Trùm: {b}, cứ 75 giây xuất hiện một lần.',
   stageInfo: 'Ải {n} · {r} · máy cấp {l} · lối đánh {s}', stageB: 'Ải {s}', wavesB: 'Giữ thành!',
   wavesInfo: 'Máy thả quân theo từng đợt, đợt sau mạnh hơn đợt trước. Cứ 3 đợt mỗi người chọn một nâng cấp; cứ 5 đợt có trùm. Phá được nhà chính của máy thì được thưởng lớn, rồi thành máy dựng lại trâu hơn. Kỷ lục: đợt {b}.',
@@ -389,13 +390,13 @@ function newGame(players, df, cfg) {
   cfg = cfg || {}; const mode = GROW[cfg.m] ? cfg.m : 'quick', stg = mode === 'camp' ? stageOf(clamp(cfg.st | 0, 0, NSTAGE - 1)) : null;
   if (stg) df = stg.df;
   S = { t: 0, left: MATCH, ot: false, dbl: false, ph: 'play', paused: null, res: null, df: DIFF[df] ? df : 'normal', cr: [0, 0], towers: mkTowers(), units: [], pj: [], casts: [], fxOut: [], nid: 100, pid: 0,
-    mode, stage: stg ? stg.i : 0, cfg: { m: mode, st: stg ? stg.i : 0 }, mid: Math.random().toString(36).slice(2, 9), R: Object.fromEntries((stg ? stg.ru : []).map(k => [k, 1])), em: stg ? stg.em : 1, mt: 12, sn: 18, ft: 0, es: 30, wave: 0, wt: 8, gold: 0, raze: 0, eb: 1, spM: 1, aiPow: 1, twM: [1, 1], pick: null, ht: null, bt: null, bk: null,
+    mode, stage: stg ? stg.i : 0, cfg: { m: mode, st: stg ? stg.i : 0 }, mid: Math.random().toString(36).slice(2, 9), R: Object.fromEntries((stg ? stg.ru : []).map(k => [k, 1])), em: stg ? stg.em : 1, cas: stg ? stg.cas : 0, mt: 12, sn: 18, ft: 0, es: 30, wave: 0, wt: 8, gold: 0, raze: 0, eb: 1, spM: 1, aiPow: 1, twM: [1, 1], pick: null, ht: null, bt: null, bk: null,
     pl: [], ais: [newAI(stg && stg.st)] };
   S.ai = S.ais[0];
   S.pl = players.map(mkPl); tuneLamps(); if (S.R.mirror) Object.assign(S.ai, mkHand(S.pl[0].deck, {}));
-  fxAll = []; parts = []; ground = []; pops = []; party = null; gloom = 0; punch = 0; flashA = 0; uMem = new Map(); pMem = new Map(); kicks = new Map(); banners = []; sel = -1; pend = []; aiTune();
+  fxAll = []; parts = []; ground = []; pops = []; emos = []; party = null; gloom = 0; punch = 0; flashA = 0; uMem = new Map(); pMem = new Map(); kicks = new Map(); banners = []; sel = -1; pend = []; aiTune();
   if (stg) {
-    S.aiPow = stg.pow; const th = stg.tw * (S.R.tough ? 1.6 : 1);
+    S.aiPow = stg.pow; if (stg.cas) { S.twM[1] = 1 + BASE.lamp * stg.cas; for (const A of S.ais) A.e = EMAX; } const th = stg.tw * (S.R.tough ? 1.6 : 1);
     for (const t of S.towers) if (t.team === 1) t.hp = t.mh = Math.round(t.mh * th);
     if (S.R.rich) { S.eb = 2; for (const p of S.pl) p.e = EMAX; for (const A of S.ais) A.e = 8; }
     if (S.R.fast) S.spM = 1.3;
@@ -417,6 +418,14 @@ function canPlace(towers, team, k, x, y) {
   else { const open = towers[left ? 0 : 1].dead; if (y > (open ? 20.5 : RIVER0 - .5)) return false; }
   if (d.kind === 'bld') for (const t of towers) if (!t.dead && Math.hypot(t.x - x, t.y - y) < t.r + d.r) return false;
   return true;
+}
+// the closest spot to (x, y) where your team may really put card k
+function nearOk(towers, k, x, y) {
+  x = Math.max(0, Math.min(FW, x)); y = Math.max(0, Math.min(FH, y)); if (canPlace(towers, 0, k, x, y)) return { x, y };
+  let b = null, bd = 1e9; const put = (X, Y) => { const q = (X - x) ** 2 + (Y - y) ** 2; if (q < bd && canPlace(towers, 0, k, X, Y)) { bd = q; b = { x: X, y: Y }; } };
+  for (let Y = .42; Y < FH - .4; Y += .5) { put(x, Y); for (let X = .42; X < FW - .4; X += .5) put(X, Y); }
+  if (b) { const c = b; for (let i = -6; i <= 6; i++) { put(x, c.y + i * .1); for (let j = -6; j <= 6; j++) put(c.x + j * .1, c.y + i * .1); } }
+  return b;
 }
 // owner o plays the card in hand slot s at (x, y). Returns why not, or null.
 function playCard(o, s, k, x, y, dep) {
@@ -473,10 +482,12 @@ function moveUnit(u, tx, ty, s) {
   const dx = gx - u.x, dy = gy - u.y, m = Math.hypot(dx, dy); if (m < 1e-4) return;
   const k = Math.min(s, m) / m; u.x += dx * k; u.y += dy * k; u.ang = Math.atan2(dy, dx);
 }
+// the computer's hunters are trained against your biggest cards: legendaries and anything that costs 5 or more
+const bigOne = k => !CARDS[k].hide && (CARDS[k].c >= 5 || CARDS[k].rar === 4);
 // the magic shield over the computer's big lantern holds while either small one still burns
 const shielded = T => !T[3].dead || !T[4].dead;
 function damage(t, n) {
-  if (t.dead || t.hp <= 0) return; if (t.id === S.towers[5].id && shielded(S.towers) && S.R.shield) return; if (t.jp > 0 && CARDS[t.k].dodge) return; if (!t.tower && CARDS[t.k].armor) n *= 1 - CARDS[t.k].armor; if (t.boss && S.hunt) n *= 1 + BASE.hunt * S.hunt; t.hp -= n; t.fl = .1;
+  if (t.dead || t.hp <= 0) return; if (t.id === S.towers[5].id && shielded(S.towers) && S.R.shield) return; if (t.jp > 0 && CARDS[t.k].dodge) return; if (!t.tower && CARDS[t.k].armor) n *= 1 - CARDS[t.k].armor; if (S.cas && !t.tower && t.team === 0 && bigOne(t.k)) n *= 1 + AIHUNT * S.cas; if (t.boss && S.hunt) n *= 1 + BASE.hunt * S.hunt; t.hp -= n; t.fl = .1;
   if (t.tower && t.hp <= 0) towerDown(t);
 }
 // a stun also breaks a heavy shot that was being charged
@@ -539,11 +550,12 @@ function chainHit(p, t) {
 function towerDown(t) {
   t.dead = true; t.hp = 0; S.cr[1 - t.team]++;
   fx({ k: 'tw', x: t.x, y: t.y, team: t.team, m: t.k === 'M' ? 1 : 0 });
+  if (t.k !== 'M') aiFeel(t.team === 0 ? [...CQ(12, 15), 'haha', 'tease', 'proud'] : [...CQ(16, 19), 'angry', 'cry', 'wow'], .9, .7);
   if (S.R.wrath && t.team === 1 && t.k !== 'M') { S.aiPow *= 1.25; for (const A of S.ais) A.mul *= 1.12; fx({ k: 'ban', b: 'wrathB' }); }
   if (t.k === 'M' && t.team === 1 && S.mode === 'waves') { razeEnemy(); return; }
   if (t.k === 'M') { for (const o of S.towers) if (o.team === t.team && !o.dead) { o.dead = true; o.hp = 0; S.cr[1 - t.team]++; } endMatch(t.team === 1 ? 'win' : 'lose'); }
 }
-function endMatch(res) { if (S.ph === 'over') return; S.ph = 'over'; S.res = res; fx({ k: 'end', r: res }); }
+function endMatch(res) { if (S.ph === 'over') return; S.ph = 'over'; S.res = res; fx({ k: 'end', r: res }); aiFeel(res === 'win' ? [38, 39, 'cry', 'gg'] : [40, 41, 'haha', 'proud']); }
 function stepUnit(u, dt) {
   if (u.fl > 0) u.fl -= dt; if (u.a > 0) u.a -= dt;
   const d = CARDS[u.k];
@@ -700,6 +712,7 @@ function step(dt) {
     if (S.R.undead && !u.cl && u.team === 1 && !u.bldg && !dd.hide) spawn(2, 'skel', u.x, u.y, .3, dd.c >= 4 && (dd.n || 1) < 3 ? 3 : 1, null, u.a2);
     if (dd.deathCast) S.casts.push({ id: ++S.pid, k: dd.deathCast, x: u.x, y: u.y, team: u.team, o: u.o, t: .05, pw: 1, a2: u.a2 });
     if (u.cu > 0) { spawn(u.cuo, 'toad', u.x, u.y, .3, 1, 'toadmum', u.cua); fx({ k: 'toad', x: r2(u.x), y: r2(u.y) }); } }
+  for (const u of S.units) if (u.hp <= 0 && u.team === 0 && !u.cl && !u.bldg && CARDS[u.k].c >= 5 && !CARDS[u.k].hide && !(S.emq || []).length) aiFeel([31, 32, 33, 'haha'], .3, .5);
   for (const u of S.units) if (u.hp <= 0) fx({ k: 'die', x: r2(u.x), y: r2(u.y), o: u.o, a2: u.a2, b: u.mh >= 1000 ? 1 : 0, s: u.boss ? 1 : 0 });
   S.units = S.units.filter(u => u.hp > 0);
   aiStep(dt);
@@ -843,7 +856,7 @@ function spellAim(c, F, chip) {
   }
   return best;
 }
-function aiStep(dt) { for (const A of S.ais) { S.ai = A; aiTurn(dt); } S.ai = S.ais[0]; }
+function aiStep(dt) { if (S.emq && S.emq.length && S.t >= S.emq[0].t) { const q = S.emq.shift(); aiSay(q.e, q.a); } if (S.ais.length && S.ph === 'play') aiTaunt(dt); for (const A of S.ais) { S.ai = A; aiTurn(dt); } S.ai = S.ais[0]; }
 function aiTurn(dt) {
   const A = S.ai, D = DIFF[S.df] || DIFF.normal, St = STYLES[A.st] || STYLES.beatdown, smart = S.df === 'easy' ? 0 : S.df === 'normal' ? 1 : 2;
   A.th -= dt; if (A.th > 0) return;
@@ -2053,7 +2066,132 @@ function drawZone(g, c, d, T, top) {
   g.restore();
 }
 function fx(e) { addFx(e); if (S && conn && role === 'host') S.fxOut.push(e); }
+/* ------------------------------------------------------------------ emotes
+   A little living lantern in the colour of whoever sends it, drawn live so it can move. */
+const EMOS = ['haha', 'tease', 'cool', 'gg', 'love', 'proud', 'angry', 'cry', 'wow', 'scared', 'sleep', 'help'];
+const CHATS = [
+  ['haha', 'Gà thế!', 'Too easy!'], ['tease', 'Có thế thôi à?', 'Is that all?'], ['proud', 'Run chưa?', 'Scared yet?'], ['tease', 'Cay chưa?', 'Salty yet?'],
+  ['haha', 'Nhà sắp sập kìa!', 'Your castle is falling!'], ['cool', 'Về luyện thêm đi!', 'Go and practise!'], ['angry', 'Đỡ chiêu này!', 'Take this!'], ['tease', 'Ăn may thôi nhé!', 'Just lucky!'],
+  ['sleep', 'Chậm quá, buồn ngủ!', 'So slow, I am sleepy!'], ['gg', 'Đánh hay đấy!', 'Well played!'], ['help', 'Cứu tôi với!', 'Help me!'], ['proud', 'Cùng đẩy nào!', 'Push together!'],
+  // 12: it puts out one of your lanterns
+  ['haha', 'Tắt đèn rồi, đi ngủ thôi!', 'Lights out, go to bed!'], ['tease', 'Thêm một đèn nữa nhé?', 'One more lantern, please?'], ['cool', 'Dễ như ăn kẹo!', 'Easy as candy!'], ['proud', 'Đèn đẹp đấy, giờ là của tôi!', 'Nice lantern. Mine now!'],
+  // 16: it loses one
+  ['angry', 'Chờ đấy, tôi đòi lại ngay!', 'Wait, I will get it back!'], ['cry', 'Á, đèn của tôi!', 'Ah, my lantern!'], ['tease', 'Nhường bạn một đèn cho vui!', 'I let you have that one!'], ['angry', 'Ăn may thôi, đừng vội mừng!', 'Pure luck, no party yet!'],
+  // 20: ahead, or just bored
+  ['sleep', 'Ngủ quên rồi à?', 'Did you fall asleep?'], ['haha', 'Bài đẹp mà đánh chán thế?', 'Nice cards, boring play!'], ['cool', 'Tôi còn chưa đánh hết sức đâu!', 'I am not even trying yet!'], ['tease', 'Chỉ có vậy mà đòi qua ải?', 'And you want to pass this?'], ['proud', 'Đầu hàng đi cho nhanh!', 'Just give up already!'], ['haha', 'Gọi thêm người tới cứu đi!', 'Better call for help!'],
+  // 26: behind
+  ['angry', 'Chưa xong đâu nhé!', 'This is not over!'], ['tease', 'Tôi giả vờ thua thôi!', 'I only pretend to lose!'], ['cool', 'Cứ cười đi, lát nữa khóc!', 'Laugh now, cry later!'],
+  // 29: its boss walks in
+  ['proud', 'Ông lớn của tôi tới rồi!', 'My big friend is here!'], ['haha', 'Chạy đi còn kịp!', 'Run while you can!'],
+  // 31: your expensive unit fell
+  ['haha', 'Đắt thế mà chết nhanh nhỉ!', 'So pricey, so dead!'], ['tease', 'Con to thế mà yếu xìu!', 'Big body, no muscle!'], ['gg', 'Cảm ơn đã nộp mạng!', 'Thanks for the free kill!'],
+  // 34: it answers you
+  ['tease', 'Gáy sớm thế?', 'Bragging already?'], ['cool', 'Nói ít thôi, đánh đi!', 'Less talk, more fight!'], ['proud', 'Để xem ai cười sau cùng!', 'We will see who laughs last!'], ['haha', 'Mạnh miệng thế!', 'Big words!'],
+  // 38: the end
+  ['cry', 'Trận sau biết tay tôi!', 'I will get you next time!'], ['angry', 'Không tính, đánh lại!', 'Does not count, again!'], ['haha', 'Về luyện thêm đi nhé!', 'Go and train some more!'], ['proud', 'Thắng dễ quá, chán ghê!', 'Too easy, how boring!']];
+const CQ = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), chatTx = c => CHATS[c][LANG === 'vi' ? 1 : 2];
+let emos = [], emoMute = false; try { emoMute = localStorage.getItem('ll-emute') === '1'; } catch (e) {}
+function heart(g, x, y, r, c) { g.beginPath(); g.moveTo(x, y + r); g.bezierCurveTo(x - r * 1.7, y - r * .1, x - r * .9, y - r * 1.3, x, y - r * .4); g.bezierCurveTo(x + r * .9, y - r * 1.3, x + r * 1.7, y - r * .1, x, y + r); g.fillStyle = c; g.fill(); g.stroke(); }
+function emoFig(g, id, o, T) {
+  const P = PAL[o], S1 = Math.sin, D = '#2a1020', W1 = '#ffffff', base = id === 'angry' ? '#ff5a3c' : id === 'scared' ? '#a9c8ff' : P.a;
+  const M = { haha: [0, -Math.abs(S1(T * 11)) * .13, .13 * S1(T * 15)], tease: [0, 0, .16 * S1(T * 8)], cool: [0, 0, -.06 + .03 * S1(T * 3)], gg: [0, -Math.abs(S1(T * 7)) * .07, 0], love: [0, -.04 * S1(T * 5), .09 * S1(T * 4)], proud: [0, -.05 - .04 * S1(T * 4), -.05], angry: [.035 * S1(T * 55), .02 * S1(T * 47), 0], cry: [.02 * S1(T * 20), .03, 0], wow: [0, -Math.abs(S1(T * 6)) * .08, 0], scared: [.045 * S1(T * 48), .02, 0], sleep: [0, .03 * S1(T * 2), .12 * S1(T * 1.4)], help: [0, -Math.abs(S1(T * 9)) * .12, .07 * S1(T * 12)] }[id];
+  g.save(); g.lineJoin = g.lineCap = 'round'; g.lineWidth = .07; g.strokeStyle = INK; g.translate(M[0], M[1]); g.rotate(M[2]);
+  const hand = (x, y, r = .15) => E(g, x, y, r, r, P.c), br = id === 'sleep' ? .03 * S1(T * 2) : id === 'haha' ? .03 * S1(T * 22) : 0;
+  // behind the body: steam, rays, hearts
+  if (id === 'angry') for (const q of [-1, 1]) for (let i = 0; i < 3; i++) { const p = (T * 1.8 + i / 3) % 1; g.globalAlpha = 1 - p; E(g, q * (.7 + p * .45), -.35 - p * .3, .08 + p * .13, .08 + p * .12, '#f4ecec', false); g.globalAlpha = 1; }
+  if (id === 'proud') { g.save(); g.rotate(T * .7); g.fillStyle = 'rgba(255,205,70,.6)'; for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.beginPath(); g.moveTo(-.02, 0); g.lineTo(-.14, -1.05); g.lineTo(.14, -1.05); g.fill(); } g.restore(); }
+  if (id === 'tease') for (const q of [-1, 1]) { g.save(); g.translate(q * .74, -.22); g.rotate(q * (.5 + .4 * S1(T * 14))); for (let i = -1; i < 2; i++) box(g, i * .09 - .04, -.28, .08, .24, .04, P.c); g.restore(); hand(q * .72, -.2, .12); }
+  // the lantern: tassel, paper belly with ribs, two wooden caps
+  g.strokeStyle = P.b; g.lineWidth = .08; g.beginPath(); g.moveTo(0, .66); g.quadraticCurveTo(.06 * S1(T * 5), .8, .1 * S1(T * 5), .95); g.stroke(); g.strokeStyle = INK; g.lineWidth = .07;
+  g.beginPath(); g.arc(0, -.84, .11, 0, TAU); g.stroke(); E(g, 0, 0, .76 + br, .66 - br, base);
+  g.globalAlpha = .22; g.lineWidth = .04; for (const r of [.5, .2]) { g.beginPath(); g.ellipse(0, 0, r, .66 - br, 0, 0, TAU); g.stroke(); } g.globalAlpha = .4; E(g, -.36, -.3, .16, .1, W1, false, -.6); g.globalAlpha = 1; g.lineWidth = .07;
+  box(g, -.32, -.78, .64, .17, .05, WOOD); box(g, -.26, .57, .52, .14, .05, WOOD);
+  const cheeks = a => { g.globalAlpha = a; for (const q of [-1, 1]) E(g, q * .5, .12, .1, .065, '#ff5a7a', false); g.globalAlpha = 1; };
+  const eye = (x, y, r, p, dx = 0, dy = 0) => { E(g, x, y, r, r * 1.2, W1); E(g, x + dx, y + dy, p, p * 1.15, D, false); E(g, x + dx - p * .35, y + dy - p * .4, p * .3, p * .3, W1, false); };
+  const arc = (x, y, r, up) => { g.beginPath(); g.arc(x, y, r, up ? Math.PI * 1.1 : Math.PI * .1, up ? Math.PI * 1.9 : Math.PI * .9); g.stroke(); };
+  const maw = (w, h, y = .06) => { g.beginPath(); g.moveTo(-w, y); g.quadraticCurveTo(0, y - .05, w, y); g.bezierCurveTo(w * .95, y + h * 1.25, -w * .95, y + h * 1.25, -w, y); g.closePath(); g.fillStyle = '#6a1226'; g.fill(); g.save(); g.clip(); E(g, 0, y + h * .95, w * .6, h * .35, '#ff7a92', false); g.fillStyle = W1; g.fillRect(-w, y - .06, w * 2, .12); g.restore(); g.stroke(); };
+  const drop = (x, y, r, c = '#5cc4ff') => { g.lineWidth = .04; g.beginPath(); g.moveTo(x, y - r * 1.7); g.quadraticCurveTo(x + r * 1.2, y, x, y + r * .8); g.quadraticCurveTo(x - r * 1.2, y, x, y - r * 1.7); g.fillStyle = c; g.fill(); g.stroke(); g.lineWidth = .07; };
+  switch (id) {
+    case 'haha': cheeks(.6); for (const q of [-1, 1]) { g.beginPath(); g.moveTo(q * .4, -.28); g.lineTo(q * .17, -.17); g.lineTo(q * .4, -.06); g.stroke(); } maw(.36, .34 + .1 * Math.abs(S1(T * 15)));
+      for (const q of [-1, 1]) for (let i = 0; i < 2; i++) { const p = (T * 1.6 + i / 2) % 1; g.globalAlpha = 1 - p * p; drop(q * (.55 + p * .5), -.2 - Math.sin(p * 3) * .35 + p * .5, .08); g.globalAlpha = 1; } hand(-.16 + .05 * S1(T * 15), .5); break;
+    case 'tease': cheeks(.6); eye(-.25, -.14, .14, .08, .03, .02); g.beginPath(); g.moveTo(.4, -.25); g.lineTo(.16, -.14); g.lineTo(.4, -.05); g.stroke(); arc(0, .02, .3, false); g.beginPath(); g.moveTo(-.12, .28); g.lineTo(-.12, .46 + .04 * S1(T * 14)); g.arc(0, .46 + .04 * S1(T * 14), .12, Math.PI, 0, true); g.lineTo(.12, .28); g.closePath(); g.fillStyle = '#ff6a8a'; g.fill(); g.stroke(); ln(g, 0, .3, 0, .44); break;
+    case 'cool': box(g, -.5, -.28, .44, .27, .09, '#15131f'); box(g, .06, -.28, .44, .27, .09, '#15131f'); ln(g, -.08, -.2, .08, -.2); { const p = (T * .6) % 1; g.save(); g.beginPath(); g.rect(-.48, -.26, .4, .23); g.rect(.08, -.26, .4, .23); g.clip(); g.strokeStyle = 'rgba(255,255,255,.75)'; ln(g, -.9 + p * 2.2, 0, -.7 + p * 2.2, -.3); g.restore(); }
+      g.beginPath(); g.moveTo(-.16, .22); g.quadraticCurveTo(.1, .34, .28, .12); g.stroke(); { const y = .2 - .06 * Math.abs(S1(T * 4)); box(g, .66, y - .34, .13, .3, .06, P.c); box(g, .56, y - .1, .34, .28, .09, P.c); ln(g, .64, y, .82, y); ln(g, .64, y + .08, .82, y + .08); } break;
+    case 'gg': cheeks(.6); arc(-.27, -.08, .12, true); arc(.27, -.08, .12, true); maw(.22, .2, .08); { const q = Math.abs(S1(T * 7)), x = .06 + q * .3; hand(-x, .5, .17); hand(x, .5, .17); if (q < .35) { g.strokeStyle = '#fff3a0'; for (const a of [-2.5, -1.57, -.64]) ln(g, Math.cos(a) * .28, .5 + Math.sin(a) * .28, Math.cos(a) * .45, .5 + Math.sin(a) * .45); g.strokeStyle = INK; } } break;
+    case 'love': cheeks(.8); { const r = .15 + .025 * S1(T * 9); heart(g, -.27, -.13, r, '#ff3f6e'); heart(g, .27, -.13, r, '#ff3f6e'); } maw(.2, .2, .13); g.lineWidth = .045; for (let i = 0; i < 4; i++) { const p = (T * .7 + i / 4) % 1; g.globalAlpha = Math.min(1, (1 - p) * 2); heart(g, (i % 2 ? .75 : -.75) + .12 * S1(T * 3 + i), .3 - p * 1.2, .1 + .05 * p, i % 3 ? '#ff6a90' : '#ffa6c8'); } g.globalAlpha = 1; break;
+    case 'proud': poly(g, [[-.36, -.7], [-.4, -1.08], [-.18, -.9], [0, -1.16], [.18, -.9], [.4, -1.08], [.36, -.7]], GOLD); E(g, 0, -.82, .06, .06, '#ff4a6a'); arc(-.27, -.05, .12, true); arc(.27, -.05, .12, true); g.beginPath(); g.moveTo(-.2, .18); g.quadraticCurveTo(0, .38, .2, .18); g.stroke(); cheeks(.5); hand(-.62, .38); hand(.62, .38); break;
+    case 'angry': for (const q of [-1, 1]) { eye(q * .25, -.06, .13, .07, -q * .03, .02); g.lineWidth = .11; ln(g, q * .44, -.36, q * .1, -.18); g.lineWidth = .07; } box(g, -.28, .17, .56, .2, .06, W1); g.lineWidth = .04; for (let i = 1; i < 5; i++) ln(g, -.28 + i * .112, .18, -.28 + i * .112, .36); ln(g, -.27, .27, .27, .27); g.lineWidth = .07; g.strokeStyle = '#a3122a'; { const z = 1 + .2 * S1(T * 12); for (const a of [0, 1, 2, 3]) { g.save(); g.translate(.46, -.46); g.rotate(a * Math.PI / 2); g.scale(z, z); g.beginPath(); g.moveTo(.04, .13); g.quadraticCurveTo(.04, .04, .13, .04); g.stroke(); g.restore(); } } g.strokeStyle = INK; break;
+    case 'cry': for (const q of [-1, 1]) { g.fillStyle = '#6fd0ff'; g.globalAlpha = .9; g.beginPath(); g.moveTo(q * .34, -.08); for (let i = 0; i <= 6; i++) g.lineTo(q * (.36 + .07 * i / 6) + .02 * S1(T * 18 + i), -.08 + i * .11); for (let i = 6; i >= 0; i--) g.lineTo(q * (.2 + .06 * i / 6) + .02 * S1(T * 18 + i), -.08 + i * .11); g.fill(); g.globalAlpha = 1; arc(q * .27, -.06, .12, true); g.lineWidth = .06; ln(g, q * .42, -.22, q * .16, -.34); g.lineWidth = .07; }
+      g.beginPath(); g.ellipse(0, .27, .16, .13 + .03 * S1(T * 14), 0, 0, TAU); g.fillStyle = '#6a1226'; g.fill(); g.stroke(); for (let i = 0; i < 3; i++) { const p = (T * 1.3 + i / 3) % 1; g.globalAlpha = 1 - p; drop((i - 1) * .75, .55 + p * .4, .07); g.globalAlpha = 1; } break;
+    case 'wow': eye(-.26, -.14, .19, .05); eye(.26, -.14, .19, .05); E(g, 0, .3, .13, .18, '#6a1226'); for (const q of [-1, 1]) hand(q * .6, .22, .16); g.strokeStyle = '#fff3a0'; g.lineWidth = .08; for (const a of [-2.3, -1.9, -1.24, -.84]) { const r = .98 + .08 * S1(T * 12); ln(g, Math.cos(a) * r, Math.sin(a) * r, Math.cos(a) * (r + .18), Math.sin(a) * (r + .18)); } g.strokeStyle = INK; break;
+    case 'scared': eye(-.25, -.12, .16, .045, .02 * S1(T * 30)); eye(.25, -.12, .16, .045, .02 * S1(T * 30)); g.beginPath(); for (let i = 0; i <= 8; i++) { const x = -.26 + i * .065, y = .24 + (i % 2 ? .05 : -.04); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.globalAlpha = .3; g.strokeStyle = '#2d4aa0'; for (let i = -2; i < 3; i++) ln(g, i * .15, -.56, i * .15, -.4); g.globalAlpha = 1; g.strokeStyle = INK; hand(-.2, .48, .13); hand(.2, .48, .13); for (const q of [-1, 1]) { const p = (T * 1.4 + (q > 0 ? .5 : 0)) % 1; g.globalAlpha = 1 - p; drop(q * .78, -.3 + p * .5, .08); g.globalAlpha = 1; } break;
+    case 'sleep': arc(-.27, -.12, .12, false); arc(.27, -.12, .12, false); E(g, .02, .22, .07, .07 + .02 * S1(T * 2), '#6a1226'); { const r = .12 + .09 * (1 + S1(T * 2)); g.globalAlpha = .75; E(g, .16 + r * .6, .2 - r * .2, r, r, '#bfe9ff'); g.globalAlpha = 1; } g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 3; i++) { const p = (T * .45 + i / 3) % 1; g.globalAlpha = Math.sin(p * Math.PI); g.font = `900 ${(.22 + p * .2).toFixed(2)}px "Baloo 2", system-ui`; g.lineWidth = .06; g.strokeText('Z', .5 + p * .4, -.45 - p * .5); g.fillStyle = W1; g.fillText('Z', .5 + p * .4, -.45 - p * .5); } g.globalAlpha = 1; break;
+    case 'help': eye(-.26, -.16, .15, .07, 0, -.04); eye(.26, -.16, .15, .07, 0, -.04); g.lineWidth = .06; ln(g, -.4, -.36, -.16, -.44); ln(g, .4, -.36, .16, -.44); g.lineWidth = .07; maw(.2, .3, .08); for (const q of [-1, 1]) { const a = -1.57 + q * (.75 + .35 * S1(T * 12)); g.lineWidth = .1; ln(g, q * .6, -.1, q * .6 + Math.cos(a) * .4, -.1 + Math.sin(a) * .4); g.lineWidth = .07; hand(q * .6 + Math.cos(a) * .42, -.1 + Math.sin(a) * .42); } g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 .5px "Baloo 2", system-ui'; g.lineWidth = .1; g.strokeText('!', 0, -1.12 - .05 * S1(T * 12)); g.fillStyle = '#ff5a5a'; g.fillText('!', 0, -1.12 - .05 * S1(T * 12)); break;
+  }
+  g.restore();
+}
+function emoSound(id) {
+  const n = (f, d, ty, v, sl, t) => tone(f, d, ty, v, sl, t);
+  if (id === 'haha') for (let i = 0; i < 6; i++) n(620 - i * 38, .1, 'square', .035, .75, i * .12);
+  else if (id === 'tease') [660, 550, 740, 660, 550].forEach((f, i) => n(f, .13, 'square', .03, .98, i * .14));
+  else if (id === 'cool') [392, 523, 784].forEach((f, i) => n(f, .2, 'triangle', .06, 1, i * .08));
+  else if (id === 'gg') for (let i = 0; i < 5; i++) setTimeout(() => noise(.06, .3), i * 140);
+  else if (id === 'love') [784, 988, 1319].forEach((f, i) => n(f, .25, 'sine', .05, 1.05, i * .12));
+  else if (id === 'proud') [523, 523, 523, 784].forEach((f, i) => n(f, i === 3 ? .4 : .1, 'triangle', .07, 1, i * .12));
+  else if (id === 'angry') { n(130, .5, 'sawtooth', .07, .7); n(98, .55, 'square', .04, .8, .08); }
+  else if (id === 'cry') for (let i = 0; i < 4; i++) n(780 - i * 90, .24, 'sine', .05, .72, i * .22);
+  else if (id === 'wow') n(330, .4, 'sine', .07, 2.6);
+  else if (id === 'scared') for (let i = 0; i < 8; i++) n(i % 2 ? 620 : 560, .06, 'triangle', .04, 1, i * .06);
+  else if (id === 'sleep') { n(420, .7, 'sine', .05, .5); n(210, .5, 'sawtooth', .015, .8, .75); }
+  else if (id === 'help') [880, 660, 880, 660].forEach((f, i) => n(f, .14, 'square', .04, 1, i * .15));
+}
+// where each speaker's bubble stands: the players beside their big lantern, the computers beside theirs
+const emoAt = (o, a2, two) => o === 2 ? [two ? (a2 ? 11 : 7) : 9, 6.4, 1] : [two ? (o === 1 ? 11 : 7) : 9, FH - 6.6, -1];
+function drawEmos(g, T) {
+  emos = emos.filter(e => T - e.t < 3.2);
+  for (const e of emos) {
+    const two = emos.some(x => x !== e && (x.o === 2) === (e.o === 2)), a = T - e.t, [x2, y1, up] = emoAt(e.o, e.a, two), x1 = e.c == null || !two ? x2 : x2 < 9 ? 4.6 : 13.4, cy = up > 0 ? 2.2 : FH - 3, c = PAL[e.a ? 3 : e.o], out = Math.max(0, a - 2.95) / .25;
+    const k = Math.min(1, a / .3), fly = 1 - (1 - k) ** 3, x = 9 + (x1 - 9) * fly, y = cy + (y1 - cy) * fly - Math.sin(k * Math.PI) * .9 * (up > 0 ? -.4 : 1) + (CALM ? 0 : Math.sin(a * 3.4) * .1);
+    const sp = a < .3 ? 0 : Math.exp(-(a - .3) * 6) * Math.sin((a - .3) * 24) * .16, z = (two ? 1.36 : 1.6) * (.15 + .85 * fly) * (1 - out), q = x < 9 ? 1 : x > 9 ? -1 : 0;
+    if (a < .55) { g.globalCompositeOperation = 'lighter'; glow(g, 9, cy, 3.2 * (1 - a / .55) + .6, c.glow, .8 * (1 - a / .55)); g.globalCompositeOperation = 'source-over'; }
+    g.save(); g.translate(x, y); g.rotate(CALM ? 0 : Math.sin(a * 2.6) * .035 + (1 - fly) * .5 * (q || 1)); g.scale(z * (1 + sp), z * (1 - sp)); if (e.c != null) { g.scale(1 / (two ? 1.36 : 1.6), 1 / (two ? 1.36 : 1.6)); drawSay(g, e, a, up, 9 - x); g.restore(); continue; } g.lineWidth = .1; g.strokeStyle = INK; g.lineJoin = 'round';
+    g.globalAlpha = .3; E(g, .06, .12, 1.34, 1.28, '#05040c', false); g.globalAlpha = 1;
+    const ty = -up * 1.2; poly(g, [[-.32 + q * .3, ty], [q * .75, -up * 1.95], [.32 + q * .3, ty]], '#fffaf0'); rr(g, -1.3, -1.28, 2.6, 2.56, .75); g.fillStyle = '#fffaf0'; g.fill(); g.stroke(); poly(g, [[-.27 + q * .3, ty + up * .08], [.27 + q * .3, ty + up * .08], [.2 + q * .36, -up * 1.42], [-.2 + q * .36, -up * 1.42]], '#fffaf0', false);
+    g.lineWidth = .07; g.strokeStyle = c.a; rr(g, -1.19, -1.17, 2.38, 2.34, .66); g.stroke(); g.translate(0, .1); emoFig(g, e.e, e.a ? 3 : e.o, a); g.restore();
+  }
+}
+// the computer has feelings too: it answers, gloats and sulks
+const EMOANS = { haha: ['angry', 'cry', 'sleep'], tease: ['angry', 'tease', 'wow'], cool: ['cool', 'sleep', 'tease'], gg: ['gg', 'cool', 'love'], love: ['wow', 'love', 'scared'], proud: ['angry', 'sleep', 'haha'], angry: ['haha', 'tease', 'scared'], cry: ['haha', 'tease', 'love'], wow: ['proud', 'cool', 'haha'], scared: ['haha', 'proud', 'angry'], sleep: ['angry', 'sleep', 'tease'], help: ['haha', 'tease', 'proud'] };
+// a list holds faces (names) and lines (numbers)
+function aiSay(e, a) { S.emT = S.t; const c = typeof e === 'number' ? e : null; fx(Object.assign({ k: 'emo', e: c == null ? e : CHATS[c][0], o: 2, a: S.ais.length > 1 ? a : 0 }, c == null ? {} : { c })); }
+function aiFeel(list, p = 1, dl = 0, who = -1) {
+  if (!S || Math.random() > p) return; let e; do e = list[Math.floor(Math.random() * list.length)]; while (list.length > 2 && e === S.emL); S.emL = e;
+  const a = who >= 0 ? who : S.ais.length > 1 && Math.random() < .5 ? 1 : 0; if (dl) (S.emq = S.emq || []).push({ t: S.t + dl, e, a }); else if (S.t - (S.emT == null ? -9 : S.emT) > 3 || S.ph === 'over') aiSay(e, a);
+}
+function sayEmo(i, e, c) {
+  const P = S && S.pl[i], n = performance.now(); if (!P || n - (P.em || -9e9) < 900) return; c = Number.isInteger(c) && c >= 0 && c < 12 ? c : null; if (c != null) e = CHATS[c][0]; if (!EMOS.includes(e)) return;
+  P.em = n; fx(Object.assign({ k: 'emo', e, o: i, a: 0 }, c == null ? {} : { c })); if (S.ph !== 'play' || (S.emq || []).length) return;
+  aiFeel(c == null ? [...EMOANS[e], ...EMOANS[e], 34, 35] : c > 9 ? ['haha', 'tease', 25] : c === 9 ? ['gg', 'cool', 'proud', 22] : [...CQ(34, 37), ...CQ(34, 37), ...EMOANS[e]], .75, 1.1 + Math.random());
+}
+// between blows it keeps needling you: gloats when ahead, talks big when behind
+function aiTaunt(dt) {
+  S.tnt = (S.tnt == null ? 9 + Math.random() * 8 : S.tnt) - dt; if (S.tnt > 0) return; S.tnt = 15 + Math.random() * 14; if ((S.emq || []).length) return;
+  const hp = t => S.towers.reduce((n, q) => n + (q.team === t && !q.dead ? q.hp / q.mh * (q.k === 'M' ? 2 : 1) : 0), 0), lead = hp(1) - hp(0), M = S.towers.find(t => t.team === 0 && t.k === 'M');
+  aiFeel(M && M.hp < M.mh * .4 ? [4, 24, 30, 'haha', 'proud'] : lead > .5 ? [...CQ(20, 25), 'haha', 'tease', 'cool', 'sleep', 'proud'] : lead < -.5 ? [...CQ(26, 28), 22, 'angry', 'tease', 'scared'] : [20, 21, 22, 23, 2, 'tease', 'cool', 'sleep'], 1);
+  if (S.ais.length > 1 && Math.random() < .4) (S.emq = S.emq || []).push({ t: S.t + 1.3, e: ['haha', 'gg', 'cool', 'tease'][Math.floor(Math.random() * 4)], a: Math.random() < .5 ? 1 : 0 });
+}
+// one spoken line: a small face and the words, in a wide bubble
+function drawSay(g, e, a, up, hw) {
+  const c = PAL[e.a ? 3 : e.o]; g.font = '800 10px "Baloo 2", system-ui'; if (e.lg !== LANG) { e.lg = LANG; e.ln = ['']; for (const w of chatTx(e.c).split(' ')) { const l = e.ln.length - 1, t = e.ln[l] ? e.ln[l] + ' ' + w : w; if (e.ln[l] && g.measureText(t).width > 78) e.ln.push(w); else e.ln[l] = t; } e.w = Math.max(...e.ln.map(t => g.measureText(t).width)) * .072; }
+  const w = e.w + 2.25, h = Math.max(1.75, e.ln.length * .78 + .5), tx = Math.max(-w / 2 + .6, Math.min(w / 2 - .6, hw)); g.lineWidth = .1; g.strokeStyle = INK; g.lineJoin = 'round';
+  g.globalAlpha = .3; rr(g, -w / 2 + .06, -h / 2 + .14, w, h, .55); g.fillStyle = '#05040c'; g.fill(); g.globalAlpha = 1; const ty = -up * (h / 2 - .06);
+  poly(g, [[tx - .3, ty], [tx + Math.max(-.5, Math.min(.5, hw - tx)), -up * (h / 2 + .65)], [tx + .3, ty]], '#fffaf0'); rr(g, -w / 2, -h / 2, w, h, .55); g.fillStyle = '#fffaf0'; g.fill(); g.stroke(); poly(g, [[tx - .24, ty + up * .1], [tx + .24, ty + up * .1], [tx + .18, ty - up * .12], [tx - .18, ty - up * .12]], '#fffaf0', false);
+  g.lineWidth = .06; g.strokeStyle = c.a; rr(g, -w / 2 + .09, -h / 2 + .09, w - .18, h - .18, .47); g.stroke();
+  g.save(); g.translate(-w / 2 + 1.02, .06); g.scale(.72, .72); emoFig(g, e.e, e.a ? 3 : e.o, a); g.restore();
+  g.save(); g.translate(-w / 2 + 1.95, 0); g.scale(.072, .072); g.fillStyle = '#241634'; g.textAlign = 'left'; g.textBaseline = 'middle'; let n = CALM ? 999 : Math.floor(a * 42); e.ln.forEach((t, i) => { if (n > 0) g.fillText(t.slice(0, n), 0, (i - (e.ln.length - 1) / 2) * 10.6 + .8); n -= t.length; }); g.restore();
+}
 function addFx(e) {
+  if (e.k === 'emo') { if ((e.o === 2 && emoMute) || (role === 'guest' && e.o === 1 && !e.me) || !EMOS.includes(e.e) || (e.c != null && !CHATS[e.c])) return; const t = secs(); emos = emos.filter(x => x.o !== e.o || !!x.a !== !!e.a); emos.push({ e: e.e, o: e.o, a: e.a ? 1 : 0, t, c: e.c == null ? null : e.c }); if (e.c == null) emoSound(e.e); else for (let i = 0; i < 6; i++) tone((e.o === 2 ? 250 : 420) * (1 + .5 * Math.random()), .06, 'triangle', .05, e.o === 2 ? .8 : 1.15, i * .075); emit(12, i => ({ ...around(9, e.o === 2 ? 2.2 : FH - 3, 2, 5, e.o === 2 ? -2 : 3), ty: i % 2 ? 'g' : 'p', c: i % 2 ? PAL[e.a ? 3 : e.o].glow : PAL[e.a ? 3 : e.o].c, r: .13, life: .6, gr: 2 })); return; }
   const now = performance.now() / 1000;
   if (e.k === 'die' && e.o === 2) koStreak(e.x, e.y); if (e.k === 'die' && e.s) bossOut(e.x, e.y);
   if (e.k === 'boss') bossIn(e.x, e.y);
@@ -2286,6 +2424,13 @@ function render(v, now) {
     else blk(p.x, p.y, .12, '#ffd84a');
   }
   pMem = pm2;
+  // your cards waiting on the field for energy
+  waits.forEach((q, i) => {
+    const d = CARDS[q.k], sp = d.kind === 'spell', r = sp ? Math.min(1.1, d.rad) : d.r * VS + .25, p = v.me && !i ? Math.max(0, Math.min(1, v.me.e / d.c)) : 0; g.save(); g.globalAlpha = .5 + .12 * Math.sin(now / 160);
+    if (sp) { g.strokeStyle = '#fff'; g.lineWidth = .07; g.setLineDash([.25, .2]); g.beginPath(); g.arc(q.x, q.y, d.rad, 0, TAU); g.stroke(); g.setLineDash([]); } else drawSprite(g, sprite(q.k, myIdx(), 0, 0), q.x, q.y, 1, VS);
+    g.globalAlpha = 1; g.lineWidth = .2; g.strokeStyle = 'rgba(10,6,24,.75)'; g.beginPath(); g.arc(q.x, q.y, r, 0, TAU); g.stroke(); g.lineWidth = .13; g.strokeStyle = '#ff6ad8'; g.lineCap = 'round'; if (p) { g.beginPath(); g.arc(q.x, q.y, r, -Math.PI / 2, -Math.PI / 2 + TAU * p); g.stroke(); }
+    const tx = v.me && !i ? '⚡' + Math.ceil(Math.max(0, d.c - v.me.e)) : '⏳'; g.font = '800 .62px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = .16; g.strokeStyle = '#1a0a24'; g.lineJoin = 'round'; g.strokeText(tx, q.x, q.y + r + .3); g.fillStyle = '#ffd0f4'; g.fillText(tx, q.x, q.y + r + .3); g.restore();
+  });
   // the guest's own cards on their way to the host
   for (const q of v.ghosts || []) {
     const d = CARDS[q.k]; g.save(); g.globalAlpha = .45;
@@ -2296,12 +2441,13 @@ function render(v, now) {
   const lane = (d, x, y) => { g.setLineDash([.3, .22]); g.strokeRect(x - d.rad, y - d.roll * d.dur, d.rad * 2, d.roll * d.dur); g.setLineDash([]); poly(g, [[x - .5, y - 1.2], [x, y - 2], [x + .5, y - 1.2]], '#fff', false); };
   // aiming a card (mouse hover or a drag)
   if (selK && aim) {
-    const d = CARDS[selK], ok = canPlace(v.towers, myTeam, selK, aim.x, aim.y);
-    g.save(); g.globalAlpha = .5;
+    const d = CARDS[selK], q = nearOk(v.towers, selK, aim.x, aim.y), ok = !!q, off = q && Math.hypot(q.x - aim.x, q.y - aim.y) > .3, aimAt = aim; aim = q || aim;
+    g.save(); if (off) { const ax = Math.max(0, Math.min(FW, aimAt.x)), ay = Math.max(0, Math.min(FH, aimAt.y)); g.globalAlpha = .85; g.strokeStyle = '#ffe08a'; g.lineWidth = .09; g.setLineDash([.28, .22]); g.lineDashOffset = -now / 120; ln(g, ax, ay, q.x, q.y); g.setLineDash([]); g.beginPath(); g.arc(q.x, q.y, .75 + .08 * Math.sin(now / 130), 0, TAU); g.stroke(); }
+    g.globalAlpha = .5;
     if (d.roll) { g.strokeStyle = ok ? '#fff' : '#ff5a5a'; g.lineWidth = .08; lane(d, aim.x, aim.y); }
     else if (d.kind === 'spell') { g.strokeStyle = '#fff'; g.lineWidth = .07; g.beginPath(); g.arc(aim.x, aim.y, d.rad, 0, TAU); g.stroke(); }
     else { drawSprite(g, sprite(selK, myIdx(), 0, 0), aim.x, aim.y, 1, VS); if (!ok) { g.globalAlpha = .8; g.strokeStyle = '#ff5a5a'; g.lineWidth = .1; ln(g, aim.x - .5, aim.y - .5, aim.x + .5, aim.y + .5); ln(g, aim.x + .5, aim.y - .5, aim.x - .5, aim.y + .5); } }
-    g.restore();
+    g.restore(); aim = aimAt;
   }
   // effects
   const nowS = now / 1000;
@@ -2353,6 +2499,7 @@ function render(v, now) {
   v.towers.forEach((t, i) => { const q = hitMem[i] = hitMem[i] && hitMem[i].id === (v.md && v.md.id) ? hitMem[i] : { id: v.md && v.md.id, hp: t.hp, n: 0, t: T }; if (t.hp < q.hp) q.n += q.hp - t.hp; q.hp = t.hp; if (q.n >= 1 && T - q.t > .45) { q.t = T; pop('-' + Math.round(q.n), t.x + rnd(-.8, .8), t.y - 1.6, t.team === 0 ? '#ff9a8a' : '#fff2b0', Math.min(1.1, .55 + q.n / 900), .8); q.n = 0; } });
   pops = pops.filter(p => T - p.t < p.life);
   for (const p of pops) { const k = (T - p.t) / p.life, z = p.z * (k < .12 ? .4 + k / .12 * .85 : k < .2 ? 1.25 - (k - .12) / .08 * .25 : 1); g.save(); g.translate(p.x, p.y - k * 1.1); g.scale(z, z); g.globalAlpha = k > .7 ? (1 - k) / .3 : 1; g.font = '800 1px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#1b1020'; g.lineWidth = .24; const mw = (FW - 1) / z; g.strokeText(p.txt, 0, 0, mw); g.fillStyle = p.c; g.fillText(p.txt, 0, 0, mw); g.restore(); }
+  drawEmos(g, T);
   // fireflies over the meadow
   for (const f of flies) { const x = (f.x + Math.sin(T * .3 + f.p) * 1.5 + FW) % FW, y = (f.y + Math.cos(T * .23 + f.p) * 1.2 + FH) % FH, a = .35 + .35 * Math.sin(T * 2 + f.p); g.fillStyle = `rgba(255,250,170,${a * .3})`; g.beginPath(); g.arc(x, y, .16, 0, TAU); g.fill(); g.fillStyle = `rgba(255,250,190,${a})`; g.beginPath(); g.arc(x, y, .06, 0, TAU); g.fill(); }
   g.restore();
@@ -2441,10 +2588,10 @@ function hud(v) {
   const me = v.me; if (!me) return;
   $('#eFill').style.width = (me.e / EMAX * 100).toFixed(1) + '%';
   const en = String(Math.floor(me.e)); if ($('#eNum').textContent !== en) $('#eNum').textContent = en;
-  const o = myIdx(), key = me.hand.join() + '|' + me.nx + '|' + sel + '|' + o + '|' + LANG;
+  const o = myIdx(), key = me.hand.join() + '|' + me.nx + '|' + sel + '|' + o + '|' + LANG + '|' + waits.map(w => w.k);
   if (key !== barKey) {
     barKey = key; selInfo(sel >= 0 ? me.hand[sel] : null);
-    me.hand.forEach((k, i) => { const b = cardEls[i]; b.classList.toggle('unk', !k); b.classList.toggle('sel', i === sel && !!k); b.classList.toggle('p1', o === 1); b.querySelector('img').src = k ? portrait(k, o) : ''; b.querySelector('img').style.visibility = k ? '' : 'hidden'; b.querySelector('b').textContent = k ? CARDS[k].c : ''; b.querySelector('.nm').textContent = k ? CNm(k) : ''; b.title = k ? CNm(k) : ''; b.dataset.kind = k ? CARDS[k].kind : ''; b.dataset.rar = k ? rarOf(k) : ''; });
+    me.hand.forEach((k, i) => { const b = cardEls[i]; b.classList.toggle('unk', !k); b.classList.toggle('sel', i === sel && !!k); b.classList.toggle('wait', waits.some(w => w.k === k)); b.classList.toggle('p1', o === 1); b.querySelector('img').src = k ? portrait(k, o) : ''; b.querySelector('img').style.visibility = k ? '' : 'hidden'; b.querySelector('b').textContent = k ? CARDS[k].c : ''; b.querySelector('.nm').textContent = k ? CNm(k) : ''; b.title = k ? CNm(k) : ''; b.dataset.kind = k ? CARDS[k].kind : ''; b.dataset.rar = k ? rarOf(k) : ''; });
     const ni = $('#nextImg'); ni.src = me.nx ? portrait(me.nx, o) : portrait('fire', o); ni.classList.toggle('unk', !me.nx);
   }
   me.hand.forEach((k, i) => { const b = cardEls[i], c = k ? CARDS[k].c : 99, f = c > me.e ? (1 - me.e / c) * 100 : 0, fs = f.toFixed(0) + '%'; if (b._f !== fs) { b._f = fs; b.querySelector('i').style.height = fs; b.classList.toggle('poor', f > 0); b.classList.toggle('ready', !!k && f === 0); } });
@@ -2470,6 +2617,7 @@ const inField = p => p.x >= 0 && p.x <= FW && p.y >= 0 && p.y <= FH;
 function pickCard(i) {
   const v = V; if (!v || !v.me) return; const k = v.me.hand[i];
   if (!k) return toast(U('no_wait'));
+  waits = waits.filter(w => w.k !== k);    // tapping a waiting card takes it back
   sel = sel === i ? -1 : i; audio(); barKey = '';
   if (sel >= 0) tone(CARDS[k].c > v.me.e ? 200 : 440, .06, 'sine', .03);
 }
@@ -2477,10 +2625,20 @@ function tryPlay(p) {
   const v = V; if (!v || !v.me || sel < 0 || v.ph !== 'play') return;
   const k = v.me.hand[sel]; if (!k) return;
   if (v.pz) return toast(U('no_paused'), true);
-  if (CARDS[k].c > v.me.e + .001) { toast(U('no_energy'), true); tone(160, .1, 'square', .04); return; }
-  if (!canPlace(v.towers, 0, k, p.x, p.y)) { toast(U('no_zone'), true); tone(160, .1, 'square', .04); return; }
-  act({ t: 'play', s: sel, k, x: r2(p.x), y: r2(p.y) });
+  const q = nearOk(v.towers, k, p.x, p.y); if (!q) { toast(U('no_zone'), true); tone(160, .1, 'square', .04); return; }
+  if (Math.hypot(q.x - p.x, q.y - p.y) > .3) tone(300, .08, 'triangle', .05, 1.5);
+  const w = { k, x: r2(q.x), y: r2(q.y), t0: performance.now() }; waits = waits.filter(o => o.k !== k);
+  if (CARDS[k].c > v.me.e - (role === 'guest' ? .1 : 0)) { waits.push(w); tone(260, .07, 'sine', .04); if (waitTip++ < 3) toast(U('waitE')); } else playWait(w);
   sel = -1; aim = null; barKey = '';
+}
+// cards already dropped on the field that still lack energy: first dropped, first paid
+let waits = [], waitTip = 0, lastW = null;
+function playWait(w) { const h = V.me.hand, i = h.indexOf(w.k); if (i < 0) return; lastW = w; act({ t: 'play', s: i, k: w.k, x: w.x, y: w.y }); }
+function tickWait(v) {
+  if (!waits.length) return; if (v.ph !== 'play' || !v.me) { waits = []; barKey = ''; return; }
+  const n = performance.now(), w0 = waits.length; waits = waits.filter(w => v.me.hand.includes(w.k) || n - w.t0 < 1500); if (waits.length !== w0) barKey = '';
+  const w = waits.find(q => v.me.hand.includes(q.k)); if (!w || v.pz || n - (w.hold || -9e9) < 350 || v.me.e < Math.min(EMAX, CARDS[w.k].c + (role === 'guest' ? .1 : 0))) return;
+  const q = nearOk(v.towers, w.k, w.x, w.y); waits = waits.filter(o => o !== w); barKey = ''; if (q) playWait(Object.assign(w, { x: r2(q.x), y: r2(q.y), t0: n }));
 }
 let drag = null, hold = null;
 // hold a card to read what it does; let go to close
@@ -2513,20 +2671,20 @@ function endHold() { if (!hold) return; clearTimeout(hold.t); if (hold.on) { $('
 cardsEl.addEventListener('contextmenu', e => e.preventDefault());
 cardsEl.addEventListener('pointerdown', e => {
   const b = e.target.closest('.card'); if (!b) return; e.preventDefault();
-  const i = +b.dataset.i, was = sel === i; pickCard(i);
-  if (!was && sel === i) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+  const i = +b.dataset.i, was = sel === i; if (!was) pickCard(i);    // a picked card can still be dragged; a plain tap lets it go
+  if (sel === i) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, off: was };
   endHold(); const k = V && V.me && V.me.hand[i];
   if (k) hold = { id: e.pointerId, i, x: e.clientX, y: e.clientY, t: setTimeout(() => { if (!hold) return; hold.on = 1; if (sel !== i) { sel = i; barKey = ''; } if (drag) drag = null; $('#sinfo').hidden = true; showTip(k); }, 380) };
 });
 addEventListener('pointermove', e => {
   if (hold && e.pointerId === hold.id && !hold.on && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 14) endHold();
-  if (drag && e.pointerId === drag.id) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 14) drag.moved = true; if (drag.moved) { const p = toTile(e.clientX, e.clientY); aim = inField(p) && e.clientY < $('#bar').getBoundingClientRect().top ? p : null; } return; }
+  if (drag && e.pointerId === drag.id) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 14) drag.moved = true; if (drag.moved) { const p = toTile(e.clientX, e.clientY); aim = e.clientY < $('#bar').getBoundingClientRect().top ? p : null; } return; }
   if (e.pointerType === 'mouse' && sel >= 0) { const p = toTile(e.clientX, e.clientY); aim = inField(p) ? p : null; }
 });
 addEventListener('pointerup', e => {
   if (hold && e.pointerId === hold.id) endHold();
-  if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null;
-  if (d.moved) { const p = toTile(e.clientX, e.clientY); if (inField(p) && e.clientY < $('#bar').getBoundingClientRect().top) tryPlay(p); aim = null; }
+  if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (d.off && !d.moved) { sel = -1; aim = null; barKey = ''; }
+  if (d.moved) { const p = toTile(e.clientX, e.clientY); if (e.clientY < $('#bar').getBoundingClientRect().top) tryPlay(p); aim = null; }
 });
 addEventListener('pointercancel', () => { drag = null; endHold(); });
 cv.addEventListener('pointerdown', e => {
@@ -2566,10 +2724,27 @@ function hostAct(i, a) {
     if (r) { if (i === 0) toast(U('no_' + r), true); else if (conn && conn.open) try { conn.send({ t: 'no', r }); } catch (e) {} }
   } else if (a.t === 'pause') { if (S.ph === 'play') S.paused = S.paused ? null : (S.pl[i] || {}).name || '?'; }
   else if (a.t === 'again' || a.t === 'next') { if (S.ph === 'over') { const c = Object.assign({}, S.cfg); if (a.t === 'next' && c.m === 'camp' && S.res === 'win') c.st = Math.min(NSTAGE - 1, c.st + 1); newGame(S.pl.map(p => ({ n: p.name, deck: p.deck, g: p.g, lv: p.lv, role: p.role, base: p.base })), S.df, c); } }
+  else if (a.t === 'emo') sayEmo(i, a.e, a.c);
   else if (a.t === 'pick') { if (S.pick) doPick(i, a.i); }
   else if (a.t === 'gift') { const P = S.pl[i], M = S.pl[1 - i]; if (S.ph === 'play' && !S.paused && P && M && P.e >= 2) { P.e -= 2; M.e = Math.min(EMAX, M.e + (GROW[S.mode] && P.role === 'quarter' ? 3 : 2)); fx({ k: 'gift', n: P.name }); } }
 }
 const playing = () => !$('#bar').hidden;
+// the emote button above your cards: tap, choose a face, done
+let emoT = 0, emoLast = -9e9, emoTab = 0;
+function emoPanel(open) {
+  const p = $('#emoPanel'); clearInterval(emoT); p.hidden = !open; $('#emoBtn').setAttribute('aria-expanded', String(!!open)); if (!open) return;
+  const me = myIdx(), px = Math.min(devicePixelRatio || 1, 2) * 58;
+  p.innerHTML = `<div class="etabs">${[0, 1].map(i => `<button type="button" data-tab="${i}" aria-pressed="${i === emoTab}">${i ? '💬' : '😆'} ${esc(U(i ? 'emoTxt' : 'emoFc'))}</button>`).join('')}</div>${emoTab ? `<div class="echat">${CHATS.slice(0, 12).map((c, i) => `<button type="button" data-c="${i}">${esc(chatTx(i))}</button>`).join('')}</div>` : `<div class="egrid">${EMOS.map(k => `<button type="button" data-e="${k}" aria-label="${esc(U('e_' + k))}" title="${esc(U('e_' + k))}"><canvas width="${px}" height="${px}"></canvas></button>`).join('')}</div>`}<button type="button" class="emute" aria-pressed="${emoMute}">${esc(U(emoMute ? 'emoOn' : 'emoOff'))}</button>`;
+  const cs = [...p.querySelectorAll('canvas')], paint = () => cs.forEach((c, i) => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px); g.setTransform(px / 2.5, 0, 0, px / 2.5, px / 2, px / 2 + px * .05); emoFig(g, EMOS[i], me, CALM ? .4 : secs()); }); paint(); if (!CALM) emoT = setInterval(paint, 50);
+  const send = m => { emoPanel(false); const n = performance.now(); if (n - emoLast < 1200) return; emoLast = n; if (role === 'guest') addFx(Object.assign({ k: 'emo', o: 1, me: 1 }, m)); act(Object.assign({ t: 'emo' }, m)); };
+  p.querySelectorAll('[data-e]').forEach(b => b.onclick = () => send({ e: b.dataset.e }));
+  p.querySelectorAll('[data-c]').forEach(b => b.onclick = () => send({ e: CHATS[+b.dataset.c][0], c: +b.dataset.c }));
+  p.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { emoTab = +b.dataset.tab; emoPanel(true); });
+  p.querySelector('.emute').onclick = () => { emoMute = !emoMute; try { localStorage.setItem('ll-emute', emoMute ? '1' : '0'); } catch (e) {} if (emoMute) emos = emos.filter(x => x.o !== 2); emoPanel(true); };
+}
+$('#emoBtn').onclick = () => emoPanel($('#emoPanel').hidden);
+document.addEventListener('pointerdown', e => { if (!$('#emoPanel').hidden && !(e.target.closest && e.target.closest('#emoPanel,#emoBtn'))) emoPanel(false); });
+function emoIcon() { const c = $('#emoBtn canvas'), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(c.width / 2.3, 0, 0, c.width / 2.3, c.width / 2, c.width / 2 + c.width * .05); emoFig(g, EMOS[CALM ? 0 : Math.floor(secs() / 2.4) % EMOS.length], myIdx(), CALM ? .3 : secs()); if (emoIcon.l !== LANG) { emoIcon.l = LANG; $('#emoBtn').setAttribute('aria-label', U('emoBtn')); } }
 
 /* ------------------------------------------------------------------ networking */
 let RTT = 0, LK = '';
@@ -2621,7 +2796,7 @@ function show(id) {
   ['sLobby', 'sWait'].forEach(s => { $('#' + s).hidden = s !== id; });
   const game = id === 'game'; $('#top').hidden = $('#bar').hidden = !game;
   if (!game) { hud.pk = null; $('#pickPane').hidden = $('#pausePane').hidden = $('#endPane').hidden = $('#sinfo').hidden = $('#tip').hidden = true; }
-  sel = -1; aim = null; barKey = ''; lastClock = lastCr = lastMate = ''; resize();
+  emoPanel(false); emoIcon(); sel = -1; aim = null; barKey = ''; lastClock = lastCr = lastMate = ''; resize();
 }
 let lobbyKey = null, lobbyArgs = null, lobbyErr = false;
 function lobbyMsg(k, err, a) { lobbyKey = k; lobbyErr = !!err; lobbyArgs = a; const m = $('#lobbyMsg'); m.textContent = k ? U(k, a) : ''; m.classList.toggle('err', lobbyErr); }
@@ -2724,6 +2899,7 @@ function join(room) {
     c.on('data', d => {
       if (!d || c !== conn) return;
       lastSeen = Date.now();
+      if (d.t === 'no' && d.r === 'energy' && lastW && performance.now() - lastW.t0 < 4000) { const w = lastW; lastW = null; w.hold = w.t0 = performance.now(); waits = [w, ...waits.filter(q => q.k !== w.k)]; barKey = ''; return; }
       if (d.t === 'no') { toast(U('no_' + d.r), true); return; }
       if (d.t === 'ping') { if (d.k != null) try { c.send({ t: 'pong', k: d.k }); } catch (e) {} return; }
       if (d.t === 'pong') { gotPong(d.k); return; }
@@ -2772,14 +2948,14 @@ function warm(v) {
 function frame(now) {
   requestAnimationFrame(frame);
   const raw = now - (last || now), dt = Math.min(.05, raw / 1000); last = now;
-  if (!playing()) return;
+  if (!playing()) return; if (!CALM && now - (emoIcon.t || 0) > 60) { emoIcon.t = now; emoIcon(); }
   if (role === 'solo' || role === 'host') {
     if (!S) return;
     if (dt > .025) { step(dt / 2); step(dt / 2); } else step(dt);
     if (role === 'host' && conn && conn.open && now - G.sendT > sendMs() && backlog(conn) < 24000) { G.sendT = now; try { conn.send(snap()); } catch (e) {} S.fxOut = []; }
     else if (!conn) S.fxOut = [];
     if (S.fxOut.length > 200) S.fxOut.splice(0, S.fxOut.length - 200);
-    V = hostView(); render(V, now); hud(V); warm(V);
+    V = hostView(); tickWait(V); render(V, now); hud(V); warm(V);
   } else if (role === 'guest' && G.cur) {
     // a play the host has not confirmed for a while: say so, and send it again
     if (conn && conn.open) {
@@ -2787,7 +2963,7 @@ function frame(now) {
       if (actQ.length && now - actQ[0].t0 > 1500 && !actQ[0].warned) { actQ[0].warned = 1; toast(U('slowNet'), true); }
       for (const q of actQ) if (now - q.at > 500) { q.at = now; try { conn.send({ t: 'act', n: q.n, a: q.a, lo: actQ[0].n - 1 }); } catch (e) {} }
     }
-    V = guestView(now); render(V, now); hud(V); warm(V);
+    V = guestView(now); tickWait(V); render(V, now); hud(V); warm(V);
   }
 }
 requestAnimationFrame(frame);
@@ -3068,7 +3244,7 @@ function buildMode() {
       <div class="stg">${[0, 1, 2, 3, 4, 5].map(j => { const i = r * 6 + j, s = PROG.stars[i] | 0, op = stageOpen(i);
       return `<button type="button" data-s="${i}" class="${i === PROG.stage ? 'sel' : ''} ${op ? '' : 'lock'} ${j === 5 ? 'boss' : ''}" ${op ? '' : 'aria-disabled="true"'}><span>${op ? i + 1 : '🔒'}</span><em>${stageOf(i).ru.map(k => RICO[k] || '').join('')}</em><i>${'★'.repeat(s)}${'☆'.repeat(op ? 3 - s : 0)}</i></button>`; }).join('')}</div>
       <div class="rdots">${REGIONS.map((x, n) => `<button type="button" data-d="${n}" class="${n === r ? 'on' : ''} ${rs(n) >= 18 ? 'full' : stageOpen(n * 6) ? 'open' : ''}" aria-label="${esc(U('reg_' + x.id))}"><i></i></button>`).join('')}</div></div></div>`;
-    h += `<div class="sinfo2"><b>${esc(U('stageInfo', { n: st.i + 1, r: U('reg_' + REGIONS[st.r].id), l: st.lv, s: U('st_' + st.st) }))}</b><ul class="rules">${(st.ru.length ? st.ru : ['none']).map(k => `<li><span>${RICO[k] || '🏮'}</span>${esc(U('mod_' + k, { b: st.boss ? CNm(st.boss) : '', b2: st.boss2 ? CNm(st.boss2) : '' }))}</li>`).join('')}</ul><span class="${deckLv() + .5 >= recLv(st.i) ? 'ok' : 'low'}">${esc(U('recL', { n: recLv(st.i), m: nf(deckLv()) }))}${st.boss ? ' · ' + esc(U('recB')) : ''}</span></div>`;
+    h += `<div class="sinfo2"><b>${esc(U('stageInfo', { n: st.i + 1, r: U('reg_' + REGIONS[st.r].id), l: st.lv, s: U('st_' + st.st) }))}</b><ul class="rules">${(st.ru.length ? st.ru : ['none']).map(k => `<li><span>${RICO[k] || '🏮'}</span>${esc(U('mod_' + k, { b: st.boss ? CNm(st.boss) : '', b2: st.boss2 ? CNm(st.boss2) : '' }))}</li>`).join('')}${st.cas ? `<li><span>🏯</span>${esc(U('aiCas', { n: st.cas, e: nf(Math.round(st.em * 10) / 10), l: Math.round(BASE.lamp * 100 * st.cas), h: Math.round(AIHUNT * 100 * st.cas) }))}</li>` : ''}</ul>${st.cas && Math.min(...Object.keys(BASE).map(k => PROG.base[k])) < st.cas - 2 ? `<span class="low">${esc(U('recC', { n: st.cas }))}</span><br>` : ''}<span class="${deckLv() + .5 >= recLv(st.i) ? 'ok' : 'low'}">${esc(U('recL', { n: recLv(st.i), m: nf(deckLv()) }))}${st.boss ? ' · ' + esc(U('recB')) : ''}</span></div>`;
   } else h += `<p class="sinfo2">${esc(U('wavesInfo', { b: PROG.best | 0 }))}</p>`;
   h += `<p class="phint">${esc(U('progHint'))}</p>` + earn;
   box.innerHTML = h; wire();
@@ -3178,5 +3354,5 @@ setSound(); applyLang(); resize();
 if (!q.get('gift')) freshen();
 if (q.get('gift')) { redeem(q.get('gift')); q.delete('gift'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); }
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__ll = { TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
+window.__ll = { CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
 })();
