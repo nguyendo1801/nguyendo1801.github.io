@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 22;
+const BUILD = 23;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -2695,9 +2695,9 @@ function grant(v) {
 function settle() { const v = hud.wv; hud.wv = null; if (v) grant(v); }
 addEventListener('pagehide', settle);
 // gift codes: only the hash is kept here; each phone can use a code once
-const GIFTS = { '62211917746cbb256a90d7ca126379f485b47e4cb8a179fe12cbc2683b146cfe': 100000 };
+const GIFTS = { '07822181a5ae3604fbfbb04d21acc3832dd77087fcd0572085668c59ccca0d07': 100000 };
 async function redeem(code) {
-  const c = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!c) return;
+  const c = String(code || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().replace(/[^A-Z0-9]/g, '');    // accents, spaces and case do not matter if (!c) return;
   let h = ''; try { h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lanterns:' + c)))].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) {}
   if (!GIFTS[h]) return giftPop('giftBad');
   if (!Array.isArray(PROG.gifts)) PROG.gifts = [];
