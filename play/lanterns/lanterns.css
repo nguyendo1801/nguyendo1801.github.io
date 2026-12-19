@@ -243,3 +243,14 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 @media (prefers-reduced-motion:reduce){.card[data-rar="4"]::before{display:none}}
 .rar{font-style:normal;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:99px;color:#0f1526;background:#9fb0d6}
 .rar.r2{background:#ffab52}.rar.r3{background:#c98bff}.rar.r4{background:linear-gradient(90deg,#ffe06a,#ff9bdc 55%,#8bebff)}
+
+/* gift codes */
+.goldrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.giftbtn{min-height:40px;padding:0 14px;border:0;border-radius:99px;background:linear-gradient(180deg,#ff9bdc,#e23fb5);color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #8a1470}
+.giftbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #8a1470}
+.gift{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.gift p{margin:0;color:#d9dff0;font-size:14px}.gift .gold{color:#ffd77a;font-size:17px}.gift .gerr{color:#ffb3a0;font-weight:800}
+.gift input{min-width:0}
+.gbox{font-size:60px;line-height:1.1;animation:gb .6s ease-out}
+@keyframes gb{0%{transform:scale(.3) rotate(-18deg)}60%{transform:scale(1.2) rotate(8deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.gbox{animation:none}}

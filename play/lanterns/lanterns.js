@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 21;
+const BUILD = 22;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -273,7 +273,7 @@ Object.assign(TX.en, {
   upT: '{p} picked: {u}', giftT: '{p} sent 2⚡ to their partner', giftHint: 'Tap to give 2⚡',
   campLose: 'Stage {n} not cleared yet. Level up your cards or try another role.', wavesEnd: 'Held until wave {w}', newRec: 'New record!', nextOpen: 'The next stage is open.', wavesOver: 'The castle fell',
   baseH: 'Your castle', b_lamp: 'Lanterns', bd_lamp: '+{p}% lantern health and damage', b_core: 'Energy spring', bd_core: 'Energy refills {p}% faster', b_hunt: 'Boss hunters', bd_hunt: '+{p}% damage to bosses, from everything you have', baseUp: 'Build · {c}', recL: 'Made for deck level {n} · yours is {m}', recB: 'build Boss hunters too',
-  earnH: 'How to earn gold · gift code', giftIn: 'Gift code', giftBtn: 'Redeem', giftOk: 'You got {g} gold!', giftUsed: 'This phone has already used that code.', giftBad: 'That gift code is not right.', upMax: 'To level {n} · {c}', goldTot: 'You now have {g}',
+  earnH: 'How to earn gold', giftH: 'Gift code', giftHint: 'Type or paste your code. Each phone can use a code once.', giftUse: 'Tap a card below to level it up, or build up your castle in Campaign and Defence.', giftIn: 'Gift code', giftBtn: 'Redeem', giftOk: 'You got {g} gold!', giftUsed: 'This phone has already used that code.', giftBad: 'That gift code is not right.', upMax: 'To level {n} · {c}', goldTot: 'You now have {g}',
   g_waves: 'Held to wave {w}', g_stars: 'New stars {s}', g_again: 'Stage replay', g_boss: 'First win over the region boss', g_lose: 'For the fight', g_quick: 'Quick match win', g_duo: 'Playing together +25%', g_day: 'First win today · day {n} in a row',
   earn: ['Campaign: each new star pays, more on later stages (500 to 8,100 for three stars). Replays pay 40%. The first win over a region boss adds 500 to 2,500.', 'Defence: every wave held pays more than the last, with a bonus every 5 waves and for knocking down the castle. Leaving halfway keeps the gold.', 'Quick: 60 / 120 / 220 / 350 for a win, by difficulty.', 'A loss still pays a little if you fought for at least a minute, more for each lantern you took.', 'Playing together: +25%. First win of the day (or wave 5 in Defence): 300, growing to 900 after 7 days in a row.', 'Gold and levels stay on this phone, in this browser.'],
   nextSt: 'Next stage', lvL: 'Level {n}', upBtn: '+1 level · {c}', maxLv: 'Top level', noGold: 'Not enough gold yet.', lvHint: '+10% health and damage per level, in Campaign and Defence', locked: 'Win the stage before to open this one.',
@@ -293,7 +293,7 @@ Object.assign(TX.vi, {
   upT: '{p} chọn: {u}', giftT: '{p} chuyền 2⚡ cho đồng đội', giftHint: 'Chạm để cho 2⚡',
   campLose: 'Chưa qua được ải {n}. Nâng cấp lá bài hoặc đổi vai trò rồi thử lại.', wavesEnd: 'Giữ được tới đợt {w}', newRec: 'Kỷ lục mới!', nextOpen: 'Ải tiếp theo đã mở.', wavesOver: 'Thành đã vỡ',
   baseH: 'Căn cứ', b_lamp: 'Đèn lồng', bd_lamp: 'Đèn thêm {p}% máu và sát thương', b_core: 'Suối năng lượng', bd_core: 'Hồi năng lượng nhanh hơn {p}%', b_hunt: 'Thợ săn trùm', bd_hunt: 'Mọi quân và đèn đánh trùm đau thêm {p}%', baseUp: 'Xây · {c}', recL: 'Nên có bộ bài cấp {n} · của bạn: {m}', recB: 'nhớ xây Thợ săn trùm',
-  earnH: 'Cách kiếm vàng · mã quà', giftIn: 'Mã quà', giftBtn: 'Nhận', giftOk: 'Bạn nhận được {g} vàng!', giftUsed: 'Máy này đã dùng mã này rồi.', giftBad: 'Mã quà không đúng.', upMax: 'Lên cấp {n} · {c}', goldTot: 'Giờ có {g}',
+  earnH: 'Cách kiếm vàng', giftH: 'Nhập mã quà', giftHint: 'Gõ hoặc dán mã vào đây. Mỗi máy dùng mỗi mã được một lần.', giftUse: 'Chạm vào lá bài bên dưới để nâng cấp, hoặc xây Căn cứ trong Chiến dịch và Thủ thành.', giftIn: 'Mã quà', giftBtn: 'Nhận', giftOk: 'Bạn nhận được {g} vàng!', giftUsed: 'Máy này đã dùng mã này rồi.', giftBad: 'Mã quà không đúng.', upMax: 'Lên cấp {n} · {c}', goldTot: 'Giờ có {g}',
   g_waves: 'Giữ tới đợt {w}', g_stars: 'Sao mới {s}', g_again: 'Đánh lại ải', g_boss: 'Lần đầu hạ trùm vùng', g_lose: 'Công chiến đấu', g_quick: 'Thắng Đấu nhanh', g_duo: 'Chơi đôi +25%', g_day: 'Trận thắng đầu ngày · {n} ngày liền',
   earn: ['Chiến dịch: mỗi sao mới đều có vàng, ải càng sau càng nhiều (3 sao được 500 đến 8.100). Đánh lại được 40%. Lần đầu hạ trùm vùng thưởng thêm 500 đến 2.500.', 'Thủ thành: đợt sau nhiều vàng hơn đợt trước, cứ 5 đợt thưởng thêm, phá thành máy cũng có thưởng. Thoát giữa chừng vẫn giữ vàng.', 'Đấu nhanh: thắng được 60 / 120 / 220 / 350 tùy độ khó.', 'Thua vẫn có chút vàng nếu đánh ít nhất 1 phút, hạ được đèn nào thì thêm.', 'Chơi đôi: +25%. Trận thắng đầu ngày (hoặc tới đợt 5 Thủ thành): 300, chơi đủ 7 ngày liền lên 900.', 'Vàng và cấp lá bài lưu trên máy này, trong trình duyệt này.'],
   nextSt: 'Ải tiếp', lvL: 'Cấp {n}', upBtn: '+1 cấp · {c}', maxLv: 'Cấp tối đa', noGold: 'Chưa đủ vàng.', lvHint: 'Mỗi cấp +10% máu và sát thương, ở Chiến dịch và Thủ thành', locked: 'Thắng ải trước để mở ải này.',
@@ -2631,8 +2631,8 @@ function buildMode() {
   const seg = $('#mode'); seg.innerHTML = MODES.map(m => `<button type="button" data-m="${m}" class="${m === PROG.mode ? 'sel' : ''}">${esc(U('m_' + m))}</button>`).join('');
   seg.querySelectorAll('button').forEach(b => b.onclick = () => { PROG.mode = b.dataset.m; saveProg(); buildMode(); buildDeck(); });
   $('#diffBox').hidden = PROG.mode !== 'quick';
-  const box = $('#modeBox'), gold = `<p class="gold">${esc(U('goldL', { g: fmtG(PROG.gold) }))}</p>`, earn = `<details class="earn"><summary>${esc(U('earnH'))}</summary><ul>${TX[LANG].earn.map(x => `<li>${esc(x)}</li>`).join('')}</ul><form class="codejoin" id="giftForm"><input maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(U('giftIn'))}" aria-label="${esc(U('giftIn'))}"><button class="btn" type="submit">${esc(U('giftBtn'))}</button></form></details>`;
-  const wire = () => { $('#giftForm').onsubmit = e => { e.preventDefault(); redeem($('#giftForm input').value); }; };
+  const box = $('#modeBox'), gold = `<div class="goldrow"><p class="gold">${esc(U('goldL', { g: fmtG(PROG.gold) }))}</p><button type="button" class="giftbtn" id="giftOpen">🎁 ${esc(U('giftH'))}</button></div>`, earn = `<details class="earn"><summary>${esc(U('earnH'))}</summary><ul>${TX[LANG].earn.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
+  const wire = () => { $('#giftOpen').onclick = () => giftPop(); };
   if (PROG.mode === 'quick') { box.innerHTML = gold + earn; wire(); return; }
   let h = gold + baseBlock() + `<label>${esc(U('roleL'))}</label><div class="seg roles">${ROLES.map(r => `<button type="button" data-r="${r}" class="${r === PROG.role ? 'sel' : ''}">${esc(U('r_' + r))}</button>`).join('')}</div><p class="rdesc">${esc(U('rd_' + PROG.role))}</p>`;
   if (PROG.mode === 'camp') {
@@ -2699,10 +2699,19 @@ const GIFTS = { '62211917746cbb256a90d7ca126379f485b47e4cb8a179fe12cbc2683b146cf
 async function redeem(code) {
   const c = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!c) return;
   let h = ''; try { h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lanterns:' + c)))].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) {}
-  if (!GIFTS[h]) return lobbyMsg('giftBad', true);
+  if (!GIFTS[h]) return giftPop('giftBad');
   if (!Array.isArray(PROG.gifts)) PROG.gifts = [];
-  if (PROG.gifts.includes(h.slice(0, 12))) return lobbyMsg('giftUsed', true);
-  PROG.gifts.push(h.slice(0, 12)); PROG.gold += GIFTS[h]; saveProg(); buildMode(); lobbyMsg('giftOk', false, { g: fmtG(GIFTS[h]) });
+  if (PROG.gifts.includes(h.slice(0, 12))) return giftPop('giftUsed');
+  PROG.gifts.push(h.slice(0, 12)); PROG.gold += GIFTS[h]; saveProg(); buildMode(); giftPop('giftOk', GIFTS[h]); [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .05, 1, i * .08));
+}
+// the gift window: type a code, or see what a gift link just gave you
+function giftPop(res, g) {
+  const ok = res === 'giftOk';
+  openPop(`<div class="gift"><span class="gbox" aria-hidden="true">🎁</span><h3>${esc(ok ? U('giftOk', { g: fmtG(g) }) : U('giftH'))}</h3>
+    ${res && !ok ? `<p class="gerr" role="alert">${esc(U(res))}</p>` : ''}${ok || res === 'giftUsed' ? `<p class="gold">${esc(U('goldTot', { g: fmtG(PROG.gold) }))}</p>` : ''}<p>${esc(U(ok ? 'giftUse' : 'giftHint'))}</p>
+    ${ok ? '' : `<form class="codejoin" id="giftForm"><input maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(U('giftIn'))}" aria-label="${esc(U('giftIn'))}"><button class="btn big" type="submit">${esc(U('giftBtn'))}</button></form>`}
+    <button type="button" class="btn ${ok ? 'big' : 'ghost'} ptog" id="popClose">${esc(I('close'))}</button></div>`);
+  wirePop(); const f = $('#giftForm'); if (f) f.onsubmit = e => { e.preventDefault(); redeem(f.querySelector('input').value); };
 }
 function buildLobby() {
   buildDiff(); buildMode(); buildDeck();
