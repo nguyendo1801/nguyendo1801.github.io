@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/play/lanterns/lanterns.css?v=15">
+<link rel="stylesheet" href="/play/lanterns/lanterns.css?v=16">
 </head>
 <body>
 <canvas id="cv" aria-label="Battlefield"></canvas>
@@ -28,11 +28,19 @@
     <div id="modeBox"></div>
     <div id="diffBox"><label data-t="diffL"></label>
     <div class="seg" id="diff"></div></div>
-    <label><span data-t="deckL"></span> <b id="deckN"></b></label>
-    <div class="deck" id="deck"></div>
-    <p class="cinfo" id="cinfo"></p>
+    <section class="bdeck" id="bdeck" aria-labelledby="deckHd">
+      <div class="bhead"><h2 id="deckHd"><span data-t="deckH"></span> <b id="deckN"></b></h2><div class="dslots" id="dslots"></div></div>
+      <div class="swapbar" id="swapBar" role="status" hidden></div>
+      <div class="bslots" id="bslots"></div>
+      <div class="bfoot" id="cinfo"></div>
+    </section>
     <div class="btns" id="lobbyBtns"></div>
     <p class="msg" id="lobbyMsg" role="status"></p>
+    <section class="coll" aria-labelledby="collHd">
+      <div class="chead"><h2 id="collHd"><span data-t="collH"></span> <b id="collN"></b></h2><button type="button" id="sortBtn"></button></div>
+      <div class="cfil" id="cfil"></div>
+      <div class="deck" id="deck"></div>
+    </section>
     <div class="how" id="how"></div>
   </div>
 </section>
@@ -89,6 +97,6 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="/play/relay.js?v=2"></script>
 <script src="/play/mqnet.js?v=1"></script>
-<script src="/play/lanterns/lanterns.js?v=23"></script>
+<script src="/play/lanterns/lanterns.js?v=24"></script>
 </body>
 </html>
