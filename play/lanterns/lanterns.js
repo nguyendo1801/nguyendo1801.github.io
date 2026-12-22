@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 27;
+const BUILD = 28;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -316,7 +316,7 @@ Object.assign(TX.en, {
   rd_summoner: 'Buildings last 30% longer and spawn 25% faster.', rd_warlord: 'Troops get 15% more health and hit 10% harder.', rd_mage: 'Spells hit 30% harder.', rd_quarter: 'Energy refills 20% faster; a 2⚡ gift to your partner arrives as 3⚡.',
   reg_woods: 'Lantern Woods', reg_marsh: 'Misty Marsh', reg_peaks: 'Fire Peaks', reg_frost: 'Frost Plains', reg_citadel: 'Shadow Citadel', reg_sands: 'Ancient Sands', reg_jungle: 'Toad Jungle', reg_glacier: 'Endless Glacier', reg_graves: 'Midnight Graves', reg_sky: 'City in the Clouds', reg_hellforge: 'Hellforge', reg_void: 'The Void',
   mod_duel: 'Two computers with two decks fight you at once.', mod_fort: 'The computer builds free cannons and forges in front of its lanterns.', mod_meteor: 'A meteor falls on your side every 13 s. Watch the circle and spread out.', mod_snow: 'A blizzard every 22 s slows all your fighters for 4.5 s.', mod_undead: 'The computer\'s fallen fighters rise as skeletons.', mod_thief: 'A fog drains you: your energy refills 20% slower.', mod_mend: 'The computer\'s lanterns heal when left alone for 3 s.', mod_wrath: 'Each lantern you put out makes the computer 25% stronger.', mod_mirror: 'The computer plays your own deck against you.', mod_esc: 'The computer gets 5% stronger every 30 s. Be quick.', mod_shield: 'Its big lantern cannot be hurt until both small ones are out.', mod_dark: 'Night: you only see enemies near your fighters and lanterns.', mod_twin: 'Two bosses at once: {b} and {b2}, every 90 s.',
-  emoBtn: 'Send an emote or a line', emoOff: 'Mute the computer', emoOn: 'Unmute the computer', emoFc: 'Faces', emoTxt: 'Chat', waitE: 'It drops by itself once you have the energy. Tap the card to take it back.', e_haha: 'Haha', e_tease: 'Nyah nyah', e_cool: 'Cool', e_gg: 'Clap', e_love: 'Love it', e_proud: 'Champion', e_angry: 'Angry', e_cry: 'Crying', e_wow: 'Wow', e_scared: 'Scared', e_sleep: 'Sleepy', e_help: 'Help!', ko1: 'Nice!', ko2: 'Amazing!', ko3: 'Unstoppable!', ko4: 'GODLIKE!', lampDown: 'LANTERN DOWN!', lampLost: 'Lantern lost!', bossDown: 'BOSS DEFEATED!', aiCas: 'The computer has a full level {n} castle too: full energy at the start and ×{e} energy all match, lanterns +{l}% health and damage, and +{h}% damage to your legendaries and cards of 5⚡ or more.', recC: 'Build all three parts of your Castle to about level {n} first.', snowB: 'Blizzard!', wrathB: 'The computer is furious: +25%', escB: 'The computer grows stronger', capLv: 'Beat the next region boss to go higher', capUp: 'Region boss down! Cards can now reach level {n}', regPrev: 'Previous region', regNext: 'Next region', regN: 'Region {a}/{b}',
+  mateHand: 'Cards of {p}: {c}', emoBtn: 'Send an emote or a line', emoOff: 'Mute the computer', emoOn: 'Unmute the computer', emoFc: 'Faces', emoTxt: 'Chat', waitE: 'It drops by itself once you have the energy. Tap the card to take it back.', e_haha: 'Haha', e_tease: 'Nyah nyah', e_cool: 'Cool', e_gg: 'Clap', e_love: 'Love it', e_proud: 'Champion', e_angry: 'Angry', e_cry: 'Crying', e_wow: 'Wow', e_scared: 'Scared', e_sleep: 'Sleepy', e_help: 'Help!', ko1: 'Nice!', ko2: 'Amazing!', ko3: 'Unstoppable!', ko4: 'GODLIKE!', lampDown: 'LANTERN DOWN!', lampLost: 'Lantern lost!', bossDown: 'BOSS DEFEATED!', aiCas: 'The computer has a full level {n} castle too: full energy at the start and ×{e} energy all match, lanterns +{l}% health and damage, and +{h}% damage to your legendaries and cards of 5⚡ or more.', recC: 'Build all three parts of your Castle to about level {n} first.', snowB: 'Blizzard!', wrathB: 'The computer is furious: +25%', escB: 'The computer grows stronger', capLv: 'Beat the next region boss to go higher', capUp: 'Region boss down! Cards can now reach level {n}', regPrev: 'Previous region', regNext: 'Next region', regN: 'Region {a}/{b}',
   mod_none: 'A plain battle.', mod_tough: 'The computer\'s lanterns are 1.6× tougher.', mod_rich: 'Double energy from the start, and everyone starts full.', mod_horde: 'Every 20 s the computer sends free raptors over both bridges.', mod_fast: 'Everyone moves 30% faster.', mod_boss: 'Boss: {b} comes every 75 s.',
   stageInfo: 'Stage {n} · {r} · computer level {l} · plays {s}', stageB: 'Stage {s}', wavesB: 'Hold the castle!',
   wavesInfo: 'The computer sends waves, each stronger than the last. Every 3 waves each player picks an upgrade; every 5th wave brings a boss. Knock down its castle for a big bonus — it comes back tougher. Best: wave {b}.',
@@ -338,7 +338,7 @@ Object.assign(TX.vi, {
   rd_summoner: 'Công trình sống lâu hơn 30% và đẻ quái nhanh hơn 25%.', rd_warlord: 'Quân lính thêm 15% máu và đánh mạnh hơn 10%.', rd_mage: 'Phép mạnh hơn 30%.', rd_quarter: 'Hồi năng lượng nhanh hơn 20%; chuyền 2⚡ cho đồng đội thành 3⚡.',
   reg_woods: 'Rừng Đèn', reg_marsh: 'Đầm Sương', reg_peaks: 'Núi Lửa', reg_frost: 'Băng Nguyên', reg_citadel: 'Thành Bóng Tối', reg_sands: 'Sa Mạc Cổ', reg_jungle: 'Rừng Cóc Thần', reg_glacier: 'Sông Băng Vĩnh Cửu', reg_graves: 'Nghĩa Địa Nửa Đêm', reg_sky: 'Thành Trên Mây', reg_hellforge: 'Lò Rèn Quỷ', reg_void: 'Vực Hư Không',
   mod_duel: 'Hai máy với hai bộ bài cùng đánh bạn.', mod_fort: 'Máy được xây miễn phí đại bác và lò lửa trước đèn.', mod_meteor: 'Cứ 13 giây một thiên thạch rơi xuống phe mình. Thấy vòng tròn thì tản quân ra.', mod_snow: 'Cứ 22 giây có bão tuyết, mọi quân mình bị chậm 4,5 giây.', mod_undead: 'Quân của máy chết sẽ đứng dậy thành Lính Xương.', mod_thief: 'Sương hút năng lượng: năng lượng mình hồi chậm hơn 20%.', mod_mend: 'Đèn của máy tự hồi máu nếu 3 giây không bị đánh.', mod_wrath: 'Mỗi đèn bạn phá làm máy mạnh thêm 25%.', mod_mirror: 'Máy dùng chính bộ bài của bạn để đánh lại.', mod_esc: 'Cứ 30 giây máy mạnh thêm 5%. Đánh nhanh lên.', mod_shield: 'Đèn lớn của máy có khiên, phải phá cả hai đèn nhỏ mới đánh được.', mod_dark: 'Ban đêm: chỉ thấy quân địch ở gần quân và đèn của mình.', mod_twin: 'Hai trùm cùng lúc: {b} và {b2}, cứ 90 giây một lần.',
-  emoBtn: 'Gửi biểu cảm hoặc chat', emoOff: 'Không cho máy khiêu khích', emoOn: 'Cho máy khiêu khích lại', emoFc: 'Biểu cảm', emoTxt: 'Chat', waitE: 'Đủ năng lượng sẽ tự thả. Bấm lại lá bài để lấy lại.', e_haha: 'Cười haha', e_tease: 'Lêu lêu', e_cool: 'Ngầu', e_gg: 'Vỗ tay', e_love: 'Thích quá', e_proud: 'Vô địch', e_angry: 'Tức giận', e_cry: 'Khóc', e_wow: 'Ngạc nhiên', e_scared: 'Sợ quá', e_sleep: 'Buồn ngủ', e_help: 'Cứu với!', ko1: 'Đẹp!', ko2: 'Quá đỉnh!', ko3: 'Bá đạo!', ko4: 'THẦN THÁNH!', lampDown: 'HẠ ĐÈN!', lampLost: 'Mất đèn!', bossDown: 'HẠ TRÙM!', aiCas: 'Máy cũng có Căn cứ cấp {n} (tối đa): vào trận đầy năng lượng và hồi ×{e} suốt trận, đèn +{l}% máu và sát thương, đánh quân huyền thoại và quân từ 5⚡ của bạn đau thêm {h}%.', recC: 'Nên xây cả ba mục Căn cứ lên khoảng cấp {n} trước.', snowB: 'Bão tuyết!', wrathB: 'Máy nổi giận: mạnh thêm 25%', escB: 'Máy đang mạnh lên', capLv: 'Hạ trùm vùng kế để lên cao hơn', capUp: 'Hạ trùm vùng! Lá bài giờ lên được cấp {n}', regPrev: 'Vùng trước', regNext: 'Vùng sau', regN: 'Vùng {a}/{b}',
+  mateHand: 'Bài của {p}: {c}', emoBtn: 'Gửi biểu cảm hoặc chat', emoOff: 'Không cho máy khiêu khích', emoOn: 'Cho máy khiêu khích lại', emoFc: 'Biểu cảm', emoTxt: 'Chat', waitE: 'Đủ năng lượng sẽ tự thả. Bấm lại lá bài để lấy lại.', e_haha: 'Cười haha', e_tease: 'Lêu lêu', e_cool: 'Ngầu', e_gg: 'Vỗ tay', e_love: 'Thích quá', e_proud: 'Vô địch', e_angry: 'Tức giận', e_cry: 'Khóc', e_wow: 'Ngạc nhiên', e_scared: 'Sợ quá', e_sleep: 'Buồn ngủ', e_help: 'Cứu với!', ko1: 'Đẹp!', ko2: 'Quá đỉnh!', ko3: 'Bá đạo!', ko4: 'THẦN THÁNH!', lampDown: 'HẠ ĐÈN!', lampLost: 'Mất đèn!', bossDown: 'HẠ TRÙM!', aiCas: 'Máy cũng có Căn cứ cấp {n} (tối đa): vào trận đầy năng lượng và hồi ×{e} suốt trận, đèn +{l}% máu và sát thương, đánh quân huyền thoại và quân từ 5⚡ của bạn đau thêm {h}%.', recC: 'Nên xây cả ba mục Căn cứ lên khoảng cấp {n} trước.', snowB: 'Bão tuyết!', wrathB: 'Máy nổi giận: mạnh thêm 25%', escB: 'Máy đang mạnh lên', capLv: 'Hạ trùm vùng kế để lên cao hơn', capUp: 'Hạ trùm vùng! Lá bài giờ lên được cấp {n}', regPrev: 'Vùng trước', regNext: 'Vùng sau', regN: 'Vùng {a}/{b}',
   mod_none: 'Trận thường.', mod_tough: 'Đèn của máy trâu gấp 1,6 lần.', mod_rich: 'Năng lượng ×2 ngay từ đầu, ai cũng bắt đầu đầy năng lượng.', mod_horde: 'Cứ 20 giây máy được thả miễn phí bầy khủng long nhỏ qua hai cầu.', mod_fast: 'Mọi quân chạy nhanh hơn 30%.', mod_boss: 'Trùm: {b}, cứ 75 giây xuất hiện một lần.',
   stageInfo: 'Ải {n} · {r} · máy cấp {l} · lối đánh {s}', stageB: 'Ải {s}', wavesB: 'Giữ thành!',
   wavesInfo: 'Máy thả quân theo từng đợt, đợt sau mạnh hơn đợt trước. Cứ 3 đợt mỗi người chọn một nâng cấp; cứ 5 đợt có trùm. Phá được nhà chính của máy thì được thưởng lớn, rồi thành máy dựng lại trâu hơn. Kỷ lục: đợt {b}.',
@@ -2424,6 +2424,19 @@ function render(v, now) {
     else blk(p.x, p.y, .12, '#ffd84a');
   }
   pMem = pm2;
+  const lane = (d, x, y) => { g.setLineDash([.3, .22]); g.strokeRect(x - d.rad, y - d.roll * d.dur, d.rad * 2, d.roll * d.dur); g.setLineDash([]); poly(g, [[x - .5, y - 1.2], [x, y - 2], [x + .5, y - 1.2]], '#fff', false); };
+  // your partner's plans: where they hold a card right now, and cards of theirs that wait for energy
+  if (v.mate && !v.mate.off && v.ph === 'play') {
+    const o = 1 - myIdx(), C = PAL[o], M = v.mate, tag = (tx, x, y) => { g.font = '800 .6px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(tx).width + .5, X = Math.max(w / 2 + .1, Math.min(FW - w / 2 - .1, x)); g.globalAlpha = .92; rr(g, X - w / 2, y - .42, w, .84, .4); g.fillStyle = '#120c22'; g.fill(); g.strokeStyle = C.a; g.lineWidth = .06; g.stroke(); g.fillStyle = C.c; g.fillText(tx, X, y + .04); };
+    const plan = (k, x, y, held) => {
+      const d = CARDS[k], sp = d.kind === 'spell', r = sp ? d.rad : d.r * VS + .35, up = y - (sp ? Math.min(1.4, d.rad) : 1.9) - .5; g.save(); g.strokeStyle = C.a; g.lineWidth = .1;
+      if (d.roll) lane(d, x, y); else { g.globalAlpha = .16; g.fillStyle = C.a; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.globalAlpha = .95; g.setLineDash([.32, .22]); g.lineDashOffset = CALM ? 0 : -now / 260; g.stroke(); g.setLineDash([]); }
+      if (!sp) { g.globalAlpha = held ? .62 + .12 * Math.sin(now / 170) : .45; drawSprite(g, sprite(k, o, 0, 0), x, y, 1, VS); }
+      tag((held ? '' : '⏳ ') + M.n, x, Math.max(.6, up)); g.restore();
+    };
+    for (const q of M.w) plan(q.k, q.x, q.y, false);
+    const a = M.am; if (a && a.x != null) { const p = render.mt; if (!p || p.k !== a.k || now - p.t > 400) render.mt = { k: a.k, x: a.x, y: a.y, t: now }; else { const f = 1 - Math.exp(-(now - p.t) / 55); p.x += (a.x - p.x) * f; p.y += (a.y - p.y) * f; p.t = now; } plan(a.k, render.mt.x, render.mt.y, true); } else render.mt = null;
+  }
   // your cards waiting on the field for energy
   waits.forEach((q, i) => {
     const d = CARDS[q.k], sp = d.kind === 'spell', r = sp ? Math.min(1.1, d.rad) : d.r * VS + .25, p = v.me && !i ? Math.max(0, Math.min(1, v.me.e / d.c)) : 0; g.save(); g.globalAlpha = .5 + .12 * Math.sin(now / 160);
@@ -2438,7 +2451,6 @@ function render(v, now) {
     else { drawSprite(g, sprite(q.k, myIdx(), 0, 0), q.x, q.y, 1, VS); g.globalAlpha = .9; g.strokeStyle = '#fff'; g.lineWidth = .07; g.beginPath(); g.arc(q.x, q.y, d.r * VS + .15, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, (now - q.t0) / 1000)); g.stroke(); }
     g.restore();
   }
-  const lane = (d, x, y) => { g.setLineDash([.3, .22]); g.strokeRect(x - d.rad, y - d.roll * d.dur, d.rad * 2, d.roll * d.dur); g.setLineDash([]); poly(g, [[x - .5, y - 1.2], [x, y - 2], [x + .5, y - 1.2]], '#fff', false); };
   // aiming a card (mouse hover or a drag)
   if (selK && aim) {
     const d = CARDS[selK], q = nearOk(v.towers, selK, aim.x, aim.y), ok = !!q, off = q && Math.hypot(q.x - aim.x, q.y - aim.y) > .3, aimAt = aim; aim = q || aim;
@@ -2522,12 +2534,31 @@ function render(v, now) {
 /* ------------------------------------------------------------------ the views both sides draw */
 const myIdx = () => role === 'guest' ? 1 : 0;
 const mdOf = () => ({ m: S.mode, st: S.stage, w: S.wave, wt: Math.max(0, Math.ceil(S.wt)), id: S.mid, eb: S.eb, g: S.gold, tm: S.towers.map(t => t.mh) });
+// what a player is about to do: the card in their hand, where they aim it, and cards already dropped that wait for energy
+let mateAim = null, aimKey = '', aimT = 0;
+function aimPack(v) {
+  const k = v && v.ph === 'play' ? selKey(v) : null, p = k && aim ? nearOk(v.towers, k, aim.x, aim.y) : null, w = [];
+  if (v && v.me) for (const q of waits) if (v.me.hand.includes(q.k)) w.push(CK.indexOf(q.k), q.x, q.y);
+  return { am: k ? p ? [CK.indexOf(k), r2(p.x), r2(p.y)] : [CK.indexOf(k)] : null, w };
+}
+function aimRead(q, hand) {
+  const ok = a => { const k = CK[a[0]]; return k && hand && hand.includes(k) ? k : null; }, at = (x, y) => Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= FW && y >= 0 && y <= FH;
+  const A = q && Array.isArray(q.am) ? q.am : null, k = A && ok(A), W0 = q && Array.isArray(q.w) ? q.w : [], w = [];
+  for (let i = 0; i + 2 < W0.length && w.length < 4; i += 3) { const n = ok([W0[i]]); if (n && at(W0[i + 1], W0[i + 2])) w.push({ k: n, x: W0[i + 1], y: W0[i + 2] }); }
+  return { am: k ? at(A[1], A[2]) ? { k, x: A[1], y: A[2] } : { k } : null, w };
+}
+// the guest tells the host as it aims (the host puts its own aim in every snapshot)
+function sendAim(now) {
+  if (!conn || !conn.open) { aimKey = ''; return; }
+  const q = aimPack(V), key = JSON.stringify(q); if (key === aimKey ? (!q.am && !q.w.length) || now - aimT < 1500 : now - aimT < (conn.relay ? 150 : 70)) return;
+  if (backlog(conn) > 24000) return; aimKey = key; aimT = now; try { conn.send(Object.assign({ t: 'aim' }, q)); } catch (e) {}
+}
 const pickFor = o => S.pick && S.pick.o[o] ? { o: S.pick.o[o], d: S.pick.d[o], t: Math.max(0, Math.ceil(S.pick.t)) } : null;
 function hostView() {
   const me = S.pl[0], mate = S.pl[1];
   return { left: S.left, ot: S.ot, dbl: S.dbl, tri: S.tri, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ais[0].st, as2: S.ais[1] ? S.ais[1].st : null, cr: S.cr,
     towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0, iv: hidden(u), hs: u.hs > 0, hz: u.hz > 0, cg: u.cg || 0, cu: u.cu > 0, cl: !!u.cl, gr: u.gr || 0, fl: u.fl, bs: u.boss, a2: u.a2 })),
-    md: mdOf(), pick: pickFor(0), pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? { n: mate.name, e: mate.e, off: role === 'host' && !(conn && conn.open) } : null };
+    md: mdOf(), pick: pickFor(0), pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? Object.assign({ n: mate.name, e: mate.e, off: role === 'host' && !(conn && conn.open), hand: mate.hand, nx: mate.q[0] }, aimRead(conn && conn.open && mateAim && performance.now() - mateAim.at < 5000 ? mateAim : null, mate.hand)) : null };
 }
 function snap() {
   const Uu = [], PJ = [], C = [];
@@ -2537,8 +2568,9 @@ function snap() {
   const g = S.pl[1], h = S.pl[0];
   return { t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, L: r2(S.left), ot: S.ot ? 1 : 0, db: S.tri ? 2 : S.dbl ? 1 : 0, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ais[0].st, as2: S.ais[1] ? S.ais[1].st : null, cr: S.cr,
     tw: S.towers.map(t => t.dead ? -1 : Math.ceil(t.hp)), fl: S.towers.map(t => t.fl > 0 ? 1 : 0), U: Uu, PJ, C, FX: S.fxOut.slice(-40),
-    me: g ? { e: r2(g.e), h: g.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(g.q[0]), rg: r2(g.rg || 1) } : null, mate: { n: h.name, e: r2(h.e) }, md: mdOf(), pk: pickFor(1) };
+    me: g ? { e: r2(g.e), h: g.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(g.q[0]), rg: r2(g.rg || 1) } : null, mate: Object.assign({ n: h.name, e: r2(h.e), h: h.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(h.q[0]) }, aimPack(V)), md: mdOf(), pk: pickFor(1) };
 }
+const mateOf = m => { const hand = Array.isArray(m.h) ? m.h.map(i => CK[i]) : null; return Object.assign({ n: m.n, e: m.e, hand, nx: CK[m.nx] }, aimRead(m, hand)); };
 const TW0 = mkTowers();
 function decode(m) {
   const towers = TW0.map((t, i) => Object.assign({}, t, { hp: Math.max(0, m.tw[i]), mh: m.md && m.md.tm ? m.md.tm[i] : t.mh, dead: m.tw[i] < 0, fl: m.fl ? m.fl[i] : 0 }));
@@ -2547,7 +2579,7 @@ function decode(m) {
   for (let i = 0; i < m.PJ.length; i += 5) pj.push({ id: m.PJ[i], k: PJK[m.PJ[i + 1]], x: m.PJ[i + 2], y: m.PJ[i + 3], team: m.PJ[i + 4] });
   for (let i = 0; i < m.C.length; i += 5) casts.push({ k: CK[m.C[i]], x: m.C[i + 1], y: m.C[i + 2], t: m.C[i + 3], team: m.C[i + 4] });
   return { left: m.L, ot: !!m.ot, dbl: !!m.db, tri: m.db === 2, ph: m.ph, pz: m.pz, res: m.res, df: m.df, as: m.as, as2: m.as2 || null, cr: m.cr, towers, units, pj, casts,
-    meRaw: m.me ? { e: m.me.e, hand: m.me.h.map(i => CK[i]), nx: CK[m.me.nx], rg: m.me.rg || 1 } : null, mate: m.mate ? { n: m.mate.n, e: m.mate.e } : null, md: m.md || null, pick: m.pk || null };
+    meRaw: m.me ? { e: m.me.e, hand: m.me.h.map(i => CK[i]), nx: CK[m.me.nx], rg: m.me.rg || 1 } : null, mate: m.mate ? mateOf(m.mate) : null, md: m.md || null, pick: m.pk || null };
 }
 // the guest's view: blend between the last two snapshots, then lay its own unconfirmed cards on top
 function guestView(now) {
@@ -2585,6 +2617,7 @@ function hud(v) {
       b.innerHTML = pk.d ? '' : pk.o.map((u, i) => `<button type="button" class="btn up" data-i="${i}">${esc(U('up_' + u))}</button>`).join(''); b.querySelectorAll('button').forEach(x => x.onclick = () => act({ t: 'pick', i: +x.dataset.i })); } }
   const mt = v.mate ? `${myIdx() ? 'p0' : ''}|${v.mate.off ? 1 : 0}|${v.mate.n} ⚡${Math.floor(v.mate.e)}` : '';
   if (mt !== lastMate) { lastMate = mt; const el = $('#mate'); el.hidden = !v.mate; if (v.mate) { el.textContent = `${v.mate.off ? '' : '🎁 '}${v.mate.n} ${v.mate.off ? '· ' + U('mateOff') : '⚡' + Math.floor(v.mate.e)}`; el.title = U('giftHint'); el.className = 'mate' + (myIdx() ? ' p0' : '') + (v.mate.off ? ' off' : ''); } }
+  matePanel(v.mate, v.ph);
   const me = v.me; if (!me) return;
   $('#eFill').style.width = (me.e / EMAX * 100).toFixed(1) + '%';
   const en = String(Math.floor(me.e)); if ($('#eNum').textContent !== en) $('#eNum').textContent = en;
@@ -2607,6 +2640,17 @@ function hud(v) {
       else if (md && md.m === 'camp') $('#endSub').textContent = v.res === 'win' && r ? '★'.repeat(r.stars || 1) + '☆'.repeat(3 - (r.stars || 1)) + (r.cap ? ' · ' + U('capUp', { n: r.cap }) : r.first && md.st + 1 < NSTAGE ? ' · ' + U('nextOpen') : '') : U('campLose', { n: md.st + 1 });
       $('#endGold').innerHTML = r && r.g ? r.items.map(x => `<li><span>${esc(U('g_' + x[0], x[2]))}</span><b>+${fmtG(x[1])}</b></li>`).join('') + `<li class="tot"><span>${esc(U('goldTot', { g: fmtG(PROG.gold) }))}</span><b>+${fmtG(r.g)} 🪙</b></li>` : ''; }
   }
+}
+// your partner's hand and energy, small, above the right end of your own cards
+const mpEl = $('#matePanel'); mpEl.innerHTML = '<div class="mpc">' + '<div class="mpk"><img alt=""><b></b><i></i></div>'.repeat(4) + '</div><div class="mpe"><b></b><span><i></i></span></div>';
+const mpK = [...mpEl.querySelectorAll('.mpk')], mpN = mpEl.querySelector('.mpe b'), mpF = mpEl.querySelector('.mpe i');
+function matePanel(m, ph) {
+  const on = !!(m && m.hand && ph === 'play'); if (mpEl.hidden === on) mpEl.hidden = !on; if (!on) return;
+  const o = 1 - myIdx(), key = m.hand.join() + '|' + o + LANG + (m.off ? 1 : 0) + m.n, st = (m.am ? m.am.k : '') + '|' + m.w.map(w => w.k);
+  if (mpEl._k !== key) { mpEl._k = key; mpEl._s = null; mpEl.className = (o ? 'p1' : 'p0') + (m.off ? ' off' : ''); mpEl.setAttribute('aria-label', U('mateHand', { p: m.n, c: m.hand.filter(Boolean).map(CNm).join(', ') })); m.hand.forEach((k, i) => { const b = mpK[i], im = b.firstChild; im.style.visibility = k ? '' : 'hidden'; if (k) im.src = portrait(k, o); b.children[1].textContent = k ? CARDS[k].c : ''; b._f = null; }); }
+  if (mpEl._s !== st) { mpEl._s = st; m.hand.forEach((k, i) => { mpK[i].classList.toggle('held', !!k && !!m.am && m.am.k === k); mpK[i].classList.toggle('wait', !!k && m.w.some(w => w.k === k)); }); }
+  const n = String(Math.floor(m.e)); if (mpN.textContent !== n) mpN.textContent = n; mpF.style.width = (m.e / EMAX * 100).toFixed(1) + '%';
+  m.hand.forEach((k, i) => { const c = k ? CARDS[k].c : 99, f = c > m.e ? Math.round((1 - m.e / c) * 100) : 0; if (mpK[i]._f !== f) { mpK[i]._f = f; mpK[i].lastChild.style.height = f + '%'; mpK[i].classList.toggle('ready', !!k && !f); } });
 }
 let toastT = 0;
 function toast(msg, warn) { const el = $('#toast'); el.textContent = msg; el.style.color = warn ? '#ffb3a0' : ''; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2200); }
@@ -2837,6 +2881,7 @@ function host(want) {
       }
       else if (d.t === 'ping') { if (d.k != null) try { c.send({ t: 'pong', k: d.k }); } catch (e) {} }
       else if (d.t === 'pong') gotPong(d.k);
+      else if (d.t === 'aim') mateAim = { am: d.am, w: d.w, at: performance.now() };
       else if (d.t === 'act') {
         if (typeof d.lo === 'number' && hostSeq >= 0 && d.lo > hostSeq) hostSeq = d.lo;     // the guest gave up on those: do not wait for them
         if (d.n == null) hostAct(1, d.a || {}); else if (hostSeq < 0 || d.n === hostSeq + 1) { hostSeq = d.n; hostAct(1, d.a || {}); }
@@ -2963,7 +3008,7 @@ function frame(now) {
       if (actQ.length && now - actQ[0].t0 > 1500 && !actQ[0].warned) { actQ[0].warned = 1; toast(U('slowNet'), true); }
       for (const q of actQ) if (now - q.at > 500) { q.at = now; try { conn.send({ t: 'act', n: q.n, a: q.a, lo: actQ[0].n - 1 }); } catch (e) {} }
     }
-    V = guestView(now); tickWait(V); render(V, now); hud(V); warm(V);
+    V = guestView(now); tickWait(V); sendAim(now); render(V, now); hud(V); warm(V);
   }
 }
 requestAnimationFrame(frame);
@@ -3354,5 +3399,5 @@ setSound(); applyLang(); resize();
 if (!q.get('gift')) freshen();
 if (q.get('gift')) { redeem(q.get('gift')); q.delete('gift'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); }
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__ll = { CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
+window.__ll = { get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
 })();
