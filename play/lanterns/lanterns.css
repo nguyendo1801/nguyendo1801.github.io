@@ -296,13 +296,17 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .rnav button:disabled{opacity:.3;cursor:default}
 .reg{--rc:#ffd99a;border-color:color-mix(in srgb,var(--rc) 45%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,transparent),rgba(255,255,255,.03))}
 .g-marsh{--rc:#9ff5dd}.g-peaks{--rc:#ff9a7a}.g-frost{--rc:#a8e4ff}.g-citadel{--rc:#d8a8ff}.g-sands{--rc:#ffc46a}.g-jungle{--rc:#8fe07a}.g-glacier{--rc:#c4ecff}.g-graves{--rc:#b5a2ff}.g-sky{--rc:#ffc0e6}.g-hellforge{--rc:#ff7a5a}.g-void{--rc:#c07aff}.g-storm{--rc:#8fb4ff}.g-delta{--rc:#ffb45f}.g-tombs{--rc:#e59a6a}.g-foxwood{--rc:#ff9ac8}.g-dragons{--rc:#5fe6d0}.g-heaven{--rc:#ffe58a}
+.g-coral{--rc:#ff9d8a}.g-bamboo{--rc:#a8e06a}.g-volcano{--rc:#ff8a4a}.g-icefall{--rc:#bfeaff}.g-market{--rc:#ffc860}.g-bog{--rc:#b4e05a}.g-bloodcave{--rc:#ff6f86}.g-clockwork{--rc:#e0b070}.g-savanna{--rc:#ffb84f}.g-bronze{--rc:#6fd6b0}.g-rift{--rc:#d08aff}.g-aurora{--rc:#8dffd0}.g-sunken{--rc:#6fd0ff}.g-inferno{--rc:#ff6a3a}.g-starsea{--rc:#a8b8ff}.g-throne{--rc:#ffd95a}.g-pass{--rc:#d8c8a8}
 .reg .stg{grid-template-columns:repeat(3,1fr)}
 .reg .stg button{padding:6px 0 4px;min-height:54px}
 .reg .stg button span{font-size:17px}
 .stg button em{font-style:normal;font-size:12px;line-height:1.2;min-height:14px;letter-spacing:1px}
 .reg .stg button i{font-size:11px;min-height:12px}
+.chaps{display:flex;gap:4px;margin-top:7px}
+.chaps button{flex:1 1 0;min-width:0;min-height:30px;padding:0 1px;border:1.5px solid #000;border-radius:8px;background:#27345a;color:#cdd8f5;font-size:11px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;cursor:pointer}
+.chaps .on{background:var(--rc);color:#1a1020}.chaps .lock{opacity:.55}
 .rdots{display:flex;justify-content:center;margin-top:4px}
-.rdots button{flex:0 1 15px;min-width:0;display:grid;place-items:center;border:0;background:none;padding:9px 0;cursor:pointer}
+.rdots button{flex:0 1 30px;min-width:0;display:grid;place-items:center;border:0;background:none;padding:9px 0;cursor:pointer}
 .rdots i{display:block;width:9px;height:9px;border-radius:50%;background:#3a4564;border:1.5px solid #000}
 .rdots .open i{background:#8fa6e0}.rdots .full i{background:#ffcf4a}.rdots .on i{outline:2px solid #fff;outline-offset:1px}
 .rules{list-style:none;margin:4px 0;padding:0}
@@ -349,3 +353,9 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .mpk.wait::after{content:"\23F3";position:absolute;right:-3px;bottom:-2px;font-size:11px;line-height:1}
 #emoPanel{z-index:2}
 @media (min-width:920px){#matePanel{right:auto;left:calc(50% + 280px)}}
+/* a card the Copycat is showing */
+.card.cat{border-color:#4fe0ff;background:linear-gradient(180deg,#7fefff,#1a6f9e)}
+.card.cat .pic{background:radial-gradient(circle at 50% 42%,#3fb8e0,#0e2a4a 78%)}
+.card.cat b{background:radial-gradient(circle at 38% 32%,#e0fbff,#22b4ee 55%,#0a5a8a)}
+.card.cat.ready::after{box-shadow:inset 0 0 0 2px rgba(130,240,255,.95),inset 0 0 12px rgba(79,224,255,.7)}
+.mpk.cat{border-color:#4fe0ff}.mpk.cat b{background:#1691c8}
