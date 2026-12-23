@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 30;
+const BUILD = 31;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -134,6 +134,7 @@ const CARDS = {
   bigbow: { c: 4, kind: 'bld', n: 1, hp: 1500, dmg: 27, hit: .3, rng: 11, r: .95, life: 32, proj: 'arrow', pv: 16 },
   quake: { c: 3, kind: 'spell', rad: 3.2, delay: .4, dur: 3, dps: 85, zslow: true, gnd: true, bldM: 3.5 },
   ward: { c: 3, kind: 'spell', rad: 3.2, delay: .25, ward: 380 },
+  rocket: { c: 6, kind: 'spell', rad: 2, dmg: 1250, delay: 1.6, kb: 1 },
   copycat: { c: 1, kind: 'spell', rad: .8, echo: true },
   geyser: { c: 1, kind: 'spell', rad: 1.9, dmg: 240, delay: 1.5, kb: 1.6, all: true, hide: true },
   puppet: { c: 1, kind: 'unit', n: 1, hp: 330, dmg: 65, hit: 1.1, rng: .4, spd: 1.2, r: .34, hide: true },
@@ -150,7 +151,7 @@ const CARDS = {
   ember: { c: 1, kind: 'unit', n: 1, hp: 180, dmg: 45, hit: 1.3, rng: 1.6, spd: 1.4, r: .3, air: true, hitsAir: true, proj: 'spark', pv: 10, hide: true },
 };
 // how rare a card is: 1 common, 2 rare, 3 epic, 4 legendary. Rarity is for looks, every card levels up the same way
-const RARE = { 2: 'trike potter blade fire rider nest hunter healer assassin snowman ramhead kiteboy quake meteor spring crypt slingtower batcave knighthall barracks portal pump hive forge', 3: 'dragon giant ptero trex elder freeze lancer ankylo sapper drummer paladin mother spears thunder shaman turtle balloon golem rage lair caller tigerden general brachio impstorm workshop witch poison tornado barrel twin drumgiant stego rattan kiln bigbow ward copycat', 4: 'cart mage mole ghost magma warlord graves herder pouncer boneking maiden roll sundrake countess piercer angler toadmum everbird logger ironhorse hydra elephant foxlady puppeteer boxer serpent' };
+const RARE = { 2: 'trike potter blade fire rider nest hunter healer assassin snowman ramhead kiteboy quake meteor rocket spring crypt slingtower batcave knighthall barracks portal pump hive forge', 3: 'dragon giant ptero trex elder freeze lancer ankylo sapper drummer paladin mother spears thunder shaman turtle balloon golem rage lair caller tigerden general brachio impstorm workshop witch poison tornado barrel twin drumgiant stego rattan kiln bigbow ward copycat', 4: 'cart mage mole ghost magma warlord graves herder pouncer boneking maiden roll sundrake countess piercer angler toadmum everbird logger ironhorse hydra elephant foxlady puppeteer boxer serpent' };
 for (const r in RARE) for (const k of RARE[r].split(' ')) CARDS[k].rar = +r;
 const rarOf = k => CARDS[k].rar || 1;
 // the Copycat has one shape per card: '~guard' is the Guard played once more for 1 energy extra. A hand holds the shape, everything on the field is the real card
@@ -461,6 +462,8 @@ let LANG = 'vi';
 try { LANG = localStorage.getItem('ll-lang') || 'vi'; } catch (e) {}
 const fmt = (s, a = {}) => String(s).replace(/\{(\w+)\}/g, (_, k) => a[k] != null ? a[k] : '');
 const U = (k, a) => fmt(TX[LANG][k] != null ? TX[LANG][k] : TX.en[k], a);
+CN.en.rocket = ['Dragon Rocket', 'Flies out of your big lantern: a small blast with the hardest hit of all spells. It takes a while to land.'];
+CN.vi.rocket = ['Hỏa Tiễn Rồng', 'Bay ra từ nhà chính của bạn: vùng nổ nhỏ nhưng đau nhất trong các phép. Bay hơi lâu mới tới.'];
 CN.en.copycat = ['Copycat', 'Plays the card you just played once more, for 1 energy extra.'];
 CN.vi.copycat = ['Mèo Nhại', 'Đánh lại đúng lá bạn vừa đánh, giá cao hơn 1 năng lượng.'];
 const CNm = k => (CN[LANG][baseOf(k)] || CN.en[baseOf(k)])[0];
@@ -870,7 +873,7 @@ const ROLE = {
   guard: 'mini', sling: 'ranged cheap', raptors: 'swarm cheap', drakes: 'swarm air', trike: 'win tank', potter: 'splash ranged',
   dragon: 'air', blade: 'dps', hut: 'bld def', fire: 'spell big', cracker: 'spell small', giant: 'win tank',
   rider: 'win fast dps', ptero: 'win air', nest: 'bld spawner', mage: 'ranged', hunter: 'ranged dps', healer: 'support',
-  assassin: 'dps fast cheap', trex: 'win tank dps', elder: 'win air', catapult: 'win bld siege', freeze: 'spell control', meteor: 'spell big',
+  assassin: 'dps fast cheap', trex: 'win tank dps', elder: 'win air', catapult: 'win bld siege', freeze: 'spell control', meteor: 'spell big', rocket: 'spell big siege',
   lancer: 'win fast dps', ankylo: 'tank', sapper: 'win fast cheap', drummer: 'support', paladin: 'mini', firebirds: 'swarm air',
   mother: 'win tank', spears: 'swarm', wall: 'bld def cheap', cannon: 'bld def cheap', thunder: 'spell big', spring: 'spell support',
   pouncer: 'dps fast cheap', bats: 'swarm air cheap', shaman: 'ranged splash', forge: 'bld def dps', turtle: 'tank', balloon: 'win air fast', golem: 'win tank',
@@ -899,7 +902,7 @@ function aiDeck(st) {
   const pick = (list, test = () => true) => shuffle(list).find(k => !deck.includes(k) && test(k));
   add(pick(P.win)); if (Math.random() < .45) add(pick(P.win));
   add(pick(['cracker', 'cracker', 'freeze', 'spring', 'arrows', 'mud', 'rage', 'twin', 'tornado', 'barrel', 'roll', 'roll', 'quake', 'ward'], k => (k !== 'spring' && k !== 'rage' && k !== 'twin' && k !== 'ward') || st === 'summon' || st === 'beatdown' || st === 'swarm' || st === 'rush' || st === 'air'));
-  add(pick(st === 'summon' ? ['graves', 'poison', 'fire', 'reinforce', 'impstorm'] : ['fire', 'meteor', 'thunder', 'arrows', 'poison']));
+  add(pick(st === 'summon' ? ['graves', 'poison', 'fire', 'reinforce', 'impstorm'] : ['fire', 'meteor', 'thunder', 'arrows', 'poison'].concat(st === 'siege' || st === 'control' || st === 'chip' ? ['rocket'] : [])));
   if (P.spells === 3) add(pick(['fire', 'meteor', 'thunder', 'cracker', 'arrows', 'mud', 'graves', 'barrel', 'poison']));
   const aaPool = P.extra.concat(['sling', 'hunter', 'mage', 'dragon', 'firebirds', 'hut']);
   while (deck.filter(k => CARDS[k].kind !== 'spell' && airOk(k)).length < 2 && deck.length < 8) add(pick(aaPool, k => CARDS[k].kind !== 'spell' && airOk(k)));
@@ -1960,6 +1963,16 @@ function drawCritter(g, k, o, T, atk, ang) {
       for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; ln(g, 0, 0, Math.cos(a) * .5, Math.sin(a) * .5); ln(g, Math.cos(a) * .3, Math.sin(a) * .3, Math.cos(a + .5) * .42, Math.sin(a + .5) * .42); }
       E(g, 0, 0, .13, .13, '#fff');
       break; }
+    case 'rocket': {    // a red paper rocket with a golden dragon head, tail burning
+      g.save(); g.rotate(.75);
+      for (const [w, h, c] of [[.17, .5, '#ff5a1e'], [.11, .36, '#ffb02a'], [.055, .22, '#fff6c0']]) poly(g, [[-w, .42], [w, .42], [w * .55, .42 + h * .6], [0, .42 + h], [-w * .55, .42 + h * .6]], c, false);
+      for (const q of [-1, 1]) poly(g, [[q * .16, .1], [q * .42, .44], [q * .36, .52], [q * .15, .4]], '#ffc93a');
+      box(g, -.19, -.26, .38, .7, .08, '#e8322a'); box(g, -.12, -.22, .07, .6, .03, '#ff7a5a'); box(g, -.21, -.02, .42, .09, .03, '#ffd25e'); box(g, -.21, .3, .42, .1, .03, '#ffd25e'); E(g, 0, .18, .08, .08, '#ffe9a0');
+      for (const q of [-1, 1]) { poly(g, [[q * .1, -.34], [q * .36, -.36], [q * .3, -.2], [q * .16, -.2]], '#2fb86a'); poly(g, [[q * .1, -.56], [q * .3, -.8], [q * .2, -.48]], '#fff3d0'); }
+      poly(g, [[-.2, -.24], [-.23, -.5], [-.13, -.7], [0, -.86], [.13, -.7], [.23, -.5], [.2, -.24]], '#ffbf2e');
+      for (const q of [-1, 1]) { E(g, q * .11, -.5, .07, .075, '#fff'); E(g, q * .1, -.52, .032, .042, '#1c1230', false); E(g, q * .05, -.73, .02, .025, '#7a3a08', false); }
+      poly(g, [[-.13, -.36], [.13, -.36], [.08, -.27], [-.08, -.27]], '#8a1414'); for (const q of [-.08, 0, .08]) poly(g, [[q - .035, -.36], [q + .035, -.36], [q, -.3]], '#fff', false);
+      g.restore(); break; }
     case 'meteor': {
       for (let i = 0; i < 4; i++) E(g, -.3 - i * .12, -.3 - i * .12, .2 - i * .04, .14 - i * .03, i % 2 ? '#ffd23f' : '#ff7a2a', false, .8);
       E(g, .05, .05, .32, .3, '#6b4a3a'); E(g, -.04, -.04, .1, .08, '#8a6a58', false); E(g, .14, .12, .07, .06, '#4a3024', false);
@@ -2313,7 +2326,7 @@ function firework(x, y, r, i, dl) {
   const [c, h] = HUES[i % 4], t = secs() + dl; fxAll.push({ k: 'glow', x, y, t, life: .35, r: r * 1.5, c });
   emit(11, j => { const a = j / 11 * TAU + i, v = r * 2.8; return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ty: 'l', c: h, r: .07, life: .42, t, gr: 1.5 }; });
 }
-const SPC = { geyser: '255,110,30', quake: '215,160,95', ward: '120,205,255', twin: '110,230,255', cracker: '255,245,120', freeze: '170,240,255', meteor: '255,140,60', spring: '140,255,140', thunder: '255,250,170', mud: '170,120,60', rage: '255,90,200', arrows: '235,225,205', graves: '170,110,255', impstorm: '255,90,110', poison: '120,230,90', tornado: '205,228,255', barrel: '230,180,110', reinforce: '255,210,120', roll: '240,180,90' };
+const SPC = { rocket: '255,90,40', geyser: '255,110,30', quake: '215,160,95', ward: '120,205,255', twin: '110,230,255', cracker: '255,245,120', freeze: '170,240,255', meteor: '255,140,60', spring: '140,255,140', thunder: '255,250,170', mud: '170,120,60', rage: '255,90,200', arrows: '235,225,205', graves: '170,110,255', impstorm: '255,90,110', poison: '120,230,90', tornado: '205,228,255', barrel: '230,180,110', reinforce: '255,210,120', roll: '240,180,90' };
 // a spell touches down
 function spellFx(e) {
   const d = CARDS[e.c], x = e.x, y = e.y, R = d.rad, t = secs(), c = SPC[e.c] || '255,210,90', spread = (q = 1) => { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * R * q; return { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r }; };
@@ -2328,6 +2341,12 @@ function spellFx(e) {
     case 'rage': for (let i = 0; i < 3; i++) fxAll.push({ k: 'wave', x, y, t: t + i * .13, life: .5, r: R * 1.05, c }); emit(22, i => ({ ...spread(), vy: rnd(-2.6, -1.2), ty: 'g', c: i % 3 ? '255,90,200' : '255,215,245', r: rnd(.1, .22), life: rnd(.5, .9), gr: 0 })); [196, 294, 392].forEach((f, i) => tone(f, .55, 'sawtooth', .035, 1.12, i * .07)); break;
     case 'arrows': ground.push({ k: 'arrows', x, y, r: R, t, life: 1.5 }); smoke(x, y, 5, .3, '190,175,140'); emit(16, () => ({ ...spread(), vy: -1.2, ty: 'q', c: '#cdbb8c', r: .05, life: .4 })); addShake(.2); noise(.35, .25); break;
     case 'freeze': ground.push({ k: 'ice', x, y, r: R, t, life: d.stun }); fxAll.push({ k: 'glow', x, y, t, life: .4, r: R * 1.4, c: '200,245,255' }); emit(22, i => ({ ...around(x, y, 1, 4.2, 1), ty: i % 2 ? 'q' : 'g', c: i % 2 ? '#dff8ff' : '170,235,255', r: i % 2 ? .08 : .2, life: rnd(.4, .8), gr: 2.5 })); tone(1500, .5, 'sine', .05, .45); tone(2200, .25, 'triangle', .03, .6, .04); noise(.2, .12); break;
+    case 'rocket': {    // the biggest blast of all: a white flash, three rings, a mushroom of smoke, then sparks raining down
+      explode(x, y, R * 1.5, '255,110,40', { burn: 5, chip: '#c8322a' }); fxAll.push({ k: 'pillar', x, y, t, life: .8, r: 2.2, c: '255,140,50' }, { k: 'pillar', x, y, t: t + .05, life: .55, r: 1.1, c: '255,250,210' }, { k: 'rays', x, y, t, life: .9, r: R * 2.4, c: '255,220,120' });
+      for (let i = 0; i < 3; i++) fxAll.push({ k: 'wave', x, y, t: t + i * .1, life: .6, r: R * (1.3 + i * .45), c: i % 2 ? '255,240,190' : '255,120,50' }); ground.push({ k: 'scorch', x, y, r: R * 1.05, t, life: 3 }, { k: 'crack', x, y, r: R * 1.1, s: x * 3 + y, t, life: 2.4 });
+      for (let i = 0; i < 6; i++) { smoke(x + rnd(-.5, .5), y - i * .5, 2, .45 + i * .05, i < 2 ? '120,80,60' : '74,66,76', i * .05); const p = spread(1.1); firework(p.x, p.y - .4, .8, i, .12 + i * .07); }
+      emit(26, i => ({ ...around(x, y - .4, 3, 8, 3.4), ty: i % 3 ? 'g' : 'q', c: i % 3 ? (i % 2 ? '255,200,90' : '255,110,40') : '#c8322a', r: rnd(.09, .24), life: rnd(.7, 1.3), gr: 7 }));
+      addShake(.95); addPunch(.07); screenFlash(.42); noise(1.1, .7); noise(.3, .5); tone(46, 1.1, 'sawtooth', .11, .45); tone(92, .5, 'square', .05, .4); break; }
     case 'meteor': explode(x, y, R * 1.15, '255,120,40', { burn: 4 }); emit(14, () => ({ ...spread(.7), vy: rnd(-1.6, -.6), ty: 'g', c: '255,130,40', r: rnd(.15, .3), life: rnd(.4, .7), gr: 0, t: t + rnd(.2, 1.3) })); smoke(x, y, 6, .5, '70,62,70', .2); addShake(.6); screenFlash(.3); noise(.8, .55); tone(62, .7, 'sawtooth', .09, .5); break;
     case 'barrel': case 'reinforce': smoke(x, y, 7, .4, '190,165,120'); emit(12, () => ({ ...around(x, y, 1, 3, 1.8), ty: 'q', c: '#8a5a33', r: rnd(.06, .12), life: .6, gr: 5 })); addShake(.22); noise(.25, .3); tone(120, .2, 'triangle', .07, .5); break;
     case 'roll': smoke(x, y, 6, .34, '200,180,140'); tone(95, .5, 'triangle', .12, .6); tone(140, .9, 'triangle', .06, .8, .12); noise(.4, .3); addShake(.2); break;
@@ -2595,7 +2614,9 @@ function addFx(e) {
       for (let i = 0; i < 3; i++) fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now + i * .08, life: .7, r: 1.2 - i * .25, c: ['255,200,70', '255,120,220', '120,230,255'][i] }); fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .6, r: 2.4, c: '255,225,130' });
       emit(20, i => { const a = i / 20 * TAU; return { x: e.x + Math.cos(a) * .9, y: e.y + Math.sin(a) * .6, vx: Math.cos(a) * .5, vy: rnd(-3, -1.4), ty: 'g', c: ['255,215,90', '255,130,225', '130,235,255'][i % 3], r: rnd(.1, .2), life: rnd(.5, 1), gr: 0 }; }); if (e.o !== 2) [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .045, 1, i * .06));
     } fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now, life: .4, r: .9, c: (PAL[e.o] || PAL[2]).glow }); fxAll.push({ k: 'ring', x: e.x, y: e.y, t: now, life: .5, r: 1, c: (PAL[e.o] || PAL[2]).glow }); if (e.o !== 2) tone(e.o ? 660 : 520, .12, 'sine', .06, 1.4); }
-  else if (e.k === 'cast') { if (e.o === myIdx()) fxAll.push({ k: 'comet', x: 9, y: FH + 2, x1: e.x, y1: e.y, t: now, life: .34, c: SPC[e.c] || '255,220,110' }); if (e.o !== 2) tone(760, .15, 'triangle', .05, 1.5); }
+  else if (e.k === 'cast') {
+    if (e.c === 'rocket') { const lx = 9, ly = e.o === 2 ? 2.4 : FH - 3.6; fxAll.push({ k: 'glow', x: lx, y: ly, t: now, life: .4, r: 2.2, c: '255,190,90' }, { k: 'wave', x: lx, y: ly, t: now, life: .4, r: 1.8, c: '255,170,80' }); smoke(lx, ly, 8, .45, '170,160,170'); noise(1.3, .22); tone(180, 1.4, 'sawtooth', .04, 4.5); tone(420, 1.4, 'sine', .035, 3.4); addShake(.15); }
+    if (e.o === myIdx()) fxAll.push({ k: 'comet', x: 9, y: FH + 2, x1: e.x, y1: e.y, t: now, life: .34, c: SPC[e.c] || '255,220,110' }); if (e.o !== 2) tone(760, .15, 'triangle', .05, 1.5); }
   else if (e.k === 'ban') { const dl = e.dl || 0; banners.push({ txt: e.b, s: e.s, t: now + dl }); tone(e.b === 'ot' ? 330 : 520, .3, 'triangle', .07, 1.5, dl); tone(e.b === 'ot' ? 440 : 780, .35, 'triangle', .06, 1.2, .15 + dl); }
   else if (e.k === 'gift') { toast(U('giftT', { p: e.n })); tone(990, .12, 'triangle', .06); tone(1320, .14, 'triangle', .05, 1, .08); }
   else if (e.k === 'up') { toast(U('upT', { p: e.n, u: U('up_' + e.u) })); tone(784, .14, 'triangle', .06); }
@@ -2666,6 +2687,14 @@ function render(v, now) {
     if (c.k === 'fire') for (let i = 0; i < 16; i++) { const a = i * 2.39996, r = d.rad * Math.sqrt(((i * .618) % 1)), fy = (1 - k) * 4 + (i % 4) * .4; g.fillStyle = ['#fff6a8', '#ff7ad1', '#7ae0ff', '#ffd23f'][i % 4]; g.beginPath(); g.arc(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r - fy, .11, 0, TAU); g.fill(); }
     if (c.k === 'thunder') { g.fillStyle = 'rgba(70,75,100,.85)'; for (const [dx, r] of [[-.9, .5], [0, .72], [.9, .48], [-.42, .5], [.46, .55]]) { g.beginPath(); g.arc(c.x + dx, c.y - 2.5 + Math.abs(dx) * .15, r, 0, TAU); g.fill(); } }
     if (c.k === 'arrows') for (let i = 0; i < 14; i++) { const a = i * 2.39996, r = d.rad * Math.sqrt((i * .618) % 1), ax = c.x + Math.cos(a) * r, ay = c.y + Math.sin(a) * r - (1 - k) * 5 - (i % 3) * .4; g.strokeStyle = '#3a2416'; g.lineWidth = .06; ln(g, ax, ay - .45, ax, ay); g.fillStyle = '#c3ccd9'; g.beginPath(); g.moveTo(ax - .08, ay - .04); g.lineTo(ax + .08, ay - .04); g.lineTo(ax, ay + .12); g.fill(); }
+    if (c.k === 'rocket') {    // it leaves the big lantern of whoever fired it, climbs, turns over and dives
+      const M = v.towers.find(q => q.team === c.team && q.k === 'M') || { x: 9, y: c.team ? 3 : FH - 3 }, X0 = M.x, Y0 = M.y - 1.2, at = q => { const e = q ** 1.35; return [X0 + (c.x - X0) * e, Y0 + (c.y - Y0) * e - Math.sin(e * Math.PI) * 4.2]; }, q1 = Math.max(0, Math.min(1, k)), [rx, ry] = at(q1), [nx, ny] = at(Math.min(1, q1 + .02)), [ox, oy] = at(Math.max(0, q1 - .02)), an = Math.atan2(ny - oy, nx - ox);
+      g.save(); g.translate(c.x, c.y); g.rotate(T * 1.6); g.strokeStyle = `rgba(255,70,50,${.5 + .4 * k})`; g.lineWidth = .1; const tr = d.rad * (1.5 - .75 * k); for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(0, 0, tr, i * TAU / 4 + .25, (i + 1) * TAU / 4 - .25); g.stroke(); g.save(); g.rotate(i * TAU / 4); ln(g, tr - .35, 0, tr + .3, 0); g.restore(); } g.restore();
+      g.fillStyle = `rgba(0,0,0,${.15 + .25 * k})`; g.beginPath(); g.ellipse(X0 + (c.x - X0) * q1 ** 1.35, Y0 + (c.y - Y0) * q1 ** 1.35 + .5, .5, .22, 0, 0, TAU); g.fill();
+      g.globalCompositeOperation = 'lighter'; for (let i = 1; i < 12; i++) { const [tx, ty] = at(Math.max(0, q1 - i * .022)); glow(g, tx, ty, 1.15 - i * .075, i < 4 ? '255,220,120' : i < 8 ? '255,120,40' : '200,60,40', .8 - i * .06); } g.globalCompositeOperation = 'source-over';
+      if (!v.pz && often(50)) emit(1, () => ({ x: ox + rnd(-.15, .15), y: oy + rnd(-.15, .15), vx: rnd(-.5, .5), vy: rnd(-.3, .5), ty: Math.random() < .6 ? 's' : 'g', c: Math.random() < .5 ? '150,140,150' : '255,150,60', r: rnd(.2, .38), life: rnd(.5, .9), gr: 0 }));
+      g.save(); g.translate(rx, ry); g.rotate(an + Math.PI / 2 - .75); drawSprite(g, sprite('rocket', 0, 0, 0), 0, 0, 1, 1.35 + .5 * Math.sin(q1 * Math.PI)); g.restore();
+    }
     if (c.k === 'meteor') { const mx = c.x - (1 - k) * 3, my = c.y - (1 - k) * 7; glow(g, c.x, c.y, .5 + 1.3 * k, '20,10,14', .5 * k); g.globalCompositeOperation = 'lighter'; glow(g, mx, my, 1.9, '255,120,40', .9); for (let i = 1; i < 6; i++) glow(g, mx - i * .32, my - i * .72, 1.3 - i * .18, i < 3 ? '255,170,60' : '255,80,30', .65 - i * .09); g.globalCompositeOperation = 'source-over'; if (!v.pz && often(40)) emit(1, () => ({ x: mx - .4, y: my - .8, vx: rnd(-.8, .2), vy: rnd(-1.4, -.4), ty: Math.random() < .5 ? 's' : 'g', c: Math.random() < .5 ? '90,70,70' : '255,120,40', r: rnd(.2, .4), life: .5, gr: 0 })); }
     if (c.k === 'geyser') { g.globalAlpha = .35 + .5 * k; g.fillStyle = '#2a0c06'; g.beginPath(); g.ellipse(c.x, c.y, d.rad * .55 * k, d.rad * .4 * k, 0, 0, TAU); g.fill(); g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; glow(g, c.x, c.y, d.rad * .9 * k, '255,110,20', .9 * k); g.globalCompositeOperation = 'source-over'; if (!v.pz && often(20)) emit(1, () => ({ x: c.x + rnd(-.7, .7), y: c.y + rnd(-.4, .4), vy: rnd(-2.4, -1), ty: 'g', c: '255,140,40', r: rnd(.1, .22), life: .5, gr: 0 })); }
     if (c.k === 'twin') { g.save(); g.translate(c.x, c.y - (1 - k) * 4); g.rotate(k * 5); drawSprite(g, sprite('twin', 0, 0, 0), 0, 0, 1, 1); g.restore(); }
@@ -3408,6 +3437,9 @@ const DECKS = [
   { id: 'legend', k: ['countess', 'toadmum', 'logger', 'angler', 'everbird', 'piercer', 'roll', 'poison'],
     vi: ['Toàn huyền thoại', 'Bảy lá huyền thoại mới và Đầm Độc. Ông Lão Thả Câu kéo từng quân địch vào giữa đội mình, Bà Đồng Cóc biến xác chúng thành cóc. Nữ Bá Tước gọi dơi, Phượng Hoàng chết vẫn sống lại. Tiều Phu chạy trước, ngã xuống thì cả đội tăng tốc.'],
     en: ['All Legends', 'Seven new legends and Poison Bog. The Angler drags enemies into your group one by one and the Toad Enchantress turns the dead into toads. The Countess calls bats, the Everflame Bird comes back. The Woodcutter runs ahead; when he falls the whole team speeds up.'] },
+  { id: 'rockets', k: ['rocket', 'tornado', 'maiden', 'cannon', 'guard', 'spears', 'roll', 'pump'],
+    vi: ['Bệ phóng hỏa tiễn', 'Giữ nhà bằng Ụ Đại Bác, Khiên Binh và Đội Giáo. Dùng Lốc Xoáy gom quân địch lại một chỗ rồi bắn Hỏa Tiễn Rồng vào giữa. Cuối trận bắn thẳng hỏa tiễn vào đèn địch cho tới khi sập.'],
+    en: ['Launch Pad', 'Defend with the Cannon Post, the Shield Guard and the Spear Squad. Pull enemies together with the Whirlwind, then fire the Dragon Rocket into the middle. Late in the battle send rockets straight at a lantern until it falls.'] },
   { id: 'copycats', k: ['copycat', 'cart', 'giant', 'boneking', 'spears', 'healer', 'roll', 'fire'],
     vi: ['Hai lần hàng khủng', 'Đánh Xe Đại Pháo hoặc Vua Xương rồi dùng Mèo Nhại đánh thêm một lần nữa: hai con khủng cùng ra trận. Để dành đủ năng lượng trước khi bắt đầu. Khi bí, nhại lại Đội Giáo để vây quân lớn.'],
     en: ['Double Heavy', 'Play the Siege Cart or the Bone King, then use the Copycat to play it again: two heavies march together. Save up energy before you start. In trouble, copy the Spear Squad to surround a big fighter.'] },
@@ -3479,6 +3511,9 @@ const COMBOS = [
   [['impstorm', 'graves'], 'Thả Bão Tiểu Quỷ và Gọi Hồn cùng lúc lên một đèn: quái trên trời lẫn dưới đất.', 'Imp Storm and Raise the Dead on the same lantern: monsters from the sky and the ground.'],
   [['batcave', 'tigerden'], 'Dơi chặn quân bay, Hổ Răng Kiếm vồ quân đất: giữ nhà rất chắc.', 'Bats stop flyers, Sabertooths pounce on ground troops: a solid defence.'],
   [['boneking', 'caller'], 'Vua Xương hứng đòn đi đầu, Pháp Sư Gọi Rồng đứng sau: quái dưới đất lẫn trên trời ra liên tục.', 'The Bone King leads and tanks, the Dragon Caller stays behind: monsters keep coming on the ground and in the air.'],
+  [['tornado', 'rocket'], 'Lốc xoáy gom cả bầy vào một chỗ, hỏa tiễn rơi đúng giữa.', 'The Whirlwind pulls the crowd together and the rocket lands right in the middle.'],
+  [['rocket', 'copycat'], 'Bắn hỏa tiễn rồi nhại lại: hai quả liên tiếp vào một đèn.', 'Fire the rocket and copy it: two in a row on one lantern.'],
+  [['rocket', 'freeze'], 'Đóng băng quân lớn để chúng đứng yên cho hỏa tiễn rơi trúng.', 'Freeze big fighters so they stand still until the rocket lands.'],
   [['cart', 'copycat'], 'Thả Xe Đại Pháo rồi nhại lại ngay: hai khẩu pháo cùng bắn lan.', 'Drop the Siege Cart and copy it at once: two cannons blast together.'],
   [['copycat', 'boneking'], 'Hai Vua Xương cùng gọi lính, bầy xương đông gấp đôi.', 'Two Bone Kings call skeletons together: twice the crowd.'],
   [['barracks', 'copycat'], 'Xây Doanh Trại rồi nhại lại: hai nhà cùng đẻ lính liên tục.', 'Build the Barracks and copy it: two buildings keep sending soldiers.'],
