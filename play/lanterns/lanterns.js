@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 32;
+const BUILD = 33;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -133,7 +133,13 @@ const CARDS = {
   kiln: { c: 5, kind: 'bld', n: 1, hp: 1250, r: .95, life: 48, spawn: 'clay', every: 6.5, sn: 1, burst: 2 },
   bigbow: { c: 4, kind: 'bld', n: 1, hp: 1500, dmg: 27, hit: .3, rng: 11, r: .95, life: 32, proj: 'arrow', pv: 16 },
   quake: { c: 3, kind: 'spell', rad: 3.2, delay: .4, dur: 3, dps: 85, zslow: true, gnd: true, bldM: 3.5 },
-  ward: { c: 3, kind: 'spell', rad: 3.2, delay: .25, ward: 380 },
+  ward: { c: 3, kind: 'spell', rad: 3.2, delay: .25, ward: 600, wardP: .25 },
+  // the Toad Enchantress and her family: they do nothing to the enemy by themselves, they make her curse worth more
+  toadboy: { c: 3, kind: 'unit', n: 1, hp: 480, dmg: 90, hit: 1.2, rng: 5, spd: 1, r: .4, hitsAir: true, proj: 'stone', pv: 11, spread: 2, spreadT: 3 },
+  toadking: { c: 6, kind: 'unit', n: 1, hp: 2900, dmg: 190, hit: 1.6, rng: .6, spd: .75, r: .85, splash: 1.2, king: 4.5, kingH: .06, onDeath: 'toad', burst: 3 },
+  tadjar: { c: 3, kind: 'bld', n: 1, hp: 800, r: .75, life: 32, jar: [2, 4] },
+  toadgirl: { c: 3, kind: 'unit', n: 1, hp: 500, dmg: 75, hit: 1.2, rng: 4.5, spd: 1, r: .4, hitsAir: true, proj: 'spark', pv: 10, flute: 5, fluteSh: 160, fluteM: 1.5 },
+  ptoad: { c: 1, kind: 'unit', n: 1, hp: 460, dmg: 100, hit: 1.2, rng: .3, spd: 1.5, r: .42, bt: true, hide: true },
   rocket: { c: 6, kind: 'spell', rad: 2, dmg: 1250, delay: 1.6, kb: 1 },
   copycat: { c: 1, kind: 'spell', rad: .8, echo: true },
   geyser: { c: 1, kind: 'spell', rad: 1.9, dmg: 240, delay: 1.5, kb: 1.6, all: true, hide: true },
@@ -151,7 +157,7 @@ const CARDS = {
   ember: { c: 1, kind: 'unit', n: 1, hp: 180, dmg: 45, hit: 1.3, rng: 1.6, spd: 1.4, r: .3, air: true, hitsAir: true, proj: 'spark', pv: 10, hide: true },
 };
 // how rare a card is: 1 common, 2 rare, 3 epic, 4 legendary. Rarity is for looks, every card levels up the same way
-const RARE = { 2: 'trike potter blade fire rider nest hunter healer assassin snowman ramhead kiteboy quake meteor rocket spring crypt slingtower batcave knighthall barracks portal pump hive forge', 3: 'dragon giant ptero trex elder freeze lancer ankylo sapper drummer paladin mother spears thunder shaman turtle balloon golem rage lair caller tigerden general brachio impstorm workshop witch poison tornado barrel twin drumgiant stego rattan kiln bigbow ward copycat', 4: 'cart mage mole ghost magma warlord graves herder pouncer boneking maiden roll sundrake countess piercer angler toadmum everbird logger ironhorse hydra elephant foxlady puppeteer boxer serpent' };
+const RARE = { 2: 'trike potter blade fire rider nest hunter healer assassin snowman ramhead kiteboy quake meteor rocket spring crypt slingtower batcave knighthall barracks portal pump hive forge tadjar toadgirl', 3: 'dragon giant ptero trex elder freeze lancer ankylo sapper drummer paladin mother spears thunder shaman turtle balloon golem rage lair caller tigerden general brachio impstorm workshop witch poison tornado barrel twin drumgiant stego rattan kiln bigbow ward copycat toadboy', 4: 'cart mage mole ghost magma warlord graves herder pouncer boneking maiden roll sundrake countess piercer angler toadmum everbird logger ironhorse hydra elephant foxlady puppeteer boxer serpent toadking' };
 for (const r in RARE) for (const k of RARE[r].split(' ')) CARDS[k].rar = +r;
 const rarOf = k => CARDS[k].rar || 1;
 // the Copycat has one shape per card: '~guard' is the Guard played once more for 1 energy extra. A hand holds the shape, everything on the field is the real card
@@ -382,8 +388,12 @@ Object.assign(CN.en, {
   kiln: ['Clay Soldier Kiln', 'Fires a Clay Soldier with a shield every 6.5 seconds; two more when it falls.'],
   bigbow: ['Turtle-Claw Crossbow', 'A giant crossbow that never stops shooting, reaching 11 tiles: enough to hit a lantern from your own side.'],
   quake: ['Earthquake', 'Shakes the ground for 3 seconds: slows walkers and does 3.5× damage to buildings. Flyers do not feel it.'],
-  ward: ['Guardian Charm', 'Gives every friend in the area a shield that soaks up damage first.'],
-  puppet: ['Puppet', ''], clay: ['Clay Soldier', ''], warlady: ['Sword Lady', ''] });
+  ward: ['Guardian Charm', 'Gives every friend in the area a thick shield that soaks up damage first. The tougher the fighter, the thicker its shield.'],
+  toadboy: ['Toad Apprentice', 'While he lives the curse is catching: a cursed enemy that dies passes it on to everyone close by.'],
+  toadking: ['Purple Toad King', 'A giant toad that walks in front. Cursed enemies that die near him heal him and come back as Purple Toads, twice as strong.'],
+  tadjar: ['Tadpole Jar', 'While it stands, every cursed enemy that dies leaves more toads: 2 from a small one, 4 from a big one.'],
+  toadgirl: ['Toad Flute Girl', 'Plays for the toads: each toad that comes near her gets a shield and hits lanterns harder for good.'],
+  ptoad: ['Purple Toad', ''], puppet: ['Puppet', ''], clay: ['Clay Soldier', ''], warlady: ['Sword Lady', ''] });
 Object.assign(CN.vi, {
   drumgiant: ['Khổng Lồ Trống Sấm', 'Người đá khổng lồ đeo trống đồng. Ai lại gần đánh nó đều bị sét giật ngược, kể cả đèn.'],
   hydra: ['Rồng Ba Đầu', 'Mỗi cái đầu phun lửa vào một mục tiêu riêng, dưới đất hay trên trời: một lúc đánh được ba quân địch.'],
@@ -400,8 +410,12 @@ Object.assign(CN.vi, {
   kiln: ['Lò Gốm Binh', 'Cứ 6,5 giây nung xong một Lính Đất Nung có khiên. Sập thì ra thêm hai người.'],
   bigbow: ['Nỏ Thần Móng Rùa', 'Cây nỏ khổng lồ bắn liên tục, xa tới 11 ô: đặt bên sân nhà vẫn bắn tới đèn địch.'],
   quake: ['Động Đất', 'Rung đất 3 giây: làm chậm quân đi bộ, đánh công trình đau gấp 3,5 lần. Quân bay không sao.'],
-  ward: ['Bùa Hộ Thân', 'Cho mọi quân mình trong vùng một lớp khiên, đòn đánh trừ vào khiên trước.'],
-  puppet: ['Con Rối', ''], clay: ['Lính Đất Nung', ''], warlady: ['Nữ Kiếm', ''] });
+  ward: ['Bùa Hộ Thân', 'Cho mọi quân mình trong vùng một lớp khiên dày, đòn đánh trừ vào khiên trước. Quân càng trâu khiên càng dày.'],
+  toadboy: ['Đệ Tử Đồng Cóc', 'Khi cậu còn sống thì bùa biết lây: con nào dính bùa mà chết sẽ truyền bùa sang quân địch đứng gần.'],
+  toadking: ['Cóc Tía Kiện Trời', 'Con cóc khổng lồ đi trước đỡ đòn. Quân dính bùa chết gần nó thì nó hồi máu, và chúng hóa thành Cóc Tía Con mạnh gấp đôi.'],
+  tadjar: ['Chum Nòng Nọc', 'Khi chum còn đứng, quân dính bùa chết ra nhiều cóc hơn: con nhỏ ra 2, con to ra 4.'],
+  toadgirl: ['Cô Bé Chăn Cóc', 'Thổi sáo cho cóc nghe: con cóc nào tới gần cô sẽ có khiên và đánh đèn đau hơn tới hết đời.'],
+  ptoad: ['Cóc Tía Con', ''], puppet: ['Con Rối', ''], clay: ['Lính Đất Nung', ''], warlady: ['Nữ Kiếm', ''] });
 Object.assign(TX.en, { reg_storm: 'Thunder Highlands', reg_delta: 'Lantern Delta', reg_tombs: 'Terracotta Tombs', reg_foxwood: 'Fox Spirit Wood', reg_dragons: 'Dragon Isles', reg_heaven: 'Gate of Heaven',
   mod_storm: 'Lightning strikes your toughest fighter every 11 s and stuns it.', mod_ambush: 'Three raiders jump out on your side every 27 s.', mod_armor: 'Every fighter of the computer starts with a shield worth 30% of its health.', mod_decay: 'Your lanterns slowly burn down, to 35% at the lowest.', mod_rise: 'Each small lantern you put out is lit again once, 40 s later, with half its health.', ambB: 'Ambush on your side!', riseB: 'An enemy lantern is lit again!' });
 Object.assign(TX.vi, { reg_storm: 'Cao Nguyên Sấm', reg_delta: 'Đồng Bằng Hoa Đăng', reg_tombs: 'Lăng Mộ Đất Nung', reg_foxwood: 'Rừng Hồ Ly', reg_dragons: 'Quần Đảo Rồng', reg_heaven: 'Cổng Trời',
@@ -555,6 +569,7 @@ function spawn(o, k, x, y, dep, cnt, src, a2) {
   const d = CARDS[k], team = o === 2 ? 1 : 0, n = cnt || d.n || 1, m = mulFor(o, src || k), hp = S.mkCl ? 1 : Math.round(d.hp * m.hp);
   const offs = n === 1 ? [[0, 0]] : n === 2 ? [[-.45, 0], [.45, 0]] : n === 4 ? [[-.42, -.42], [.42, -.42], [-.42, .42], [.42, .42]] : Array.from({ length: n }, (_, i) => [Math.cos(i / n * TAU) * .6, Math.sin(i / n * TAU) * .6]);
   for (const [ox, oy] of offs) S.units.push({ id: S.nid++, k, o, team, x: clamp(x + ox, .3, FW - .3), y: clamp(y + oy, .3, FH - .3), hp, mh: hp, a2: o === 2 ? a2 : 0, pw: m.dmg, rm: m.rate, lm: m.life, em: m.every, src: src || k, r: d.r, air: !!d.air, bldg: d.kind === 'bld', cd: 0, tgt: 0, rt: 0, dep, dep0: dep, sp: (d.every || 0) * m.every || d.pump || (d.summon ? 2 : 0), stun: 0, a: 0, fl: 0, ang: team === 0 ? -Math.PI / 2 : Math.PI / 2, inR: false, cl: S.mkCl ? 1 : 0, sh: S.mkCl ? 0 : Math.round((d.sh || 0) * m.hp + (S.R.armor && o === 2 && d.kind === 'unit' && !d.hide ? hp * .3 : 0)) });
+  for (const u of S.units) if (u.sm == null) u.sm = u.sh || 0;    // how thick the shield was when new
 }
 // a phantom can't be aimed at until it strikes
 const hidden = e => !e.tower && CARDS[e.k].ghost && !(e.iv > 0);
@@ -619,6 +634,23 @@ function damage(t, n) {
 }
 // a stun also breaks a heavy shot that was being charged
 function stunUnit(e, t) { const w = CARDS[e.k].wind || 0; e.stun = Math.max(e.stun, t); e.cd = Math.max(e.cd, .3, w > 1 ? w : 0); }
+function giveShield(e, n) { n = Math.round(n); if (n <= (e.sh || 0)) return; e.sh = e.sm = n; fx({ k: 'shon', x: r2(e.x), y: r2(e.y), r: e.r, n: CARDS[e.k].hide ? 0 : n }); }
+// ---- the toad curse: who carries it further, and what crawls out of the dead
+const TOADS = { toad: 1, ptoad: 1 }, TOADMAX = 20, ally = (tm, f) => S.units.filter(e => e.team === tm && e.hp > 0 && e.dep <= 0 && CARDS[e.k][f]);
+function curseSpread() {    // everyone who dies cursed passes it on, also to those who fall in the same blow
+  const q = S.units.filter(u => u.hp <= 0 && u.cu > 0); if (!q.length) return; const on = [0, 1].map(tm => ally(tm, 'spread')[0]);
+  for (let i = 0; i < q.length; i++) {
+    const u = q[i], b = on[u.cuo === 2 ? 1 : 0]; if (!b) continue; const d = CARDS[b.k], p = [];
+    for (const e of S.units) if (e.team === u.team && e !== u && !e.bldg && e.dep <= 0 && !(e.cu > 0) && Math.hypot(e.x - u.x, e.y - u.y) <= d.spread + e.r) { e.cu = d.spreadT; e.cuo = u.cuo; e.cua = u.cua; p.push(r2(e.x), r2(e.y)); if (e.hp <= 0) q.push(e); }
+    if (p.length) fx({ k: 'curse', x: r2(u.x), y: r2(u.y), p });
+  }
+}
+function toadBorn(u) {
+  const tm = u.cuo === 2 ? 1 : 0, d = CARDS[u.k], jar = ally(tm, 'jar')[0], K = ally(tm, 'king').find(e => Math.hypot(e.x - u.x, e.y - u.y) <= CARDS[e.k].king + u.r);
+  if (K) K.hp = Math.min(K.mh, K.hp + K.mh * CARDS[K.k].kingH);
+  let n = jar && !u.boss ? CARDS[jar.k].jar[!d.hide && d.c >= 5 && (d.n || 1) < 3 ? 1 : 0] : 1; n = Math.min(n, TOADMAX - S.units.filter(e => e.team === tm && e.hp > 0 && TOADS[e.k]).length); if (n <= 0) return;
+  spawn(u.cuo, K ? 'ptoad' : 'toad', u.x, u.y, .3, n, 'toadmum', u.cua); fx({ k: 'toad', x: r2(u.x), y: r2(u.y), p: K ? 1 : 0 });
+}
 // a blast throws light fighters back; giants and buildings stand firm
 function knock(team, x, y, rad, kb) {
   for (const e of S.units) { if (e.team === team || e.bldg || e.boss || e.dep > 0 || e.hp <= 0 || e.r >= .8) continue; const dx = e.x - x, dy = e.y - y, m = Math.hypot(dx, dy); if (m > rad + e.r) continue; const nx = m < .05 ? 0 : dx / m, ny = m < .05 ? (e.team ? -1 : 1) : dy / m; e.x += nx * kb; e.y += ny * kb; e.run = 0; e.inR = false; }
@@ -663,7 +695,7 @@ function attack(u, t, d) {
   if (d.around) { splashAt(u.team, u.x, u.y, d.splash, dm, false, 1); fx({ k: 'spin', x: r2(u.x), y: r2(u.y), r: d.splash }); return; }    // the tail sweeps all the way round
   if (d.leap && u.lp === 1) { u.lp = 2; dm *= d.lm || 1.5; fx({ k: 'boom', x: r2(t.x), y: r2(t.y) }); }
   if (d.ramp) { if (u.rtg === t.id) u.rp = Math.min(10, (u.rp || 0) + 1); else { u.rtg = t.id; u.rp = 0; } dm *= 1 + u.rp * .5; fx({ k: 'beam', x: r2(u.x), y: r2(u.y - .45), x1: r2(t.x), y1: r2(t.y - (t.air ? .5 : .1)), w: u.rp }); }
-  if (t.tower && d.twMul) dm *= d.twMul;
+  if (t.tower && d.twMul) dm *= d.twMul; if (t.tower && u.fs) dm *= u.fs;
   if (d.boom) { splashAt(u.team, t.x, t.y, d.splash, dm, false, 1); fx({ k: 'blast', x: r2(t.x), y: r2(t.y) }); u.hp = 0; return; }
   if (d.pierce) {    // an arrow of light goes through everyone in a line
     const a = Math.atan2(t.y - u.y, t.x - u.x), c = Math.cos(a), s = Math.sin(a), on = e => { const dx = e.x - u.x, dy = e.y - u.y, q = dx * c + dy * s; return e === t || (q > 0 && q <= d.pierce && Math.abs(dy * c - dx * s) <= .35 + e.r); };
@@ -722,6 +754,7 @@ function stepUnit(u, dt) {
   if (d.summon) { u.sp -= dt; if (u.sp <= 0) { u.sp = d.sEvery; spawn(u.o, d.summon, u.x, u.y, .3, d.sN, u.src, u.a2); fx({ k: 'sum', x: r2(u.x), y: r2(u.y) }); } }
   const sl = (u.slow > 0 ? .55 : 1) * (u.hz > 0 ? 1.5 : u.hs > 0 ? 1.35 : 1); if (u.slow > 0) u.slow -= dt; if (u.hs > 0) u.hs -= dt;
   if (d.aura) { u.au = (u.au || 0) - dt; if (u.au <= 0) { u.au = .5; for (const e of S.units) if (e.team === u.team && !e.bldg && Math.hypot(e.x - u.x, e.y - u.y) <= d.aura) e.hs = Math.max(e.hs || 0, .7); } }
+  if (d.flute) { u.ft = (u.ft || 0) - dt; if (u.ft <= 0) { u.ft = .3; for (const e of S.units) if (e.team === u.team && TOADS[e.k] && !e.fs && e.hp > 0 && Math.hypot(e.x - u.x, e.y - u.y) <= d.flute) { e.fs = d.fluteM; giveShield(e, d.fluteSh * (u.pw || 1)); fx({ k: 'note', x: r2(e.x), y: r2(e.y) }); } } }
   if (d.heal) { u.ht = (u.ht || 0) - dt; if (u.ht <= 0) { u.ht = 1; let any = false; for (const e of S.units) if (e.team === u.team && !e.bldg && e.dep <= 0 && e.hp < e.mh && Math.hypot(e.x - u.x, e.y - u.y) <= d.hr) { e.hp = Math.min(e.mh, e.hp + d.heal); any = true; } if (any) fx({ k: 'heal', x: r2(u.x), y: r2(u.y) }); } }
   u.cd -= dt * sl; u.rt -= dt;
   let t = u.tgt ? byId.get(u.tgt) : null;
@@ -770,7 +803,7 @@ function castLand(c) {
     const tg = S.units.filter(e => e.team !== c.team && e.dep <= 0 && e.hp > 0 && near(e)).concat(S.towers.filter(t => t.team !== c.team && !t.dead && near(t)));
     tg.sort((a, b) => b.hp - a.hp);
     for (const e of tg.slice(0, d.bolts)) { damage(e, (e.tower ? d.dmg * .35 : d.dmg) * (c.pw || 1)); if (!e.tower) stunUnit(e, d.stun); fx({ k: 'zap', x: r2(e.x), y: r2(e.y) }); }
-  } else if (d.ward) { for (const e of S.units) if (e.team === c.team && !e.bldg && !e.cl && e.hp > 0 && near(e)) e.sh = Math.max(e.sh || 0, d.ward * (c.pw || 1)); }
+  } else if (d.ward) { for (const e of S.units) if (e.team === c.team && !e.bldg && !e.cl && e.hp > 0 && near(e)) giveShield(e, d.ward * (c.pw || 1) + d.wardP * e.mh); }
   else if (d.heal) { for (const e of S.units) if (e.team === c.team && !e.bldg && e.hp > 0 && near(e)) e.hp = Math.min(e.mh, e.hp + d.heal); }
   else { splashAt(c.team, c.x, c.y, d.rad, d.dmg * (c.pw || 1), true, .35, d.stun); if (d.kb) knock(c.team, c.x, c.y, d.rad, d.kb); if (d.slowT) for (const e of S.units) if (e.team !== c.team && e.hp > 0 && near(e)) e.slow = Math.max(e.slow || 0, d.slowT); }
   fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) });
@@ -867,12 +900,13 @@ function step(dt) {
     }
     if (e && t.cd <= 0) { t.cd = d.hit; if (CARDS[e.k].shock) shockBack(e, t); S.pj.push({ id: ++S.pid, k: 'bolt', x: t.x, y: t.y - (t.k === 'M' ? 1.3 : 1), tg: e.id, tx: e.x, ty: e.y, v: 13, dmg: d.dmg * (S.twM ? S.twM[t.team] : 1), sp: 0, team: t.team }); }
   }
+  curseSpread();
   for (const u of S.units.slice()) { const dd = CARDS[u.k]; if (u.hp > 0) continue; S.mkCl = u.cl; if (dd.deathBoom) { splashAt(u.team, u.x, u.y, dd.dbR || 1.8, dd.deathBoom * (u.pw || 1), false, 1); fx({ k: 'blast', x: r2(u.x), y: r2(u.y) }); } if (dd.burst && !u.rb) spawn(u.o, dd.onDeath || dd.spawn, u.x, dd.onDeath === 'egg' && u.y > RIVER0 - .4 && u.y < RIVER1 + .4 ? (u.y < 15 ? RIVER0 - .6 : RIVER1 + .6) : u.y, .3, dd.burst, u.src, u.a2); S.mkCl = 0;
     if (S.R.undead && !u.cl && u.team === 1 && !u.bldg && !dd.hide) spawn(2, 'skel', u.x, u.y, .3, dd.c >= 4 && (dd.n || 1) < 3 ? 3 : 1, null, u.a2);
     if (S.R.burst && !u.cl && u.team === 1 && !u.bldg && !dd.hide) { splashAt(1, u.x, u.y, 1.7, 50 * dd.c / (dd.n || 1) * S.aiPow, false, .35); fx({ k: 'burst', x: r2(u.x), y: r2(u.y) }); }
     if (dd.frost) { splashAt(u.team, u.x, u.y, dd.frost, 80 * (u.pw || 1), true, .35); for (const e of S.units) if (e.team !== u.team && e.hp > 0 && Math.hypot(e.x - u.x, e.y - u.y) <= dd.frost + e.r) e.slow = Math.max(e.slow || 0, 2.5); fx({ k: 'boom', x: r2(u.x), y: r2(u.y), p: 'ice', r: dd.frost }); }
     if (dd.deathCast) S.casts.push({ id: ++S.pid, k: dd.deathCast, x: u.x, y: u.y, team: u.team, o: u.o, t: .05, pw: 1, a2: u.a2 });
-    if (u.cu > 0) { spawn(u.cuo, 'toad', u.x, u.y, .3, 1, 'toadmum', u.cua); fx({ k: 'toad', x: r2(u.x), y: r2(u.y) }); } }
+    if (u.cu > 0) toadBorn(u); }
   for (const u of S.units) if (u.hp <= 0 && u.team === 0 && !u.cl && !u.bldg && CARDS[u.k].c >= 5 && !CARDS[u.k].hide && !(S.emq || []).length) aiFeel([31, 32, 33, 'haha'], .3, .5);
   for (const u of S.units) if (u.hp <= 0) fx({ k: 'die', x: r2(u.x), y: r2(u.y), o: u.o, a2: u.a2, b: u.mh >= 1000 ? 1 : 0, s: u.boss ? 1 : 0 });
   S.units = S.units.filter(u => u.hp > 0);
@@ -896,11 +930,12 @@ const ROLE = {
   graves: 'spell siege', poison: 'spell control', tornado: 'spell control', barrel: 'spell siege cheap', warlord: 'win tank', ghost: 'dps', magma: 'win air tank', cart: 'ranged splash',
   maiden: 'win ranged splash', roll: 'spell small', copycat: 'spell', twin: 'spell support', sundrake: 'air dps', countess: 'win support dps', piercer: 'ranged splash', angler: 'mini dps', toadmum: 'ranged splash', everbird: 'win air dps', logger: 'win fast dps', ironhorse: 'win tank dps',
   drumgiant: 'win tank', hydra: 'win ranged splash', elephant: 'win tank', foxlady: 'ranged dps', puppeteer: 'win ranged support', boxer: 'mini dps', serpent: 'win fast dps', stego: 'splash tank', ramhead: 'mini', rattan: 'swarm', kiteboy: 'air ranged', snowman: 'tank cheap', kiln: 'win bld spawner', bigbow: 'win bld siege', quake: 'spell siege', ward: 'spell support',
+  toadboy: 'ranged support', toadking: 'win tank', tadjar: 'bld cheap', toadgirl: 'ranged support',
 };
 const has = (k, r) => (' ' + (ROLE[baseOf(k)] || '') + ' ').includes(' ' + r + ' ');
 const airOk = k => { const d = CARDS[k]; return !!(d.hitsAir || (d.kind === 'spell' && d.dmg && !d.roll) || (d.spawn && CARDS[d.spawn].hitsAir)); };
 const STYLES = {
-  beatdown: { win: ['giant', 'trex', 'mother', 'trike', 'golem', 'warlord', 'magma', 'workshop', 'ironhorse', 'drumgiant', 'elephant', 'hydra'], extra: ['foxlady', 'snowman', 'sundrake', 'logger', 'toadmum', 'healer', 'drummer', 'potter', 'hunter', 'dragon', 'mage', 'blade', 'pump', 'cart'], push: 9.5, reserve: 2, bridge: 0, chip: .2 },
+  beatdown: { win: ['giant', 'trex', 'mother', 'trike', 'golem', 'warlord', 'magma', 'workshop', 'ironhorse', 'drumgiant', 'elephant', 'hydra', 'toadking'], extra: ['foxlady', 'snowman', 'sundrake', 'logger', 'toadmum', 'healer', 'drummer', 'potter', 'hunter', 'dragon', 'mage', 'blade', 'pump', 'cart'], push: 9.5, reserve: 2, bridge: 0, chip: .2 },
   siege:    { win: ['catapult', 'bigbow', 'maiden'], extra: ['rattan', 'foxlady', 'piercer', 'angler', 'wall', 'cannon', 'guard', 'paladin', 'hunter', 'mage', 'spears', 'sling', 'forge', 'crypt', 'cart'], push: 6.5, reserve: 3, bridge: 0, chip: .5 },
   air:      { win: ['elder', 'ptero', 'dragon', 'balloon', 'magma', 'everbird'], extra: ['kiteboy', 'kiteboy', 'sundrake', 'firebirds', 'drakes', 'healer', 'mage', 'hunter', 'guard', 'bats', 'portal'], push: 8.5, reserve: 2, bridge: .3, chip: .2 },
   rush:     { win: ['rider', 'lancer', 'sapper', 'mole', 'logger', 'ironhorse', 'serpent', 'serpent'], extra: ['ramhead', 'boxer', 'kiteboy', 'snowman', 'angler', 'everbird', 'raptors', 'assassin', 'spears', 'drummer', 'firebirds', 'pouncer', 'geckos', 'sling', 'ghost'], push: 5.5, reserve: 1, bridge: .9, chip: .3 },
@@ -923,6 +958,7 @@ function aiDeck(st) {
   if (!deck.some(k => CARDS[k].splash || CARDS[k].rad >= 2.5)) add(pick(['potter', 'ankylo', 'elder', 'fire']));
   if (!deck.some(k => has(k, 'dps') || (CARDS[k].n || 1) >= 3)) add(pick(['blade', 'assassin', 'raptors', 'spears', 'hunter']));
   if (!deck.some(k => CARDS[k].c <= 2)) add(pick(['raptors', 'cracker', 'wall']));
+  if (Math.random() < .22 && (st === 'summon' || st === 'swarm' || st === 'control')) { add('toadmum'); add('toadboy'); add(pick(['toadking', 'toadking', 'tadjar', 'toadgirl'])); }
   if (Math.random() < .2 && (st === 'summon' || st === 'swarm' || st === 'beatdown' || st === 'rush')) add('copycat');
   while (deck.length < 8) add(pick(P.extra, k => CARDS[k].kind !== 'spell') || pick(CK, k => CARDS[k].kind === 'unit' && !CARDS[k].hide));
   return deck;
@@ -1264,13 +1300,14 @@ function bigDragon(g, P, s, T, atk, hitK, elder) {
   g.restore();
 }
 
+const TIA = ['#a64fd0', '#74309a', '#f3c6ff', '#ffe45a'];
 // a round toad, side on
-function toadFig(g, P, s, wig) {
-  g.save(); g.scale(s, s); g.lineWidth = .05 / s; const G = '#6fae3c', G2 = '#4c7f2a', h = Math.max(0, wig) * .05;
+function toadFig(g, P, s, wig, col = ['#6fae3c', '#4c7f2a', CREAM, '#fff6b0']) {
+  g.save(); g.scale(s, s); g.lineWidth = .05 / s; const [G, G2, BE, EY] = col, h = Math.max(0, wig) * .05;
   E(g, -.2, .14 - h * .4, .16, .12, G2); box(g, -.3, .22, .2, .06, .03, G2); box(g, .08, .16, .07, .13, .03, G2); box(g, .06, .25, .16, .05, .02, G2);
-  E(g, 0, -h, .3, .22, G); E(g, .08, .07 - h, .18, .11, CREAM, false);
+  E(g, 0, -h, .3, .22, G); E(g, .08, .07 - h, .18, .11, BE, false);
   for (const [x, y, r] of [[-.16, -.1, .045], [-.05, -.15, .035], [-.2, .02, .03]]) E(g, x, y - h, r, r, P.a, false);
-  for (const x of [.06, .2]) { E(g, x, -.21 - h, .075, .075, G); E(g, x + .015, -.215 - h, .045, .05, '#fff6b0', false); g.fillStyle = INK; g.fillRect(x + .01, -.235 - h, .025, .045); }
+  for (const x of [.06, .2]) { E(g, x, -.21 - h, .075, .075, G); E(g, x + .015, -.215 - h, .045, .05, EY, false); g.fillStyle = INK; g.fillRect(x + .01, -.235 - h, .025, .045); }
   g.beginPath(); g.moveTo(.06, -.02 - h); g.quadraticCurveTo(.2, .06 - h, .3, -.04 - h); g.stroke();
   g.restore();
 }
@@ -1773,6 +1810,30 @@ function drawCritter(g, k, o, T, atk, ang) {
       head: (g, x, y) => { box(g, x - .21, y - .18, .42, .08, .03, P.a); g.save(); g.translate(x - .01, y - .3); toadFig(g, P, .62, 0); g.restore(); },
       hold: (g, x, y) => { stick(g, x, y + .18, .1, .74, .055, '#5a3d24'); g.strokeStyle = INK; g.lineWidth = .1; g.beginPath(); g.arc(x + .08, y - .56, .1, .4, 5); g.stroke(); g.strokeStyle = '#7a5432'; g.lineWidth = .055; g.stroke(); g.strokeStyle = INK; g.lineWidth = .05; E(g, x + .08, y - .56, atk > 0 ? .17 : .08, atk > 0 ? .17 : .08, '#a8ff5a', false); E(g, x + .08, y - .56, .22, .22, 'rgba(150,255,90,.3)', false); } }); break;
     case 'toad': toadFig(g, P, 1.05, wig); break;
+    case 'ptoad': toadFig(g, P, 1.12, wig, TIA); poly(g, [[-.05, -.3], [-.07, -.44], [.03, -.36], [.13, -.47], [.2, -.36], [.32, -.42], [.28, -.28]], GOLD); break;
+    case 'toadking': {
+      g.save(); g.translate(-.02, .02 - hitK * .16); const f = Math.sin(T * 3) * .05; g.lineWidth = .045;
+      box(g, -.52, -.92, .05, .95, .02, WOOD2); poly(g, [[-.5, -.92], [-.06, -.84 + f], [-.2, -.7], [-.06, -.56 + f], [-.5, -.5]], P.a); poly(g, [[-.33, -.82], [-.42, -.68], [-.34, -.69], [-.39, -.58], [-.24, -.73], [-.32, -.73]], '#ffe45a', false);
+      toadFig(g, P, 1.72, wig, TIA); g.lineWidth = .045;
+      for (const [x, y, r] of [[-.36, -.22, .05], [-.2, -.33, .04], [-.42, .0, .04]]) E(g, x, y, r, r, '#ffb0ea', false);
+      g.strokeStyle = INK; g.lineWidth = .13; g.beginPath(); g.moveTo(-.1, .3); g.quadraticCurveTo(.2, .42, .47, .1); g.stroke(); g.strokeStyle = P.a; g.lineWidth = .075; g.stroke(); g.strokeStyle = INK; g.lineWidth = .045; E(g, .24, .33, .1, .1, GOLD); g.fillStyle = '#8a5220'; g.fillRect(.2, .3, .08, .06);
+      poly(g, [[.0, -.46], [-.06, -.74], [.1, -.6], [.22, -.84], [.34, -.6], [.5, -.72], [.45, -.44]], GOLD); E(g, .22, -.56, .05, .05, '#ff4a7a', false);
+      if (atk > 0) { g.fillStyle = '#ff7fae'; g.beginPath(); g.ellipse(.62, .06, .24, .06, 0, 0, TAU); g.fill(); g.stroke(); } g.restore(); break; }
+    case 'tadjar': {
+      g.lineWidth = .06; E(g, 0, .42, .72, .12, 'rgba(60,130,60,.8)', false); for (const x of [-.7, .66]) { E(g, x, .36, .2, .09, '#5ca83c'); E(g, x + .05, .31, .06, .05, '#ff9be0', false); }
+      g.fillStyle = '#9a5a34'; g.beginPath(); g.moveTo(-.3, -.5); g.bezierCurveTo(-.78, -.3, -.7, .3, -.34, .42); g.lineTo(.34, .42); g.bezierCurveTo(.7, .3, .78, -.3, .3, -.5); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = P.a; g.beginPath(); g.moveTo(-.585, -.13); g.quadraticCurveTo(0, .03, .585, -.13); g.lineTo(.6, .04); g.quadraticCurveTo(0, .2, -.6, .04); g.closePath(); g.fill(); g.stroke();
+      g.save(); g.translate(0, .1); toadFig(g, P, .5, 0, ['#ffe891', '#d9a93a', '#fff6d8', '#fff']); g.restore(); g.lineWidth = .06;
+      E(g, 0, -.52, .42, .16, '#6f3d20'); E(g, 0, -.52, .33, .11, '#5fd06a', false); E(g, -.05, -.54, .2, .05, '#a8f59a', false);
+      for (let i = 0; i < 3; i++) { const a = T * 2.4 + i * 2.1, x = Math.cos(a) * .2, y = -.53 + Math.sin(a) * .06, hop = i === 0 ? Math.max(0, Math.sin(T * 3)) * .3 : 0; g.strokeStyle = '#1d3a22'; g.lineWidth = .045; ln(g, x, y - hop, x - Math.cos(a + 1.57) * .13, y - hop + .03 * Math.sin(T * 14 + i)); E(g, x, y - hop, .055, .045, '#1d3a22', false); } g.strokeStyle = INK; break; }
+    case 'toadboy': hero(g, P, .94, wig, { coat: '#6fae3c', coat2: '#55902b', pants: '#4a3a28', boots: SKIN, hair: '#241a18', arm: -2.2 + hitK * 1.3, armB: .5, belt: P.a,
+      chest: g => { poly(g, [[-.12, -.15], [.0, .02], [.12, -.15]], CREAM, false); E(g, 0, .0, .04, .04, '#ff7ad1', false); },
+      head: (g, x, y) => { g.fillStyle = P.a; g.fillRect(x - .2, y - .12, .4, .06); g.save(); g.translate(x - .02, y - .27); toadFig(g, P, .58, wig); g.restore(); },
+      hold: (g, x, y) => { g.save(); g.translate(x, y); g.rotate(.12 + Math.sin(T * 5) * .08); box(g, -.09, -.38, .2, .36, .02, '#ffe27a'); g.strokeStyle = '#2f8a2a'; g.lineWidth = .035; g.beginPath(); g.moveTo(-.03, -.32); g.lineTo(.05, -.32); g.moveTo(.01, -.32); g.quadraticCurveTo(.08, -.22, -.0, -.17); g.quadraticCurveTo(-.05, -.12, .04, -.07); g.stroke(); g.strokeStyle = INK; g.lineWidth = .05; g.restore(); E(g, x + .02, y - .2, .24, .24, 'rgba(150,255,90,.28)', false); } }); break;
+    case 'toadgirl': hero(g, P, .96, wig, { robe: true, coat: '#f58ab4', coat2: '#e06a9a', hair: '#2a1c1c', hairStyle: 'pony', arm: -1.75, armB: -1.5, belt: P.a,
+      chest: g => { poly(g, [[-.27, .37], [.27, .37], [.25, .28], [-.25, .28]], P.m, false); for (const [x, y] of [[-.12, .2], [.05, .24], [.14, .17]]) E(g, x, y, .025, .025, '#fff', false); },
+      head: (g, x, y) => { poly(g, [[x - .36, y - .06], [x, y - .4], [x + .36, y - .06]], '#f0d68e'); g.strokeStyle = '#c19a4a'; g.lineWidth = .02; for (const q of [-.13, 0, .13]) ln(g, x, y - .37, x + q * 1.6, y - .08); g.strokeStyle = INK; g.lineWidth = .05; E(g, x + .2, y - .1, .05, .05, '#ff4a7a'); },
+      front: g => { g.save(); g.translate(.16, -.27); g.rotate(1.2 + Math.sin(T * 6) * .05); box(g, -.03, -.06, .06, .5, .02, '#a8c84a'); g.fillStyle = '#4a5a1a'; for (let i = 0; i < 4; i++) g.fillRect(-.012, .1 + i * .08, .025, .03); g.restore(); g.save(); g.translate(-.34, .28); toadFig(g, P, .5, -wig); g.restore(); } }); break;
     case 'countess': hero(g, P, 1.08, wig, { robe: true, coat: '#3b1f4a', coat2: '#2a1536', hair: '#f0ecf6', hairStyle: 'long', skin: '#e9d9e6', arm: -2.2 + hitK * 1.9, belt: '#c22a4a',
       back: g => { const f = Math.sin(T * 5) * .04; for (const [sg, x] of [[-1, -.1], [1, .1]]) { poly(g, [[x, -.12], [x + sg * .3, -.5 - f], [x + sg * .62, -.34 - f], [x + sg * .5, -.2], [x + sg * .56, .0], [x + sg * .36, -.04], [x + sg * .3, .14], [x, .08]], P.m); g.strokeStyle = P.b; g.lineWidth = .035; ln(g, x, -.1, x + sg * .5, -.2); ln(g, x, -.06, x + sg * .34, .0); g.strokeStyle = INK; g.lineWidth = .05; } },
       chest: g => { poly(g, [[-.12, -.15], [0, .05], [.12, -.15]], '#c22a4a'); E(g, 0, -.07, .035, .04, GOLD, false); poly(g, [[-.27, .37], [.27, .37], [.24, .28], [-.24, .28]], '#c22a4a', false); },
@@ -2026,7 +2087,8 @@ let PX = 40, UPX = 56;    // screen pixels a tile for the field and keeps (PX) a
 const SPRX = { lancer: 1.4, ankylo: 1.3, mother: 1.45, wall: 1.05, cannon: .95, firebirds: .8, paladin: 1.05, spears: 1.1, giant: 1.85, trex: 1.75, elder: 1.75, dragon: 1.15, trike: 1.3, ptero: 1.1, hut: 1.3, catapult: 1.45, nest: 1.1, rider: 1.1, mage: 1.05,
   pouncer: 1.05, bats: .62, shaman: 1.1, forge: 1.6, turtle: 1.2, balloon: 1.45, golem: 2, pebble: 1.1, mole: 1, geckos: .62,
   crypt: 1.3, workshop: 1.45, batcave: 1.3, tigerden: 1.4, knighthall: 1.5, general: 1.3, brachio: 2.1, lair: 1.4, slingtower: 1.5, caller: 1.2, boneking: 1.75, stoneguard: 1.2, barracks: 1.4, portal: 1.25, hive: 1.15, witch: 1.2, herder: 1.15, skel: .85, imp: .7, recruit: .95, wasp: .55, raider: .8, ember: .55, warlord: 1.7, ghost: 1, magma: 1.75, cart: 1.25, pump: 1.25, maiden: 1.1, piercer: 1.1, angler: 1.2, toadmum: 1.2, toad: .6, countess: 1.2, logger: 1.15, ironhorse: 1.6, sundrake: 1.3, everbird: 1.45, egg: .6,
-  drumgiant: 1.95, hydra: 1.6, elephant: 1.75, warlady: 1.2, foxlady: 1.2, puppeteer: 1.35, puppet: .85, boxer: 1.05, serpent: 1.45, stego: 1.55, ramhead: 1.15, rattan: 1, kiteboy: 1.35, snowman: 1.05, clay: 1.1, kiln: 1.55, bigbow: 1.25 };
+  drumgiant: 1.95, hydra: 1.6, elephant: 1.75, warlady: 1.2, foxlady: 1.2, puppeteer: 1.35, puppet: .85, boxer: 1.05, serpent: 1.45, stego: 1.55, ramhead: 1.15, rattan: 1, kiteboy: 1.35, snowman: 1.05, clay: 1.1, kiln: 1.55, bigbow: 1.25,
+  toadboy: 1.1, toadking: 1.75, tadjar: 1.3, toadgirl: 1.12, ptoad: .82 };
 const SPR = new Map(), CTX2 = CanvasRenderingContext2D.prototype;
 // little squares in the drawings come out as rounded pills, so nothing looks blocky
 function softRect(x, y, w, h) { if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } rr(this, x, y, w, h, Math.min(w * .45, h * .45, .09)); this.fill(); }
@@ -2322,6 +2384,21 @@ function skyFx(g, reg, T) {
   if (reg === 'sky') for (let i = 0; i < 6; i++) glow(g, ((i * 5.3 + T * .5) % (FW + 10)) - 5, 2 + i * 5.2, 3.4, '255,255,255', .2, 1.2);
 }
 // a turning circle of signs on the ground
+// a shield anyone can see: a bright blue shell with a turning gleam; it cracks as it wears thin
+function drawShield(g, x, y, w, q, hit, T, id, al) {
+  const h = w * 1.06, b = .5 + .5 * Math.sin(T * 4 + id), thin = q < .4;
+  g.globalCompositeOperation = 'lighter'; glow(g, x, y, w * 1.45, '60,170,255', al * (.3 + .14 * b + (hit ? .35 : 0)), h * 1.45); g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = al * (hit ? .42 : .1 + .08 * q); g.fillStyle = hit ? '#e6faff' : '#4fc3ff'; g.beginPath(); g.ellipse(x, y, w, h, 0, 0, TAU); g.fill();
+  g.globalAlpha = al; g.strokeStyle = '#0d5fa8'; g.lineWidth = .13; g.stroke(); g.strokeStyle = thin ? '#a8dcff' : '#7fe6ff'; g.lineWidth = .075; g.stroke();
+  g.lineCap = 'round'; g.strokeStyle = '#ffffff'; g.lineWidth = .06; g.globalAlpha = al * .95; g.beginPath(); g.ellipse(x, y, w * .82, h * .82, 0, -2.6, -1.75); g.stroke();
+  g.globalAlpha = al * .75; for (let i = 0; i < 2; i++) { const a = T * 1.8 + id + i * Math.PI; g.beginPath(); g.ellipse(x, y, w, h, 0, a, a + .6); g.stroke(); }
+  if (thin) { g.globalAlpha = al * .95; g.lineWidth = .045; for (const [a, l] of [[.5, .5], [2.4, .45], [4.4, .4]]) { const x0 = x + Math.cos(a) * w, y0 = y + Math.sin(a) * h; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x + Math.cos(a + .25) * w * (1 - l * .5), y + Math.sin(a + .25) * h * (1 - l * .5)); g.lineTo(x + Math.cos(a - .1) * w * (1 - l), y + Math.sin(a - .1) * h * (1 - l)); g.stroke(); } }
+  g.globalAlpha = 1;
+}
+function shieldBar(g, x, y, w, q) {
+  g.globalAlpha = 1; g.lineJoin = 'round'; box(g, x - w / 2 - .04, y - .04, w + .08, .2, .1, '#06203c', false); box(g, x - w / 2, y, w * q, .12, .05, '#4fd0ff', false); g.fillStyle = 'rgba(255,255,255,.65)'; g.fillRect(x - w / 2 + .03, y + .015, Math.max(0, w * q - .06), .03);
+  const X = x - w / 2 - .12, Y = y + .05; g.strokeStyle = '#06203c'; g.lineWidth = .07; g.beginPath(); g.moveTo(X - .13, Y - .13); g.lineTo(X, Y - .18); g.lineTo(X + .13, Y - .13); g.quadraticCurveTo(X + .13, Y + .1, X, Y + .2); g.quadraticCurveTo(X - .13, Y + .1, X - .13, Y - .13); g.closePath(); g.stroke(); g.fillStyle = '#c9f3ff'; g.fill(); g.fillStyle = '#4fb8ff'; g.fillRect(X, Y - .12, .07, .2);
+}
 function rune(g, x, y, r, c, a, T, n = 6) {
   g.save(); g.translate(x, y); g.scale(1, .62); g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${c})`; g.lineWidth = .07; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); g.lineWidth = .04; g.beginPath(); g.arc(0, 0, r * .8, 0, TAU); g.stroke();
   g.rotate(T * 1.6); g.beginPath(); for (let q = 0; q < 2; q++) for (let i = 0; i <= 3; i++) { const an = (i % 3) / 3 * TAU + q * Math.PI / 3; i ? g.lineTo(Math.cos(an) * r * .8, Math.sin(an) * r * .8) : g.moveTo(Math.cos(an) * r * .8, Math.sin(an) * r * .8); } g.stroke();
@@ -2579,7 +2656,7 @@ function addFx(e) {
     fxAll.push({ k: 'glow', x: mx, y: my, t: now, life: .22, r: 1.1, c: '255,190,80' }, { k: 'glow', x: e.x1, y: e.y1, t: now + .06, life: .4, r: 1.7 + n * .1, c: '255,100,30' }); ground.push({ k: 'scorch', x: e.x1, y: e.y1, r: 1.1 + n * .06, t: now, life: 2.6 });
     const b = Math.atan2(e.y1 - my, e.x1 - mx); emit(18 + n * 2, i => { const q = b + rnd(-.42, .42), v = rnd(2.2, 4.6) * L / 2; return { x: mx, y: my, vx: Math.cos(q) * v, vy: Math.sin(q) * v, t: now + i * .007, ty: i % 6 ? 'g' : 's', c: i % 6 ? ['255,240,170', '255,170,50', '255,90,25'][i % 3] : '80,66,66', r: rnd(.18, .38), life: rnd(.28, .55), gr: -.8 }; });
     if (now - (addFx.br || 0) > .12) { addFx.br = now; noise(.3, .24); tone(130, .3, 'sawtooth', .05, .55); } }
-  else if (e.k === 'toad') { smoke(e.x, e.y, 4, .3, '120,200,80'); fxAll.push({ k: 'glow', x: e.x, y: e.y, t: now, life: .3, r: 1, c: '150,255,90' }); emit(7, i => ({ ...around(e.x, e.y, .8, 2, 1.4), c: i % 2 ? '#a8ff5a' : '#ff9be0', r: .07, life: .5, gr: 3 })); if (now - (addFx.td || 0) > .15) { addFx.td = now; tone(150, .12, 'square', .04, .7); tone(190, .12, 'square', .04, .7, .13); } }
+  else if (e.k === 'toad') { if (e.p) fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now, life: .5, r: .9, c: '200,100,255' }, { k: 'ring', x: e.x, y: e.y, t: now, life: .5, r: 1.2, c: '255,220,110' }); smoke(e.x, e.y, 4, .3, e.p ? '180,110,220' : '120,200,80'); fxAll.push({ k: 'glow', x: e.x, y: e.y, t: now, life: .3, r: 1, c: '150,255,90' }); emit(7, i => ({ ...around(e.x, e.y, .8, 2, 1.4), c: i % 2 ? '#a8ff5a' : '#ff9be0', r: .07, life: .5, gr: 3 })); if (now - (addFx.td || 0) > .15) { addFx.td = now; tone(150, .12, 'square', .04, .7); tone(190, .12, 'square', .04, .7, .13); } }
   else if (e.k === 'echo') {    // the Copycat: a mirror flash, two blue rings sliding apart and a paw-print of sparks
     for (let i = 0; i < 3; i++) fxAll.push({ k: 'wave', x: e.x + (i - 1) * .6, y: e.y, t: now + i * .06, life: .5, r: 1.7, c: i === 1 ? '255,225,130' : '110,230,255' });
     fxAll.push({ k: 'rays', x: e.x, y: e.y, t: now, life: .7, r: 2.4, c: '130,235,255' }, { k: 'pillar', x: e.x, y: e.y, t: now, life: .5, r: 1, c: '110,230,255' });
@@ -2592,6 +2669,16 @@ function addFx(e) {
     if (now - (addFx.sk || 0) > .12) { addFx.sk = now; tone(1500, .1, 'square', .03, .35); tone(120, .22, 'triangle', .07, .6); }
   }
   else if (e.k === 'charm') { fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now, life: .6, r: 1, c: '255,120,200' }, { k: 'wave', x: e.x, y: e.y, t: now, life: .5, r: 1.8, c: '255,170,220' }); emit(12, i => ({ x: e.x + rnd(-.6, .6), y: e.y + rnd(-.5, .3), vy: rnd(-2, -.8), ty: 'g', c: i % 2 ? '255,120,200' : '255,225,240', r: rnd(.12, .22), life: rnd(.5, .9), gr: 0 })); pop('💗', e.x, e.y - 1, '#ff9ad6', 1.1, 1); [659, 880, 1175].forEach((f, i) => tone(f, .2, 'sine', .045, 1.05, i * .06)); }
+  else if (e.k === 'shon') {    // a shield closes around someone
+    const r = (e.r || .4) + .7; fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now, life: .45, r: r * .6, c: '90,190,255' }, { k: 'wave', x: e.x, y: e.y, t: now, life: .4, r: r * 1.7, c: '150,225,255' }, { k: 'ring', x: e.x, y: e.y, t: now + .08, life: .4, r: r * 1.3, c: '255,255,255' });
+    emit(9, i => { const a = i / 9 * TAU; return { x: e.x + Math.cos(a) * r * 1.3, y: e.y + Math.sin(a) * r * 1.3, vx: -Math.cos(a) * r * 2.4, vy: -Math.sin(a) * r * 2.4 - .4, ty: 'g', c: i % 3 ? '120,215,255' : '255,255,255', r: .15, life: .45, gr: 0 }; });
+    if (e.n) pop('🛡 +' + e.n, e.x, e.y - (e.r || .4) - .9, '#8fe6ff', .62, 1.2); if (now - (addFx.so || 0) > .12) { addFx.so = now; tone(660, .22, 'triangle', .05, 1.5); tone(1320, .26, 'sine', .035, 1.2, .06); }
+  }
+  else if (e.k === 'curse') {    // the curse jumps from the dead to the living
+    for (let i = 0; i < e.p.length; i += 2) { fxAll.push({ k: 'chain', p: [e.x, e.y, e.p[i], e.p[i + 1]], t: now, life: .5, c: '150,255,80' }, { k: 'ring', x: e.p[i], y: e.p[i + 1], t: now, life: .5, r: .9, c: '150,255,90' }); emit(4, () => ({ ...around(e.p[i], e.p[i + 1], .3, 1.2, .8), ty: 'g', c: '140,255,80', r: .16, life: .5, gr: 0 })); }
+    fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .4, r: 2, c: '130,240,70' }); if (now - (addFx.cj || 0) > .12) { addFx.cj = now; tone(240, .25, 'sawtooth', .035, 2.2); tone(480, .2, 'sine', .04, .6, .06); }
+  }
+  else if (e.k === 'note') { fxAll.push({ k: 'glow', x: e.x, y: e.y, t: now, life: .5, r: 1, c: '255,150,220' }); if (now - (addFx.nt || 0) > .2) { addFx.nt = now; [784, 988, 1175].forEach((f, i) => tone(f, .13, 'sine', .04, 1, i * .08)); } }
   else if (e.k === 'shbrk') { fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .25, r: .9, c: '150,220,255' }); emit(7, i => ({ ...around(e.x, e.y - .1, 1.2, 3.2, 1.2), ty: 'q', c: i % 2 ? '#bfe9ff' : '#e8c884', r: rnd(.05, .1), life: .45, gr: 6 })); if (now - (addFx.sb || 0) > .12) { addFx.sb = now; tone(1300, .08, 'triangle', .035, .5); noise(.07, .1); } }
   else if (e.k === 'fist') { fxAll.push({ k: 'rays', x: e.x, y: e.y, t: now, life: .35, r: 1.9, c: '255,200,90' }, { k: 'wave', x: e.x, y: e.y, t: now, life: .3, r: 1.5, c: '255,230,150' }); emit(9, () => ({ ...around(e.x, e.y, 2, 6), ty: 'l', c: '#ffe08a', r: .06, life: .22 })); addShake(.14); noise(.12, .22); tone(110, .16, 'triangle', .09, .5); }
   else if (e.k === 'spin') { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; fxAll.push({ k: 'slash', x: e.x + Math.cos(a) * e.r * .7, y: e.y + Math.sin(a) * e.r * .5, a, r: .75, t: now + i * .025, life: .22, c: '255,240,200' }); } fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .35, r: e.r * 1.15, c: '225,205,160' }); smoke(e.x, e.y + .2, 3, .26, '200,180,140'); if (now - (addFx.sn || 0) > .12) { addFx.sn = now; noise(.16, .18); } }
@@ -2783,7 +2870,8 @@ function render(v, now) {
         g.globalCompositeOperation = 'lighter'; glow(g, u.x, u.y + .1, d.r * vs * 1.25, '70,200,255', .5, d.r * vs * .9); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al * .55; drawSprite(g, sp, ux, uy, f, vs, sx, sy);
         g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (.42 + .12 * Math.sin(T * 6 + u.id)); drawSprite(g, ghostOf(sp), ux, uy, f, vs, sx, sy); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al;
       } else drawSprite(g, sp, ux, uy, f, vs, sx, sy);
-      if (u.sh) { const w = d.r * vs * 1.15; g.globalAlpha = al * .28; g.fillStyle = '#8fdcff'; g.beginPath(); g.ellipse(ux, uy - .05, w, w * 1.08, 0, 0, TAU); g.fill(); g.globalAlpha = al * (.75 + .2 * Math.sin(T * 5 + u.id)); g.strokeStyle = '#d8f5ff'; g.lineWidth = .06; g.stroke(); g.globalAlpha = al; }
+      if (u.sh && u.dep <= 0) { drawShield(g, ux, uy - .08, d.r * vs * 1.12 + .12, u.sh / 7, u.fl > 0, T, u.id, al); g.globalAlpha = al; }
+      if (u.fs && u.dep <= 0) { g.globalAlpha = al; g.font = '800 .42px "Baloo 2", system-ui'; g.textAlign = 'center'; g.fillStyle = '#ffd6f0'; g.strokeStyle = '#6a1f50'; g.lineWidth = .1; const q = (T * .9 + u.id * .37) % 1; g.globalAlpha = al * (1 - q); g.strokeText('♪', ux + .34, uy - .3 - q * .5); g.fillText('♪', ux + .34, uy - .3 - q * .5); g.globalAlpha = al; }
       if (d.shock && u.dep <= 0) { g.globalAlpha = al * (.32 + .12 * Math.sin(T * 7)); g.strokeStyle = '#9fdcff'; g.lineWidth = .06; g.setLineDash([.4, .3]); g.lineDashOffset = -T * 1.5; g.beginPath(); g.ellipse(u.x, u.y + .1, d.shR + d.r, (d.shR + d.r) * .92, 0, 0, TAU); g.stroke(); g.setLineDash([]); g.globalAlpha = al; if (!v.pz && often(9)) { const an = rnd(0, TAU), r = rnd(.6, 1.3); fxAll.push({ k: 'chain', p: [ux, uy - .3, ux + Math.cos(an) * r, uy + Math.sin(an) * r], t: T, life: .16 }); } }
       if (d.swim && u.dep <= 0 && u.y > RIVER0 - .2 && u.y < RIVER1 + .2 && !v.pz && often(14)) emit(1, () => ({ ...around(u.x, u.y + .3, .6, 2, 1.4), ty: 'q', c: '#d8f3ff', r: rnd(.05, .1), life: .5, gr: 6 }));
       if (u.fl > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; drawSprite(g, sp, ux, uy, f, vs, sx, sy); g.globalCompositeOperation = 'source-over'; }
@@ -2804,7 +2892,8 @@ function render(v, now) {
       if (u.dep > 0) { g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = .07; g.beginPath(); g.arc(u.x, u.y - lift, d.r * VS + .15, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - u.dep / (u.dep0 || 1))); g.stroke(); }
       if (u.st) { g.fillStyle = '#fff36b'; for (let i = 0; i < 3; i++) { const a = T * 6 + i * 2.1; g.beginPath(); g.arc(u.x + Math.cos(a) * d.r, u.y - lift - d.r - .1 + Math.sin(a) * .1, .07, 0, TAU); g.fill(); } }
       if (u.el && u.dep <= 0) { const cy = u.y - lift - d.r * vs - .42; g.lineWidth = .05; g.strokeStyle = INK; poly(g, [[u.x - .22, cy + .12], [u.x - .26, cy - .16], [u.x - .1, cy - .02], [u.x, cy - .24], [u.x + .1, cy - .02], [u.x + .26, cy - .16], [u.x + .22, cy + .12]], '#ffd23f'); }
-      if (u.bs) { g.font = '800 .62px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = .16; g.strokeStyle = '#1a0a10'; g.lineJoin = 'round'; const ny = u.y - lift - d.r * vs - .5; g.strokeText('👑 ' + CNm(u.k), u.x, ny); g.fillStyle = '#ffd98a'; g.fillText('👑 ' + CNm(u.k), u.x, ny); g.lineWidth = .05; }
+      if (u.bs) { g.font = '800 .62px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = .16; g.strokeStyle = '#1a0a10'; g.lineJoin = 'round'; const ny = u.y - lift - d.r * vs - (u.sh ? .78 : .5); g.strokeText('👑 ' + CNm(u.k), u.x, ny); g.fillStyle = '#ffd98a'; g.fillText('👑 ' + CNm(u.k), u.x, ny); g.lineWidth = .05; }
+      if (u.sh && u.dep <= 0) shieldBar(g, u.x, u.y - lift - d.r * vs - (u.hp < .995 ? .5 : .3), Math.max(.6, d.r * (u.bs ? 3 : 1.7)), u.sh / 7);
       if (u.hp < .995 && u.dep <= 0) { const bw = Math.max(.6, d.r * (u.bs ? 3 : 1.7)), by = u.y - lift - d.r * vs - .3; box(g, u.x - bw / 2 - .04, by - .04, bw + .08, .18, .09, 'rgba(0,0,0,.65)', false); box(g, u.x - bw / 2, by, bw * Math.max(0, u.hp), .1, .05, u.a2 ? '#ff7a95' : u.o === 2 ? '#c98bff' : PAL[u.o].a, false); }
     }
   }
@@ -2899,7 +2988,7 @@ function render(v, now) {
     }
     else if (f.k === 'hush') { const a = Math.min(1, k * 12, (1 - k) * 10), y = f.y - .6; g.globalAlpha = a * .55; g.fillStyle = '#141236'; g.beginPath(); g.arc(f.x, y, f.r, 0, TAU); g.fill(); g.globalAlpha = a * .9; g.strokeStyle = '#8f9bff'; g.lineWidth = .08; g.setLineDash([.35, .25]); g.stroke(); g.setLineDash([]); g.fillStyle = '#dfe4ff'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 3; i++) { const q = (k * 5 + i / 3) % 1; g.globalAlpha = a * Math.sin(q * Math.PI); g.font = `800 ${.5 + q * .5}px "Baloo 2", system-ui`; g.fillText('Z', f.x + .2 + q * .9 + Math.sin(q * 6) * .15, y - q * 1.9); } g.globalAlpha = 1; }
     else if (f.k === 'rift') { const a = Math.min(1, k * 6, (1 - k) * 4), w = f.r * a, T1 = k * 9; g.globalCompositeOperation = 'lighter'; glow(g, f.x, f.y - .3, w * 1.9, '150,60,255', .7 * a); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a; E(g, f.x, f.y - .3, w * .75, w * 1.05, '#14042e', false); g.lineWidth = .09; for (let i = 0; i < 4; i++) { g.strokeStyle = i % 2 ? '#c07aff' : '#7fe0ff'; g.beginPath(); g.ellipse(f.x, f.y - .3, w * (.75 - i * .15), w * (1.05 - i * .2), 0, T1 + i * 1.5, T1 + i * 1.5 + 3.6); g.stroke(); } g.globalAlpha = 1; }
-    else if (f.k === 'chain') { g.strokeStyle = `rgba(170,230,255,${1 - k})`; g.lineWidth = .1; g.beginPath(); for (let i = 0; i < f.p.length; i += 2) { if (!i) { g.moveTo(f.p[0], f.p[1] - .3); continue; } const x0 = f.p[i - 2], y0 = f.p[i - 1] - .3, x1 = f.p[i], y1 = f.p[i + 1] - .3; g.lineTo((x0 + x1) / 2 + (Math.random() - .5) * .4, (y0 + y1) / 2 + (Math.random() - .5) * .4); g.lineTo(x1, y1); } g.stroke(); }
+    else if (f.k === 'chain') { g.strokeStyle = `rgba(${f.c || '170,230,255'},${1 - k})`; g.lineWidth = .1; g.beginPath(); for (let i = 0; i < f.p.length; i += 2) { if (!i) { g.moveTo(f.p[0], f.p[1] - .3); continue; } const x0 = f.p[i - 2], y0 = f.p[i - 1] - .3, x1 = f.p[i], y1 = f.p[i + 1] - .3; g.lineTo((x0 + x1) / 2 + (Math.random() - .5) * .4, (y0 + y1) / 2 + (Math.random() - .5) * .4); g.lineTo(x1, y1); } g.stroke(); }
     else if (f.k === 'lance') {    // the arrow of light: a long streak with a bright head running ahead
       const q = Math.min(1, k * 2.6), hx = f.x + (f.x1 - f.x) * q, hy = f.y + (f.y1 - f.y) * q, a = (1 - k) ** 1.3; g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
       g.strokeStyle = `rgba(70,190,255,${a * .5})`; g.lineWidth = .42 * (1 - k) + .05; ln(g, f.x, f.y, hx, hy); g.strokeStyle = `rgba(220,250,255,${a})`; g.lineWidth = .13; ln(g, f.x, f.y, hx, hy); glow(g, hx, hy, .7, '150,235,255', a); g.globalCompositeOperation = 'source-over';
@@ -2981,12 +3070,12 @@ const pickFor = o => S.pick && S.pick.o[o] ? { o: S.pick.o[o], d: S.pick.d[o], t
 function hostView() {
   const me = S.pl[0], mate = S.pl[1];
   return { left: S.left, ot: S.ot, dbl: S.dbl, tri: S.tri, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ais[0].st, as2: S.ais[1] ? S.ais[1].st : null, cr: S.cr,
-    towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0, iv: hidden(u), hs: u.hs > 0, hz: u.hz > 0, cg: u.cg || 0, cu: u.cu > 0, cl: !!u.cl, gr: u.gr || 0, fl: u.fl, bs: u.boss, el: !!u.el, a2: u.a2 })),
+    towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0, iv: hidden(u), hs: u.hs > 0, hz: u.hz > 0, cg: u.cg || 0, cu: u.cu > 0, cl: !!u.cl, gr: u.gr || 0, fl: u.fl, bs: u.boss, el: !!u.el, a2: u.a2, fs: !!u.fs, sh: u.sh > 0 ? Math.max(1, Math.round(Math.min(1, u.sh / (u.sm || u.sh)) * 7)) : 0 })),
     md: mdOf(), pick: pickFor(0), pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? Object.assign({ n: mate.name, e: mate.e, off: role === 'host' && !(conn && conn.open), hand: mate.hand, nx: mate.q[0] }, aimRead(conn && conn.open && mateAim && performance.now() - mateAim.at < 5000 ? mateAim : null, mate.hand)) : null };
 }
 function snap() {
   const Uu = [], PJ = [], C = [];
-  for (const u of S.units) Uu.push(u.id, CK.indexOf(u.k), r2(u.x), r2(u.y), Math.ceil(u.hp / u.mh * 100), u.o, Math.round(((u.ang % TAU) + TAU) % TAU / TAU * 32) & 31, (u.a > 0 ? 1 : 0) | (u.stun > 0 ? 2 : 0) | (u.fl > 0 ? 4 : 0) | (u.slow > 0 ? 128 : 0) | (u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 ? 256 : 0) | (u.hs > 0 ? 512 : 0) | (hidden(u) ? 1024 : 0) | (u.boss ? 2048 : 0) | (u.a2 ? 4096 : 0) | (u.hz > 0 ? 8192 : 0) | (Math.round((u.cg || 0) * 7) << 14) | (u.cu > 0 ? 131072 : 0) | ((u.gr || 0) << 18) | (u.cl ? 2097152 : 0) | (u.sh > 0 ? 4194304 : 0) | (u.el ? 8388608 : 0) | (u.dep > 0 ? Math.max(1, Math.round(u.dep / (u.dep0 || 1) * 15)) << 3 : 0), u.dep > 0 ? r2(u.dep0) : 0);
+  for (const u of S.units) Uu.push(u.id, CK.indexOf(u.k), r2(u.x), r2(u.y), Math.ceil(u.hp / u.mh * 100), u.o, Math.round(((u.ang % TAU) + TAU) % TAU / TAU * 32) & 31, (u.a > 0 ? 1 : 0) | (u.stun > 0 ? 2 : 0) | (u.fl > 0 ? 4 : 0) | (u.slow > 0 ? 128 : 0) | (u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 ? 256 : 0) | (u.hs > 0 ? 512 : 0) | (hidden(u) ? 1024 : 0) | (u.boss ? 2048 : 0) | (u.a2 ? 4096 : 0) | (u.hz > 0 ? 8192 : 0) | (Math.round((u.cg || 0) * 7) << 14) | (u.cu > 0 ? 131072 : 0) | ((u.gr || 0) << 18) | (u.cl ? 2097152 : 0) | (u.el ? 8388608 : 0) | ((u.sh > 0 ? Math.max(1, Math.round(Math.min(1, u.sh / (u.sm || u.sh)) * 7)) : 0) << 24) | (u.fs ? 134217728 : 0) | (u.dep > 0 ? Math.max(1, Math.round(u.dep / (u.dep0 || 1) * 15)) << 3 : 0), u.dep > 0 ? r2(u.dep0) : 0);
   for (const p of S.pj) PJ.push(p.id, PJK.indexOf(p.k), r2(p.x), r2(p.y), p.team);
   for (const c of S.casts) C.push(CK.indexOf(c.k), r2(c.x), r2(c.y), r2(c.t), c.team);
   const g = S.pl[1], h = S.pl[0];
@@ -2999,7 +3088,7 @@ const TW0 = mkTowers();
 function decode(m) {
   const towers = TW0.map((t, i) => Object.assign({}, t, { hp: Math.max(0, m.tw[i]), mh: m.md && m.md.tm ? m.md.tm[i] : t.mh, dead: m.tw[i] < 0, fl: m.fl ? m.fl[i] : 0 }));
   const units = [], pj = [], casts = [];
-  for (let i = 0; i < m.U.length; i += 9) { const f = m.U[i + 7], dq = (f >> 3) & 15, d0 = m.U[i + 8] || 1; units.push({ id: m.U[i], k: CK[m.U[i + 1]], x: m.U[i + 2], y: m.U[i + 3], hp: m.U[i + 4] / 100, o: m.U[i + 5], ang: m.U[i + 6] / 32 * TAU, a: f & 1 ? .15 : 0, st: !!(f & 2), sl: !!(f & 128), ch: !!(f & 256), hs: !!(f & 512), iv: !!(f & 1024), bs: !!(f & 2048), a2: !!(f & 4096), hz: !!(f & 8192), cg: ((f >> 14) & 7) / 7, cu: !!(f & 131072), gr: (f >> 18) & 7, cl: !!(f & 2097152), sh: !!(f & 4194304), el: !!(f & 8388608), fl: f & 4 ? .1 : 0, dep: dq ? dq / 15 * d0 : 0, dep0: d0 }); }
+  for (let i = 0; i < m.U.length; i += 9) { const f = m.U[i + 7], dq = (f >> 3) & 15, d0 = m.U[i + 8] || 1; units.push({ id: m.U[i], k: CK[m.U[i + 1]], x: m.U[i + 2], y: m.U[i + 3], hp: m.U[i + 4] / 100, o: m.U[i + 5], ang: m.U[i + 6] / 32 * TAU, a: f & 1 ? .15 : 0, st: !!(f & 2), sl: !!(f & 128), ch: !!(f & 256), hs: !!(f & 512), iv: !!(f & 1024), bs: !!(f & 2048), a2: !!(f & 4096), hz: !!(f & 8192), cg: ((f >> 14) & 7) / 7, cu: !!(f & 131072), gr: (f >> 18) & 7, cl: !!(f & 2097152), sh: (f >> 24) & 7, fs: !!(f & 134217728), el: !!(f & 8388608), fl: f & 4 ? .1 : 0, dep: dq ? dq / 15 * d0 : 0, dep0: d0 }); }
   for (let i = 0; i < m.PJ.length; i += 5) pj.push({ id: m.PJ[i], k: PJK[m.PJ[i + 1]], x: m.PJ[i + 2], y: m.PJ[i + 3], team: m.PJ[i + 4] });
   for (let i = 0; i < m.C.length; i += 5) casts.push({ k: CK[m.C[i]], x: m.C[i + 1], y: m.C[i + 2], t: m.C[i + 3], team: m.C[i + 4] });
   return { left: m.L, ot: !!m.ot, dbl: !!m.db, tri: m.db === 2, ph: m.ph, pz: m.pz, res: m.res, df: m.df, as: m.as, as2: m.as2 || null, cr: m.cr, towers, units, pj, casts,
@@ -3454,6 +3543,9 @@ function buildDiff() {
 }
 /* ------------------------------------------------------------------ card sheet and suggested decks */
 const DECKS = [
+  { id: 'toads', k: ['toadmum', 'toadboy', 'toadking', 'tadjar', 'tornado', 'arrows', 'guard', 'shaman'],
+    vi: ['Vương quốc cóc', 'Mọi lá xoay quanh bùa của Bà Đồng Cóc. Cóc Tía đi trước, Bà Đồng và Đệ Tử theo sau. Địch kéo tới thì Lốc Xoáy gom lại cho bà yểm, Mưa Tên hoặc Pháp Sư Sấm kết liễu: bùa lây cả đám, cả đám thành cóc chạy thẳng vào đèn. Đặt Chum Nòng Nọc trước lúc đánh lớn để ra nhiều cóc hơn.'],
+    en: ['Kingdom of Toads', 'Everything turns around the Toad Enchantress and her curse. The Toad King walks in front, she and the Apprentice behind. When enemies come, the Whirlwind gathers them for her curse and Arrow Rain or the Storm Shaman finishes them: the curse jumps through the group and all of them become toads that run for the lanterns. Place the Tadpole Jar before a big fight for more toads.'] },
   { id: 'folk', k: ['drumgiant', 'foxlady', 'puppeteer', 'rattan', 'kiteboy', 'snowman', 'ward', 'quake'],
     vi: ['Truyện cổ tích', 'Khổng Lồ Trống Sấm đi đầu, đứa nào lại gần đánh là bị giật. Hồ Ly và Nghệ Nhân Rối Nước theo sau: con thì bắt quân địch về phe mình, con thì thả rối liên tục. Dán Bùa Hộ Thân lúc cả đoàn qua cầu, dùng Động Đất phá nhà cửa.'],
     en: ['Folk Tales', 'The Thunderdrum Giant leads and shocks whoever comes close. The Fox and the Water Puppeteer follow: one steals enemies, the other keeps sending puppets. Use the Guardian Charm as the group crosses the bridge and the Earthquake against buildings.'] },
@@ -3523,6 +3615,11 @@ const COMBOS = [
   [['snowman', 'serpent'], 'Người Tuyết thu hút đạn đèn, vỡ ra làm chậm quân thủ, Thuồng Luồng lao vào.', 'The Snowman draws fire and slows the defenders as it breaks; the Serpent strikes.'],
   [['quake', 'boxer'], 'Động Đất làm chậm và phá nhà, Võ Sư áp sát đấm chết quân còn lại.', 'The Earthquake slows walkers and cracks buildings, the Boxer finishes the rest.'],
   [['angler', 'cart'], 'Ông Lão kéo quân địch lại gần, Xe Đại Pháo bắn một phát trúng cả đám.', 'The Angler drags enemies in, the Siege Cart hits them all with one shot.'],
+  [['toadmum', 'toadboy'], 'Bà yểm bùa vài con, con đầu tiên chết là bùa lây sang cả đám.', 'She curses a few; when the first one dies, the curse jumps to the whole group.'],
+  [['toadmum', 'toadking'], 'Cóc Tía đi trước che cho bà. Địch dính bùa chết quanh nó thì hóa Cóc Tía Con, nó lại hồi máu.', 'The Toad King shields her. Cursed enemies dying around him become Purple Toads and heal him.'],
+  [['toadmum', 'tadjar'], 'Đặt chum sau đèn nhỏ rồi yểm bùa: mỗi con chết ra 2 tới 4 cóc.', 'Put the jar behind a small lantern, then curse: each kill leaves 2 to 4 toads.'],
+  [['toadmum', 'toadgirl'], 'Đứng cạnh nhau: cóc vừa sinh ra là có khiên ngay, chạy thẳng vào đèn.', 'Side by side: every newborn toad gets a shield at once and runs for the lantern.'],
+  [['toadboy', 'arrows'], 'Mưa Tên giết cả đám cùng lúc, bùa vẫn kịp lây: con nào ngã cũng thành cóc.', 'Arrow Rain kills the whole group at once and the curse still jumps: everyone who falls becomes a toad.'],
   [['toadmum', 'arrows'], 'Bà Đồng yểm bùa cả bầy, Mưa Tên kết liễu: cả bầy thành cóc phe mình.', 'She curses the swarm, Arrow Rain finishes it: the whole swarm becomes your toads.'],
   [['countess', 'witch'], 'Dơi trên trời, Lính Xương dưới đất: đèn bắn không xuể.', 'Bats above, skeletons below: more targets than a lantern can shoot.'],
   [['logger', 'boneking'], 'Tiều Phu chạy trước, ngã xuống để lại vùng hồng cho Vua Xương và bầy xương.', 'The Woodcutter runs ahead and leaves the pink zone for the Bone King and his skeletons.'],
@@ -3588,14 +3685,14 @@ const IX = {
     tabA: 'Sức mạnh', tabB: 'Combo & bộ bài', abil: 'Chức năng', combos: 'Combo hợp', inDeck: 'Có trong bộ gợi ý', add: 'Thêm vào bộ bài', rem: 'Bỏ khỏi bộ bài', close: 'Đóng', full: 'Bộ bài đã đủ 8 lá, bỏ bớt một lá trước.',
     decks: '💡 Bộ bài gợi ý', decksH: 'Bộ bài gợi ý', decksSub: 'Chạm vào lá bài để xem chi tiết. Bấm "Dùng bộ này" là thay cả bộ.', use: 'Dùng bộ này', using: 'Đang dùng', avg: 'Trung bình {n} năng lượng', used: 'Đã đổi sang bộ “{n}”.',
     rar: ['', 'Thường', 'Hiếm', 'Sử thi', 'Huyền thoại'],
-    a: { echo: 'Trong trận, lá này tự đổi thành lá bạn vừa đánh, có viền xanh', echo1: 'Chép được quân, nhà và phép; mạnh theo cấp của lá nào cao hơn', echo2: 'Đầu trận phải đánh một lá khác trước', shock: 'Ai đánh nó trong vòng {r} ô bị giật lại {d} sát thương và choáng {s} giây', multi: 'Đánh {n} mục tiêu khác nhau cùng lúc', combo: 'Cú thứ {n} liên tiếp đau gấp {m} và hất văng quân nhỏ', around: 'Đánh một vòng quanh mình', chStun: 'Cú húc làm choáng {s} giây', charm: 'Quân địch còn dưới {p}% máu trúng đòn thì đổi phe', swim: 'Bơi qua sông ở bất cứ đâu', frost: 'Khi vỡ: làm chậm quân địch xung quanh 2,5 giây', sh: 'Khiên {n} máu, đỡ trọn cú đánh làm vỡ khiên', ward: 'Khiên {n} máu cho mọi quân mình trong vùng', bldM: 'Công trình bị đau gấp {n}', gnd: 'Không trúng quân bay', pierce: 'Xuyên qua mọi quân địch trên đường dài {n} ô', hook: 'Kéo quân địch cách tới {n} ô về sát mình', curse: 'Yểm bùa {s} giây: chết là biến thành cóc phe mình', reborn: 'Để lại trứng, {s} giây sau sống lại với 80% máu (một lần)', deathCast: 'Khi chết: để lại vùng hồng tăng tốc', grow: 'Mỗi lần hạ địch: +9% sức đánh, +7% máu, hồi máu', roll: 'Lăn thẳng {n} ô, chỉ đặt bên sân nhà', rollG: 'Không trúng quân bay', knock: 'Hất văng quân nhỏ ra xa', minR: 'Không bắn được quân đứng sát bên', chill: 'Ra sân: làm chậm mọi quân địch xung quanh', zapHit: 'Làm mục tiêu khựng {s} giây', dodge: 'Đang vồ thì không ai đánh trúng', air: 'Bay: quân cận chiến dưới đất không đánh được', splash: 'Đánh lan: trúng cả đám quanh mục tiêu', summon: 'Gọi quái: {n} × {m} mỗi {s} giây', spawn: 'Đẻ quái: {n} × {m} mỗi {s} giây', burst: 'Khi chết/sập: thả ra {n} × {m}', deathBoom: 'Khi chết: nổ gây {d} sát thương xung quanh', armor: 'Giáp: giảm {p}% mọi sát thương nhận vào', charge: 'Lao tới: chạy đủ xa thì tốc gấp đôi, đòn đầu ×2', leap: 'Nhảy bổ vào mục tiêu từ xa, đòn đầu mạnh hơn', drain: 'Hút máu mỗi lần cắn', chain: 'Tia sét giật lan sang {n} mục tiêu', ramp: 'Tia lửa càng bắn lâu càng mạnh', heal: 'Hồi {n} máu/giây cho quân mình xung quanh', aura: 'Trống: quân xung quanh nhanh hơn 35%', slowHit: 'Đòn đánh làm chậm mục tiêu', ghost: 'Tàng hình khi không đánh: không ai nhắm được', any: 'Đào hầm: thả được ở bất cứ đâu, kể cả sau đèn địch', boom: 'Tự nổ khi tới mục tiêu', pump: '+1 năng lượng mỗi {s} giây', land: 'Rơi xuống gây {d} sát thương xung quanh', twMul: 'Đánh đèn yếu hơn (35%)', wall: 'Không đánh, chỉ chặn và hút quân địch', stun: 'Làm choáng {s} giây', slowT: 'Làm chậm {s} giây', hasteT: 'Quân mình nhanh hơn trong {s} giây', twin: 'Nhân đôi mọi quân mình trong vùng', twin1: 'Bản sao chỉ có 1 máu, sát thương như bản thật; mỗi cấp của thuốc thêm 2%', healS: 'Hồi {n} máu cho quân mình trong vùng', zone: 'Trong {s} giây, Lính Xương liên tục chui lên', dps: 'Rút {n} máu/giây trong {s} giây, làm chậm', pull: 'Hút quân địch về giữa trong {s} giây', drop: 'Thả ra {n} × {m} ở bất cứ đâu', bolts: 'Đánh {n} mục tiêu trâu nhất trong vùng' } },
+    a: { echo: 'Trong trận, lá này tự đổi thành lá bạn vừa đánh, có viền xanh', echo1: 'Chép được quân, nhà và phép; mạnh theo cấp của lá nào cao hơn', echo2: 'Đầu trận phải đánh một lá khác trước', shock: 'Ai đánh nó trong vòng {r} ô bị giật lại {d} sát thương và choáng {s} giây', multi: 'Đánh {n} mục tiêu khác nhau cùng lúc', combo: 'Cú thứ {n} liên tiếp đau gấp {m} và hất văng quân nhỏ', around: 'Đánh một vòng quanh mình', chStun: 'Cú húc làm choáng {s} giây', charm: 'Quân địch còn dưới {p}% máu trúng đòn thì đổi phe', swim: 'Bơi qua sông ở bất cứ đâu', frost: 'Khi vỡ: làm chậm quân địch xung quanh 2,5 giây', sh: 'Khiên {n} máu, đỡ trọn cú đánh làm vỡ khiên', ward: 'Khiên {n} máu, cộng {p}% máu tối đa của từng quân', spread: 'Bùa lây trong {r} ô, kéo dài {s} giây. Cần Bà Đồng Cóc', king: 'Quân dính bùa chết trong {r} ô: hóa Cóc Tía Con, nó hồi {p}% máu', jar: 'Quân dính bùa chết ra {a} cóc, quân từ 5 năng lượng ra {b}. Cần Bà Đồng Cóc', jar1: 'Hai chum không cộng dồn, mỗi phe tối đa 20 con cóc', flute: 'Cóc tới gần trong {r} ô: khiên {n} máu, đánh đèn ×{m}', bldM: 'Công trình bị đau gấp {n}', gnd: 'Không trúng quân bay', pierce: 'Xuyên qua mọi quân địch trên đường dài {n} ô', hook: 'Kéo quân địch cách tới {n} ô về sát mình', curse: 'Yểm bùa {s} giây: chết là biến thành cóc phe mình', reborn: 'Để lại trứng, {s} giây sau sống lại với 80% máu (một lần)', deathCast: 'Khi chết: để lại vùng hồng tăng tốc', grow: 'Mỗi lần hạ địch: +9% sức đánh, +7% máu, hồi máu', roll: 'Lăn thẳng {n} ô, chỉ đặt bên sân nhà', rollG: 'Không trúng quân bay', knock: 'Hất văng quân nhỏ ra xa', minR: 'Không bắn được quân đứng sát bên', chill: 'Ra sân: làm chậm mọi quân địch xung quanh', zapHit: 'Làm mục tiêu khựng {s} giây', dodge: 'Đang vồ thì không ai đánh trúng', air: 'Bay: quân cận chiến dưới đất không đánh được', splash: 'Đánh lan: trúng cả đám quanh mục tiêu', summon: 'Gọi quái: {n} × {m} mỗi {s} giây', spawn: 'Đẻ quái: {n} × {m} mỗi {s} giây', burst: 'Khi chết/sập: thả ra {n} × {m}', deathBoom: 'Khi chết: nổ gây {d} sát thương xung quanh', armor: 'Giáp: giảm {p}% mọi sát thương nhận vào', charge: 'Lao tới: chạy đủ xa thì tốc gấp đôi, đòn đầu ×2', leap: 'Nhảy bổ vào mục tiêu từ xa, đòn đầu mạnh hơn', drain: 'Hút máu mỗi lần cắn', chain: 'Tia sét giật lan sang {n} mục tiêu', ramp: 'Tia lửa càng bắn lâu càng mạnh', heal: 'Hồi {n} máu/giây cho quân mình xung quanh', aura: 'Trống: quân xung quanh nhanh hơn 35%', slowHit: 'Đòn đánh làm chậm mục tiêu', ghost: 'Tàng hình khi không đánh: không ai nhắm được', any: 'Đào hầm: thả được ở bất cứ đâu, kể cả sau đèn địch', boom: 'Tự nổ khi tới mục tiêu', pump: '+1 năng lượng mỗi {s} giây', land: 'Rơi xuống gây {d} sát thương xung quanh', twMul: 'Đánh đèn yếu hơn (35%)', wall: 'Không đánh, chỉ chặn và hút quân địch', stun: 'Làm choáng {s} giây', slowT: 'Làm chậm {s} giây', hasteT: 'Quân mình nhanh hơn trong {s} giây', twin: 'Nhân đôi mọi quân mình trong vùng', twin1: 'Bản sao chỉ có 1 máu, sát thương như bản thật; mỗi cấp của thuốc thêm 2%', healS: 'Hồi {n} máu cho quân mình trong vùng', zone: 'Trong {s} giây, Lính Xương liên tục chui lên', dps: 'Rút {n} máu/giây trong {s} giây, làm chậm', pull: 'Hút quân địch về giữa trong {s} giây', drop: 'Thả ra {n} × {m} ở bất cứ đâu', bolts: 'Đánh {n} mục tiêu trâu nhất trong vùng' } },
   en: { kind: { unit: 'Troop', bld: 'Building', spell: 'Spell' }, cost: 'Energy', hp: 'Health', dps: 'Damage/sec', dmg: 'Damage', hit: 'Hit speed', rng: 'Range', spd: 'Speed', tgt: 'Targets', life: 'Lasts', rad: 'Radius', n: 'Count',
     melee: 'melee', tiles: '{n} tiles', sec: '{n} s', each: 'each', slow: 'Slow', mid: 'Medium', fast: 'Fast', vfast: 'Very fast',
     tGround: 'Ground troops', tAll: 'Ground and air', tBld: 'Lanterns and buildings only', none: 'Does not attack',
     tabA: 'Power', tabB: 'Combos & decks', abil: 'Abilities', combos: 'Good combos', inDeck: 'In suggested deck', add: 'Add to deck', rem: 'Remove from deck', close: 'Close', full: 'Your deck already has 8 cards; remove one first.',
     decks: '💡 Suggested decks', decksH: 'Suggested decks', decksSub: 'Tap a card for its details. "Use this deck" replaces your whole deck.', use: 'Use this deck', using: 'In use', avg: 'Average {n} energy', used: 'Switched to “{n}”.',
     rar: ['', 'Common', 'Rare', 'Epic', 'Legendary'],
-    a: { echo: 'In battle it turns into the card you just played, with a blue frame', echo1: 'Copies fighters, buildings and spells; as strong as the higher level of the two', echo2: 'At the start you must play another card first', shock: 'Whoever hits it within {r} tiles takes {d} damage back and is stunned for {s} s', multi: 'Hits {n} different targets at once', combo: 'Punch number {n} does {m}× damage and throws light fighters', around: 'Hits all the way around itself', chStun: 'Its charge stuns for {s} s', charm: 'Enemies left under {p}% health change sides when hit', swim: 'Swims across the stream anywhere', frost: 'When it breaks: slows enemies around for 2.5 s', sh: 'A shield of {n} that takes the whole blow that breaks it', ward: 'A shield of {n} for every friend in the area', bldM: '{n}× damage to buildings', gnd: 'Does not hit flyers', pierce: 'Goes through every enemy in a {n}-tile line', hook: 'Drags an enemy up to {n} tiles away to him', curse: 'Curses for {s} s: the dead become your toads', reborn: 'Leaves an egg and is reborn after {s} s with 80% health (once)', deathCast: 'On death: leaves a pink speed zone', grow: 'Each kill: +9% damage, +7% health, and heals', roll: 'Rolls {n} tiles straight ahead; place it on your side', rollG: 'Does not hit flyers', knock: 'Throws light fighters back', minR: 'Cannot hit what stands right next to it', chill: 'On arrival: slows every enemy around', zapHit: 'Stuns what it hits for {s} s', dodge: 'Cannot be hurt while pouncing', air: 'Flies: ground melee cannot reach it', splash: 'Splash: hits the whole group around its target', summon: 'Summons {n} × {m} every {s} s', spawn: 'Spawns {n} × {m} every {s} s', burst: 'On death: releases {n} × {m}', deathBoom: 'On death: explodes for {d} damage around it', armor: 'Armour: takes {p}% less damage', charge: 'Charge: after a long run it doubles speed and its first hit', leap: 'Leaps onto targets from range; the first hit is stronger', drain: 'Heals itself with every bite', chain: 'Lightning chains to {n} targets', ramp: 'Its beam gets stronger the longer it fires', heal: 'Heals nearby friends {n} per second', aura: 'Drum: nearby friends are 35% faster', slowHit: 'Hits slow the target', ghost: 'Invisible while not attacking: nothing can aim at it', any: 'Digs: can be dropped anywhere, even behind enemy lanterns', boom: 'Blows itself up on its target', pump: '+1 energy every {s} s', land: 'Lands for {d} damage around it', twMul: 'Weaker against lanterns (35%)', wall: 'Does not fight: only blocks and pulls enemies', stun: 'Stuns for {s} s', slowT: 'Slows for {s} s', hasteT: 'Friends are faster for {s} s', twin: 'Copies every friendly fighter in the area', twin1: 'Copies have 1 health and full damage, +2% per level of this card', healS: 'Heals {n} to friends in the area', zone: 'For {s} s, skeletons keep climbing out', dps: 'Drains {n} health/s for {s} s and slows', pull: 'Pulls enemies to the middle for {s} s', drop: 'Drops {n} × {m} anywhere', bolts: 'Hits the {n} toughest targets in the area' } },
+    a: { echo: 'In battle it turns into the card you just played, with a blue frame', echo1: 'Copies fighters, buildings and spells; as strong as the higher level of the two', echo2: 'At the start you must play another card first', shock: 'Whoever hits it within {r} tiles takes {d} damage back and is stunned for {s} s', multi: 'Hits {n} different targets at once', combo: 'Punch number {n} does {m}× damage and throws light fighters', around: 'Hits all the way around itself', chStun: 'Its charge stuns for {s} s', charm: 'Enemies left under {p}% health change sides when hit', swim: 'Swims across the stream anywhere', frost: 'When it breaks: slows enemies around for 2.5 s', sh: 'A shield of {n} that takes the whole blow that breaks it', ward: 'A shield of {n} plus {p}% of each fighter\'s full health', spread: 'The curse jumps {r} tiles and lasts {s} s. Needs the Toad Enchantress', king: 'Cursed enemies dying within {r} tiles become Purple Toads and heal him {p}%', jar: 'Cursed enemies leave {a} toads, {b} if they cost 5 or more. Needs the Toad Enchantress', jar1: 'Two jars do not add up; 20 toads a side at most', flute: 'Toads within {r} tiles: a shield of {n} and ×{m} damage to lanterns', bldM: '{n}× damage to buildings', gnd: 'Does not hit flyers', pierce: 'Goes through every enemy in a {n}-tile line', hook: 'Drags an enemy up to {n} tiles away to him', curse: 'Curses for {s} s: the dead become your toads', reborn: 'Leaves an egg and is reborn after {s} s with 80% health (once)', deathCast: 'On death: leaves a pink speed zone', grow: 'Each kill: +9% damage, +7% health, and heals', roll: 'Rolls {n} tiles straight ahead; place it on your side', rollG: 'Does not hit flyers', knock: 'Throws light fighters back', minR: 'Cannot hit what stands right next to it', chill: 'On arrival: slows every enemy around', zapHit: 'Stuns what it hits for {s} s', dodge: 'Cannot be hurt while pouncing', air: 'Flies: ground melee cannot reach it', splash: 'Splash: hits the whole group around its target', summon: 'Summons {n} × {m} every {s} s', spawn: 'Spawns {n} × {m} every {s} s', burst: 'On death: releases {n} × {m}', deathBoom: 'On death: explodes for {d} damage around it', armor: 'Armour: takes {p}% less damage', charge: 'Charge: after a long run it doubles speed and its first hit', leap: 'Leaps onto targets from range; the first hit is stronger', drain: 'Heals itself with every bite', chain: 'Lightning chains to {n} targets', ramp: 'Its beam gets stronger the longer it fires', heal: 'Heals nearby friends {n} per second', aura: 'Drum: nearby friends are 35% faster', slowHit: 'Hits slow the target', ghost: 'Invisible while not attacking: nothing can aim at it', any: 'Digs: can be dropped anywhere, even behind enemy lanterns', boom: 'Blows itself up on its target', pump: '+1 energy every {s} s', land: 'Lands for {d} damage around it', twMul: 'Weaker against lanterns (35%)', wall: 'Does not fight: only blocks and pulls enemies', stun: 'Stuns for {s} s', slowT: 'Slows for {s} s', hasteT: 'Friends are faster for {s} s', twin: 'Copies every friendly fighter in the area', twin1: 'Copies have 1 health and full damage, +2% per level of this card', healS: 'Heals {n} to friends in the area', zone: 'For {s} s, skeletons keep climbing out', dps: 'Drains {n} health/s for {s} s and slows', pull: 'Pulls enemies to the middle for {s} s', drop: 'Drops {n} × {m} anywhere', bolts: 'Hits the {n} toughest targets in the area' } },
 };
 const I = (k, a) => fmt(k.split('.').reduce((o, p) => o && o[p], IX[LANG]) || k, a);
 const nf = x => { const s = String(Math.round(x * 10) / 10); return LANG === 'vi' ? s.replace('.', ',') : s; };
@@ -3611,7 +3708,7 @@ function cstat(k) {
 for (const k of VIS()) { const s = cstat(k); for (const q in s) statMax[q] = Math.max(statMax[q] || 0, s[q]); }
 function abilities(k) {
   const d = CARDS[k], A = [], a = (q, x) => A.push(I('a.' + q, x));
-  if (d.shock) a('shock', { r: d.shR, d: d.shock, s: nf(d.shS) }); if (d.multi) a('multi', { n: d.multi }); if (d.combo) a('combo', { n: d.combo, m: d.cbM }); if (d.charm) a('charm', { p: d.charm * 100 }); if (d.swim) a('swim'); if (d.sh) a('sh', { n: d.sh }); if (d.ward) a('ward', { n: d.ward }); if (d.bldM) a('bldM', { n: nf(d.bldM) }); if (d.gnd) a('gnd'); if (d.chStun) a('chStun', { s: nf(d.chStun) }); if (d.frost) a('frost');
+  if (d.shock) a('shock', { r: d.shR, d: d.shock, s: nf(d.shS) }); if (d.multi) a('multi', { n: d.multi }); if (d.combo) a('combo', { n: d.combo, m: d.cbM }); if (d.charm) a('charm', { p: d.charm * 100 }); if (d.swim) a('swim'); if (d.sh) a('sh', { n: d.sh }); if (d.ward) a('ward', { n: d.ward, p: d.wardP * 100 }); if (d.spread) a('spread', { r: d.spread, s: d.spreadT }); if (d.king) a('king', { r: nf(d.king), p: Math.round(d.kingH * 100) }); if (d.jar) { a('jar', { a: d.jar[0], b: d.jar[1] }); a('jar1'); } if (d.flute) a('flute', { r: d.flute, n: d.fluteSh, m: nf(d.fluteM) }); if (d.bldM) a('bldM', { n: nf(d.bldM) }); if (d.gnd) a('gnd'); if (d.chStun) a('chStun', { s: nf(d.chStun) }); if (d.frost) a('frost');
   if (d.air) a('air'); if (d.around) a('around'); else if (d.splash) a('splash'); if (d.armor) a('armor', { p: d.armor * 100 }); if (d.charge) a('charge'); if (d.leap) a('leap'); if (d.dodge) a('dodge'); if (d.chill) a('chill'); if (d.zap) a('zapHit', { s: nf(d.zap) }); if (d.kb) a('knock'); if (d.minR) a('minR'); if (d.land) a('land', { d: d.land });
   if (d.drain) a('drain'); if (d.chain) a('chain', { n: d.chain }); if (d.ramp) a('ramp'); if (d.heal && d.kind !== 'spell') a('heal', { n: d.heal }); if (d.aura) a('aura'); if (d.slow) a('slowHit');
   if (d.ghost) a('ghost'); if (d.any) a('any'); if (d.boom) a('boom'); if (d.twMul) a('twMul'); if (d.pump) a('pump', { s: nf(d.pump) });
