@@ -57,7 +57,7 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .dh{text-align:center}
 .sdk{border:1px solid var(--line);border-radius:14px;padding:9px;margin:10px 0;background:rgba(255,255,255,.04)}.sdk.hl{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
 .sdk h4{margin:0 0 6px;color:var(--ink)}.sdk h4 small{color:var(--mute);font-weight:600;font-size:12px}
-.sg{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}.sg .mc{width:auto;height:auto;aspect-ratio:.82}
+.sg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.sg .mc{width:auto;height:auto;aspect-ratio:.82}
 .sdk p{margin:7px 0;font-size:13px;color:#d9dff0}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
 .btn{border:0;border-radius:14px;padding:9px 16px;font-weight:800;background:#fff;color:#141a28;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
@@ -263,7 +263,7 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .dslots{display:flex;gap:5px}
 .dslots button{width:38px;height:36px;border-radius:10px;border:2px solid #0a1430;background:#1a3365;color:#b9cdf5;font:inherit;font-weight:800;cursor:pointer}
 .dslots button[aria-pressed=true]{background:linear-gradient(180deg,#ffcf7a,#ff9f2e);color:#2a1300}
-.bslots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 7px;margin:9px 0 8px}
+.bslots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 5px;margin:9px 0 8px}
 .bs{min-width:0;text-align:center}
 .bs small{display:block;margin-top:4px;font-size:11px;font-weight:700;line-height:1.15;color:#eaf1ff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em}
 .bs .dc{width:100%;display:block}.bs .dc b{width:24px;height:24px;font-size:14.5px;line-height:21px}
