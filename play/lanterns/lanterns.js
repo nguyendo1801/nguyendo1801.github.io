@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 54;
+const BUILD = 55;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -131,7 +131,7 @@ const CARDS = {
   kiteboy: { c: 3, kind: 'unit', n: 1, hp: 430, dmg: 85, hit: 1.6, rng: 4, spd: 1.2, r: .42, air: true, hitsAir: true, proj: 'zap', pv: 16, multi: 2, zap: .4 },
   snowman: { c: 2, kind: 'unit', n: 1, hp: 820, dmg: 60, hit: 1.8, rng: .5, spd: 1, r: .48, bt: true, frost: 2.3 },
   kiln: { c: 5, kind: 'bld', n: 1, hp: 1250, r: .95, life: 48, spawn: 'clay', every: 6.5, sn: 1, burst: 2 },
-  bigbow: { c: 3, kind: 'bld', n: 1, hp: 1500, dmg: 27, hit: .3, rng: 11, r: .95, life: 32, hitsAir: true, proj: 'arrow', pv: 16, nth: 3, nthP: .04, nthR: 1.2 },
+  bigbow: { c: 3, kind: 'bld', n: 1, hp: 1500, dmg: 27, hit: .3, rng: 11, r: .95, life: 32, hitsAir: true, proj: 'tarrow', pv: 16, thru: 12, nth: 3, nthP: .04, nthR: 1.2 },
   quake: { c: 3, kind: 'spell', rad: 3.2, delay: .4, dur: 3, dps: 85, zslow: true, gnd: true, bldM: 3.5 },
   ward: { c: 3, kind: 'spell', rad: 3.2, delay: .25, ward: 600, wardP: .25, steady: 1 },
   smoke: { c: 2, kind: 'spell', rad: 3, delay: .2, dur: 4, veil: 4, veilM: 2, blind: 4 },
@@ -239,7 +239,7 @@ const rarOf = k => CARDS[k].rar || 1;
 for (const k of Object.keys(CARDS)) if (!CARDS[k].hide && !CARDS[k].echo) CARDS['~' + k] = Object.assign({}, CARDS[k], { c: Math.min(10, CARDS[k].c + 1), of: k, hide: true });
 const baseOf = k => CARDS[k] && CARDS[k].of || k, isCat = k => !!k && !!CARDS[k] && !!(CARDS[k].echo || CARDS[k].of), costL = k => CARDS[k].echo ? '+1' : CARDS[k].c, catTo = (a, k) => { for (let i = 0; i < a.length; i++) if (isCat(a[i])) a[i] = '~' + k; };
 const avgC = d => { const L = d.filter(k => !CARDS[k].echo), a = L.length ? L.reduce((n, k) => n + CARDS[k].c, 0) / L.length : 0; return d.length ? (a * d.length + d.length - L.length) / d.length : 0; };
-const CK = Object.keys(CARDS), PJK = ['stone', 'mortar', 'flame', 'arrow', 'bolt', 'ice', 'boulder', 'dart', 'ball', 'spark', 'zap', 'hex', 'shell', 'farrow', 'curse', 'orb', 'gust', 'axe', 'acid', 'water', 'rollrock'];
+const CK = Object.keys(CARDS), PJK = ['stone', 'mortar', 'flame', 'arrow', 'bolt', 'ice', 'boulder', 'dart', 'ball', 'spark', 'zap', 'hex', 'shell', 'farrow', 'curse', 'orb', 'gust', 'axe', 'acid', 'water', 'rollrock', 'tarrow'];
 const DEF_DECK = ['guard', 'sling', 'raptors', 'drakes', 'trike', 'potter', 'hut', 'fire', 'axegirl', 'arrows'];
 const DIFF = {
   easy:      { mul: .72, think: 1.5, push: 9.6, err: .3 },
@@ -509,7 +509,7 @@ Object.assign(CN.en, {
   kiteboy: ['Kite Boy', 'Rides a kite and throws lightning at two targets at once, stunning each for a moment.'],
   snowman: ['Snowman', 'Cheap and tough, walks straight to lanterns. When it breaks, everyone around is slowed.'],
   kiln: ['Clay Soldier Kiln', 'Fires a Clay Soldier with a shield every 6.5 seconds; two more when it falls.'],
-  bigbow: ['Turtle-Claw Crossbow', 'A giant crossbow that never stops shooting at fighters on the ground and in the air, reaching 11 tiles: enough to hit a lantern from your own side. Every third arrow bursts, and the bigger they are the more it hurts.'],
+  bigbow: ['Turtle-Claw Crossbow', 'A giant crossbow that never stops shooting at fighters on the ground and in the air, reaching 11 tiles: enough to hit a lantern from your own side. Its bolts go through whole lines, and every third one bursts: the bigger they are the more it hurts.'],
   quake: ['Earthquake', 'Shakes the ground for 3 seconds: slows walkers and does 3.5× damage to buildings. Flyers do not feel it.'],
   ward: ['Guardian Charm', 'Gives your fighters, buildings and lanterns in the area a thick shield that soaks up damage first. The more health, the thicker the shield. While it holds, fighters can\'t be stunned or thrown back.'],
   fanboy: ['Palm-Fan Boy', 'One wave of his fan clears smoke and shows who hides in it. The gust hits a whole group and pushes it back.'],
@@ -533,7 +533,7 @@ Object.assign(CN.vi, {
   kiteboy: ['Cậu Bé Thả Diều', 'Cưỡi diều, ném sét từ trên trời xuống.'],
   snowman: ['Người Tuyết', 'Rẻ mà trâu, đi thẳng tới đèn. Khi vỡ ra làm chậm mọi quân địch xung quanh.'],
   kiln: ['Lò Gốm Binh', 'Cứ 6,5 giây nung xong một Lính Đất Nung có khiên. Sập thì ra thêm hai người.'],
-  bigbow: ['Nỏ Thần Móng Rùa', 'Cây nỏ khổng lồ bắn liên tục cả quân dưới đất lẫn quân bay, xa tới 11 ô: đặt bên sân nhà vẫn bắn tới đèn địch. Cứ phát thứ ba thì nổ, địch càng trâu càng đau.'],
+  bigbow: ['Nỏ Thần Móng Rùa', 'Cây nỏ khổng lồ bắn liên tục cả quân dưới đất lẫn quân bay, xa tới 11 ô: đặt bên sân nhà vẫn bắn tới đèn. Tên xuyên qua cả hàng quân, cứ phát thứ ba thì nổ, địch càng trâu càng đau.'],
   quake: ['Động Đất', 'Rung đất 3 giây: làm chậm quân đi bộ, đánh công trình đau gấp 3,5 lần. Quân bay không sao.'],
   ward: ['Bùa Hộ Thân', 'Cho quân, công trình và đèn của mình trong vùng một lớp khiên dày, đòn đánh trừ vào khiên trước. Càng nhiều máu khiên càng dày. Còn khiên thì quân không bị choáng hay hất văng.'],
   fanboy: ['Thằng Bờm Quạt Mo', 'Phẩy quạt mo là tan khói, quân đang nấp lộ ra. Gió quạt trúng cả đám và thổi lùi địch.'],
@@ -1018,7 +1018,7 @@ function axeStep(p, dt) {
 // open palms send a shot back to whoever fired it
 function bounce(p, t) {
   const b = byId.get(p.by); if (!b || b.dead || b.hp <= 0) return false;
-  Object.assign(p, { team: t.team, o: t.o, a2: t.a2, tg: b.id, tx: b.x, ty: b.y, rf: 1, by: 0, air: true, v: p.v * 1.3, cm: 0, cu: 0, wp: 0, pl: 0, dmg: p.dmg * (b.tower ? .6 : 1) }); fx({ k: 'parry', x: r2(t.x), y: r2(t.y), a: r2(Math.atan2(b.y - t.y, b.x - t.x)) }); return true;
+  Object.assign(p, { team: t.team, o: t.o, a2: t.a2, tg: b.id, tx: b.x, ty: b.y, rf: 1, by: 0, th: 0, air: true, v: p.v * 1.3, cm: 0, cu: 0, wp: 0, pl: 0, dmg: p.dmg * (b.tower ? .6 : 1) }); fx({ k: 'parry', x: r2(t.x), y: r2(t.y), a: r2(Math.atan2(b.y - t.y, b.x - t.x)) }); return true;
 }
 // the white swordsman runs through a whole group, one cut each, and nothing can hit him on the way
 function dashNext(u, d) {
@@ -1116,10 +1116,20 @@ function attack(u, t, d) {
     const q = e => Math.hypot(e.x - u.x, e.y - u.y) - e.r - u.r; TG.push(...S.units.filter(e => e !== t && e.team !== u.team && e.dep <= 0 && e.hp > 0 && !hidden(e) && (d.hitsAir || !e.air) && q(e) <= d.rng + .3).concat(S.towers.filter(e => e !== t && e.team !== u.team && !e.dead && q(e) <= d.rng + .3)).sort((a, b) => q(a) - q(b)).slice(0, d.multi - 1));
   }
   const nb = d.nth && (u.nc = (u.nc || 0) + 1) >= d.nth ? (u.nc = 0, up5(d.nthP, u.ug)) : 0;    // every third arrow bursts
-  if (d.proj) for (const t of TG) S.pj.push({ id: ++S.pid, k: d.proj, nb, nr: d.nthR || 0, x: u.x, y: u.y - (u.air ? .4 : 0), cm: d.charm || 0, tg: t.id, tx: t.x, ty: t.y, v: d.pv, dmg: dm, sp: d.splash || 0, team: u.team, air: !!d.hitsAir, sl: d.slow || 0, ch: d.chain || 0, st: d.zap || 0, kb: d.kb || 0, wp: d.wpush || 0, mk: d.dawn || 0, ox: u.x, oy: u.y, by: u.id, pl: d.pool || 0, pw: u.pw || 1, cu: d.curse || 0, o: u.o, a2: u.a2 });
+  if (d.proj) for (const t of TG) S.pj.push({ id: ++S.pid, k: d.proj, nb, nr: d.nthR || 0, th: d.thru || 0, hit: d.thru ? {} : 0, x: u.x, y: u.y - (u.air ? .4 : 0), cm: d.charm || 0, tg: t.id, tx: t.x, ty: t.y, v: d.pv, dmg: dm, sp: d.splash || 0, team: u.team, air: !!d.hitsAir, sl: d.slow || 0, ch: d.chain || 0, st: d.zap || 0, kb: d.kb || 0, wp: d.wpush || 0, mk: d.dawn || 0, ox: u.x, oy: u.y, by: u.id, pl: d.pool || 0, pw: u.pw || 1, cu: d.curse || 0, o: u.o, a2: u.a2 });
   else if (d.splash) { splashAt(u.team, t.x, t.y, d.splash, dm, !!d.hstun, 1, d.hstun); if (d.hstun) knock(u.team, t.x, t.y, d.splash, d.kb); fx({ k: 'slam', x: r2(t.x), y: r2(t.y), r: d.splash }); }    // a stomp or a dropped rock hits everything near the target
   else { damage(t, dm); if (d.drain) u.hp = Math.min(u.mh, u.hp + dm * d.drain); if (d.once) { fx({ k: 'blast', x: r2(t.x), y: r2(t.y) }); u.hp = 0; } }    // the log breaks on the first gate it hits
   if (d.grow) { fx({ k: 'breath', x: r2(u.x), y: r2(u.y), x1: r2(t.x), y1: r2(t.y), n: u.gr || 0 }); growUp(u, d); }
+}
+// the crossbow's arrow does not stop at its target: it goes through everybody on its way and flies on to the end of its reach. A lantern it was not aimed at takes half
+function thruStep(p, dt) {
+  if (p.fly) { const s = p.v * dt; p.x += p.ca * s; p.y += p.sa * s; p.go -= s; if (p.go <= 0 || p.x < 0 || p.x > FW || p.y < 0 || p.y > FH) p.done = true; }
+  for (const L of [S.units, S.towers]) for (const e of L) if (e.team !== p.team && !e.dead && !(e.dep > 0) && e.hp > 0 && e.id !== p.tg && !p.hit[e.id] && Math.hypot(e.x - p.x, e.y - p.y) <= .35 + e.r) { p.hit[e.id] = 1; damage(e, p.dmg * (e.tower ? .5 : 1)); }
+  return p.fly;
+}
+function flyOn(p) {
+  const dx = p.tx - p.ox, dy = p.ty - p.oy, m = Math.hypot(dx, dy); p.go = p.th - m; if (m < .1 || p.go <= 0) return;
+  p.hit[p.tg] = 1; p.done = false; p.fly = 1; p.tg = 0; p.ca = dx / m; p.sa = dy / m; p.x = p.tx; p.y = p.ty;
 }
 // the crossbow's third arrow bursts and takes a share of everybody's full health: the bigger they are, the more it hurts. Lanterns and bosses lose a quarter of that
 function clawBurst(p) {
@@ -1391,13 +1401,15 @@ function step(dt) {
   collide();
   for (const p of S.pj) {
     if (p.bm) { axeStep(p, dt); continue; }
+    if (p.th && thruStep(p, dt)) continue;
     let t = byId.get(p.tg); if (t && t.team === p.team) t = null; if (t && !t.dead && t.hp > 0) { p.tx = t.x; p.ty = t.y; }
     const dx = p.tx - p.x, dy = p.ty - p.y, m = Math.hypot(dx, dy), s = p.v * dt;
     if (m <= s + .05 && t && t.pm > 0 && !p.rf && bounce(p, t)) continue;
     if (m <= s + .05) { p.done = true; if (p.pl) S.casts.push({ id: ++S.pid, k: p.pl, x: p.tx, y: p.ty, team: p.team, o: p.o, t: 0, pw: p.pw, a2: p.a2 }); if (p.sp) { splashAt(p.team, p.tx, p.ty, p.sp, p.dmg, !!p.air, 1); fx({ k: 'boom', x: r2(p.tx), y: r2(p.ty), p: p.k, r: p.sp }); if (p.kb) knock(p.team, p.tx, p.ty, p.sp, p.kb); if (p.wp) windPush(p.team, p.ox, p.oy, p.tx, p.ty, p.sp, p.wp); if (p.sl) for (const e of S.units) if (e.team !== p.team && e.hp > 0 && (p.air || !e.air) && Math.hypot(e.x - p.tx, e.y - p.ty) <= p.sp + e.r) e.slow = Math.max(e.slow || 0, p.sl); } else if (t) { damage(t, p.dmg); if (p.st && !t.tower) stunUnit(t, p.st); if (p.sl && !t.tower) t.slow = Math.max(t.slow || 0, p.sl); if (p.ch) chainHit(p, t); if (p.cm) charmHit(p, t); }
       if (p.nb) clawBurst(p);
       if (p.mk) for (const e of S.units) if (e.team !== p.team && e.dep <= 0 && e.hp > 0 && Math.hypot(e.x - p.tx, e.y - p.ty) <= p.sp + e.r) paint(e, p.mk);
-      if (p.cu) for (const e of S.units) if (e.team !== p.team && !e.bldg && !CARDS[e.k].gulp && e.dep <= 0 && Math.hypot(e.x - p.tx, e.y - p.ty) <= p.sp + e.r) { e.cu = p.cu; e.cuo = p.o; e.cua = p.a2; } }
+      if (p.cu) for (const e of S.units) if (e.team !== p.team && !e.bldg && !CARDS[e.k].gulp && e.dep <= 0 && Math.hypot(e.x - p.tx, e.y - p.ty) <= p.sp + e.r) { e.cu = p.cu; e.cuo = p.o; e.cua = p.a2; }
+      if (p.th) flyOn(p); }
     else { p.x += dx / m * s; p.y += dy / m * s; }
   }
   S.pj = S.pj.filter(p => !p.done);
@@ -3858,6 +3870,10 @@ function render(v, now) {
     else if (k === 'spark') { tail(3, .3, '255,140,40', .8); lite(p.x, p.y, .34, '255,170,60', .9); blk(p.x, p.y, .12, '#fff3b0'); }
     else if (k === 'hex') { tail(4, .4, '180,90,255', .8); lite(p.x, p.y, .55, '200,120,255', .95); blk(p.x, p.y, .18, '#f4dcff'); for (let i = 0; i < 2; i++) blk(p.x + Math.cos(T * 14 + i * Math.PI) * .26, p.y + Math.sin(T * 14 + i * Math.PI) * .26, .1, '#9dffb0'); }
     else if (k === 'zap') { lite(p.x, p.y, .7, '120,215,255', 1); g.strokeStyle = '#e8fbff'; g.lineWidth = .07; g.beginPath(); g.moveTo(p.x, p.y); for (let i = 1; i < 5; i++) g.lineTo(p.x - ca * i * .22 + (Math.random() - .5) * .28, p.y - sa * i * .22 + (Math.random() - .5) * .28); g.stroke(); blk(p.x, p.y, .18, '#fff'); }
+    else if (k === 'tarrow') {    // the crossbow's bolt: long, golden, with a streak of light behind it
+      tail(5, .42, '255,205,90', .75); g.strokeStyle = '#3a2416'; g.lineWidth = .15; ln(g, p.x - ca * .6, p.y - sa * .6, p.x, p.y); g.strokeStyle = '#ffd65a'; g.lineWidth = .07; ln(g, p.x - ca * .58, p.y - sa * .58, p.x, p.y);
+      g.save(); g.translate(p.x, p.y); g.rotate(N.a); poly(g, [[-.06, -.15], [.3, 0], [-.06, .15]], '#fff3c0', false); poly(g, [[-.7, -.13], [-.5, 0], [-.7, .13]], '#e2553a', false); g.restore();
+    }
     else if (k === 'dart' || k === 'arrow') { g.globalAlpha = .4; g.strokeStyle = '#fff'; g.lineWidth = .05; ln(g, p.x - ca * 1, p.y - sa * 1, p.x, p.y); g.globalAlpha = 1; g.strokeStyle = '#3a2416'; g.lineWidth = .09; ln(g, p.x - ca * .4, p.y - sa * .4, p.x, p.y); g.save(); g.translate(p.x, p.y); g.rotate(N.a); poly(g, [[-.04, -.1], [.2, 0], [-.04, .1]], '#e6ecf4', false); poly(g, [[-.48, -.1], [-.34, 0], [-.48, .1]], k === 'dart' ? '#ff9a5a' : '#f0e0c0', false); g.restore(); }
     else blk(p.x, p.y, .12, '#ffd84a');
   }
@@ -4752,7 +4768,7 @@ function abilities(k, f = 1) {
   if (d.ghost) a('ghost'); if (d.any) a('any'); if (d.boom) a('boom'); if (d.twMul) a('twMul'); if (d.pump) a('pump', { s: nf(pumpT(d, g)) });
   if (d.summon) a('summon', { n: d.sN, m: CNm(d.summon), s: nf(d.sEvery) });
   if (d.spawn) a('spawn', { n: d.sn || CARDS[d.spawn].n || 1, m: CNm(d.spawn), s: nf(d.every) });
-  if (d.nth) { a('nth', { n: d.nth, r: nf(d.nthR), p: nf(up5(d.nthP, g) * 100) }); a('nth1'); } if (d.pierce) a('pierce', { n: d.pierce }); if (d.haze) a(d.rng > 2 ? 'haze' : 'hazeM'); if (d.hook) { a('hook', { n: nf(d.hook) }); a('hkS', { s: nf(d.hkS) }); } if (d.curse) a('curse', { s: d.curse }); if (d.grow) a('grow'); if (d.deathCast) a('deathCast'); if (d.roll) { a(d.rollAir ? 'fly' : 'roll', { n: nf(Math.round(d.roll * d.dur)) }); a(d.rollAir ? 'rollA' : 'rollG'); } if (d.tail) a('tail', { m: CNm(d.tail) });
+  if (d.nth) { a('nth', { n: d.nth, r: nf(d.nthR), p: nf(up5(d.nthP, g) * 100) }); a('nth1'); } if (d.pierce || d.thru) a('pierce', { n: d.pierce || d.thru }); if (d.haze) a(d.rng > 2 ? 'haze' : 'hazeM'); if (d.hook) { a('hook', { n: nf(d.hook) }); a('hkS', { s: nf(d.hkS) }); } if (d.curse) a('curse', { s: d.curse }); if (d.grow) a('grow'); if (d.deathCast) a('deathCast'); if (d.roll) { a(d.rollAir ? 'fly' : 'roll', { n: nf(Math.round(d.roll * d.dur)) }); a(d.rollAir ? 'rollA' : 'rollG'); } if (d.tail) a('tail', { m: CNm(d.tail) });
   if (d.onDeath === 'egg') a('reborn', { s: nf(CARDS.egg.hatch) });
   else if (d.onDeath || (d.burst && d.spawn)) a('burst', { n: d.burst, m: CNm(d.onDeath || d.spawn) });
   if (d.deathBoom) a('deathBoom', { d: L(d.deathBoom) });
