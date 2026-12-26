@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 49;
+const BUILD = 50;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -320,7 +320,19 @@ function stageOf(i) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r]; co
 const POWA = .2, POWB = .03, AIHUNT = .03, TUNE = [0.744, 0.891, 0.709, 0.741, 0.971, 0.654, 1.029, 0.751, 0.777, 1.098, 0.739, 0.815, 0.739, 0.845, 0.68, 0.736, 0.817, 0.66, 1.022, 0.811, 1.034, 0.696, 0.793, 0.926, 0.701, 0.649, 0.589, 0.79, 0.834, 0.514, 0.481, 0.744, 0.793, 0.555, 0.569, 0.634, 1.111, 0.618, 0.641, 0.819, 0.511, 0.671, 0.683, 0.634, 0.823, 0.549, 0.631, 0.611, 0.939, 0.761, 1.017, 0.658, 0.722, 0.788, 0.584, 0.566, 0.919, 0.562, 0.637, 0.679, 0.781, 0.675, 0.698, 0.671, 0.685, 0.794, 0.853, 0.694, 0.702, 0.846, 0.439, 0.519, 0.617, 0.84, 0.529, 0.628, 0.729, 0.58, 0.785, 0.803, 0.623, 0.611, 0.569, 0.627, 0.642, 0.529, 0.617, 0.692, 0.457, 0.55, 0.562, 0.574, 0.706, 0.579, 0.528, 0.657, 0.635, 0.782, 0.682, 0.649, 0.685, 0.691, 0.845, 0.642, 1.019, 0.873, 0.711, 0.56, 0.563, 0.495, 0.513, 0.56, 0.448, 0.329, 0.589, 0.769, 0.844, 0.584, 0.642, 0.646, 0.696, 0.793, 0.701, 0.735, 0.66, 0.558, 0.584, 0.599, 0.599, 0.484, 0.541, 0.525, 0.63, 0.692, 0.899, 0.601, 0.646, 0.665, 0.652, 0.59, 0.654, 0.586, 0.528, 0.462, 0.824, 0.722, 0.692, 0.77, 0.583, 0.497, 0.725, 0.58, 0.62, 0.797, 0.509, 0.503, 0.655, 0.667, 0.994, 0.708, 0.617, 0.719, 0.569, 0.564, 0.877, 0.601, 0.463, 0.396, 0.706, 0.547, 0.61, 0.646, 0.615, 0.531, 0.516, 0.763, 0.722, 0.604, 0.47, 0.455, 0.598, 0.823, 0.729, 0.6, 0.589, 0.518, 0.818, 0.633, 0.888, 0.589, 0.534, 0.661, 0.732, 0.555, 0.681, 0.779, 0.555, 0.522, 0.618, 0.616, 0.707, 0.667, 0.611, 0.565, 0.594, 0.593, 0.849, 0.643, 0.54, 0.672, 0.888, 0.745, 0.834, 0.688, 0.641, 0.649, 0.691, 0.603, 0.596, 0.674, 0.584, 0.53, 0.758, 0.629, 0.693, 0.812, 0.528, 0.613, 0.61, 0.674, 0.912, 0.717, 0.603, 0.669, 0.529, 0.792, 0.597, 0.479, 0.543, 0.509, 0.673, 0.608, 0.749, 0.681, 0.693, 0.567, 0.475, 0.59, 0.736, 0.611, 0.601, 0.576, 0.574, 0.874, 0.689, 0.818, 0.715, 0.565, 0.589, 0.741, 0.966, 0.518, 0.619, 0.518, 0.514, 0.564, 0.706, 0.584, 0.557, 0.56];    // TUNE: one factor per stage, found by letting a plain bot play each stage until it won as often as planned; past the citadel the computer grows along with the levels its bosses unlock
 // the castle level that n beaten region bosses allow: one more for each, and from the 14th on one more for every second
 function capOf(n) { return 10 + Math.min(13, n) + Math.floor(Math.max(0, n - 13) / 2); }
-const ROLES = ['summoner', 'warlord', 'mage', 'quarter'];
+const ROLES = ['summoner', 'warlord', 'mage', 'quarter', 'medic', 'shadow', 'beast', 'keeper', 'horde', 'necro', 'archer', 'guard', 'vanguard', 'thief', 'titan'];
+const ROICO = { summoner: '🌀', warlord: '⚔️', mage: '🔮', quarter: '🎒', medic: '🌿', shadow: '🌙', beast: '🦖', keeper: '🏮', horde: '🚩', necro: '💀', archer: '🏹', guard: '🛡️', vanguard: '💨', thief: '🔥', titan: '👑' };
+const RO = { medT: 3, medH: .05, shT: 4, shM: 1.5, beH: 1.25, beD: 1.2, kp: 1.4, kpD: 1.8, arR: 1.3, guS: .2, vaT: 6, thP: .12, tiC: 5, tiH: 1.1 };    // the numbers behind the roles
+const BEAST = new Set('raptors drakes trike dragon rider ptero trex elder ankylo firebirds mother pouncer bats turtle mole geckos brachio sundrake everbird hydra elephant serpent stego ramhead spitter irondrake dawndrake sniffer gulper toad ptoad toadking buffalo stormdrake magma wasp'.split(' '));    // dinosaurs, dragons and other animals
+const roleOf = o => o !== 2 && S && GROW[S.mode] && S.pl[o] ? S.pl[o].role : '';
+const few = d => (d.n || 1) < 3, far = d => d.kind === 'unit' && d.dmg > 0 && d.rng >= 2.5, mob = n => n >= 3 ? n + Math.floor(n / 3) : n;
+// does role r do anything for card k? null: the role does not depend on the cards
+function roleFits(r, k) {
+  const d = CARDS[k], u = d.kind === 'unit'; if (r === 'quarter' || r === 'keeper' || r === 'thief') return null;
+  if (r === 'summoner') return d.kind === 'bld'; if (r === 'mage') return d.kind === 'spell'; if (r === 'titan') return d.c >= RO.tiC;
+  if (r === 'beast') return u && BEAST.has(k) || [d.spawn, d.summon, d.onDeath, d.drop, d.zone, d.into, d.tail].some(x => BEAST.has(x)); if (r === 'horde') return u && !few(d) || (d.dn || 0) >= 3;
+  if (r === 'archer') return far(d); if (r === 'guard' || r === 'necro') return u && few(d); return u;
+}
 const UPS = ['hp', 'dmg', 'rate', 'regen', 'bld', 'spell', 'repair', 'tower'];
 const BOSSES = ['trex', 'mother', 'dragon', 'golem', 'boneking'];
 const lvMul = lv => 1 + .06 * ((lv || 1) - 1);
@@ -361,11 +373,16 @@ function mulFor(o, k) {
   if (d.kind === 'bld') { const b = 1 + .2 * (up.bld || 0), sm = P.role === 'summoner'; m.life = b * (sm ? 1.3 : 1); m.every = 1 / (b * (sm ? 1.25 : 1)); }
   return m;
 }
+// and what a role does to one kind of fighter, wherever it comes from
+function roleMul(ro, k, m) {
+  if (ro === 'beast' && BEAST.has(k)) { m.hp *= RO.beH; m.dmg *= RO.beD; }
+  if (ro === 'archer' && far(CARDS[k])) m.rate /= RO.arR; return m;
+}
 function mkPl(p) { const pl = mkHand(validDeck(p.deck) ? p.deck : DEF_DECK, { name: p.n, g: p.g, lv: cleanLv(p.lv), role: ROLES.includes(p.role) ? p.role : 'summoner', base: cleanBase(p.base), up: {} }); pl.rg = regenOf(pl); return pl; }
 // the team's lanterns follow whoever built them up the most
 function tuneLamps() {
-  if (!GROW[S.mode]) return; S.hunt = Math.max(0, ...S.pl.map(p => p.base.hunt | 0)); const lv = Math.max(0, ...S.pl.map(p => p.base.lamp | 0)), add = BASE.lamp * (lv - (S.lamp || 0)); if (add <= 0) return; S.lamp = lv; S.twM[0] += add;
-  for (const t of S.towers) if (t.team === 0) { const mh = Math.round(side(t).hp * (1 + BASE.lamp * lv)); if (!t.dead) t.hp = Math.round(t.hp * mh / t.mh); t.mh = mh; }
+  if (!GROW[S.mode]) return; S.hunt = Math.max(0, ...S.pl.map(p => p.base.hunt | 0)); const lv = Math.max(0, ...S.pl.map(p => p.base.lamp | 0)), add = BASE.lamp * (lv - (S.lamp || 0)), kp = S.pl.some(p => p.role === 'keeper') ? RO.kp : 1; if (add <= 0 && kp === (S.kp || 1)) return; S.kp = kp; if (add > 0) { S.lamp = lv; S.twM[0] += add; }
+  for (const t of S.towers) if (t.team === 0) { const mh = Math.round(side(t).hp * (1 + BASE.lamp * (S.lamp || 0)) * kp); if (!t.dead) t.hp = Math.round(t.hp * mh / t.mh); t.mh = mh; }
 }
 function bossSpawn(k, hpM, pwM) {
   const lane = (S.bn = (S.bn || 0) + 1) % 2;
@@ -536,8 +553,8 @@ Object.assign(TX.vi, { bigB: 'Quân khủng kéo tới!', hunt_gulper: 'Khủng 
 Object.assign(TX.en, { st_summon: 'Summoners', aiTag2: '2 computers · {d}', aiStyleB: 'Second computer: {s}', wakeInfo: 'The computer\'s lanterns have the same health as yours. If the big one loses {p}% of its health within {t} s it closes a shield and throws your fighters back, {n} times at most. Steady damage does not wake it.' }); Object.assign(TX.vi, { st_summon: 'Triệu hồi quái', aiTag2: '2 máy · {d}', aiStyleB: 'Máy thứ hai: {s}', wakeInfo: 'Đèn của máy có lượng máu bằng đèn của bạn. Đèn lớn mất {p}% máu trong {t} giây thì bật khiên và hất quân bạn ra, tối đa {n} lần. Đánh từ từ thì khiên không bật.' });
 Object.assign(TX.en, {
   modeL: 'Mode', m_quick: 'Quick', m_camp: 'Campaign', m_waves: 'Defence', goldL: '🪙 {g} gold', roleL: 'Your role',
-  r_summoner: 'Summoner', r_warlord: 'Warlord', r_mage: 'Mage', r_quarter: 'Quartermaster',
-  rd_summoner: 'Buildings last 30% longer and spawn 25% faster.', rd_warlord: 'Troops get 15% more health and hit 10% harder.', rd_mage: 'Spells hit 30% harder.', rd_quarter: 'Energy refills 20% faster; a 2⚡ gift to your partner arrives as 3⚡.',
+  r_summoner: 'Summoner', r_warlord: 'Warlord', r_mage: 'Mage', r_quarter: 'Quartermaster', r_medic: 'Medic', r_shadow: 'Shadow', r_beast: 'Beast Tamer', r_keeper: 'Lamp Keeper', r_horde: 'Horde Chief', r_necro: 'Necromancer', r_archer: 'Marksman', r_guard: 'Ironclad', r_vanguard: 'Vanguard', r_thief: 'Fire Thief', r_titan: 'Overlord',
+  rd_summoner: 'Buildings last 30% longer and spawn 25% faster.', rd_warlord: 'Troops get 15% more health and hit 10% harder.', rd_mage: 'Spells hit 30% harder.', rd_quarter: 'Energy refills 20% faster; a 2⚡ gift to your partner arrives as 3⚡.', rd_medic: 'Every 3 s your wounded troops get 5% of their health back.', rd_shadow: 'Troops you play stay unseen for 4 s; a first blow struck from hiding hits 1.5× as hard.', rd_beast: 'Dinosaurs, dragons and animals get 25% more health and hit 20% harder.', rd_keeper: 'Your side\'s lanterns get 40% more health and shoot 80% harder.', rd_horde: 'Cards that bring 3 or more troops bring extra ones: 3 become 4, 6 become 8.', rd_necro: 'Troops from cards of 1 or 2 rise again as 1 to 3 skeletons; the dearer the card, the more.', rd_archer: 'Ranged troops shoot 30% faster.', rd_guard: 'Troops from cards of 1 or 2 start with a shield worth 20% of their health.', rd_vanguard: 'Troops land twice as fast, then run and hit 35% faster for 6 s.', rd_thief: 'Every enemy troop that falls pays you 12% of its cost in energy.', rd_titan: 'Cards that cost 5 or more give 1⚡ back; their troops get 10% more health.', roleCh: 'Change', roleOk: 'Done', roleFit: 'Helps {n} of the {m} cards in your deck', roleAny: 'Works with any deck',
   reg_woods: 'Lantern Woods', reg_marsh: 'Misty Marsh', reg_peaks: 'Fire Peaks', reg_frost: 'Frost Plains', reg_citadel: 'Shadow Citadel', reg_sands: 'Ancient Sands', reg_jungle: 'Toad Jungle', reg_glacier: 'Endless Glacier', reg_graves: 'Midnight Graves', reg_sky: 'City in the Clouds', reg_hellforge: 'Hellforge', reg_void: 'The Void',
   mod_duel: 'Two computers with two decks fight you at once.', mod_fort: 'The computer builds free cannons and forges in front of its lanterns.', mod_meteor: 'A meteor falls on your side every 13 s. Watch the circle and spread out.', mod_snow: 'A blizzard every 22 s slows all your fighters for 4.5 s.', mod_undead: 'The computer\'s fallen fighters rise as skeletons.', mod_thief: 'A fog drains you: your energy refills 20% slower.', mod_mend: 'The computer\'s lanterns heal when left alone for 3 s.', mod_wrath: 'Each lantern you put out makes the computer 25% stronger.', mod_mirror: 'The computer brings {n} of the cards in your own deck.', mod_esc: 'The computer gets 5% stronger every 30 s. Be quick.', mod_shield: 'Its big lantern cannot be hurt until both small ones are out.', mod_dark: 'Night: you only see enemies near your fighters and lanterns.', mod_twin: 'Two bosses at once: {b} and {b2}, every 90 s.',
   mateHand: 'Cards of {p}: {c}', emoBtn: 'Send an emote or a line', emoOff: 'Mute the computer', emoOn: 'Unmute the computer', emoFc: 'Faces', emoTxt: 'Chat', waitE: 'It drops by itself once you have the energy. Tap the card to take it back.', e_haha: 'Haha', e_tease: 'Nyah nyah', e_cool: 'Cool', e_gg: 'Clap', e_love: 'Love it', e_proud: 'Champion', e_angry: 'Angry', e_cry: 'Crying', e_wow: 'Wow', e_scared: 'Scared', e_sleep: 'Sleepy', e_help: 'Help!', ko1: 'Nice!', ko2: 'Amazing!', ko3: 'Unstoppable!', ko4: 'GODLIKE!', lampDown: 'LANTERN DOWN!', lampLost: 'Lantern lost!', bossDown: 'BOSS DEFEATED!', aiCas: 'The computer has a full level {n} castle too: full energy at the start and ×{e} energy all match, lanterns +{l}% damage, and +{h}% damage to your legendaries and cards of 5⚡ or more.', recC: 'Build all three parts of your Castle to about level {n} first.', snowB: 'Blizzard!', wrathB: 'The computer is furious: +25%', escB: 'The computer grows stronger', capLv: 'Beat the next region boss to go higher', capUp: 'Region boss down! Cards can now reach level {n}', regPrev: 'Previous region', regNext: 'Next region', regN: 'Region {a}/{b}',
@@ -558,8 +575,8 @@ Object.assign(TX.en, {
 });
 Object.assign(TX.vi, {
   modeL: 'Chế độ', m_quick: 'Đấu nhanh', m_camp: 'Chiến dịch', m_waves: 'Thủ thành', goldL: '🪙 {g} vàng', roleL: 'Vai trò của bạn',
-  r_summoner: 'Triệu hồi sư', r_warlord: 'Chiến tướng', r_mage: 'Pháp sư', r_quarter: 'Hậu cần',
-  rd_summoner: 'Công trình sống lâu hơn 30% và đẻ quái nhanh hơn 25%.', rd_warlord: 'Quân lính thêm 15% máu và đánh mạnh hơn 10%.', rd_mage: 'Phép mạnh hơn 30%.', rd_quarter: 'Hồi năng lượng nhanh hơn 20%; chuyền 2⚡ cho đồng đội thành 3⚡.',
+  r_summoner: 'Triệu hồi sư', r_warlord: 'Chiến tướng', r_mage: 'Pháp sư', r_quarter: 'Hậu cần', r_medic: 'Thần y', r_shadow: 'Thích khách', r_beast: 'Thuần thú sư', r_keeper: 'Thủ đăng', r_horde: 'Chúa bầy', r_necro: 'Thầy gọi hồn', r_archer: 'Thần xạ', r_guard: 'Thiết giáp', r_vanguard: 'Tiên phong', r_thief: 'Đoạt lửa', r_titan: 'Bá vương',
+  rd_summoner: 'Công trình sống lâu hơn 30% và đẻ quái nhanh hơn 25%.', rd_warlord: 'Quân lính thêm 15% máu và đánh mạnh hơn 10%.', rd_mage: 'Phép mạnh hơn 30%.', rd_quarter: 'Hồi năng lượng nhanh hơn 20%; chuyền 2⚡ cho đồng đội thành 3⚡.', rd_medic: 'Cứ 3 giây, quân bị thương của bạn hồi 5% máu.', rd_shadow: 'Quân vừa ra sân ẩn mình 4 giây; đòn đầu đánh từ chỗ ẩn đau gấp 1,5.', rd_beast: 'Khủng long, rồng và muông thú thêm 25% máu, đánh mạnh hơn 20%.', rd_keeper: 'Đèn phe bạn thêm 40% máu và bắn mạnh hơn 80%.', rd_horde: 'Lá ra từ 3 quân trở lên được thêm quân: 3 thành 4, 6 thành 8.', rd_necro: 'Lá ra 1–2 quân: quân ngã xuống hóa thành 1–3 lính xương, lá càng đắt càng nhiều.', rd_archer: 'Quân bắn xa bắn nhanh hơn 30%.', rd_guard: 'Lá ra 1–2 quân có sẵn lớp khiên bằng 20% máu.', rd_vanguard: 'Quân đáp xuống nhanh gấp đôi, rồi chạy và đánh nhanh hơn 35% trong 6 giây.', rd_thief: 'Mỗi quân địch ngã xuống trả bạn 12% giá của nó thành năng lượng.', rd_titan: 'Lá giá 5 trở lên hoàn lại 1⚡, quân của lá đó thêm 10% máu.', roleCh: 'Đổi', roleOk: 'Xong', roleFit: 'Có lợi cho {n}/{m} lá trong bộ của bạn', roleAny: 'Hợp với mọi bộ bài',
   reg_woods: 'Rừng Đèn', reg_marsh: 'Đầm Sương', reg_peaks: 'Núi Lửa', reg_frost: 'Băng Nguyên', reg_citadel: 'Thành Bóng Tối', reg_sands: 'Sa Mạc Cổ', reg_jungle: 'Rừng Cóc Thần', reg_glacier: 'Sông Băng Vĩnh Cửu', reg_graves: 'Nghĩa Địa Nửa Đêm', reg_sky: 'Thành Trên Mây', reg_hellforge: 'Lò Rèn Quỷ', reg_void: 'Vực Hư Không',
   mod_duel: 'Hai máy với hai bộ bài cùng đánh bạn.', mod_fort: 'Máy được xây miễn phí đại bác và lò lửa trước đèn.', mod_meteor: 'Cứ 13 giây một thiên thạch rơi xuống phe mình. Thấy vòng tròn thì tản quân ra.', mod_snow: 'Cứ 22 giây có bão tuyết, mọi quân mình bị chậm 4,5 giây.', mod_undead: 'Quân của máy chết sẽ đứng dậy thành Lính Xương.', mod_thief: 'Sương hút năng lượng: năng lượng mình hồi chậm hơn 20%.', mod_mend: 'Đèn của máy tự hồi máu nếu 3 giây không bị đánh.', mod_wrath: 'Mỗi đèn bạn phá làm máy mạnh thêm 25%.', mod_mirror: 'Bài của máy giống {n} lá của bạn.', mod_esc: 'Cứ 30 giây máy mạnh thêm 5%. Đánh nhanh lên.', mod_shield: 'Đèn lớn của máy có khiên, phải phá cả hai đèn nhỏ mới đánh được.', mod_dark: 'Ban đêm: chỉ thấy quân địch ở gần quân và đèn của mình.', mod_twin: 'Hai trùm cùng lúc: {b} và {b2}, cứ 90 giây một lần.',
   mateHand: 'Bài của {p}: {c}', emoBtn: 'Gửi biểu cảm hoặc chat', emoOff: 'Không cho máy khiêu khích', emoOn: 'Cho máy khiêu khích lại', emoFc: 'Biểu cảm', emoTxt: 'Chat', waitE: 'Đủ năng lượng sẽ tự thả. Bấm lại lá bài để lấy lại.', e_haha: 'Cười haha', e_tease: 'Lêu lêu', e_cool: 'Ngầu', e_gg: 'Vỗ tay', e_love: 'Thích quá', e_proud: 'Vô địch', e_angry: 'Tức giận', e_cry: 'Khóc', e_wow: 'Ngạc nhiên', e_scared: 'Sợ quá', e_sleep: 'Buồn ngủ', e_help: 'Cứu với!', ko1: 'Đẹp!', ko2: 'Quá đỉnh!', ko3: 'Bá đạo!', ko4: 'THẦN THÁNH!', lampDown: 'HẠ ĐÈN!', lampLost: 'Mất đèn!', bossDown: 'HẠ TRÙM!', aiCas: 'Máy cũng có Căn cứ cấp {n} (tối đa): vào trận đầy năng lượng và hồi ×{e} suốt trận, đèn +{l}% sát thương, đánh quân huyền thoại và quân từ 5⚡ của bạn đau thêm {h}%.', recC: 'Nên xây cả ba mục Căn cứ lên khoảng cấp {n} trước.', snowB: 'Bão tuyết!', wrathB: 'Máy nổi giận: mạnh thêm 25%', escB: 'Máy đang mạnh lên', capLv: 'Hạ trùm vùng kế để lên cao hơn', capUp: 'Hạ trùm vùng! Lá bài giờ lên được cấp {n}', regPrev: 'Vùng trước', regNext: 'Vùng sau', regN: 'Vùng {a}/{b}',
@@ -674,7 +691,7 @@ function mkTowers() {
   return T;
 }
 // outside the defence each of the computer's lanterns has exactly the health of the players' lantern of the same kind
-function evenLamps() { if (S.mode !== 'waves') for (const b of S.towers) if (b.team === 1) { const a = S.towers.find(t => t.team === 0 && t.k === b.k); if (b.mh !== a.mh) { if (!b.dead) b.hp = Math.max(1, Math.round(b.hp * a.mh / b.mh)); b.mh = a.mh; } } }
+function evenLamps() { if (S.mode !== 'waves') for (const b of S.towers) if (b.team === 1) { const mh = Math.round(S.towers.find(t => t.team === 0 && t.k === b.k).mh / (S.kp || 1)); if (b.mh !== mh) { if (!b.dead) b.hp = Math.max(1, Math.round(b.hp * mh / b.mh)); b.mh = mh; } } }    // the lamp keeper's extra health is yours alone
 // one computer for one player; when a second player sits down, a second computer with its own deck, style and lane joins the other side
 function aiTune() {
   const D = DIFF[S.df] || DIFF.normal, duo = S.pl.length > 1;
@@ -741,18 +758,42 @@ function playCard(o, s, k, x, y, dep) {
   const d = CARDS[k], team = o === 2 ? 1 : 0, src = k; if (d.echo) return 'echo';
   if (P.e < d.c) return 'energy';
   if (!canPlace(S.towers, team, k, x, y)) return 'zone';
-  P.e -= d.c; P.hand[i] = P.q.shift(); P.q.push(k); k = baseOf(k); catTo(P.hand, k); catTo(P.q, k); aiSaw(o, k, x);
+  P.e -= d.c; const ro = roleOf(o); if (ro === 'titan' && d.c >= RO.tiC) { P.e += 1; fx({ k: 'rl', i: 14, o, n: 1, p: [r2(x), r2(y)] }); } P.hand[i] = P.q.shift(); P.q.push(k); k = baseOf(k); catTo(P.hand, k); catTo(P.q, k); aiSaw(o, k, x);
   if (src !== k) fx({ k: 'echo', x: r2(x), y: r2(y), o });
   if (d.kind === 'spell') { S.casts.push({ id: ++S.pid, k, x, y, team, o, t: d.delay, src, pw: mulFor(o, src).dmg, a2: o === 2 && S.ai.k2 ? 1 : 0 }); fx({ k: 'cast', c: k, x: r2(x), y: r2(y), o }); return null; }
-  const n0 = S.units.length; spawn(o, k, x, y, (dep == null ? 1 : dep) + (d.any ? .8 : 0), null, src);
+  const n0 = S.units.length; S.mob = ro === 'horde'; spawn(o, k, x, y, ((dep == null ? 1 : dep) + (d.any ? .8 : 0)) * (ro === 'vanguard' && d.kind === 'unit' ? .5 : 1), null, src); S.mob = false;
+  if (ro && d.kind === 'unit') roleOn(ro, S.units.slice(n0), CARDS[k]);
   if (S.R.champ && o === 2 && d.kind === 'unit' && (P.chn = (P.chn || 0) + 1) % 4 === 0) for (const u of S.units.slice(n0)) { u.el = 1; u.hp = u.mh = Math.round(u.mh * 1.9); u.pw = (u.pw || 1) * 1.35; }
   fx({ k: 'dep', x: r2(x), y: r2(y), o, c: k });
   return null;
 }
+// what a role gives the fighters that just came out of the hand
+function roleOn(ro, L, d) {
+  let on = ro === 'horde' && !few(d) || ro === 'beast' && L.some(u => BEAST.has(u.k)) || ro === 'archer' && far(d);
+  for (const u of L) {
+    if (ro === 'shadow') { u.vz = u.dep + RO.shT; u.zs = 0; u.am = 0; u.fb = 1; on = true; }
+    else if (ro === 'guard' && few(d)) { u.sh = u.sm = Math.round((u.sh || 0) + u.mh * RO.guS); on = true; }
+    else if (ro === 'titan' && d.c >= RO.tiC) u.hp = u.mh = Math.round(u.mh * RO.tiH);
+    else if (ro === 'vanguard') { u.hs = RO.vaT; on = true; }
+  }
+  if (on && L.length) fx({ k: 'rl', i: ROLES.indexOf(ro), o: L[0].o, p: L.slice(0, 6).flatMap(u => [r2(u.x), r2(u.y)]) });
+}
+// roles that work all the time: the medic mends, the thief lives off fallen enemies, the necromancer raises his own dead
+function rolesTick(dt) {
+  if (!GROW[S.mode]) return;
+  S.pl.forEach((P, o) => {
+    if (P.role === 'medic' && (P.rt = (P.rt == null ? RO.medT : P.rt) - dt) <= 0) { P.rt = RO.medT; const p = []; for (const u of S.units) if (u.o === o && !u.bldg && !u.cl && u.dep <= 0 && u.hp > 0 && u.hp < u.mh) { u.hp = Math.min(u.mh, u.hp + u.mh * RO.medH); p.push(r2(u.x), r2(u.y)); } if (p.length) fx({ k: 'rl', i: 4, o, p: p.slice(0, 24) }); }
+  });
+}
+function rolesDead(u, d) {
+  if (u.cl || u.bldg || !GROW[S.mode]) return;
+  if (u.team === 1) S.pl.forEach((P, o) => { if (P.role !== 'thief') return; const n = d.hide ? .04 : RO.thP * d.c / (d.n || 1); P.e = Math.min(EMAX, P.e + n); if ((P.loot = (P.loot || 0) + n) >= 1) { P.loot -= 1; fx({ k: 'rl', i: 13, o, n: 1, p: [r2(u.x), r2(u.y)] }); } });
+  else if (roleOf(u.o) === 'necro' && !d.hide && few(d) && !(d.onDeath === 'egg' && !u.rb)) { spawn(u.o, 'skel', u.x, u.y, .3, d.c >= 5 ? 3 : d.c >= 3 ? 2 : 1, u.src); fx({ k: 'rl', i: 9, o: u.o, p: [r2(u.x), r2(u.y)] }); }
+}
 function spawn(o, k, x, y, dep, cnt, src, a2) {
   if (a2 == null) a2 = o === 2 && S.ai && S.ai.k2 ? 1 : 0;
   if (CARDS[k].mix && !cnt) { for (const [q, c, ox, oy] of CARDS[k].mix) spawn(o, q, x + ox, y + oy * (o === 2 ? -1 : 1), dep, c, src || k, a2); return; }    // a card that brings several kinds of fighters
-  const d = CARDS[k], team = o === 2 ? 1 : 0, n = cnt || d.n || 1, m = mulFor(o, src || k), hp = S.mkCl ? COPYHP : Math.round(d.hp * m.hp);
+  const d = CARDS[k], team = o === 2 ? 1 : 0, n = S.mob ? mob(cnt || d.n || 1) : cnt || d.n || 1, ro = roleOf(o), m = roleMul(ro, k, mulFor(o, src || k)), hp = S.mkCl ? COPYHP : Math.round(d.hp * m.hp);
   const offs = d.line && !cnt ? Array.from({ length: n }, (_, i) => [1.5 + i * (FW - 3) / (n - 1) - x, 0]) : n === 1 ? [[0, 0]] : n === 2 ? [[-.45, 0], [.45, 0]] : n === 4 ? [[-.42, -.42], [.42, -.42], [-.42, .42], [.42, .42]] : Array.from({ length: n }, (_, i) => [Math.cos(i / n * TAU) * .6, Math.sin(i / n * TAU) * .6]);
   for (const [ox, oy] of offs) S.units.push({ id: S.nid++, k, o, team, x: clamp(x + ox, .3, FW - .3), y: clamp(y + oy, .3, FH - .3), hp, mh: hp, a2: o === 2 ? a2 : 0, pw: m.dmg, rm: m.rate, lm: m.life, em: m.every, src: src || k, r: d.r, air: !!d.air, bldg: d.kind === 'bld', cd: 0, tgt: 0, rt: 0, dep, dep0: dep, sp: (d.every || 0) * m.every || d.pump || (d.summon ? 2 : 0), stun: 0, a: 0, fl: 0, ang: team === 0 ? -Math.PI / 2 : Math.PI / 2, inR: false, cl: S.mkCl ? 1 : 0, sh: S.mkCl ? 0 : Math.round((d.sh || 0) * m.hp + (S.R.armor && o === 2 && d.kind === 'unit' && !d.hide ? hp * .3 : 0)) });
   for (const u of S.units) if (u.sm == null) u.sm = u.sh || 0;    // how thick the shield was when new
@@ -1029,6 +1070,7 @@ function vinesUp(c, d) {
 function attack(u, t, d) {
   u.a = .22; if (d.ghost || d.hole) u.iv = 1.6;
   let dm = d.dmg * (u.pw || 1); if (S.R.vamp && u.team === 1 && !u.bldg && u.hp < u.mh) { u.hp = Math.min(u.mh, u.hp + dm * .35); if (S.t - (u.vt || 0) > .5) { u.vt = S.t; fx({ k: 'vamp', x: r2(u.x), y: r2(u.y), x1: r2(t.x), y1: r2(t.y) }); } }
+  if (u.fb) { if (u.vz > 0) { dm *= RO.shM; fx({ k: 'sneak', x: r2(t.x), y: r2(t.y) }); } u.fb = 0; }    // a shadow's first blow
   if (u.vz > 0) { if (!(u.zs > S.t)) u.vz = 0; if (u.am && u.am !== u.amd && !d.proj && !d.bt) { u.amd = u.am; dm *= CARDS.smoke.veilM; fx({ k: 'sneak', x: r2(t.x), y: r2(t.y) }); } }    // out of the smoke: the first blow is the hard one
   if (d.keen && !t.tower && hidden(t)) { dm *= d.keen; if (d.nab) stunUnit(t, d.nab); } if (d.paint) paint(t, d.paint);
   if (!t.tower && CARDS[t.k].shock) shockBack(t, u);
@@ -1207,7 +1249,7 @@ function castLand(c) {
     }
     fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) }); return;
   }
-  if (d.drop) { spawn(c.o, d.drop, clamp(c.x, .5, FW - .5), clamp(c.y, .5, FH - .5), .15, d.dn, c.src || c.k, c.a2); fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) }); return; }
+  if (d.drop) { S.mob = roleOf(c.o) === 'horde'; spawn(c.o, d.drop, clamp(c.x, .5, FW - .5), clamp(c.y, .5, FH - .5), .15, d.dn, c.src || c.k, c.a2); S.mob = false; fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) }); return; }
   if (d.vines) { vinesUp(c, d); fx({ k: 'land', c: c.k, x: r2(c.x), y: r2(c.y) }); return; }
   if (d.bolts) {    // the toughest targets in the area
     const tg = S.units.filter(e => e.team !== c.team && e.dep <= 0 && e.hp > 0 && near(e)).concat(S.towers.filter(t => t.team !== c.team && !t.dead && near(t)));
@@ -1320,7 +1362,7 @@ function step(dt) {
   if (!S.tri && S.left <= TRIPLE_AT) { S.tri = true; fx({ k: 'ban', b: 'tri' }); }
   const rate = dt / EREGEN * Math.max(S.eb || 1, S.tri ? 3 : S.dbl ? 2 : 1);
   for (const p of S.pl) p.e = Math.min(EMAX, p.e + rate * (p.rg || 1));
-  if (S.mode === 'waves') wavesTick(dt);
+  if (S.mode === 'waves') wavesTick(dt); rolesTick(dt);
   if (S.ht != null) { S.ht -= dt; if (S.ht <= 0) { S.ht = 20; BR.forEach((x, l) => spawn(2, 'raptors', x, 9, .6, BR.length > 1 ? 3 : 5, null, S.ais.length > 1 ? l % 2 : 0)); fx({ k: 'ban', b: 'hordeB' }); } }
   if (S.bt != null) { S.bt -= dt; if (S.bt <= 0) { S.bt = S.bk2 ? 90 : 75; const r = stageOf(S.stage).r, q = Math.max(0, r - 4); for (const k of [S.bk, S.bk2]) if (k) bossSpawn(k, q ? (7 + q * .5) * Math.max(1, 2400 / CARDS[k].hp) * (S.bk2 ? .7 : 1) : 3 + r, q ? (1.9 + q * .05) * (k === 'cart' ? .35 : 1) : 1.3 + .15 * r); } }
   if (S.mode === 'camp') rulesTick(dt);
@@ -1350,7 +1392,7 @@ function step(dt) {
       for (const u of S.units) if (u.team !== t.team && u.dep <= 0 && u.hp > 0 && !hidden(u)) { const dd = Math.hypot(u.x - t.x, u.y - t.y) - u.r; if (dd <= d.rng && dd < bd) { bd = dd; e = u; } }
       t.tgt = e ? e.id : 0;
     }
-    if (e && t.cd <= 0) { t.cd = d.hit; if (CARDS[e.k].shock) shockBack(e, t); S.pj.push({ id: ++S.pid, k: 'bolt', x: t.x, y: t.y - (t.k === 'M' ? 1.3 : 1), tg: e.id, tx: e.x, ty: e.y, v: 13, dmg: d.dmg * (S.twM ? S.twM[t.team] : 1), sp: 0, team: t.team, by: t.id }); }
+    if (e && t.cd <= 0) { t.cd = d.hit; if (CARDS[e.k].shock) shockBack(e, t); S.pj.push({ id: ++S.pid, k: 'bolt', x: t.x, y: t.y - (t.k === 'M' ? 1.3 : 1), tg: e.id, tx: e.x, ty: e.y, v: 13, dmg: d.dmg * (S.twM ? S.twM[t.team] : 1) * (t.team === 0 && S.kp > 1 ? RO.kpD : 1), sp: 0, team: t.team, by: t.id }); }
   }
   curseSpread(); bannerKills();
   for (const u of S.units.slice()) { const dd = CARDS[u.k]; if (u.hp > 0) continue; S.mkCl = u.cl; if (dd.deathBoom) { splashAt(u.team, u.x, u.y, dd.dbR || 1.8, dd.deathBoom * (u.pw || 1), false, 1); fx({ k: 'blast', x: r2(u.x), y: r2(u.y) }); } if (dd.burst && !u.rb) spawn(u.o, dd.onDeath || dd.spawn, u.x, (dd.onDeath === 'egg' || dd.onDeath && CARDS[dd.onDeath].kind === 'bld') && u.y > RIVER0 - .4 && u.y < RIVER1 + .4 ? (u.y < 15 ? RIVER0 - .6 : RIVER1 + .6) : u.y, .3, dd.burst, u.src, u.a2); S.mkCl = 0;
@@ -1358,7 +1400,7 @@ function step(dt) {
     if (S.R.burst && !u.cl && u.team === 1 && !u.bldg && !dd.hide) { splashAt(1, u.x, u.y, 1.7, 50 * dd.c / (dd.n || 1) * S.aiPow, false, .35); fx({ k: 'burst', x: r2(u.x), y: r2(u.y) }); }
     if (dd.frost) { splashAt(u.team, u.x, u.y, dd.frost, 80 * (u.pw || 1), true, .35); for (const e of S.units) if (e.team !== u.team && e.hp > 0 && Math.hypot(e.x - u.x, e.y - u.y) <= dd.frost + e.r) e.slow = Math.max(e.slow || 0, 2.5); fx({ k: 'boom', x: r2(u.x), y: r2(u.y), p: 'ice', r: dd.frost }); }
     if (dd.deathCast) S.casts.push({ id: ++S.pid, k: dd.deathCast, x: u.x, y: u.y, team: u.team, o: u.o, t: .05, pw: 1, a2: u.a2 });
-    if (u.cu > 0) toadBorn(u); friendToad(u); }
+    if (u.cu > 0) toadBorn(u); friendToad(u); rolesDead(u, dd); }
   for (const u of S.units) if (u.hp <= 0 && u.team === 0 && !u.cl && !u.bldg && CARDS[u.k].c >= 5 && !CARDS[u.k].hide && !(S.emq || []).length) aiFeel([31, 32, 33, 'haha'], .3, .5);
   for (const u of S.units) if (u.hp <= 0) fx({ k: 'die', x: r2(u.x), y: r2(u.y), o: u.o, a2: u.a2, b: u.mh >= 1000 ? 1 : 0, s: u.boss ? 1 : 0 });
   S.units = S.units.filter(u => u.hp > 0);
@@ -3265,6 +3307,7 @@ function drawZone(g, c, d, T, top) {
 function fx(e) { addFx(e); if (S && conn && role === 'host') S.fxOut.push(e); }
 /* ------------------------------------------------------------------ emotes
    A little living lantern in the colour of whoever sends it, drawn live so it can move. */
+const ROCOL = { medic: '130,240,130', shadow: '190,130,255', beast: '255,170,70', horde: '255,225,110', necro: '180,255,190', archer: '130,220,255', guard: '150,205,255', vanguard: '255,150,60', thief: '255,120,200', titan: '255,120,200' };
 const EMOS = ['haha', 'tease', 'cool', 'gg', 'love', 'proud', 'angry', 'cry', 'wow', 'scared', 'sleep', 'help'];
 const CHATS = [
   ['haha', 'Gà thế!', 'Too easy!'], ['tease', 'Có thế thôi à?', 'Is that all?'], ['proud', 'Run chưa?', 'Scared yet?'], ['tease', 'Cay chưa?', 'Salty yet?'],
@@ -3407,6 +3450,10 @@ function addFx(e) {
   else if (e.k === 'slam') { const r = e.r || 1.2; ground.push({ k: 'crack', x: e.x, y: e.y, r: r * .95, s: e.x * 3 + e.y, t: now, life: 1.3 }); fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .35, r: r * 1.15, c: '235,210,160' }); emit(9, i => { const a = i / 9 * TAU; return { x: e.x + Math.cos(a) * .3, y: e.y + Math.sin(a) * .2, vx: Math.cos(a) * r * 2, vy: Math.sin(a) * r * 1.3 - .2, ty: 's', c: '178,156,118', r: rnd(.14, .26), life: .42 }; }); emit(4, () => ({ ...around(e.x, e.y, 1, 2.4, 2), ty: 'q', c: '#7a6a50', r: .07, life: .5, gr: 6 })); addShake(.06 + r * .06); if (now - (addFx.bm || 0) > .1) { addFx.bm = now; noise(.16, .2); tone(95, .16, 'triangle', .06, .5); } }
   else if (e.k === 'heal') { for (let i = 0; i < 6; i++) parts.push({ x: e.x + (Math.random() - .5) * 2.4, y: e.y + (Math.random() - .5) * 2.4, vx: 0, vy: -1.6, t: now, life: .55, c: i % 2 ? '#8dff8a' : '#e6ffd8', r: .07 }); if (now - (addFx.hl || 0) > .5) { addFx.hl = now; tone(880, .08, 'sine', .02, 1.3); } }
   else if (e.k === 'sum') { fxAll.push({ k: 'ring', x: e.x, y: e.y, t: now, life: .45, r: .9, c: '190,120,255' }); for (let i = 0; i < 6; i++) { const a = Math.random() * TAU; parts.push({ x: e.x, y: e.y, vx: Math.cos(a) * 1.2, vy: Math.sin(a) * 1.2 - .8, t: now, life: .5, c: i % 2 ? '#c79aff' : '#f0e0ff', r: .07 }); } if (now - (addFx.sm || 0) > .25) { addFx.sm = now; tone(330, .12, 'sine', .03, 1.6); } }
+  else if (e.k === 'rl') {    // a role at work: its own colour around the fighters, and its sign over the first of them
+    const c = ROCOL[ROLES[e.i]] || '255,220,140', m = e.o === myIdx(); for (let i = 0; i < e.p.length; i += 2) { const x = e.p[i], y = e.p[i + 1]; fxAll.push({ k: 'ring', x, y, t: now, life: .5, r: .8, c }); emit(5, j => ({ x: x + (Math.random() - .5) * .7, y: y - .1, vy: -1.2 - Math.random(), ty: 'g', c: j % 2 ? '255,255,235' : c, r: .16, life: .6, gr: 0 })); }
+    if (e.i !== 4 || e.p.length < 4) pop(e.n ? '+' + e.n + '⚡' : ROICO[ROLES[e.i]], e.p[0], e.p[1] - .9, `rgb(${c})`, e.n ? .62 : .75, .9); if (e.n && m) tone(990, .12, 'sine', .035, 1.4);
+  }
   else if (e.k === 'pump') { for (let i = 0; i < 8; i++) parts.push({ x: e.x + (Math.random() - .5) * .8, y: e.y - .3, vx: 0, vy: -1.8, t: now, life: .7, c: i % 2 ? '#ff6ad0' : '#ffc2f0', r: .08 }); if (e.o === myIdx()) tone(880, .15, 'sine', .04, 1.5); }
   else if (e.k === 'chain') { fxAll.push({ k: 'chain', p: e.p, t: now, life: .3 }); if (now - (addFx.ch || 0) > .1) { addFx.ch = now; tone(1700, .08, 'square', .03, .4); } }
   else if (e.k === 'beam') { fxAll.push({ k: 'beam', x: e.x, y: e.y, x1: e.x1, y1: e.y1, w: e.w, t: now, life: .42 }); if (now - (addFx.fb || 0) > .35) { addFx.fb = now; noise(.15, .06); } }
@@ -3943,7 +3990,7 @@ function hostView() {
   const me = S.pl[0], mate = S.pl[1];
   return { left: S.left, ot: S.ot, dbl: S.dbl, tri: S.tri, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ais[0].st, as2: S.ais[1] ? S.ais[1].st : null, cr: S.cr,
     towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 || u.dsh > 0, iv: hidden(u), pm: u.pm > 0 || u.qk > 0, hs: u.hs > 0, hz: u.hz > 0, cg: u.cg || 0, cu: u.cu > 0, cl: !!u.cl, gr: u.gr || 0, fl: u.fl, bs: u.boss, el: !!u.el, a2: u.a2, fs: !!u.fs, vn: u.vn > 0, en: u.en > 0, rv: u.rv || 0, mk: u.mk > 0, sh: u.sh > 0 ? Math.max(1, Math.round(Math.min(1, u.sh / (u.sm || u.sh)) * 7)) : 0 })),
-    md: mdOf(), pick: pickFor(0), pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? Object.assign({ n: mate.name, e: mate.e, off: role === 'host' && !(conn && conn.open), hand: mate.hand, nx: mate.q[0] }, aimRead(conn && conn.open && mateAim && performance.now() - mateAim.at < 5000 ? mateAim : null, mate.hand)) : null };
+    md: mdOf(), pick: pickFor(0), pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? Object.assign({ n: mate.name, r: GROW[S.mode] ? mate.role : '', e: mate.e, off: role === 'host' && !(conn && conn.open), hand: mate.hand, nx: mate.q[0] }, aimRead(conn && conn.open && mateAim && performance.now() - mateAim.at < 5000 ? mateAim : null, mate.hand)) : null };
 }
 function snap() {
   const Uu = [], PJ = [], C = [];
@@ -3953,9 +4000,9 @@ function snap() {
   const g = S.pl[1], h = S.pl[0], XS = []; for (const u of S.units) { const f = (u.vn > 0 ? 1 : 0) | (u.en > 0 ? 2 : 0) | (u.rv || 0) << 2 | (u.mk > 0 ? 16 : 0); if (f) XS.push(u.id, f); }
   return { t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, L: r2(S.left), ot: S.ot ? 1 : 0, db: S.tri ? 2 : S.dbl ? 1 : 0, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ais[0].st, as2: S.ais[1] ? S.ais[1].st : null, cr: S.cr,
     tw: S.towers.map(t => t.dead ? -1 : Math.ceil(t.hp)), fl: S.towers.map(t => t.fl > 0 ? 1 : 0), ts: S.towers.some(t => t.sh > 0) ? S.towers.map(t => t.sh > 0 && !t.dead ? [Math.ceil(t.sh), t.sm] : 0) : 0, U: Uu, PJ, C, XS, FX: S.fxOut.slice(-40),
-    me: g ? { e: r2(g.e), h: g.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(g.q[0]), rg: r2(g.rg || 1) } : null, mate: Object.assign({ n: h.name, e: r2(h.e), h: h.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(h.q[0]) }, aimPack(V)), md: mdOf(), pk: pickFor(1) };
+    me: g ? { e: r2(g.e), h: g.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(g.q[0]), rg: r2(g.rg || 1) } : null, mate: Object.assign({ n: h.name, r: GROW[S.mode] ? ROLES.indexOf(h.role) : -1, e: r2(h.e), h: h.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(h.q[0]) }, aimPack(V)), md: mdOf(), pk: pickFor(1) };
 }
-const mateOf = m => { const hand = Array.isArray(m.h) ? m.h.map(i => CK[i]) : null; return Object.assign({ n: m.n, e: m.e, hand, nx: CK[m.nx] }, aimRead(m, hand)); };
+const mateOf = m => { const hand = Array.isArray(m.h) ? m.h.map(i => CK[i]) : null; return Object.assign({ n: m.n, r: ROLES[m.r] || '', e: m.e, hand, nx: CK[m.nx] }, aimRead(m, hand)); };
 const TW0 = mkTowers();
 function decode(m) {
   const towers = TW0.map((t, i) => Object.assign({}, t, { hp: Math.max(0, m.tw[i]), mh: m.md && m.md.tm ? m.md.tm[i] : t.mh, dead: m.tw[i] < 0, fl: m.fl ? m.fl[i] : 0, sh: m.ts && m.ts[i] ? m.ts[i][0] : 0, sm: m.ts && m.ts[i] ? m.ts[i][1] : 0 }));
@@ -4001,8 +4048,8 @@ function hud(v) {
   if (pkey !== hud.pk) { hud.pk = pkey; const p = $('#pickPane'); p.hidden = !pk || v.ph !== 'play';
     if (pk) { $('#pickH').textContent = U(pk.d ? 'pickWait' : 'pickH'); $('#pickT').textContent = pk.d ? '' : U('pickT', { t: pk.t }); const b = $('#pickBtns');
       b.innerHTML = pk.d ? '' : pk.o.map((u, i) => `<button type="button" class="btn up" data-i="${i}">${esc(U('up_' + u))}</button>`).join(''); b.querySelectorAll('button').forEach(x => x.onclick = () => act({ t: 'pick', i: +x.dataset.i })); } }
-  const mt = v.mate ? `${myIdx() ? 'p0' : ''}|${v.mate.off ? 1 : 0}|${v.mate.n} ⚡${Math.floor(v.mate.e)}` : '';
-  if (mt !== lastMate) { lastMate = mt; const el = $('#mate'); el.hidden = !v.mate; if (v.mate) { el.textContent = `${v.mate.off ? '' : '🎁 '}${v.mate.n} ${v.mate.off ? '· ' + U('mateOff') : '⚡' + Math.floor(v.mate.e)}`; el.title = U('giftHint'); el.className = 'mate' + (myIdx() ? ' p0' : '') + (v.mate.off ? ' off' : ''); } }
+  const mt = v.mate ? `${myIdx() ? 'p0' : ''}|${v.mate.off ? 1 : 0}|${v.mate.r}|${v.mate.n} ⚡${Math.floor(v.mate.e)}` : '';
+  if (mt !== lastMate) { lastMate = mt; const el = $('#mate'); el.hidden = !v.mate; if (v.mate) { el.textContent = `${v.mate.off ? '' : '🎁 '}${v.mate.n} ${v.mate.off ? '· ' + U('mateOff') : '⚡' + Math.floor(v.mate.e)}`; el.title = (v.mate.r ? U('r_' + v.mate.r) + ' · ' : '') + U('giftHint'); el.className = 'mate' + (myIdx() ? ' p0' : '') + (v.mate.off ? ' off' : ''); } }
   matePanel(v.mate, v.ph);
   const me = v.me; if (!me) return;
   $('#eFill').style.width = (me.e / EMAX * 100).toFixed(1) + '%';
@@ -4032,8 +4079,8 @@ const mpEl = $('#matePanel'); mpEl.innerHTML = '<div class="mpc">' + '<div class
 const mpK = [...mpEl.querySelectorAll('.mpk')], mpN = mpEl.querySelector('.mpe b'), mpF = mpEl.querySelector('.mpe i');
 function matePanel(m, ph) {
   const on = !!(m && m.hand && ph === 'play'); if (mpEl.hidden === on) mpEl.hidden = !on; if (!on) return;
-  const o = 1 - myIdx(), key = m.hand.join() + '|' + o + LANG + (m.off ? 1 : 0) + m.n, st = (m.am ? m.am.k : '') + '|' + m.w.map(w => w.k);
-  if (mpEl._k !== key) { mpEl._k = key; mpEl._s = null; mpEl.className = (o ? 'p1' : 'p0') + (m.off ? ' off' : ''); mpEl.setAttribute('aria-label', U('mateHand', { p: m.n, c: m.hand.filter(Boolean).map(CNm).join(', ') })); m.hand.forEach((k, i) => { const b = mpK[i], im = b.firstChild; im.style.visibility = k ? '' : 'hidden'; if (k) im.src = portrait(k, o); b.classList.toggle('cat', isCat(k)); b.children[1].textContent = k ? costL(k) : ''; b._f = null; }); }
+  const o = 1 - myIdx(), key = m.hand.join() + '|' + o + LANG + (m.off ? 1 : 0) + m.r + m.n, st = (m.am ? m.am.k : '') + '|' + m.w.map(w => w.k);
+  if (mpEl._k !== key) { mpEl._k = key; mpEl._s = null; mpEl.className = (o ? 'p1' : 'p0') + (m.off ? ' off' : ''); if (m.r) mpEl.dataset.ro = ROICO[m.r]; else delete mpEl.dataset.ro; mpEl.setAttribute('aria-label', (m.r ? U('r_' + m.r) + '. ' : '') + U('mateHand', { p: m.n, c: m.hand.filter(Boolean).map(CNm).join(', ') })); m.hand.forEach((k, i) => { const b = mpK[i], im = b.firstChild; im.style.visibility = k ? '' : 'hidden'; if (k) im.src = portrait(k, o); b.classList.toggle('cat', isCat(k)); b.children[1].textContent = k ? costL(k) : ''; b._f = null; }); }
   if (mpEl._s !== st) { mpEl._s = st; m.hand.forEach((k, i) => { mpK[i].classList.toggle('held', !!k && !!m.am && m.am.k === k); mpK[i].classList.toggle('wait', !!k && m.w.some(w => w.k === k)); }); }
   const n = String(Math.floor(m.e)); if (mpN.textContent !== n) mpN.textContent = n; mpF.style.width = (m.e / EMAX * 100).toFixed(1) + '%';
   m.hand.forEach((k, i) => { const c = k && !CARDS[k].echo ? CARDS[k].c : 99, f = c > m.e ? Math.round((1 - m.e / c) * 100) : 0; if (mpK[i]._f !== f) { mpK[i]._f = f; mpK[i].lastChild.style.height = f + '%'; mpK[i].classList.toggle('ready', !!k && !f); } });
@@ -4796,7 +4843,7 @@ function buildMode() {
   const box = $('#modeBox'), gold = `<div class="goldrow"><p class="gold">${esc(U('goldL', { g: fmtG(PROG.gold) }))}</p><button type="button" class="giftbtn" id="giftOpen">🎁 ${esc(U('giftH'))}</button></div>`, earn = `<details class="earn"><summary>${esc(U('earnH'))}</summary><ul>${TX[LANG].earn.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
   const wire = () => { $('#giftOpen').onclick = () => giftPop(); };
   if (PROG.mode === 'quick') { box.innerHTML = gold + earn; wire(); return; }
-  let h = gold + baseBlock() + `<label>${esc(U('roleL'))}</label><div class="seg roles">${ROLES.map(r => `<button type="button" data-r="${r}" class="${r === PROG.role ? 'sel' : ''}">${esc(U('r_' + r))}</button>`).join('')}</div><p class="rdesc">${esc(U('rd_' + PROG.role))}</p>`;
+  let h = gold + baseBlock() + `<label>${esc(U('roleL'))}</label><button type="button" class="rolebtn" id="roleOpen"><span class="ri" aria-hidden="true">${ROICO[PROG.role]}</span><span class="rt"><b>${esc(U('r_' + PROG.role))}</b><small>${esc(U('rd_' + PROG.role))}</small></span><em>${esc(U('roleCh'))}</em></button>`;
   if (PROG.mode === 'camp') {
     const NR = REGIONS.length, rs = r => [0, 1, 2, 3, 4, 5].reduce((n, j) => n + (PROG.stars[r * 6 + j] | 0), 0); if (mapR == null || mapR >= NR) mapR = Math.floor(PROG.stage / 6);
     const r = mapR, R = REGIONS[r], st = stageOf(PROG.stage);
@@ -4810,11 +4857,21 @@ function buildMode() {
   h += `<p class="phint">${esc(U('progHint'))}</p>` + earn;
   box.innerHTML = h; wire();
   box.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const k = b.dataset.b, c = baseCost(PROG.base[k]); if (PROG.base[k] >= bCap()) return; if (PROG.gold < c) return lobbyMsg('noGold', true); PROG.gold -= c; PROG.base[k]++; saveProg(); tone(880, .12, 'triangle', .06); lobbyMsg(null); buildMode(); });
-  box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { PROG.role = b.dataset.r; saveProg(); buildMode(); });
+  $('#roleOpen').onclick = () => rolePop();
   box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const i = +b.dataset.s; if (!stageOpen(i)) { lobbyMsg('locked', true); return; } PROG.stage = i; saveProg(); lobbyMsg(null); buildMode(); });
   box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { mapR = clamp(mapR + +b.dataset.g, 0, REGIONS.length - 1); buildMode(); });
   box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = +b.dataset.c, at = Math.floor(PROG.stage / 6); mapR = Math.floor(at / CHAP) === c ? at : c * CHAP; buildMode(); });
   box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { mapR = +b.dataset.d; buildMode(); });
+}
+// every role on one phone screen: tap one to take it, and read what it does under the grid
+function rolePop() {
+  const r = PROG.role, n = roleFits(r, 'guard') === null ? null : myDeck.filter(k => roleFits(r, baseOf(k))).length;
+  openPop(`<div class="rhead"><h3>${esc(U('roleL'))}</h3><button type="button" class="px" id="popClose" aria-label="${esc(I('close'))}">✕</button></div>
+    <div class="rgrid">${ROLES.map(x => `<button type="button" data-r="${x}" aria-pressed="${x === r}" class="${x === r ? 'sel' : ''}"><span aria-hidden="true">${ROICO[x]}</span><b>${esc(U('r_' + x))}</b></button>`).join('')}</div>
+    <div class="rinfo" aria-live="polite"><b>${ROICO[r]} ${esc(U('r_' + r))}</b><p>${esc(U('rd_' + r))}</p><small class="${n === 0 ? 'low' : ''}">${esc(n === null ? U('roleAny') : U('roleFit', { n, m: myDeck.length }))}</small></div>
+    <button type="button" class="btn big ptog" id="roleOk">${esc(U('roleOk'))}</button>`, 'sheet roles');
+  wirePop(); $('#roleOk').onclick = closePop;
+  popBox().querySelectorAll('[data-r]').forEach(b => b.onclick = () => { PROG.role = b.dataset.r; saveProg(); tone(760, .08, 'triangle', .05); buildMode(); rolePop(); const q = popBox().querySelector('.rgrid .sel'); if (q) q.focus({ preventScroll: true }); });
 }
 // the highest level your gold can reach in one go
 function maxUp(lv) { let c = 0; while (lv < lvCap() && PROG.gold >= c + upCost(lv)) c += upCost(lv++); return { lv, c }; }
@@ -4916,5 +4973,5 @@ setSound(); applyLang(); resize();
 if (!q.get('gift')) freshen();
 if (q.get('gift')) { redeem(q.get('gift')); q.delete('gift'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); }
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__ll = { WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
+window.__ll = { ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
 })();

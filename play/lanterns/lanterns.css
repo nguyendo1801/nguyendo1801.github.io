@@ -162,7 +162,16 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 #modeBox{display:flex;flex-direction:column;gap:6px}
 #modeBox:empty{display:none}
 .gold{margin:2px 0 0;font-weight:800;color:#ffd77a}
-.seg.roles button{font-size:12px;padding:6px 1px}
+.rolebtn{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.06);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rolebtn .ri{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:25px;background:linear-gradient(180deg,#ffcf7a,#ff9f2e)}
+.rolebtn .rt{flex:1;min-width:0}.rolebtn b{display:block;font-size:15.5px;line-height:1.2}.rolebtn small{display:block;font-size:12.5px;line-height:1.35;color:#c9d2ea}
+.rolebtn em{flex:none;font-style:normal;font-weight:800;font-size:13px;color:#ffcf7a}
+.rhead{display:flex;align-items:center;justify-content:space-between}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rgrid button{min-height:clamp(50px,9.4dvh,64px);padding:5px 2px;border:2px solid #2d3756;border-radius:12px;background:rgba(0,0,0,.28);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.rgrid span{font-size:24px;line-height:1.15}.rgrid b{font-size:clamp(11px,3.4vw,12.5px);line-height:1.15}
+.rgrid .sel{border-color:#ffcf7a;background:linear-gradient(180deg,rgba(255,207,122,.34),rgba(255,159,46,.2))}
+.rinfo{min-height:92px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);font-size:13.5px;line-height:1.35}.rinfo b{color:#ffcf7a}.rinfo p{margin:2px 0;color:#e4e9f7}.rinfo small{font-size:12px;color:#8dff8a}.rinfo small.low{color:#ffb0a0}
 .rdesc,.sinfo2,.phint{margin:0;font-size:12.5px;line-height:1.4;color:#c9d2ea}
 .phint{color:#8f9bbb;font-size:11.5px}
 .sinfo2 b{color:#fff}
@@ -338,6 +347,7 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 #matePanel{--mc:#3fe0b5;position:absolute;right:5px;bottom:calc(100% + 5px);padding:5px 5px 3px;border-radius:9px;background:rgba(14,10,28,.72);border:1.5px solid var(--mc);pointer-events:none}
 #matePanel.p0{--mc:#ffb547}
 #matePanel.off{opacity:.45}
+#matePanel[data-ro]::before{content:attr(data-ro);position:absolute;left:-13px;bottom:-4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px;line-height:1;background:#1b1430;border:1.5px solid var(--mc)}#matePanel[data-ro] .mpe{padding-left:9px}
 .mpe{display:flex;align-items:center;gap:4px;height:14px;margin-top:3px}
 .mpe b{min-width:16px;font-size:13px;line-height:14px;font-weight:800;color:#ffd0f4;text-align:center}
 .mpe span{flex:1;height:7px;border-radius:4px;background:#07050f;box-shadow:0 0 0 1px #000;overflow:hidden}
