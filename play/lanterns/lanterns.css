@@ -236,7 +236,7 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .pbox.sheet h4{margin:4px 0 5px;font-size:13px}
 .pbox.sheet .lvl{gap:5px 8px;padding:7px 9px}
 .pbox.sheet .lvl .btn{flex:1;white-space:nowrap;padding-left:6px;padding-right:6px}
-.pbox.sheet .lvl small{order:9}
+.pbox.sheet .lvl small{order:9}.lvl small.nx{color:#8dff9a;font-weight:700}.pbox.sheet .lvl small.nx{order:8}
 .pbox.sheet .pmsg:empty{display:none}
 .ptog{width:100%}
 
