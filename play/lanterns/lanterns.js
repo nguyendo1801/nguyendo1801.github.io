@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 64;
+const BUILD = 65;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -3153,6 +3153,11 @@ function sprite(k, o, fr, atk, px) {
   const c = bakeSprite(n, px, n / 2, n / 2, g => drawCritter(g, k, o, fr * Math.PI / 40, atk ? .11 : 0, 0), .055);
   sp = { c, n, px }; SPR.set(key, sp); return sp;
 }
+// for a fighter on the field: while a frame is not drawn yet, show the nearest one there is
+function uSprite(k, o, fr, atk, px) {
+  if (px) return sprite(k, o, fr, atk, px); const b = baseOf(k) + '|' + o + '|', e = '|' + UPX; let sp = SPR.get(b + fr + '|' + atk + e); if (sp) return sp;
+  for (let q = 1; q < 16; q++) if (sp = SPR.get(b + ((fr + q) & 7) + '|' + (q < 8 ? atk : 1 - atk) + e)) return sp; return sprite(k, o, fr, atk);
+}
 function towerSprite(team, main, dead) {
   const key = 'tw' + team + main + dead + '|' + PX; let sp = SPR.get(key); if (sp) return sp;
   const n = Math.ceil(6.2 * PX) + 4, c = bakeSprite(n, PX, n / 2, n / 2 + .6 * PX, g => towerBody(g, team, main, dead), .05);
@@ -3405,7 +3410,7 @@ function glowSprite(c) {
 function glow(g, x, y, r, c, a, ry = r) { if (a <= .01 || r <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(glowSprite(c), x - r, y - ry, r * 2, ry * 2); g.globalAlpha = 1; }
 // particles: dots by default, 's' smoke, 'g' light, 'l' streak, 'q' tumbling chip, 'p' plus sign
 let FXQ = 1, fxMs = 14, fxAt = 0;    // 1 = everything, .35 = a slow phone
-function emit(n, f) { if (FXQ < 1 && n > 2) n = Math.ceil(n * FXQ); if (parts.length > 480) n = Math.ceil(n / 3); const t = secs(); for (let i = 0; i < n; i++) parts.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, t, life: .5, c: '#fff', r: .08 }, f(i))); }
+function emit(n, f) { if (FXQ < 1 && n > 2) n = Math.ceil(n * FXQ); if (parts.length > 480 * FXQ) n = Math.ceil(n / 3); const t = secs(); for (let i = 0; i < n; i++) parts.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, t, life: .5, c: '#fff', r: .08 }, f(i))); }
 const around = (x, y, v0, v1, up = 0) => { const a = Math.random() * TAU, v = rnd(v0, v1); return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8 - up }; };
 const smoke = (x, y, n, r = .3, c = '90,84,96', dl = 0) => emit(n, () => ({ ...around(x, y, .1, .9, .6), ty: 's', c, r: rnd(r * .6, r), life: rnd(.5, 1), t: secs() + dl }));
 const addShake = v => { if (!CALM) shake = Math.max(shake, v); };
@@ -3995,7 +4000,7 @@ let uMem = new Map(), pMem = new Map(), kicks = new Map();
 /* ------------------------------------------------------------------ sound */
 let AC = null, soundOn = true;
 try { soundOn = localStorage.getItem('ll-sound') !== 'off'; } catch (e) {}
-function audio() { if (!AC && soundOn) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (AC && AC.state !== 'running') AC.resume().catch(() => {}); }
+function audio() { if (!AC && soundOn) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (AC) sWork(); if (AC && AC.state !== 'running') AC.resume().catch(() => {}); }
 // everything goes through one limiter, so a big fight stays clear and never crackles
 let sBus = null;
 function sOut() { if (!sBus) try { const c = AC.createDynamicsCompressor(), g = AC.createGain(); c.threshold.value = -14; c.knee.value = 10; c.ratio.value = 8; c.attack.value = .004; c.release.value = .16; g.gain.value = .75; c.connect(g).connect(AC.destination); sBus = c; } catch (e) { sBus = AC.destination; } return sBus; }
@@ -4003,8 +4008,9 @@ function tone(f, d, type = 'sine', v = .08, slide = 1, delay = 0) {
   if (!soundOn || !AC) return; try { const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (slide !== 1) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + d);
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(sOut()); o.start(t); o.stop(t + d); } catch (e) {}
 }
+const NBUF = new Map();
 function noise(d, v = .3) {
-  if (!soundOn || !AC) return; try { const b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / c.length) ** 2;
+  if (!soundOn || !AC) return; try { const key = Math.round(d * 50); let b = NBUF.get(key); if (!b) { b = AC.createBuffer(1, Math.max(1, AC.sampleRate * d), AC.sampleRate); const c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / c.length) ** 2; NBUF.set(key, b); }
     const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = v; s.connect(f).connect(g).connect(sOut()); s.start(); } catch (e) {}
 }
 
@@ -4108,13 +4114,32 @@ function sMake(name) {
   for (let i = 0; i < b.length; i++) { const x = b[i] * g; b[i] = Math.abs(x) < .6 ? x : Math.sign(x) * (.6 + .38 * Math.tanh((Math.abs(x) - .6) / .38)); } return b;
 }
 const SBUF = new Map(), sLast = {}; let sLive = 0, sHot = 0, sHotT = 0;
-function sBuf(name) { let b = SBUF.get(name); if (!b && AC) { const f = sMake(name); b = AC.createBuffer(1, f.length, SR); b.getChannelData(0).set(f); SBUF.set(name, b); } return b; }
+// clips are worked out beside the game (in a worker), so a new card never makes the picture stop; without a worker it is done here
+let sWk = null; const sAsk = new Map();
+const sPut = (name, f) => { const b = AC.createBuffer(1, f.length, SR); b.getChannelData(0).set(f); SBUF.set(name, b); return b; };
+function sWork() {
+  if (sWk) return; sWk = { w: null, on: 1 }; const off = () => { sWk = { w: null, on: 0 }; sAsk.clear(); };
+  try {
+    const el = [...document.scripts].find(e => /lanterns\.js/.test(e.src)); if (!el || !window.Worker) return off();
+    fetch(el.src).then(r => r.ok ? r.text() : Promise.reject()).then(tx => {
+      const a = tx.indexOf('\nconst SR = 24000'), z = tx.indexOf('\nconst SBUF = new Map'); if (a < 0 || z < a) return off();
+      const w = new Worker(URL.createObjectURL(new Blob(['const TAU = Math.PI * 2;' + tx.slice(a, z) + '\nonmessage = e => { const f = sMake(e.data); postMessage([e.data, f], [f.buffer]); };'], { type: 'text/javascript' })));
+      w.onmessage = e => { const [n, f] = e.data, L = sAsk.get(n) || []; sAsk.delete(n); if (!AC) return; sPut(n, f); for (const [o, t] of L) if (AC.currentTime - t < .3) snd(n, { ...o, gap: 0 }); };
+      w.onerror = off; sWk = { w, on: 1 }; for (const n of sAsk.keys()) w.postMessage(n);
+    }).catch(off);
+  } catch (e) { off(); }
+}
+// the clip, or null while it is being made (o: play it as soon as it is there)
+function sBuf(name, o) {
+  const b = SBUF.get(name); if (b || !AC) return b; sWork(); if (!sWk.on) return sPut(name, sMake(name));
+  let L = sAsk.get(name); if (!L) { sAsk.set(name, L = []); if (sWk.w) sWk.w.postMessage(name); } if (o && L.length < 4) L.push([o, AC.currentTime]); return null;
+}
 // o: v loudness, x where on the field, r speed (and pitch), dl delay, gap the shortest wait before the same sound again, low: may be dropped in a crowd
 function snd(name, o = {}) {
   if (!soundOn || !AC || AC.state !== 'running') return; const t = AC.currentTime; if (sLive > (o.low ? 12 : 22) || t - (sLast[name] == null ? -9 : sLast[name]) < (o.gap == null ? .07 : o.gap)) return;
   try {
-    sLast[name] = t; let v = o.v || .3; if (o.low) { sHot = sHot * Math.exp((sHotT - t) * 4) + 1; sHotT = t; v /= Math.sqrt(1 + sHot * .35); }
-    const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = sBuf(name); s.playbackRate.value = (o.r || 1) * (.96 + Math.random() * .08); g.gain.value = v; let e = s.connect(g);
+    const bf = sBuf(name, o); sLast[name] = t; if (!bf) return; let v = o.v || .3; if (o.low) { sHot = sHot * Math.exp((sHotT - t) * 4) + 1; sHotT = t; v /= Math.sqrt(1 + sHot * .35); }
+    const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = bf; s.playbackRate.value = (o.r || 1) * (.96 + Math.random() * .08); g.gain.value = v; let e = s.connect(g);
     if (o.x != null && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = clamp((o.x - FW / 2) / FW * 1.1, -.6, .6); e = e.connect(p); } e.connect(sOut()); sLive++; s.onended = () => { sLive--; }; s.start(t + (o.dl || 0));
   } catch (e) {}
 }
@@ -4134,13 +4159,20 @@ function sFall(k, x, boss) {
 function sCard(k) { audio(); const go = () => { sDep(k, null); const w = (SND[baseOf(k)] || [])[1]; if (w) snd(w, { v: .3, dl: .75, gap: 0 }); }; if (AC && AC.state !== 'running') AC.resume().then(go).catch(() => {}); else go(); }
 
 /* ------------------------------------------------------------------ rendering */
+let RES = 1, resT = 0, resWas = 0, resOld = 1, resNo = 0, DP0 = 1;    // RES: share of the screen's own sharpness, lowered when frames take too long
+try { const d = JSON.parse(localStorage.getItem('ll-res') || 'null'); if (d && d.r >= .55 && d.r < 1 && Date.now() - d.t < 7 * 864e5) RES = d.r; } catch (e) {}
+function sizeCv() { DP0 = Math.min(devicePixelRatio || 1, 2); DPR = Math.max(Math.min(DP0, 1.1), DP0 * RES); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+function tuneFx(T) {    // called every 1.5 s of play
+  if (resT) { if (T < resT) return; resT = 0; if (fxMs > resWas * .93) { RES = resOld; resNo = 1; sizeCv(); } else try { localStorage.setItem('ll-res', JSON.stringify({ r: RES, t: Date.now() })); } catch (e) {} return; }    // no faster for it: give the sharp picture back
+  if (fxMs > 21) { if (FXQ > .6) FXQ = Math.max(.35, FXQ - .22); else if (!resNo && RES > .6 && DPR > 1.15) { resOld = RES; resWas = fxMs; RES = RES > .8 ? .75 : .6; resT = T + 4; sizeCv(); } else if (FXQ > .35) FXQ = Math.max(.35, FXQ - .22); }
+  else if (fxMs < 18 && FXQ < 1) FXQ = Math.min(1, FXQ + .08);
+}
 function resize() {
-  DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  W = innerWidth; H = innerHeight; sizeCv();
   const top = $('#top').hidden ? 0 : $('#top').offsetHeight, bot = $('#bar').hidden ? 0 : $('#bar').offsetHeight;
   TS = Math.max(4, Math.min(W / FW, (H - top - bot - 4) / FH)); OX = (W - TS * FW) / 2; OY = top + Math.max(0, (H - top - bot - TS * FH) / 2);
   // figures and the field are baked at the screen's own resolution
-  const nP = Math.round(TS * DPR * 4) / 4, nU = Math.round(TS * VS * DPR * 4) / 4;
+  const nP = Math.round(TS * DP0 * 4) / 4, nU = Math.round(TS * VS * DP0 * 4) / 4;
   if (nP !== PX || nU !== UPX) { PX = nP; UPX = nU; SPR.clear(); }
   drawBg(); barKey = '';
 }
@@ -4149,12 +4181,12 @@ const flies = Array.from({ length: 14 }, (_, i) => ({ x: (i * 7.3) % FW, y: (i *
 function render(v, now) {
   const T = now / 1000, g = cx, sg = v.md && v.md.m === 'camp' ? stageOf(v.md.st) : null, RU = sg ? sg.ru : [], reg = sg ? REGIONS[sg.r].id : '';
   if (reg !== bgReg || boardOf(RU) !== board) { bgReg = reg; setBoard(RU); drawBg(); }
-  const raw = now - (render.last || now); if (raw > 4 && raw < 120) { fxMs += (raw - fxMs) * .04; if (T - fxAt > 1.5) { fxAt = T; if (fxMs > 23 && FXQ > .35) FXQ = Math.max(.35, FXQ - .22); else if (fxMs < 18 && FXQ < 1) FXQ = Math.min(1, FXQ + .08); } }
+  const raw = now - (render.last || now); if (raw > 4 && raw < 120) { fxMs += (raw - fxMs) * .04; if (T - fxAt > 1.5) { fxAt = T; tuneFx(T); } }
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.fillStyle = '#0b1117'; g.fillRect(0, 0, W, H);
   if (punch > 0) { const z = 1 + punch; g.translate(W / 2, OY + FH * TS / 2); g.scale(z, z); g.translate(-W / 2, -OY - FH * TS / 2); punch = Math.max(0, punch - raw / 1000 * .22); }
   let sx = 0, sy = 0; if (shake > 0) { sx = (Math.random() - .5) * shake * 12; sy = (Math.random() - .5) * shake * 12; }
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = FXQ < 1 || RES < 1 ? 'low' : 'high';
   g.drawImage(bgC, OX + sx, OY + sy, FW * TS, FH * TS);
   g.save(); g.translate(OX + sx, OY + sy); g.scale(TS, TS);
   // the stream moves
@@ -4233,7 +4265,7 @@ function render(v, now) {
         if (d.grow && mv && T - (M.hf = m0.hf || 0) > .26) { M.hf = T; ground.push({ k: 'scorch', x: u.x - Math.cos(u.ang) * .4, y: u.y + .3 - Math.sin(u.ang) * .3, r: .34, t: T, life: 1.5 }); }
         if (u.bs && often(10)) emit(1, () => ({ x: u.x + rnd(-.9, .9), y: u.y + rnd(-.2, .5), vy: rnd(-2, -1), ty: 'g', c: Math.random() < .5 ? '255,80,50' : '255,200,80', r: rnd(.12, .24), life: .8, gr: 0 }));
       }
-      const sp = sprite(u.k, u.a2 ? 3 : u.o, Math.floor(T * (u.hz ? 20 : 12) + u.id * .7) & 7, u.a > 0 ? 1 : 0, u.fz && u.fv > 1.45 ? Math.round(UPX * 1.8) : 0), f = d.kind === 'bld' || Math.cos(u.ang) >= -.15 ? 1 : -1;
+      const sp = uSprite(u.k, u.a2 ? 3 : u.o, Math.floor(T * (u.hz ? 20 : 12) + u.id * .7) & 7, u.a > 0 ? 1 : 0, u.fz && u.fv > 1.45 ? Math.round(UPX * 1.8) : 0), f = d.kind === 'bld' || Math.cos(u.ang) >= -.15 ? 1 : -1;
       if (u.dep > 0) g.globalAlpha = .55;
       if (u.iv && !d.ghost) { for (let i = 0; i < 4; i++) { const a = T * 1.7 + i * 1.57 + u.id, q = d.r * VS * .85; glow(g, u.x + Math.cos(a) * q, u.y - .15 + Math.sin(a) * q * .5, d.r * .7 + .3, i % 2 ? '150,125,205' : '205,190,240', .42); } g.globalAlpha = 1; }    // wisps of smoke
       if (u.iv) g.globalAlpha = u.o === 2 ? .2 : d.ghost ? .38 : .5;
@@ -4571,7 +4603,7 @@ function hud(v) {
   if (mt !== lastMate) { lastMate = mt; const el = $('#mate'); el.hidden = !v.mate; if (v.mate) { el.textContent = `${v.mate.off ? '' : '🎁 '}${v.mate.n} ${v.mate.off ? '· ' + U('mateOff') : '⚡' + Math.floor(v.mate.e)}`; el.title = (v.mate.r ? U('r_' + v.mate.r) + ' · ' : '') + U('giftHint'); el.className = 'mate' + (myIdx() ? ' p0' : '') + (v.mate.off ? ' off' : ''); } }
   matePanel(v.mate, v.ph);
   const me = v.me; if (!me) return;
-  $('#eFill').style.width = (me.e / EMAX * 100).toFixed(1) + '%';
+  const ef = (me.e / EMAX).toFixed(3); if (hud.ef !== ef) { hud.ef = ef; $('#eFill').style.transform = 'scaleX(' + ef + ')'; }
   const en = String(Math.floor(me.e)); if ($('#eNum').textContent !== en) $('#eNum').textContent = en;
   const o = myIdx(), key = me.hand.join() + '|' + me.nx + '|' + sel + '|' + o + '|' + LANG + '|' + waits.map(w => w.k);
   if (key !== barKey) {
@@ -4938,12 +4970,21 @@ setInterval(() => {
 
 /* ------------------------------------------------------------------ main loop */
 let last = 0;
-const warmQ = [];
+const warmQ = [], SEEN = new Map();
 function warm(v) {
   if (!v) return;
-  if (!warmQ.length) { const ks = new Set(v.units.map(u => u.k + '|' + u.o)); if (v.me) for (const k of v.me.hand) if (k && CARDS[k].kind !== 'spell') ks.add(k + '|' + myIdx()); for (const ko of ks) { const [k, o] = ko.split('|'); for (let fr = 0; fr < 8; fr++) for (const a of [0, 1]) if (!SPR.has(k + '|' + o + '|' + fr + '|' + a + '|' + UPX)) warmQ.push([k, +o, fr, a]); } }
-  const t0 = performance.now(); if (AC && soundOn && v.me) for (const h of v.me.hand) { if (!h || performance.now() - t0 > 2) continue; const k = baseOf(h), q = SND[k]; for (const n of q ? ['v:' + k, q[1]] : [SPS[k]]) if (n && !SBUF.has(n)) { sBuf(n); break; } }
-  while (warmQ.length && performance.now() - t0 < 4) { const [k, o, fr, a] = warmQ.shift(); sprite(k, o, fr, a); }
+  const t0 = performance.now();
+  if (!warmQ.length && t0 - (warm.t || 0) > 200) {
+    warm.t = t0; const ks = new Set(v.units.map(u => baseOf(u.k) + '|' + (u.a2 ? 3 : u.o))); if (v.me) for (const k of v.me.hand) if (k && CARDS[k].kind !== 'spell') ks.add(baseOf(k) + '|' + myIdx());
+    for (const ko of ks) { SEEN.set(ko, t0); const [k, o] = ko.split('|'); for (let fr = 0; fr < 8; fr++) for (const a of [0, 1]) if (!SPR.has(ko + '|' + fr + '|' + a + '|' + UPX)) warmQ.push([k, +o, fr, a]); }
+    // figures nobody has used for a while make room: a phone has little memory for pictures
+    if (SPR.size > 500 && t0 - (warm.sw || 0) > 3000) { warm.sw = t0; for (const key of SPR.keys()) { const p = key.split('|'); if (p.length === 5 && t0 - (SEEN.get(p[0] + '|' + p[1]) || 0) > 15000) SPR.delete(key); } }
+  }
+  if (AC && soundOn && v.me) {
+    if (S && warm.S !== S.mid) { warm.S = S.mid; for (const P of S.pl.concat(S.ais)) for (const h of P.deck || []) { const k = baseOf(h), q = SND[k]; for (const n of q ? ['v:' + k, q[1]] : [SPS[k]]) if (n && sWk && sWk.w) sBuf(n); } if (!(sWk && sWk.w)) { sWork(); if (sWk.on) warm.S = 0; } }
+    for (const h of v.me.hand) { if (!h) continue; const k = baseOf(h), q = SND[k]; for (const n of q ? ['v:' + k, q[1]] : [SPS[k]]) if (n && !SBUF.has(n) && !sAsk.has(n)) { sBuf(n); break; } }
+  }
+  while (warmQ.length && performance.now() - t0 < (FXQ < 1 ? 2 : 4)) { const [k, o, fr, a] = warmQ.shift(); sprite(k, o, fr, a); }
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -5548,5 +5589,5 @@ setSound(); applyLang(); resize();
 if (!q.get('gift')) freshen();
 if (q.get('gift')) { redeem(q.get('gift')); q.delete('gift'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); }
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__ll = { SND, SPS, SFX, sMake, snd, sDep, sHit, sFall, SBUF, get AC() { return AC; }, get sOut() { return sOut(); }, get sLive() { return sLive; }, ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
+window.__ll = { warm, hud, tuneFx, sBuf, get fxMs() { return fxMs; }, set fxMs(x) { fxMs = x; }, get RES() { return RES; }, get DPR() { return DPR; }, get sWk() { return sWk; }, SPR, GLOWS, get FXQ() { return FXQ; }, set FXQ(x) { FXQ = x; }, SND, SPS, SFX, sMake, snd, sDep, sHit, sFall, SBUF, get AC() { return AC; }, get sOut() { return sOut(); }, get sLive() { return sLive; }, ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
 })();
