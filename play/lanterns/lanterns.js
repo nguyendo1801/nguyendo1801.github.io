@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 59;
+const BUILD = 60;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -1603,7 +1603,7 @@ function step(dt) {
     if (dd.deathCast) S.casts.push({ id: ++S.pid, k: dd.deathCast, x: u.x, y: u.y, team: u.team, o: u.o, t: .05, pw: 1, a2: u.a2 });
     if (u.cu > 0) toadBorn(u); friendToad(u); rolesDead(u, dd); fallen(u, dd); }
   for (const u of S.units) if (u.hp <= 0 && u.team === 0 && !u.cl && !u.bldg && CARDS[u.k].c >= 5 && !CARDS[u.k].hide && !(S.emq || []).length) aiFeel([31, 32, 33, 'haha'], .3, .5);
-  for (const u of S.units) if (u.hp <= 0) fx({ k: 'die', x: r2(u.x), y: r2(u.y), o: u.o, a2: u.a2, b: u.mh >= 1000 ? 1 : 0, s: u.boss ? 1 : 0 });
+  for (const u of S.units) if (u.hp <= 0) fx({ k: 'die', x: r2(u.x), y: r2(u.y), o: u.o, a2: u.a2, b: u.mh >= 1000 ? 1 : 0, s: u.boss ? 1 : 0, c: baseOf(u.k) });
   S.units = S.units.filter(u => u.hp > 0);
   aiStep(dt);
 }
@@ -3492,6 +3492,7 @@ function firework(x, y, r, i, dl) {
 const SPC = { mirrorcoat: '140,225,255', mirrortrap: '255,110,170', pitfall: '230,170,90', snare: '230,170,90', nullify: '90,195,255', recall: '120,255,190', mindtake: '215,100,255', fusion: '255,190,80', blackhole: '165,80,255', flare: '255,240,140', bigwind: '215,250,255', shower: '120,200,255', sunray: '255,210,90', turnwind: '190,170,255', snowball: '190,235,255', rollbarrel: '230,180,110', vines: '120,220,90', digbomb: '255,140,50', judge: '255,240,120', flyby: '255,120,40', rocket: '255,90,40', geyser: '255,110,30', quake: '215,160,95', ward: '120,205,255', smoke: '170,150,215', twin: '110,230,255', cracker: '255,245,120', freeze: '170,240,255', meteor: '255,140,60', spring: '140,255,140', thunder: '255,250,170', mud: '170,120,60', rage: '255,90,200', arrows: '235,225,205', graves: '170,110,255', impstorm: '255,90,110', poison: '120,230,90', tornado: '205,228,255', barrel: '230,180,110', reinforce: '255,210,120', roll: '240,180,90' };
 // a spell touches down
 function spellFx(e) {
+  if (SPS[e.c]) snd(SPS[e.c], { v: e.c === 'rocket' || e.c === 'meteor' ? .6 : .42, x: e.x, gap: .15 });
   const d = CARDS[e.c], x = e.x, y = e.y, R = d.rad, t = secs(), c = SPC[e.c] || '255,210,90', spread = (q = 1) => { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * R * q; return { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r }; };
   fxAll.push({ k: 'wave', x, y, t, life: .45, r: R, c }, { k: 'wave', x, y, t: t + .08, life: .55, r: R * 1.25, c: '255,255,255' }, { k: 'rays', x, y, t, life: .55, r: R * 1.35, c }); ground.push({ k: 'rune', x, y, r: R * .9, t, life: 1.1, c, n: 10 }); addShake(.12); if (d.c >= 4) addPunch(.025);
   switch (e.c) {
@@ -3760,7 +3761,7 @@ function addFx(e) {
   const now = performance.now() / 1000;
   if (e.k === 'die' && e.o === 2) koStreak(e.x, e.y); if (e.k === 'die' && e.s) bossOut(e.x, e.y);
   if (e.k === 'boss') bossIn(e.x, e.y);
-  else if (e.k === 'die') { fxAll.push({ k: 'soul', x: e.x, y: e.y, t: now, life: .8, r: e.b ? .5 : .28, c: (PAL[e.a2 ? 3 : e.o] || PAL[2]).glow }); const P = PAL[e.a2 ? 3 : e.o] || PAL[2]; smoke(e.x, e.y, e.b ? 6 : 2, e.b ? .42 : .24); fxAll.push({ k: 'glow', x: e.x, y: e.y - .2, t: now, life: .3, r: e.b ? 1.5 : .7, c: P.glow }); if (e.b) { ground.push({ k: 'crack', x: e.x, y: e.y, r: 1.1, s: e.x, t: now, life: 1.6 }); addShake(.16); emit(8, () => ({ ...around(e.x, e.y, 1, 3, 2), ty: 'q', c: P.m, r: rnd(.07, .13), life: .7, gr: 5 })); } for (let i = 0; i < (e.b ? 14 : 6); i++) { const a = Math.random() * TAU, v = .6 + Math.random() * 1.6; parts.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: now, life: .5 + Math.random() * .3, c: i % 2 ? P.a : P.c, r: .07 + Math.random() * .06 }); } if (now - (addFx.pop || 0) > .06) { addFx.pop = now; tone(220 + Math.random() * 80, .08, 'triangle', .04, .5); } }
+  else if (e.k === 'die') { fxAll.push({ k: 'soul', x: e.x, y: e.y, t: now, life: .8, r: e.b ? .5 : .28, c: (PAL[e.a2 ? 3 : e.o] || PAL[2]).glow }); const P = PAL[e.a2 ? 3 : e.o] || PAL[2]; smoke(e.x, e.y, e.b ? 6 : 2, e.b ? .42 : .24); fxAll.push({ k: 'glow', x: e.x, y: e.y - .2, t: now, life: .3, r: e.b ? 1.5 : .7, c: P.glow }); if (e.b) { ground.push({ k: 'crack', x: e.x, y: e.y, r: 1.1, s: e.x, t: now, life: 1.6 }); addShake(.16); emit(8, () => ({ ...around(e.x, e.y, 1, 3, 2), ty: 'q', c: P.m, r: rnd(.07, .13), life: .7, gr: 5 })); } for (let i = 0; i < (e.b ? 14 : 6); i++) { const a = Math.random() * TAU, v = .6 + Math.random() * 1.6; parts.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: now, life: .5 + Math.random() * .3, c: i % 2 ? P.a : P.c, r: .07 + Math.random() * .06 }); } if (now - (addFx.pop || 0) > .06) { addFx.pop = now; if (!e.c) tone(220 + Math.random() * 80, .08, 'triangle', .04, .5); } if (e.c) sFall(e.c, e.x, e.s); }
   else if (e.k === 'tw') { addPunch(e.m ? .08 : .05); fxAll.push({ k: 'rays', x: e.x, y: e.y - .6, t: now, life: 1.3, r: e.m ? 8 : 5.5, c: e.team === 0 ? '255,120,70' : '215,160,255' }, { k: 'pillar', x: e.x, y: e.y, t: now, life: 1, r: 2, c: '255,235,180' }); for (let i = 1; i < 5; i++) fxAll.push({ k: 'glow', x: e.x + rnd(-1.3, 1.3), y: e.y + rnd(-1.5, .8), t: now + i * .13, life: .35, r: 1.7, c: i % 2 ? '255,150,60' : '255,225,130' }); pop(U(e.team === 0 ? 'lampLost' : 'lampDown'), clamp(e.x, 5.5, FW - 5.5), e.y + (e.y < 15 ? 2.6 : -3.2), e.team === 0 ? '#ff8f7a' : '#ffe27a', 1.35, 1.8); explode(e.x, e.y - .6, e.m ? 3.4 : 2.4, e.team === 0 ? '255,170,70' : '190,110,255', { burn: 6, chip: '#6c7488' }); fxAll.push({ k: 'wave', x: e.x, y: e.y - .6, t: now + .14, life: .6, r: e.m ? 6 : 4, c: '255,245,215' }); smoke(e.x, e.y - 1, 10, .7, '84,80,94', .1); emit(16, () => ({ ...around(e.x, e.y - 1, 1.5, 5, 3), ty: 'q', c: '#8d96ab', r: rnd(.1, .2), life: rnd(.7, 1.1), gr: 6 })); screenFlash(e.m ? .4 : .22); addShake(e.m ? 1 : .6); for (let i = 0; i < 40; i++) { const a = Math.random() * TAU, v = 1 + Math.random() * 4; parts.push({ x: e.x, y: e.y - .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, t: now, life: .8 + Math.random() * .6, c: i % 3 ? (e.team === 0 ? '#ffc86b' : '#c98bff') : '#fff', r: .1 + Math.random() * .1 }); } fxAll.push({ k: 'ring', x: e.x, y: e.y - .6, t: now, life: .7, r: 3.5, c: '255,240,200' }); noise(.6, .45); tone(90, .6, 'sawtooth', .07, .4); }
   else if (e.k === 'land') spellFx(e);
   else if (e.k === 'shot') {    // a heavy shot: flash, smoke, kick
@@ -3769,8 +3770,7 @@ function addFx(e) {
     if (e.c === 'hunter') return;
     fxAll.push({ k: 'muzzle', x: mx, y: my, a: e.a, t: now, life: big ? .2 : .12, r: big ? 2.2 : .9 }, { k: 'glow', x: mx, y: my, t: now, life: big ? .28 : .16, r: big ? 2.2 : 1, c: '255,190,90' });
     emit(big ? 12 : 4, () => { const a = e.a + rnd(-.45, .45), v = rnd(.8, big ? 4 : 2); return { x: mx, y: my, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .3, ty: 's', c: '190,182,176', r: rnd(.16, big ? .42 : .24), life: rnd(.35, big ? .95 : .5) }; });
-    if (big) { emit(10, () => { const a = e.a + rnd(-.3, .3), v = rnd(4, 9); return { x: mx, y: my, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ty: 'l', c: '#ffe08a', r: .07, life: rnd(.14, .28) }; }); fxAll.push({ k: 'wave', x: e.x, y: e.y + .2, t: now, life: .35, r: 1.7, c: '235,215,170' }); addShake(.42); noise(.5, .55); tone(82, .45, 'sawtooth', .1, .4); tone(190, .12, 'square', .05, .3); }
-    else if (now - (addFx.sh || 0) > .1) { addFx.sh = now; noise(.14, .16); tone(150, .12, 'triangle', .05, .5); }
+    if (big) { emit(10, () => { const a = e.a + rnd(-.3, .3), v = rnd(4, 9); return { x: mx, y: my, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ty: 'l', c: '#ffe08a', r: .07, life: rnd(.14, .28) }; }); fxAll.push({ k: 'wave', x: e.x, y: e.y + .2, t: now, life: .35, r: 1.7, c: '235,215,170' }); addShake(.42); }
   }
   else if (e.k === 'slam') { const r = e.r || 1.2; ground.push({ k: 'crack', x: e.x, y: e.y, r: r * .95, s: e.x * 3 + e.y, t: now, life: 1.3 }); fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .35, r: r * 1.15, c: '235,210,160' }); emit(9, i => { const a = i / 9 * TAU; return { x: e.x + Math.cos(a) * .3, y: e.y + Math.sin(a) * .2, vx: Math.cos(a) * r * 2, vy: Math.sin(a) * r * 1.3 - .2, ty: 's', c: '178,156,118', r: rnd(.14, .26), life: .42 }; }); emit(4, () => ({ ...around(e.x, e.y, 1, 2.4, 2), ty: 'q', c: '#7a6a50', r: .07, life: .5, gr: 6 })); addShake(.06 + r * .06); if (now - (addFx.bm || 0) > .1) { addFx.bm = now; noise(.16, .2); tone(95, .16, 'triangle', .06, .5); } }
   else if (e.k === 'heal') { for (let i = 0; i < 6; i++) parts.push({ x: e.x + (Math.random() - .5) * 2.4, y: e.y + (Math.random() - .5) * 2.4, vx: 0, vy: -1.6, t: now, life: .55, c: i % 2 ? '#8dff8a' : '#e6ffd8', r: .07 }); if (now - (addFx.hl || 0) > .5) { addFx.hl = now; tone(880, .08, 'sine', .02, 1.3); } }
@@ -3957,7 +3957,7 @@ function addFx(e) {
     if (e.c && rarOf(e.c) === 4) {    // a legendary arrives
       for (let i = 0; i < 3; i++) fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now + i * .08, life: .7, r: 1.2 - i * .25, c: ['255,200,70', '255,120,220', '120,230,255'][i] }); fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .6, r: 2.4, c: '255,225,130' });
       emit(20, i => { const a = i / 20 * TAU; return { x: e.x + Math.cos(a) * .9, y: e.y + Math.sin(a) * .6, vx: Math.cos(a) * .5, vy: rnd(-3, -1.4), ty: 'g', c: ['255,215,90', '255,130,225', '130,235,255'][i % 3], r: rnd(.1, .2), life: rnd(.5, 1), gr: 0 }; }); if (e.o !== 2) [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .045, 1, i * .06));
-    } fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now, life: .4, r: .9, c: (PAL[e.o] || PAL[2]).glow }); fxAll.push({ k: 'ring', x: e.x, y: e.y, t: now, life: .5, r: 1, c: (PAL[e.o] || PAL[2]).glow }); if (e.o !== 2) tone(e.o ? 660 : 520, .12, 'sine', .06, 1.4); }
+    } fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now, life: .4, r: .9, c: (PAL[e.o] || PAL[2]).glow }); fxAll.push({ k: 'ring', x: e.x, y: e.y, t: now, life: .5, r: 1, c: (PAL[e.o] || PAL[2]).glow }); if (e.o !== 2) tone(e.o ? 660 : 520, .1, 'sine', .03, 1.4); if (e.c) sDep(e.c, e.x, e.o === 2 ? .75 : 1); }
   else if (e.k === 'cast') {
     if (e.c === 'rocket') { const lx = 9, ly = e.o === 2 ? 2.4 : FH - 3.6; fxAll.push({ k: 'glow', x: lx, y: ly, t: now, life: .4, r: 2.2, c: '255,190,90' }, { k: 'wave', x: lx, y: ly, t: now, life: .4, r: 1.8, c: '255,170,80' }); smoke(lx, ly, 8, .45, '170,160,170'); noise(1.3, .22); tone(180, 1.4, 'sawtooth', .04, 4.5); tone(420, 1.4, 'sine', .035, 3.4); addShake(.15); }
     if (e.o === myIdx()) fxAll.push({ k: 'comet', x: 9, y: FH + 2, x1: e.x, y1: e.y, t: now, life: .34, c: SPC[e.c] || '255,220,110' }); if (e.o !== 2) tone(760, .15, 'triangle', .05, 1.5); }
@@ -3973,15 +3973,143 @@ let uMem = new Map(), pMem = new Map(), kicks = new Map();
 /* ------------------------------------------------------------------ sound */
 let AC = null, soundOn = true;
 try { soundOn = localStorage.getItem('ll-sound') !== 'off'; } catch (e) {}
-function audio() { if (!AC && soundOn) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); }
+function audio() { if (!AC && soundOn) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (AC && AC.state !== 'running') AC.resume().catch(() => {}); }
+// everything goes through one limiter, so a big fight stays clear and never crackles
+let sBus = null;
+function sOut() { if (!sBus) try { const c = AC.createDynamicsCompressor(), g = AC.createGain(); c.threshold.value = -14; c.knee.value = 10; c.ratio.value = 8; c.attack.value = .004; c.release.value = .16; g.gain.value = .75; c.connect(g).connect(AC.destination); sBus = c; } catch (e) { sBus = AC.destination; } return sBus; }
 function tone(f, d, type = 'sine', v = .08, slide = 1, delay = 0) {
   if (!soundOn || !AC) return; try { const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (slide !== 1) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + d);
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {}
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(sOut()); o.start(t); o.stop(t + d); } catch (e) {}
 }
 function noise(d, v = .3) {
   if (!soundOn || !AC) return; try { const b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / c.length) ** 2;
-    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = v; s.connect(f).connect(g).connect(AC.destination); s.start(); } catch (e) {}
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = v; s.connect(f).connect(g).connect(sOut()); s.start(); } catch (e) {}
 }
+
+/* every card has a voice of its own, a weapon and a way to fall. All of it is worked out here in code, once, and kept as short clips:
+   playing a clip is far cheaper on a phone than building the sound anew each time */
+const SR = 24000, VOW = { a: [800, 1250, 2700], o: [480, 850, 2500], u: [330, 760, 2300], e: [520, 1850, 2600], i: [300, 2300, 3100], r: [420, 1300, 1750] };
+const sN = (d, f0, f1, v, o) => ({ t: 'n', d, f0, f1, v, ...o }), sO = (w, d, f0, f1, v, o) => ({ t: 'o', w, d, f0, f1, v, ...o });
+const sMet = (f, d, v, at = 0) => [1, 2.76, 5.4, 8.93].filter(m => f * m < 11000).map((m, i) => sO('s', d / (1 + i * .5), f * m, f * m * .995, v / (1 + i * .6), { at, a: .001, c: 2.5 }));
+const sV = (o) => ({ t: 'v', ...o });    // a throat: syl = [from Hz, to Hz, seconds, first vowel, last vowel, gap after]
+function sLayer(b, L) {
+  const at = Math.floor((L.at || 0) * SR);
+  if (L.t === 'v') {
+    let p = at; const z = L.z || 1, br = L.br == null ? .12 : L.br, gr = L.gr || 0, gf = L.gf || 28, v = L.v || 1;
+    for (const [f0, f1, d, a, e, gap] of L.syl) {
+      const n = Math.floor(d * SR), A = VOW[a], E = VOW[e || a], st = [0, 0, 0, 0, 0, 0]; let ph = 0, gp = Math.random(), jit = 0, c1 = 0, c2 = 0, c3 = 0, r = 0;
+      const co = [0, 0, 0], g = [1, .65, .32], bw = [90, 120, 190].map(q => q * z * (1 + br));
+      for (let i = 0; i < n && p + i < b.length; i++) {
+        const k = i / n; if (i % 32 === 0) { jit = (Math.random() - .5) * (.015 + gr * .06); for (let j = 0; j < 3; j++) co[j] = 2 * Math.cos(TAU * Math.min(10500, (A[j] + (E[j] - A[j]) * k) * z) / SR); }
+        const hump = 1 + (L.up == null ? .12 : L.up) * Math.sin(k * Math.PI), f = f0 * Math.pow(f1 / f0, k) * hump * (1 + jit + (L.vb ? L.vb * Math.sin(TAU * (L.vf || 7) * i / SR) : 0)); ph += f / SR; if (ph >= 1) ph -= 1; gp += gf * (1 + jit * 4) / SR;
+        let s = (1 - 2 * ph) * (1 - br) * .5 + (Math.random() * 2 - 1) * br; if (gr) s *= 1 - gr * (.5 + .5 * Math.sin(TAU * gp));
+        let o = 0; for (let j = 0; j < 3; j++) { r = Math.exp(-Math.PI * bw[j] / SR); const y = s * (1 - r) + co[j] * r * st[j * 2] - r * r * st[j * 2 + 1]; st[j * 2 + 1] = st[j * 2]; st[j * 2] = y; o += y * g[j]; }
+        b[p + i] += o * v * 2.2 * Math.min(1, k / .08, (1 - k) / (L.rl || .35));
+      }
+      p += n + Math.floor((gap || 0) * SR);
+    } return;
+  }
+  const n = Math.min(b.length - at, Math.floor(L.d * SR)), a = Math.max(1, (L.a || .002) * SR), c = L.c || 2; let ph = 0, mp = 0, z1 = 0, z2 = 0, g = 0, h = 0, k2 = 1 / (L.q || .8), am = 0;
+  for (let i = 0; i < n; i++) {
+    const k = i / n, f = L.f0 * Math.pow(L.f1 / L.f0, k); let s;
+    if (L.t === 'n') {
+      if (i % 16 === 0) { g = Math.tan(Math.PI * Math.min(f, SR * .45) / SR); h = 1 / (1 + g * (g + k2)); }
+      const x = Math.random() * 2 - 1, v3 = x - z2, v1 = h * (z1 + g * v3), v2 = z2 + g * v1; z1 = 2 * v1 - z1; z2 = 2 * v2 - z2; s = L.m === 'l' ? v2 : L.m === 'h' ? x - k2 * v1 - v2 : v1 * 1.4;
+    } else { mp += f * (L.fr || 1) / SR; ph += f / SR + (L.fm ? L.fm * (1 - k) * Math.sin(TAU * mp) * f / SR : 0) + (L.jt && i % 40 === 0 ? (Math.random() - .5) * L.jt : 0); const q = ph - Math.floor(ph); s = L.w === 's' ? Math.sin(TAU * q) : L.w === 't' ? 4 * Math.abs(q - .5) - 1 : L.w === 'q' ? (q < .5 ? .6 : -.6) : 1 - 2 * q; }
+    if (L.am) { am += L.am / SR; s *= .5 + .5 * Math.sin(TAU * am); } if (L.dr) s = Math.tanh(s * L.dr);
+    b[at + i] += s * L.v * Math.min(1, i / a) * Math.pow(1 - k, c);
+  }
+}
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat();
+const SFX = {
+  // blows
+  sword: () => [sN(.12, 5200, 1900, .6, { q: 1.3 }), ...sMet(2150, .24, .3, .02)], bigsword: () => [sN(.2, 3000, 700, .9, { q: 1.1 }), ...sMet(1240, .4, .34, .04), sO('s', .14, 170, 60, .6, { at: .04 })],
+  blunt: () => [sO('s', .16, 200, 58, 1), sN(.07, 1100, 300, .7, { m: 'l' })], fist: () => [sO('s', .1, 260, 85, .8), sN(.05, 2100, 600, .7)], spear: () => [sN(.11, 3200, 6000, .7, { q: 2, a: .02 }), sO('t', .06, 480, 190, .5, { at: .06 })],
+  axe: () => [sN(.12, 2600, 700, .6, { a: .03 }), sO('q', .06, 340, 130, .7, { at: .05 }), sN(.05, 1900, 900, .8, { at: .05 })], bite: () => [sN(.03, 2800, 1700, .9), sN(.06, 1500, 500, 1, { at: .05 }), sO('s', .08, 300, 110, .6, { at: .05 })],
+  claw: () => rep(3, i => sN(.07, 5200 - i * 700, 2400, .8, { q: 1.6, at: i * .035, a: .006 })), scythe: () => [sN(.32, 1300, 7000, .8, { q: 2.4, a: .1, c: 1.4 }), ...sMet(1580, .45, .26, .12)], bone: () => rep(3, i => sO('t', .05, [980, 740, 1150][i], [900, 690, 1060][i], .7, { at: i * .045, c: 3 })),
+  stomp: () => [sO('s', .34, 118, 36, 1.2, { dr: 1.6 }), sN(.22, 620, 110, .8, { m: 'l' }), sN(.12, 2400, 900, .16, { at: .03 })], whip: () => [sN(.12, 1500, 7500, .5, { q: 2, a: .06, c: 1 }), sN(.04, 6500, 3500, 1.2, { at: .1 })],
+  drum: () => [sO('s', .42, 165, 58, 1.2, { dr: 1.4 }), sN(.04, 1700, 700, .6), sO('s', .3, 250, 120, .3)], flute: () => [sO('s', .16, 880, 880, .5, { a: .03, c: 1 }), sO('s', .24, 1175, 1175, .5, { at: .13, a: .03, c: 1 }), sN(.34, 2500, 2500, .08, { q: 3, a: .03 })],
+  broom: () => [sN(.2, 2300, 4600, .7, { q: .8, a: .06 }), sO('t', .06, 420, 260, .3, { at: .1 })], drill: () => [sO('w', .2, 95, 130, .7, { am: 44, dr: 2, c: .7 }), sN(.2, 3200, 2600, .35, { am: 44, c: .7 })], staff: () => [sN(.12, 2100, 3700, .4, { a: .03 }), sO('t', .1, 620, 330, .8, { at: .06 })],
+  slap: () => [sN(.09, 1700, 500, 1), sO('s', .16, 190, 420, .5, { at: .02 })], horn: () => [sO('w', .1, 180, 90, .8, { dr: 2 }), sO('s', .2, 130, 44, 1), sN(.1, 900, 300, .7)],
+  // shots
+  bow: () => [sO('t', .15, 360, 150, .7, { c: 3 }), sN(.18, 2400, 6000, .55, { q: 2, a: .03 })], xbow: () => [sO('q', .05, 240, 100, .6), sO('t', .12, 460, 170, .7, { c: 3 }), sN(.2, 2000, 6500, .7, { q: 2, a: .02 })], sling: () => [sN(.16, 1300, 4200, .7, { q: 2, a: .07 }), sO('t', .05, 700, 260, .6, { at: .11 })],
+  puff: () => [sN(.1, 1900, 900, 1, { q: 2.5, a: .008 }), sO('s', .06, 620, 300, .4)], gun: () => [sN(.32, 4200, 260, 1.3, { m: 'l', dr: 1.6 }), sO('s', .22, 190, 44, 1), sN(.03, 7000, 4000, .8)], cannon: () => [sN(.4, 2000, 110, 1.2, { m: 'l', dr: 1.5 }), sO('s', .42, 132, 34, 1.3, { dr: 1.7 })],
+  cannonXL: () => [sN(.85, 2600, 70, 1.4, { m: 'l', dr: 2 }), sO('s', .8, 112, 26, 1.6, { dr: 2.2 }), sN(.06, 6000, 2500, .9), sN(.6, 900, 200, .4, { at: .12, a: .08 })], mortar: () => [sO('s', .2, 330, 80, 1.2, { c: 1.6 }), sN(.14, 800, 220, .7, { m: 'l' })],
+  zap: () => [sO('w', .24, 1700, 260, .6, { jt: .7, am: 95, c: 1.2 }), sN(.22, 6000, 2400, .7, { am: 130, q: 1 }), sO('q', .05, 2600, 700, .4)], fireb: () => [sN(.36, 480, 1900, 1.1, { q: .7, a: .07, c: 1.5 }), sO('w', .22, 130, 55, .3, { a: .03 }), sN(.3, 3500, 5500, .16, { am: 38, a: .05 })],
+  magic: () => [sO('s', .22, 820, 1500, .6, { fm: 1.4, fr: 2, a: .01 }), ...rep(3, i => sO('s', .14, 1750 + i * 520, 1900 + i * 520, .28, { at: .05 + i * .045 }))], hex: () => [sO('t', .3, 560, 190, .8, { fm: 2.4, fr: 1.5, a: .02 }), sN(.24, 900, 2200, .3, { q: 3, a: .05 })],
+  ice: () => [...sMet(3350, .32, .4), sN(.18, 8500, 6000, .4, { m: 'h' }), sO('s', .12, 2400, 1500, .3)], water: () => [sN(.26, 1700, 500, .8, { a: .03 }), ...rep(3, i => sO('s', .07, 380 + i * 130, 850 + i * 190, .5, { at: .03 + i * .05, a: .01 }))], acid: () => [sN(.12, 2700, 800, .8, { q: 1.6 }), ...rep(3, i => sO('s', .06, 260 + i * 90, 640 + i * 110, .6, { at: .06 + i * .05, a: .008 }))],
+  wind: () => [sN(.45, 480, 1700, 1, { q: 1.7, a: .16, c: 1.2 }), sN(.4, 2400, 4200, .2, { a: .14 })], beam: () => [sO('w', .34, 640, 700, .3, { a: .05, c: 1 }), sO('w', .34, 646, 712, .3, { a: .05, c: 1 }), sN(.34, 4200, 5200, .24, { q: 2, a: .05, c: 1 })], stoneT: () => [sN(.2, 700, 220, .9, { a: .03 }), sO('s', .16, 170, 70, .8, { at: .04 })],
+  // coming down, moving, falling
+  thud: () => [sO('s', .16, 150, 52, .9), sN(.12, 900, 220, .5, { m: 'l' }), sN(.16, 3200, 1500, .16, { at: .02, a: .02 })], build: () => [...rep(3, i => [sO('q', .045, 420 - i * 30, 210, .55, { at: i * .12 }), sN(.04, 2600, 1200, .6, { at: i * .12 })]), sO('s', .26, 120, 40, 1.2, { at: .38, dr: 1.4 }), sN(.2, 800, 160, .8, { m: 'l', at: .38 })],
+  gallop: () => rep(6, i => { const at = [0, .09, .18, .4, .49, .58][i]; return [sO('s', .07, 210, 90, .8, { at }), sN(.05, 1300, 500, .6, { at })]; }), rush: () => [sN(.45, 400, 2600, 1, { q: 1.2, a: .3, c: .8 })], gear: () => rep(4, i => [sO('q', .03, 700 + (i % 2) * 160, 420, .5, { at: i * .07 }), ...sMet(1900 + i * 140, .06, .2, i * .07)]),
+  fallM: () => [sV({ syl: [[185, 82, .34, 'a', 'u']], br: .3 }), sO('s', .16, 130, 50, .5, { at: .22 })], fallW: () => [sV({ syl: [[390, 190, .32, 'a', 'o']], z: 1.17, br: .28 }), sO('s', .12, 140, 60, .4, { at: .2 })], fallK: () => [sV({ syl: [[480, 250, .26, 'a', 'u']], z: 1.32, br: .22 }), sO('s', .1, 150, 70, .4, { at: .18 })],
+  fallG: () => [sV({ syl: [[110, 42, .75, 'o', 'u']], z: .76, br: .35, gr: .5 }), sO('s', .5, 92, 28, 1.3, { at: .5, dr: 1.8 }), sN(.4, 600, 90, .9, { m: 'l', at: .5 })], fallB: () => [...rep(9, i => sO('t', .05, 620 + ((i * 397) % 700), 560 + ((i * 397) % 600), .6, { at: i * .045 + (i * 31 % 7) * .004, c: 3 })), sN(.3, 2400, 900, .2)],
+  fallS: () => [...rep(6, i => sN(.12, 1400 - i * 130, 300, .8, { at: i * .06 })), sO('s', .4, 105, 32, 1, { at: .1, dr: 1.5 })], fallH: () => [...rep(6, i => [sO('q', .05, 380 - i * 28, 130, .5, { at: i * .055 }), sN(.08, 2100 - i * 200, 600, .7, { at: i * .055 })]), sO('s', .5, 100, 30, 1.2, { at: .28, dr: 1.6 }), sN(.45, 900, 120, .9, { m: 'l', at: .28 })],
+  fallP: () => [sO('s', .22, 1250, 320, .7, { fm: .8, fr: 2 }), sN(.2, 2600, 900, .5, { a: .02 })],
+  // spells
+  boomF: () => [sN(.7, 3200, 90, 1.3, { m: 'l', dr: 1.7 }), sO('s', .6, 120, 30, 1.4, { dr: 1.8 }), sN(.7, 1400, 2600, .3, { at: .08, am: 31, a: .05 })], boomI: () => [...rep(7, i => sMet(2300 + ((i * 611) % 2300), .34, .2, i * .035)), sN(.45, 9000, 5000, .5, { m: 'h' }), sO('s', .2, 160, 60, .7)], boomE: () => [sN(.09, 9000, 3000, 1.4), sN(.75, 2600, 100, 1.2, { m: 'l', at: .03, dr: 1.6 }), sO('w', .3, 2100, 120, .6, { jt: .8, am: 80 }), sO('s', .6, 95, 28, 1, { at: .05, dr: 1.6 })],
+  gale: () => [sN(1.2, 300, 1500, 1, { q: 2.2, a: .35, c: 1.1 }), sN(1.1, 900, 2900, .5, { q: 2.8, a: .4, am: 5, c: 1 })], balm: () => rep(5, i => [sO('s', .55, [523, 659, 784, 1047, 1319][i], [523, 659, 784, 1047, 1319][i], .4, { at: i * .07, a: .01 }), sO('s', .3, [1046, 1318, 1568, 2094, 2638][i], [1046, 1318, 1568, 2094, 2638][i], .12, { at: i * .07 })]),
+  wood: () => [sO('q', .08, 260, 90, .7), sO('s', .3, 140, 44, 1.2), ...rep(4, i => sN(.07, 1900 - i * 260, 600, .7, { at: .03 + i * .055 }))], rocks: () => [sO('s', .9, 78, 30, 1.3, { dr: 2, am: 13, c: 1 }), sN(.95, 500, 130, 1, { m: 'l', am: 17, c: 1 }), ...rep(5, i => sN(.09, 1500, 420, .5, { at: .1 + i * .13 }))], volley: () => rep(9, i => [sN(.15, 5200, 2100, .5, { q: 2.4, at: i * .035, a: .03 }), sO('t', .04, 360 + i * 22, 170, .4, { at: .1 + i * .035 })]),
+  brass: () => [[196, 0, .22], [262, .2, .2], [330, .38, .55]].flatMap(([f, at, d]) => [sO('w', d, f, f * 1.01, .5, { at, a: .03, c: .7, dr: 1.4 }), sO('w', d, f * 1.006, f * 1.5 / 1.5, .4, { at, a: .03, c: .7 })]), brew: () => [sN(.7, 700, 420, .4, { a: .1 }), ...rep(8, i => sO('s', .08, 190 + ((i * 83) % 190), 430 + ((i * 97) % 330), .6, { at: i * .08, a: .012 }))], splash: () => [sN(.7, 2300, 420, 1.1, { a: .02 }), sO('s', .25, 190, 70, .8), ...rep(5, i => sO('s', .06, 480 + i * 120, 1000 + i * 160, .35, { at: .12 + i * .06, a: .01 }))],
+  spellM: () => [sO('s', .5, 420, 1250, .6, { fm: 1.8, fr: 1.5, a: .04, c: 1.2 }), ...rep(5, i => sO('s', .2, 1150 + i * 330, 1250 + i * 330, .25, { at: .12 + i * .06 }))], spellD: () => [sO('t', .75, 330, 84, .8, { fm: 3, fr: .5, a: .05, c: 1.1 }), sN(.7, 500, 1800, .4, { q: 3.4, a: .3, c: 1 })], cardS: () => [sN(.05, 5200, 2600, .8), sO('t', .05, 520, 230, .7, { at: .045 }), sN(.07, 1500, 600, .8, { at: .045 })],
+  flareS: () => [sN(.55, 1300, 6200, .5, { q: 4, a: .05, c: .8 }), sO('s', .5, 700, 2700, .3, { c: .7 }), sN(.3, 3500, 900, 1, { at: .5 })], roll: () => [sO('s', .7, 90, 62, 1.2, { am: 11, c: .8, dr: 1.5 }), sN(.7, 640, 380, .8, { am: 11, c: .8 })]
+};
+// throats: how each kind of creature calls. q = a card's own pitch, n = its own number, so no two sound the same
+const pickV = (n, a) => a[n % a.length];
+const VOXT = {
+  m: (q, n) => [sV({ syl: pickV(n, [[[135, 165, .13, 'o', 'a', .03], [190, 120, .3, 'a', 'a']], [[170, 205, .34, 'a', 'o']], [[150, 180, .1, 'u', 'a', .04], [175, 170, .1, 'e', 'a', .03], [200, 130, .24, 'a', 'o']], [[215, 130, .32, 'e', 'a']]]).map(s => [s[0] * q, s[1] * q, ...s.slice(2)]), br: .16, gr: n % 3 ? 0 : .25 })],
+  w: (q, n) => [sV({ syl: pickV(n, [[[290, 420, .11, 'i', 'a', .02], [440, 290, .25, 'a', 'a']], [[330, 450, .3, 'a', 'e']], [[380, 300, .12, 'e', 'i', .03], [410, 480, .2, 'a', 'a']], [[460, 300, .3, 'i', 'a']]]).map(s => [s[0] * q, s[1] * q, ...s.slice(2)]), z: 1.17, br: .14 })],
+  k: (q, n) => [sV({ syl: pickV(n, [[[420, 560, .11, 'i', 'a', .02], [590, 480, .18, 'a', 'i']], [[480, 640, .26, 'e', 'a']], [[520, 460, .09, 'a', 'a', .03], [540, 620, .19, 'i', 'a']]]).map(s => [s[0] * q, s[1] * q, ...s.slice(2)]), z: 1.33, br: .1 })],
+  G: (q, n) => [sV({ syl: pickV(n, [[[72, 98, .22, 'o', 'a', .02], [102, 58, .5, 'a', 'o']], [[88, 60, .7, 'a', 'u']], [[66, 104, .6, 'u', 'a']]]).map(s => [s[0] * q, s[1] * q, ...s.slice(2)]), z: .76, br: .24, gr: .5, gf: 24 }), sO('s', .5, 62 * q, 40, .35, { a: .05 })],
+  r: (q, n) => [sV({ syl: [[620 * q, 980 * q, .09, 'e', 'i', .02], [1050 * q, 520 * q, .26, 'i', 'a']], z: 1.25, br: .3, gr: .55, gf: 42 + n % 9, up: .25 })], R: (q, n) => [sV({ syl: [[95 * q, 175 * q, .25, 'o', 'a'], [180 * q, 62 * q, .75, 'a', 'o']], z: .78, br: .42, gr: .75, gf: 30 + n % 8, up: .2 }), sN(.95, 380, 700, .22, { a: .15, am: 27 })],
+  d: (q, n) => [sV({ syl: [[330 * q, 620 * q, .16, 'r', 'a'], [600 * q, 260 * q, .3, 'a', 'e']], z: 1.1, br: .34, gr: .6, gf: 36 + n % 7 }), sN(.3, 900, 2600, .2, { a: .1, at: .12 })], D: (q, n) => [sV({ syl: [[120 * q, 260 * q, .28, 'r', 'a'], [270 * q, 84 * q, .7, 'a', 'o']], z: .86, br: .42, gr: .7, gf: 33 + n % 6 }), sN(.7, 420, 2100, .4, { a: .3, at: .25 })],
+  b: (q, n) => [sV({ syl: [[1250 * q, 1750 * q, .1, 'i', 'e', .04], [1850 * q, 950 * q, .32, 'i', 'a']], z: 1.4, br: .25, gr: .3, gf: 60 })], t: (q, n) => rep(4, i => sO('s', .06, (2900 + (i * 700) % 1300) * q, (4300 - (i * 300) % 900) * q, .5, { at: i * .075, a: .01, fm: .5, fr: .5 })),
+  i: (q, n) => [sV({ syl: [560, 690, 610, 760].map((f, i) => [f * q, f * .82 * q, .075, i % 2 ? 'i' : 'e', 'a', .035]), z: 1.4, br: .15, gr: .35, gf: 50 })], g: (q, n) => [sV({ syl: [[260 * q, 420 * q, .35, 'u', 'o'], [420 * q, 210 * q, .5, 'o', 'u']], z: 1.02, br: .5, vb: .05, vf: 6 }), sN(.8, 900, 2300, .16, { q: 4, a: .3 })],
+  s: (q, n) => [...rep(6, i => sO('t', .045, (820 + (i * 353) % 620) * q, (760 + (i * 353) % 560) * q, .6, { at: i * .05, c: 3 })), sV({ syl: [[150 * q, 110 * q, .34, 'e', 'a']], z: 1.1, br: .7, gr: .6, v: .8, at: .08 })], z: (q, n) => [sO('w', .4, 190 * q, 240 * q, .6, { am: 23, a: .06, c: .8 }), sO('w', .4, 196 * q, 232 * q, .5, { a: .06, c: .8 })],
+  f: (q, n) => [sV({ syl: [[125 * q, 175 * q, .13, 'o', 'e', .05], [155 * q, 120 * q, .26, 'e', 'o']], z: .95, br: .08, gr: .85, gf: 48 + n % 9 })], h: (q, n) => [sV({ syl: [[620 * q, 1020 * q, .16, 'i', 'e'], [1000 * q, 380 * q, .6, 'e', 'a']], z: 1.02, br: .24, vb: .1, vf: 13, gr: .2 })],
+  e: (q, n) => [sV({ syl: [[260 * q, 620 * q, .22, 'u', 'a'], [640 * q, 430 * q, .55, 'a', 'e']], z: .92, br: .25, gr: .5, gf: 70 }), sO('w', .7, 300 * q, 480 * q, .2, { a: .1, dr: 2, c: 1 })], c: (q, n) => [sV({ syl: [[150 * q, 260 * q, .16, 'r', 'a'], [250 * q, 105 * q, .45, 'a', 'o']], z: .94, br: .4, gr: .7, gf: 34 })],
+  p: (q, n) => [sO('s', .12, 700 * q, 1500 * q, .6, { a: .01, fm: .6, fr: 2 }), sO('s', .16, 1100 * q, 2100 * q, .5, { at: .1, a: .01, fm: .6, fr: 2 })], x: (q, n) => [sN(.55, 420 * q, 190, 1, { q: 2, am: 21, a: .05, c: 1 }), sO('s', .5, 70 * q, 42, 1, { am: 21, dr: 2, c: 1 }), sV({ syl: [[74 * q, 52 * q, .55, 'o', 'u']], z: .7, br: .5, gr: .6, v: .8 })],
+  a: (q, n) => [...SFX.gear(), sO('w', .4, 70 * q, 118 * q, .5, { am: 19, dr: 2, a: .05, c: 1, at: .1 })], u: (q, n) => [sV({ syl: [[115 * q, 170 * q, .2, 'u', 'o'], [172 * q, 92 * q, .45, 'o', 'u']], z: .84, br: .2, gr: .35 })], S: (q, n) => [sN(.6, 6200 * q, 7600, .8, { m: 'h', a: .15, am: 9, c: 1 }), sV({ syl: [[190 * q, 120 * q, .4, 'r', 'a']], z: .9, br: .6, gr: .6, v: .6 })]
+};
+// card: throat, weapon. A building has the sound of what lives in it; a crowd calls together
+const SND = {}; `guard m sword,sling k sling,raptors r bite,drakes d claw,trike R horn,potter m mortar,dragon D fireb,blade m sword,hut B bow,giant G stomp,rider h spear,ptero b claw,nest B.r,mage w ice,hunter m puff,healer o staff,assassin w sword,trex R bite,elder D fireb,catapult B.a stoneT,lancer h spear,ankylo R stomp,sapper k mortar,drummer m drum,paladin m bigsword,firebirds b fireb,mother r bite,spears m spear,wall B,cannon B.a cannon,pouncer c claw,bats t bite,shaman o zap,forge B.fireb fireb,turtle f blunt,balloon a mortar,golem x stomp,pebble x blunt,mole i claw,geckos r bite,crypt B.s,lair B.d,slingtower B.k sling,caller w fireb,boneking s bigsword,batcave B.t,tigerden B.c,knighthall B.m,general m bigsword,brachio R stomp,workshop B.x,barracks B.m,portal B.i,hive B.z,witch w hex,herder k whip,pump B.water,warlord G blunt,ghost g sword,magma x fireb,cart a cannonXL,maiden w bow,sundrake D beam,countess w claw,piercer w bow,angler m whip,toadmum w hex,everbird b fireb,logger m axe,ironhorse h bigsword,drumgiant G drum,hydra D fireb,elephant e stomp,foxlady w magic,puppeteer w ice,boxer m fist,serpent S bite,stego R stomp,ramhead u horn,rattan m spear,kiteboy k zap,snowman k ice,kiln B.fireb,bigbow B.a xbow,fanboy k wind,icespirit p ice,firespirit p fireb,cannoneer G cannon,axeman m axe,monk o fist,dasher m sword,archqueen w bow,spitter r acid,darkrider h blunt,zaptower B.zap zap,cage B.G,tunnel B.i,mountaingod G stomp,seagod o water,wrestler G fist,digger k blunt,rock B,lampgirl w fireb,owleye w bow,sniffer r bite,windlord G stomp,firejug m fireb,dawndrake D magic,beacon B.fireb fireb,windmill B.wind,mirrorknight m sword,holyguard w blunt,moonblade w sword,reaper g scythe,spellsage o magic,trapper w xbow,sealstone B.x,sealgod G stomp,sparkspirit p zap,healspirit p magic,potboy k mortar,axegirl w axe,bonearmy s bone,darter k puff,irondrake d claw,prince k bow,ram m blunt,shotgun m gun,driller m drill,runegiant G stomp,bombtower B mortar,buffalo u horn,brothers m axe,bowler G stoneT,stormdrake D zap,rebels m spear,lassogirl h whip,cannoncart a cannon,shieldline m sword,ricepot B.brew,smith m blunt,herald k staff,bodyguard m sword,bigbro G fist,cartgun B.a cannon,toadboy k sling,toadking f stomp,tadjar B.f,toadgirl w flute,ptoad f slap,gulper f slap,sweeper o broom,warden m bigsword,puppet i fist,clay m sword,warlady w sword,toad f slap,egg p,stoneguard x stomp,skel s bone,imp i claw,recruit m spear,wasp z puff,raider m axe,ember p fireb`.split(',').forEach(x => { const [k, v, w] = x.split(' '); SND[k] = [v, w || '']; });
+const SPS = {}; `boomF fire cracker meteor rocket digbomb,boomI freeze snowball,boomE thunder judge,gale tornado bigwind turnwind,balm spring recall sunray,wood barrel rollbarrel vines reinforce,roll roll,rocks quake geyser,volley arrows,brass rage,brew poison mud acid,splash shower surge,spellM twin ward mirrorcoat fusion copycat,spellD mindtake blackhole smoke,cardS mirrortrap pitfall snare nullify,flareS flare`.split(',').forEach(x => { const [n, ...k] = x.split(' '); k.forEach(q => SPS[q] = n); }); Object.assign(SPS, { impstorm: 'v:imp', graves: 'v:skel', flyby: 'v:dragon' });
+const hashK = k => { let h = 7; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+function sMake(name) {
+  let L; if (name[0] === 'v' && name[1] === ':') { const k = name.slice(2), t = (SND[k] || ['m'])[0], n = hashK(k), T = t.startsWith('B.') ? t.slice(2) : t; const old = T === 'o', F = VOXT[old ? 'm' : T]; L = F ? F((.88 + n % 25 / 100) * (old ? .8 : 1), n >>> 5) : (SFX[T] || SFX.thud)(); } else L = (SFX[name] || SFX.thud)();
+  L = L.flat(); let len = 0; for (const q of L) len = Math.max(len, (q.at || 0) + (q.t === 'v' ? q.syl.reduce((s, y) => s + y[2] + (y[5] || 0), 0) : q.d)); const b = new Float32Array(Math.ceil((len + .02) * SR)); L.forEach(q => sLayer(b, q));
+  // a phone speaker is deaf under about 300 Hz: give the deep sounds overtones it can play, then set all to the same loudness as heard there
+  let p0 = 1e-6; for (const x of b) p0 = Math.max(p0, Math.abs(x)); const K = Math.exp(-TAU * 320 / SR), hp = src => { const o = new Float32Array(src.length); let a = 0, z = 0, c = 0, y = 0; for (let i = 0; i < src.length; i++) { a = K * (a + src[i] - z); z = src[i]; y = K * (y + a - c); c = a; o[i] = y; } return o; };
+  const loud = f => { let m = 1e-6; const w = SR / 20; for (let i = 0; i < f.length; i += w / 2) { let q = 0; const e = Math.min(f.length, i + w); for (let j = i; j < e; j++) q += f[j] * f[j]; m = Math.max(m, Math.sqrt(q / w)); } return m; };
+  const all = loud(b), mid = loud(hp(b)); if (mid < all * .6) { const h = hp(Float32Array.from(b, x => { const q = x / p0; return Math.tanh(5 * q + 2.2 * q * q) * p0; })), k = Math.min(1.6, (all * .6 - mid) / loud(h) * 1.2); for (let i = 0; i < b.length; i++) b[i] += h[i] * k; }
+  let pk = 1e-6; for (const x of b) pk = Math.max(pk, Math.abs(x)); const g = Math.min(2 / pk, .24 / loud(hp(b)), .5 / loud(b));
+  for (let i = 0; i < b.length; i++) { const x = b[i] * g; b[i] = Math.abs(x) < .6 ? x : Math.sign(x) * (.6 + .38 * Math.tanh((Math.abs(x) - .6) / .38)); } return b;
+}
+const SBUF = new Map(), sLast = {}; let sLive = 0, sHot = 0, sHotT = 0;
+function sBuf(name) { let b = SBUF.get(name); if (!b && AC) { const f = sMake(name); b = AC.createBuffer(1, f.length, SR); b.getChannelData(0).set(f); SBUF.set(name, b); } return b; }
+// o: v loudness, x where on the field, r speed (and pitch), dl delay, gap the shortest wait before the same sound again, low: may be dropped in a crowd
+function snd(name, o = {}) {
+  if (!soundOn || !AC || AC.state !== 'running') return; const t = AC.currentTime; if (sLive > (o.low ? 12 : 22) || t - (sLast[name] == null ? -9 : sLast[name]) < (o.gap == null ? .07 : o.gap)) return;
+  try {
+    sLast[name] = t; let v = o.v || .3; if (o.low) { sHot = sHot * Math.exp((sHotT - t) * 4) + 1; sHotT = t; v /= Math.sqrt(1 + sHot * .35); }
+    const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = sBuf(name); s.playbackRate.value = (o.r || 1) * (.96 + Math.random() * .08); g.gain.value = v; let e = s.connect(g);
+    if (o.x != null && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = clamp((o.x - FW / 2) / FW * 1.1, -.6, .6); e = e.connect(p); } e.connect(sOut()); sLive++; s.onended = () => { sLive--; }; s.start(t + (o.dl || 0));
+  } catch (e) {}
+}
+const isB = k => CARDS[k].kind === 'bld';
+// a card comes down: the ground, then its call (a crowd calls with several voices)
+function sDep(k, x, v = 1) {
+  k = baseOf(k); const d = CARDS[k]; if (!d) return; if (d.kind === 'spell') return snd(SPS[k] || 'spellM', { v: .45 * v, x });
+  const big = d.r >= .8, q = SND[k] || ['m', '']; if (isB(k)) { snd('build', { v: .42 * v, x, gap: .1 }); if (q[0].length > 1) snd('v:' + k, { v: .3 * v, x, dl: .45 }); return; }
+  if (!d.air) snd(big ? 'stomp' : 'thud', { v: (big ? .4 : .24) * v, x }); const m = d.n >= 5 ? 4 : d.n >= 2 ? Math.min(3, d.n) : 1; for (let i = 0; i < m; i++) snd('v:' + k, { v: (m > 1 ? .3 : .46) * v, x, r: [1, 1.12, .9, 1.22][i], dl: .05 + i * .07, gap: 0 });
+}
+function sHit(k, x, foe, gr) { k = baseOf(k); const w = (SND[k] || [0, 'blunt'])[1], d = CARDS[k]; if (!w) return; const big = d.r >= .8 || w === 'cannonXL'; snd(w, { v: (big ? .3 : d.r < .35 ? .12 : .2) * (foe ? .85 : 1), x, low: !big, gap: w === 'beam' || w === 'drill' ? .55 : .07, r: clamp(1.18 - d.r * .3 - (gr || 0) * .01, .8, 1.15) }); }
+function sFall(k, x, boss) {
+  k = baseOf(k); const d = CARDS[k], t = (SND[k] || ['m'])[0]; if (!d) return; if (boss) return snd('fallG', { v: .6, x, r: .85 });
+  const n = isB(k) ? 'fallH' : { m: 'fallM', o: 'fallM', w: 'fallW', k: 'fallK', G: 'fallG', s: 'fallB', x: 'fallS', a: 'fallH', p: 'fallP', g: 'fallP', z: 'fallP' }[t]; if (n) snd(n, { v: d.r >= .8 ? .42 : .24, x, low: d.r < .8, gap: .09, r: t === 'o' ? .85 : 1 }); else snd('v:' + k, { v: d.r >= .8 ? .36 : .2, x, low: d.r < .8, r: .7, gap: .09 });
+}
+// the card window: hear the call, then the weapon
+function sCard(k) { audio(); const go = () => { sDep(k, null); const w = (SND[baseOf(k)] || [])[1]; if (w) snd(w, { v: .3, dl: .75, gap: 0 }); }; if (AC && AC.state !== 'running') AC.resume().then(go).catch(() => {}); else go(); }
 
 /* ------------------------------------------------------------------ rendering */
 function resize() {
@@ -4068,11 +4196,11 @@ function render(v, now) {
       // what changed since the last frame: it touched down, was hit, or began to gather power
       const m0 = uMem.get(u.id) || { dep: u.dep, fl: 1, cg: 0, land: -9 }, M = { dep: u.dep, fl: u.fl > 0 ? 1 : 0, cg: u.cg || 0, land: m0.land }; mem2.set(u.id, M);
       const drops = (u.dep0 || 0) >= .7 && !d.any && !air;
-      if (m0.dep > 0 && u.dep <= 0 && drops) { M.land = T; smoke(u.x, u.y + .2, d.r >= .7 ? 6 : 3, .2 + d.r * .25, '196,180,140'); if (d.r >= .7) { addShake(.16); fxAll.push({ k: 'wave', x: u.x, y: u.y + .15, t: T, life: .32, r: d.r * 2, c: '240,220,175' }); } if (d.grow) { addFx({ k: 'slam', x: u.x, y: u.y + .1, r: 1.9 }); explode(u.x, u.y + .1, 1.5, '255,140,40', { burn: 3 }); } }
+      if (m0.dep > 0 && u.dep <= 0 && drops) { M.land = T; smoke(u.x, u.y + .2, d.r >= .7 ? 6 : 3, .2 + d.r * .25, '196,180,140'); if (d.r >= .7) { addShake(.16); snd('stomp', { v: .3, x: u.x, r: 1.1, gap: .2 }); fxAll.push({ k: 'wave', x: u.x, y: u.y + .15, t: T, life: .32, r: d.r * 2, c: '240,220,175' }); } if (d.grow) { addFx({ k: 'slam', x: u.x, y: u.y + .1, r: 1.9 }); explode(u.x, u.y + .1, 1.5, '255,140,40', { burn: 3 }); } }
       if (M.fl && !m0.fl && u.dep <= 0) emit(2, () => ({ ...around(u.x, u.y - lift - .1, 1.5, 3.6, .6), ty: 'l', c: '#fff3c4', r: .05, life: .18 }));
       if (M.cg > 0 && !m0.cg && u.k === 'cart') { tone(110, 1.3, 'sawtooth', .035, 4.5); tone(220, 1.3, 'sine', .04, 5); }
       if (u.dep > 0 && d.any) { g.fillStyle = '#6b4a2a'; g.beginPath(); g.ellipse(u.x, u.y + .1, .55, .3, 0, 0, TAU); g.fill(); g.fillStyle = '#8a6238'; g.beginPath(); g.ellipse(u.x, u.y, .4, .22 + .05 * Math.sin(T * 12), 0, Math.PI, 0); g.fill(); for (let i = 0; i < 3; i++) { const q = (T * 2 + i / 3) % 1; g.fillStyle = '#a07a4a'; g.beginPath(); g.arc(u.x + (i - 1) * .3, u.y - q * .5, .07, 0, TAU); g.fill(); } continue; }
-      M.a = u.a > 0 ? 1 : 0; M.x = u.x; M.y = u.y;
+      M.a = u.a > 0 ? 1 : 0; M.ua = u.a || 0; M.ch = u.ch ? 1 : 0; M.x = u.x; M.y = u.y; if (u.dep <= 0 && !v.pz) { if (M.ua > (m0.ua || 0) + .01) sHit(u.k, u.x, u.o === 2, u.gr); if (M.ch && !m0.ch && m0.ua != null) snd((SND[baseOf(u.k)] || '')[0] === 'h' || u.k === 'ram' ? 'gallop' : 'rush', { v: .22, x: u.x, low: 1, gap: .3 }); }
       if (u.dep <= 0 && !v.pz) {
         if (M.a && !m0.a && !d.proj && !u.bl && d.dmg && d.rng < 1.6 && d.kind !== 'bld' && fxAll.length < 110) fxAll.push({ k: 'slash', x: u.x + Math.cos(u.ang) * d.r * .7, y: u.y - lift + Math.sin(u.ang) * d.r * .7, a: u.ang, r: .34 + d.r * .75, t: T, life: .2, c: u.cl ? '120,230,255' : RARC[rarOf(u.k)] || '255,240,200' });
         const mv = m0.x != null && Math.hypot(u.x - m0.x, u.y - m0.y) > .002;
@@ -4171,7 +4299,7 @@ function render(v, now) {
   const pm2 = new Map(), lite = (x, y, r, c, a) => { g.globalCompositeOperation = 'lighter'; glow(g, x, y, r, c, a); g.globalCompositeOperation = 'source-over'; };
   const blk = (x, y, z, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, z / 2, 0, TAU); g.fill(); };
   for (const p of v.pj) {
-    const k = PJK[p.k] || p.k, o = pMem.get(p.id) || { x: p.x, y: p.y, tx: p.x, ty: p.y, a: 0 }, mv = Math.hypot(p.x - o.x, p.y - o.y), N = { x: p.x, y: p.y, tx: o.tx, ty: o.ty, a: mv > .01 ? Math.atan2(p.y - o.y, p.x - o.x) : o.a }; pm2.set(p.id, N);
+    const k = PJK[p.k] || p.k, o = pMem.get(p.id) || { x: p.x, y: p.y, tx: p.x, ty: p.y, a: 0 }, mv = Math.hypot(p.x - o.x, p.y - o.y), N = { x: p.x, y: p.y, tx: o.tx, ty: o.ty, a: mv > .01 ? Math.atan2(p.y - o.y, p.x - o.x) : o.a }; pm2.set(p.id, N); if (k === 'bolt' && !pMem.has(p.id)) snd('bow', { v: .1, x: p.x, low: 1, gap: .12, r: .9 });
     const ca = Math.cos(N.a), sa = Math.sin(N.a), step = k === 'shell' ? .22 : .42, puffNow = Math.hypot(p.x - N.tx, p.y - N.ty) > step; if (puffNow) { N.tx = p.x; N.ty = p.y; }
     const tail = (n, r, c, a) => { g.globalCompositeOperation = 'lighter'; for (let i = n; i > 0; i--) glow(g, p.x - ca * i * r * .55, p.y - sa * i * r * .55, r * (1 - i / (n + 1.5)), c, a * (1 - i / (n + 1))); g.globalCompositeOperation = 'source-over'; };
     if (k === 'shell') {    // the big one: a burning ball with a trail of fire and smoke
@@ -4792,7 +4920,8 @@ const warmQ = [];
 function warm(v) {
   if (!v) return;
   if (!warmQ.length) { const ks = new Set(v.units.map(u => u.k + '|' + u.o)); if (v.me) for (const k of v.me.hand) if (k && CARDS[k].kind !== 'spell') ks.add(k + '|' + myIdx()); for (const ko of ks) { const [k, o] = ko.split('|'); for (let fr = 0; fr < 8; fr++) for (const a of [0, 1]) if (!SPR.has(k + '|' + o + '|' + fr + '|' + a + '|' + UPX)) warmQ.push([k, +o, fr, a]); } }
-  const t0 = performance.now(); while (warmQ.length && performance.now() - t0 < 4) { const [k, o, fr, a] = warmQ.shift(); sprite(k, o, fr, a); }
+  const t0 = performance.now(); if (AC && soundOn && v.me) for (const h of v.me.hand) { if (!h || performance.now() - t0 > 2) continue; const k = baseOf(h), q = SND[k]; for (const n of q ? ['v:' + k, q[1]] : [SPS[k]]) if (n && !SBUF.has(n)) { sBuf(n); break; } }
+  while (warmQ.length && performance.now() - t0 < 4) { const [k, o, fr, a] = warmQ.shift(); sprite(k, o, fr, a); }
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -5173,6 +5302,7 @@ function openPop(html, cls = '') { const p = $('#pop'); popBox().className = 'pb
 function closePop() { $('#pop').hidden = true; }
 // one phone screen, no scrolling: numbers and abilities on the first tab, combos and decks on the second
 function cardPop(k) {
+  if ($('#pop').hidden || cardPop.k !== k) sCard(k); cardPop.k = k;
   const d = CARDS[k], inD = myDeck.includes(k), cb = COMBOS.filter(c => c[0].includes(k)).slice(0, 3), dk = DECKS.filter(x => x.k.includes(k)).slice(0, 4), f = lvF(k), ab = abilities(k, f);
   const comboHtml = cb.map(c => `<div class="combo"><div class="cr">${c[0].map(x => mini(x, x === k ? 'me' : '')).join('<span>+</span>')}</div><p>${esc(LANG === 'vi' ? c[1] : c[2])}</p></div>`).join('');
   const deckHtml = dk.length ? `<h4>${esc(I('inDeck'))}</h4><div class="dl">${dk.map(x => `<button type="button" class="chip" data-deck="${x.id}">${esc(x[LANG][0])}</button>`).join('')}</div>` : '';
@@ -5185,7 +5315,7 @@ function cardPop(k) {
     <button type="button" class="btn ${inD ? 'ghost' : 'big'} ptog" id="popToggle">${esc(inD ? I('rem') : myDeck.length < DMAX ? I('add') : U('swapIn'))}</button>`, 'sheet');
   const tb = [...popBox().querySelectorAll('[data-tab]')], sec = popBox().querySelectorAll('.pbody section');
   tb.forEach((b, i) => b.onclick = () => { tb.forEach((x, n) => x.setAttribute('aria-selected', n === i)); sec.forEach((x, n) => x.hidden = n !== i); popBox().querySelector('.pbody').scrollTop = 0; });
-  wirePop(); wireLv(k);
+  wirePop(); wireLv(k); const im = popBox().querySelector('.ph img'); im.onclick = () => sCard(k);
   $('#popToggle').onclick = () => {
     if (myDeck.includes(k)) myDeck = myDeck.filter(x => x !== k);
     else if (myDeck.length < DMAX) myDeck.push(k);
@@ -5385,5 +5515,5 @@ setSound(); applyLang(); resize();
 if (!q.get('gift')) freshen();
 if (q.get('gift')) { redeem(q.get('gift')); q.delete('gift'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); }
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__ll = { ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
+window.__ll = { SND, SPS, SFX, sMake, snd, sDep, sHit, sFall, SBUF, get AC() { return AC; }, get sOut() { return sOut(); }, get sLive() { return sLive; }, ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
 })();
