@@ -180,9 +180,10 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .rdesc,.sinfo2,.phint{margin:0;font-size:12.5px;line-height:1.4;color:#c9d2ea}
 .phint{color:#8f9bbb;font-size:11.5px}
 .sinfo2 b{color:#fff}
-.mtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 6px}
-.mtabs button{min-height:40px;border:2px solid #000;border-radius:11px;background:#27345a;color:#cdd8f5;font-weight:800;font-size:14px;cursor:pointer;padding:0 4px}
-.mtabs button[aria-selected=true]{background:linear-gradient(180deg,#ffcf7a,#ff9f2e);color:#2a1300}@media (max-width:350px){.mtabs button{font-size:12.5px}}.mtabs small{font-size:10px;background:#e0304a;color:#fff;border-radius:999px;padding:1px 6px;vertical-align:1px}
+.rwhat{margin:2px 2px 8px;font-size:12.5px;line-height:1.35;color:#e6ecff}
+.mtabs{display:grid;grid-template-columns:1fr 1.15fr 1.05fr;gap:5px;margin:8px 0 6px}
+.mtabs button{min-height:40px;border:2px solid #000;border-radius:11px;background:#27345a;color:#cdd8f5;font-weight:800;font-size:13px;line-height:1.25;cursor:pointer;padding:3px 2px}
+.mtabs button[aria-selected=true]{background:linear-gradient(180deg,#ffcf7a,#ff9f2e);color:#2a1300}@media (max-width:350px){.mtabs button{font-size:11.5px}}.mtabs small{display:block;width:max-content;margin:1px auto 0;font-size:10px;background:#e0304a;color:#fff;border-radius:999px;padding:1px 6px;vertical-align:1px}
 .map{display:flex;flex-direction:column;gap:5px}
 .reg{border-radius:12px;padding:5px 7px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .reg>b{font-size:12px;color:#ffd99a}
@@ -200,6 +201,8 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .lvl small{flex-basis:100%;color:#9aa6c6;font-size:11px}
 .btns.col{flex-direction:column}
 .btn.up{width:100%;font-size:15px}
+#pickBtns.col .btn.up{display:flex;align-items:center;gap:10px;text-align:left}#pickBtns.col .btn.up img{width:42px;height:42px;object-fit:contain;flex:none}
+#pickBtns.dcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dcards .btn.up{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;font-size:12.5px;line-height:1.2;background:linear-gradient(180deg,#3a4c86,#1c2748);color:#fff;min-width:0}.dcards .btn.up img{width:100%;max-width:84px;aspect-ratio:1;object-fit:contain}.dcards .btn.up b{position:absolute;left:4px;top:4px;width:24px;height:24px;line-height:24px;border-radius:50%;background:#e04ac8;font-size:14px;text-align:center}.dcards .btn.up span{min-height:2.4em;display:flex;align-items:center;text-align:center}
 .mate{cursor:pointer;max-width:120px}
 
 /* where the gold came from, and how to earn it */
@@ -313,7 +316,7 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .rnav button:disabled{opacity:.3;cursor:default}
 .reg{--rc:#ffd99a;border-color:color-mix(in srgb,var(--rc) 45%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,transparent),rgba(255,255,255,.03))}
 .g-marsh{--rc:#9ff5dd}.g-peaks{--rc:#ff9a7a}.g-frost{--rc:#a8e4ff}.g-citadel{--rc:#d8a8ff}.g-sands{--rc:#ffc46a}.g-jungle{--rc:#8fe07a}.g-glacier{--rc:#c4ecff}.g-graves{--rc:#b5a2ff}.g-sky{--rc:#ffc0e6}.g-hellforge{--rc:#ff7a5a}.g-void{--rc:#c07aff}.g-storm{--rc:#8fb4ff}.g-delta{--rc:#ffb45f}.g-tombs{--rc:#e59a6a}.g-foxwood{--rc:#ff9ac8}.g-dragons{--rc:#5fe6d0}.g-heaven{--rc:#ffe58a}
-.g-flagfield{--rc:#ffd86a}.g-borderfort{--rc:#c8b88a}.g-starhill{--rc:#a8b0ff}.g-lampway{--rc:#ff8a6a}.g-trophywood{--rc:#8ae08a}.g-hourglass{--rc:#ffd08a}.g-bloodring{--rc:#ff7a6a}.g-luckyfair{--rc:#ff9ad8}.g-titanland{--rc:#c8d08a}.g-twintown{--rc:#8ad8ff}.g-nomagic{--rc:#b8c4dc}.g-lampglass{--rc:#8affe0}.g-drybed{--rc:#ffb07a}.g-fourbridge{--rc:#7ae8a0}.g-turnvale{--rc:#c8a0ff}.g-grandfair{--rc:#ff8a9a}
+.g-goalrun{--rc:#a8f07a}.g-goldvault{--rc:#ffd23a}.g-suddenkeep{--rc:#ff7a9a}.g-dragonnest{--rc:#ff9a5a}.g-stampede{--rc:#e8d07a}.g-risingsun{--rc:#ffb88a}.g-magicmarket{--rc:#d89aff}.g-herohall{--rc:#8ab0ff}.g-drafttable{--rc:#7ae8b8}.g-geniepeak{--rc:#7ae0ff}.g-flagfield{--rc:#ffd86a}.g-borderfort{--rc:#c8b88a}.g-starhill{--rc:#a8b0ff}.g-lampway{--rc:#ff8a6a}.g-trophywood{--rc:#8ae08a}.g-hourglass{--rc:#ffd08a}.g-bloodring{--rc:#ff7a6a}.g-luckyfair{--rc:#ff9ad8}.g-titanland{--rc:#c8d08a}.g-twintown{--rc:#8ad8ff}.g-nomagic{--rc:#b8c4dc}.g-lampglass{--rc:#8affe0}.g-drybed{--rc:#ffb07a}.g-fourbridge{--rc:#7ae8a0}.g-turnvale{--rc:#c8a0ff}.g-grandfair{--rc:#ff8a9a}
 .g-coral{--rc:#ff9d8a}.g-bamboo{--rc:#a8e06a}.g-volcano{--rc:#ff8a4a}.g-icefall{--rc:#bfeaff}.g-market{--rc:#ffc860}.g-bog{--rc:#b4e05a}.g-bloodcave{--rc:#ff6f86}.g-clockwork{--rc:#e0b070}.g-savanna{--rc:#ffb84f}.g-bronze{--rc:#6fd6b0}.g-rift{--rc:#d08aff}.g-aurora{--rc:#8dffd0}.g-sunken{--rc:#6fd0ff}.g-inferno{--rc:#ff6a3a}.g-starsea{--rc:#a8b8ff}.g-throne{--rc:#ffd95a}.g-pass{--rc:#d8c8a8}.g-lotus{--rc:#ff9ccc}.g-warcamp{--rc:#e8c06a}.g-fogvale{--rc:#c0bcf4}.g-quarry{--rc:#d8c49a}.g-temple{--rc:#ffc85a}.g-palms{--rc:#c0e85a}.g-plum{--rc:#ffb8d8}.g-saltflat{--rc:#d8f4ff}.g-jade{--rc:#5fe8aa}.g-cinder{--rc:#ff8a5a}.g-cloudbridge{--rc:#b0d8ff}.g-roost{--rc:#ff8a3a}.g-necropolis{--rc:#b8a8ff}.g-deluge{--rc:#6fc8ff}.g-summit{--rc:#ffe07a}.g-cactus{--rc:#ffb060}.g-orchard{--rc:#ffb0cc}.g-oldwood{--rc:#7fdc7a}.g-looking{--rc:#b8f0ff}.g-drill{--rc:#ffb88a}.g-terraces{--rc:#d8ec6a}.g-lanternst{--rc:#ffa85a}.g-pearl{--rc:#9ff4ea}.g-thunder{--rc:#a8b8ff}.g-vineruin{--rc:#b8dc8a}.g-theatre{--rc:#ff8a9a}.g-dinovale{--rc:#a8e05a}.g-icehall{--rc:#cfe2ff}.g-sungate{--rc:#ffd04a}.g-moonhall{--rc:#c8c4ff}.g-cardarena{--rc:#ffb86a}.g-glassworks{--rc:#9fe8ff}.g-runefield{--rc:#a8c0ff}.g-soulcrypt{--rc:#8affc4}.g-library{--rc:#e0b878}.g-bloodmoon{--rc:#ff7a8a}.g-sunflower{--rc:#ffe04a}.g-crystalmine{--rc:#e8a0ff}.g-ghostship{--rc:#8ae0d8}.g-chessland{--rc:#f0e8d8}.g-candytown{--rc:#ff9ad8}.g-floatisle{--rc:#b0e0ff}.g-goldcity{--rc:#ffd24a}.g-mushglow{--rc:#8ae8ff}.g-dragonbone{--rc:#ffb090}.g-clocktower{--rc:#e8c890}.g-shadowfort{--rc:#b088ff}.g-sealshrine{--rc:#ffd890}.g-cardking{--rc:#ffe07a}
 .reg .stg{grid-template-columns:repeat(3,1fr)}
 .reg .stg button{padding:6px 0 4px;min-height:54px}

@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 67;
+const BUILD = 68;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -21,8 +21,8 @@ const sendMs = () => conn && conn.relay ? 120 : SEND_MS;
 const FW = 18, FH = 30, RIVER0 = 14, RIVER1 = 16, BRW = 1.15;
 // most fields have two bridges; some stages have a third one in the middle, only one, four, a frozen stream or a dry bed
 const BOARDS = { '': [3.5, 14.5], mid: [3.5, 9, 14.5], lone: [9], icy: [3.5, 14.5], dry: [3.5, 14.5], four: [2.3, 6.9, 11.1, 15.7] }, boardOf = ru => ['mid', 'lone', 'icy', 'dry', 'four'].find(k => ru.includes(k)) || '';
-let board = '', BR = BOARDS[''];
-const setBoard = ru => { board = boardOf(ru); BR = BOARDS[board]; }, brAt = x => BR.reduce((a, b) => Math.abs(x - b) < Math.abs(x - a) ? b : a);
+let board = '', BR = BOARDS[''], bare = '';    // bare: a field without small lanterns, 'dash' (a run for the line) or 'vault' (one treasure chest a side)
+const bareOf = ru => ru.includes('dash') ? 'dash' : ru.includes('vault') ? 'vault' : '', setBoard = ru => { board = boardOf(ru); BR = BOARDS[board]; bare = bareOf(ru); }, brAt = x => BR.reduce((a, b) => Math.abs(x - b) < Math.abs(x - a) ? b : a);
 const MATCH = 180, DOUBLE_AT = 60, TRIPLE_AT = -120, OT = 60, EMAX = 10, EREGEN = 2.4;    // seconds per point of energy, for both sides: quicker since decks hold ten cards
 // the bottom half belongs to the players (team 0, owners 0 and 1), the top half to the computer (team 1, owner 2)
 const TWD = { side: { hp: 2400, dmg: 72, hit: .8, rng: 7.5, r: 1.4 }, main: { hp: 4000, dmg: 95, hit: 1, rng: 7.2, r: 1.85 } };
@@ -374,23 +374,36 @@ const REGIONS = [
   { id: 'fourbridge', boss: 'serpent', st: ['rush', 'summon', 'swarm'], ru: [['four'], ['four', 'flag'], ['four', 'rich'], ['four', 'hold'], ['duel', 'four'], ['four', 'gate']] },
   { id: 'turnvale', boss: 'windlord', st: ['air', 'beatdown', 'control'], ru: [['swap'], ['swap', 'star'], ['swap', 'cart'], ['swap', 'rich'], ['duel', 'swap'], ['swap', 'storm']] },
   { id: 'grandfair', boss: 'sealgod', boss2: 'drumgiant', st: ['control', 'beatdown', 'summon'], ru: [['flag', 'giga', 'rich'], ['star', 'lucky', 'four'], ['hold', 'dbl', 'glass'], ['cart', 'nospell', 'swap'], ['duel', 'kill', 'dry'], ['hunt', 'four', 'lucky']] },
+  // the party: ten more ways to play, made with two players in mind
+  { id: 'goalrun', boss: 'trex', st: ['rush', 'swarm', 'beatdown'], ru: [['dash'], ['dash', 'fast'], ['dash', 'four'], ['dash', 'dry'], ['duel', 'dash'], ['dash', 'ramp']] },
+  { id: 'goldvault', boss: 'golem', st: ['siege', 'rush', 'chip'], ru: [['vault'], ['vault', 'rich'], ['vault', 'four'], ['vault', 'swap'], ['duel', 'vault'], ['vault', 'giga']] },
+  { id: 'suddenkeep', boss: 'boxer', st: ['control', 'rush', 'beatdown'], ru: [['sudd'], ['sudd', 'fast'], ['sudd', 'glass'], ['sudd', 'dark'], ['duel', 'sudd'], ['sudd', 'dbl']] },
+  { id: 'dragonnest', boss: 'elder', st: ['air', 'beatdown', 'rush'], ru: [['egg'], ['egg', 'rich'], ['egg', 'four'], ['egg', 'mid'], ['duel', 'egg'], ['egg', 'flag']] },
+  { id: 'stampede', boss: 'elephant', st: ['swarm', 'siege', 'rush'], ru: [['herd'], ['herd', 'fast'], ['herd', 'dry'], ['herd', 'four'], ['duel', 'herd'], ['herd', 'hold']] },
+  { id: 'risingsun', boss: 'magma', st: ['control', 'beatdown', 'swarm'], ru: [['ramp'], ['ramp', 'lucky'], ['ramp', 'dbl'], ['ramp', 'star'], ['duel', 'ramp'], ['ramp', 'rush']] },
+  { id: 'magicmarket', boss: 'puppeteer', st: ['summon', 'control', 'beatdown'], ru: [['boon'], ['boon', 'four'], ['boon', 'kill'], ['boon', 'giga'], ['duel', 'boon'], ['boon', 'rich']] },
+  { id: 'herohall', boss: 'ironhorse', st: ['beatdown', 'rush', 'siege'], ru: [['super'], ['super', 'fast'], ['super', 'flag'], ['super', 'nospell'], ['duel', 'super'], ['super', 'hunt']] },
+  { id: 'drafttable', boss: 'foxlady', st: ['rush', 'control', 'beatdown'], ru: [['draft'], ['draft', 'rich'], ['draft', 'dry'], ['draft', 'star'], ['duel', 'draft'], ['draft', 'boon']] },
+  { id: 'geniepeak', boss: 'sealgod', st: ['control', 'summon', 'swarm'], ru: [['genie'], ['genie', 'rich'], ['genie', 'four'], ['genie', 'cart'], ['duel', 'genie'], ['genie', 'flag', 'dbl']] },
 ];
-const RICO = { hold: '🏯', rush: '⏳', hunt: '🐲', flag: '🚩', kill: '🥊', cart: '🏮', star: '⭐', lucky: '🎲', nospell: '🙅', dbl: '✌️', glass: '🥚', giga: '🐘', swap: '🔀', dry: '🏜️', four: '4️⃣', tough: '🛡️', rich: '⚡', horde: '🦖', fast: '💨', boss: '👑', twin: '👑', duel: '⚔️', fort: '🏰', meteor: '☄️', snow: '❄️', undead: '💀', thief: '🌫️', mend: '💚', wrath: '🔥', mirror: '🎭', esc: '📈', shield: '🔮', dark: '🌙', storm: '⛈️', ambush: '🌀', armor: '🔰', decay: '🕯️', rise: '♻️', tide: '🌊', champ: '🏅', geyser: '🌋', icy: '🧊', mid: '🌉', lone: '🚪', miasma: '☠️', vamp: '🩸', burst: '💣', fury: '😡', hush: '🔕', gate: '🕳️', fog: '🌁', titan: '🗿', sprite: '✨', tremor: '⛰️', refl: '🪞', veto: '🚫', soul: '👻', pits: '🃏', arcane: '🔯', leech: '🧛', thorn: '🌵', orb: '🔆', aged: '🌳', twins: '👯', muster: '🎺' };
-const MODS = ['none', 'tough', 'rich', 'horde', 'fast', 'boss'], NSTAGE = REGIONS.length * 6, NM = 84, NC = NM * 6;    // the campaign is the first NM regions, the trials are what comes after stage NC
-const stNo = i => i < NC ? i + 1 : 'T' + (i - NC + 1), refAt = () => { let i = 0; while (i < NC - 1 && (PROG.stars[i] | 0) > 0) i++; return i; };    // the furthest stage that is open: trials are as hard as that one
+const RICO = { dash: '🏁', vault: '💰', sudd: '💥', egg: '🐣', herd: '🐃', ramp: '🌅', boon: '✨', super: '🦸', draft: '🃏', genie: '🧞', hold: '🏯', rush: '⏳', hunt: '🐲', flag: '🚩', kill: '🥊', cart: '🏮', star: '⭐', lucky: '🎲', nospell: '🙅', dbl: '✌️', glass: '🥚', giga: '🐘', swap: '🔀', dry: '🏜️', four: '4️⃣', tough: '🛡️', rich: '⚡', horde: '🦖', fast: '💨', boss: '👑', twin: '👑', duel: '⚔️', fort: '🏰', meteor: '☄️', snow: '❄️', undead: '💀', thief: '🌫️', mend: '💚', wrath: '🔥', mirror: '🎭', esc: '📈', shield: '🔮', dark: '🌙', storm: '⛈️', ambush: '🌀', armor: '🔰', decay: '🕯️', rise: '♻️', tide: '🌊', champ: '🏅', geyser: '🌋', icy: '🧊', mid: '🌉', lone: '🚪', miasma: '☠️', vamp: '🩸', burst: '💣', fury: '😡', hush: '🔕', gate: '🕳️', fog: '🌁', titan: '🗿', sprite: '✨', tremor: '⛰️', refl: '🪞', veto: '🚫', soul: '👻', pits: '🃏', arcane: '🔯', leech: '🧛', thorn: '🌵', orb: '🔆', aged: '🌳', twins: '👯', muster: '🎺' };
+const MODS = ['none', 'tough', 'rich', 'horde', 'fast', 'boss'], NSTAGE = REGIONS.length * 6, NM = 84, NC = NM * 6, NP = 100;    // the campaign is the first NM regions, the trials come after stage NC, the party from region NP on
+const SECS = [[0, NM], [NM, NP], [NP, REGIONS.length]], secOf = r => r >= NP ? 2 : r >= NM ? 1 : 0, lastSt = i => SECS.some(q => i + 1 === q[1] * 6);
+const stNo = i => i < NC ? i + 1 : i < NP * 6 ? 'T' + (i - NC + 1) : 'P' + (i - NP * 6 + 1), refAt = () => { let i = 0; while (i < NC - 1 && (PROG.stars[i] | 0) > 0) i++; return i; };    // the furthest stage that is open: trials are as hard as that one
 // one stage in five is a mirror: the computer brings between 5 and 10 out of every 10 cards in your own deck. One in every region, two in every fifth, the numbers 5 to 10 equally often
 const MIR = (() => {
-  const M = {}, L = [], ok = (R, j) => !(R.ru && (R.ru[j].includes('duel') || R.ru[j].includes('lucky')));
+  const M = {}, L = [], ok = (R, j) => !(R.ru && (R.ru[j].includes('duel') || R.ru[j].includes('lucky') || R.ru[j].includes('draft')));
   REGIONS.forEach((R, r) => { let a = R.ru ? R.ru.findIndex(q => q.includes('mirror')) : -1; if (a < 0) a = [3, 1, 2, 0][r % 4]; if (!ok(R, a)) a = [0, 2, 3, 1].find(j => ok(R, j)); if (a == null) return; L.push(r * 6 + a); if (r % 5 === 4) L.push(r * 6 + [0, 3, 1, 2].find(j => Math.abs(j - a) > 1 && ok(R, j))); });
   L.sort((a, b) => a - b).forEach((i, n) => { M[i] = [5, 8, 10, 6, 9, 7][n % 6]; }); return M;
 })();
 const mirN = (m, len) => m ? Math.max(Math.ceil(len / 2), Math.round(m / 10 * len)) : 0;    // a shorter deck of yours is mirrored by the same share
-function stageOf(i, at) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r], sp = r >= NM, p = sp ? Math.max(0, Math.min(NC - 1, at == null ? refAt() : at | 0)) : i, q = Math.floor(p / 6); const ru = (R.ru ? R.ru[j] : j && j < 5 ? [MODS[j]] : []).filter(k => k !== 'mirror').concat(MIR[i] ? 'mirror' : []).concat(j < 5 ? [] : R.boss2 ? 'twin' : 'boss').filter(k => !(R.hb || R.ru && R.ru[j].includes('hunt')) || k !== 'boss' && k !== 'twin'), lv = 1 + Math.floor(p / 3), n = p - 29, cas = n > 0 ? capOf(q - 4) : 0, tr = sp ? (TRIAL[i - NC] || 1) * (n > 0 ? 1 : TRIALE) : 1;
-  return { i, r, j, at: p, sp, mir: MIR[i] || 0, st: R.st[j % 3], ru, boss: j === 5 ? R.boss : null, boss2: j === 5 && R.boss2 || null, hb: ru.includes('hunt') ? j === 5 ? [R.boss, R.boss2] : [R.hb[j]] : null, lv, df: p < 4 ? 'easy' : p < 12 ? 'normal' : p < 22 ? 'hard' : 'nightmare', pow: (n > 0 ? (1.54 + POWA + POWB * n) * (sp ? tuneAt(n - 1) : TUNE[n - 1]) : lvMul(lv)) * tr,
+function stageOf(i, at) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r], sp = r >= NM, p = sp ? Math.max(0, Math.min(NC - 1, at == null ? refAt() : at | 0)) : i, q = Math.floor(p / 6); const ru = (R.ru ? R.ru[j] : j && j < 5 ? [MODS[j]] : []).filter(k => k !== 'mirror').concat(MIR[i] ? 'mirror' : []).concat(j < 5 ? [] : R.boss2 ? 'twin' : 'boss').filter(k => !(R.hb || R.ru && (R.ru[j].includes('hunt') || R.ru[j].includes('dash'))) || k !== 'boss' && k !== 'twin'), lv = 1 + Math.floor(p / 3), n = p - 29, cas = n > 0 ? capOf(q - 4) : 0, tr = sp ? (TRIAL[i - NC] || 1) * (n > 0 ? 1 : TRIALE) : 1;
+  return { i, r, j, at: p, sp, mir: MIR[i] || 0, st: R.st[j % 3], ru, boss: j === 5 ? R.boss : null, boss2: j === 5 && R.boss2 || null, hb: ru.includes('hunt') ? j === 5 ? [R.boss, R.boss2].filter(Boolean) : [R.hb[j]] : null, lv, df: p < 4 ? 'easy' : p < 12 ? 'normal' : p < 22 ? 'hard' : 'nightmare', pow: (n > 0 ? (1.54 + POWA + POWB * n) * (sp ? tuneAt(n - 1) : TUNE[n - 1]) : lvMul(lv)) * tr,
     cas, em: cas ? (1 + BASE.core * cas) * (1 + .032 * Math.min(6, q - 5)) : 1 }; }    // cas: how far the computer has built its own castle, always as high as yours can be in that region
 const tuneAt = n => { let t = 0, c = 0; for (let k = Math.max(0, n - 6); k <= Math.min(TUNE.length - 1, n + 6); k++) { t += TUNE[k]; c++; } return t / c; };
 // what each trial's own rules and goal are worth, on top of the strength of the stage it follows
-const TRIAL = [0.99, 1.12, 1.43, 1.16, 1.07, 0.7, 1.04, 0.96, 1.35, 0.91, 0.97, 0.99, 1.33, 1.37, 1.03, 1.13, 1.01, 1.02, 1.17, 1.12, 1.54, 1.15, 0.96, 1.02, 1.29, 0.99, 1.16, 1.09, 1.07, 1.03, 0.92, 1.25, 1.05, 1.15, 0.98, 0.84, 1.63, 0.96, 1.36, 1.49, 1.12, 1.21, 1.05, 1.08, 1.13, 1.25, 0.75, 0.77, 1, 1.26, 1.04, 1.12, 0.87, 0.85, 1.11, 1, 0.97, 1.4, 0.73, 0.99, 1.28, 1.43, 1.1, 1.23, 1.15, 1.23, 1.28, 1.21, 1.1, 1.23, 0.97, 0.93, 1.33, 1.68, 0.93, 1.24, 0.93, 0.93, 1.28, 1.12, 1.31, 1.31, 1.19, 1.23, 1.27, 1.15, 1.16, 1.24, 0.86, 0.86, 0.99, 1.04, 1.02, 1.26, 1.14, 0.67];
+const TRIAL = [1.17, 1.04, 1.23, 1.08, 1.02, 0.72, 1.04, 0.96, 1.35, 0.91, 0.97, 0.99, 1.33, 1.37, 1.03, 1.13, 1.01, 1.02, 1.17, 1.12, 1.54, 1.15, 0.96, 1.02, 1.29, 0.99, 1.16, 1.09, 1.07, 1.03, 0.92, 1.25, 1.05, 1.15, 0.98, 0.84, 1.63, 0.96, 1.36, 1.49, 1.12, 1.21, 1.05, 1.08, 1.13, 1.25, 0.75, 0.77, 1, 1.14, 1.04, 1.12, 0.87, 0.85, 1.11, 1, 0.97, 1.4, 0.73, 0.99, 1.28, 1.62, 1.1, 1.23, 1.15, 1.23, 1.28, 1.21, 1.1, 1.23, 0.97, 0.93, 1.33, 1.68, 0.93, 1.24, 0.93, 0.93, 1.28, 1.3, 1.31, 1.31, 1.19, 1.23, 1.27, 1.15, 1.16, 1.24, 0.86, 0.86, 1.06, 1.04, 1.02, 1.26, 1.14, 0.67,
+  1.4, 1.37, 1.24, 1.18, 0.93, 1.08, 1.05, 1.21, 1.41, 1.19, 1.07, 1.34, 1.21, 1.21, 1.22, 1.26, 0.98, 0.97, 1.21, 1.16, 1.42, 1.39, 0.94, 1.08, 1.44, 1.2, 1.33, 1.39, 0.93, 1.31, 1.08, 1.09, 1.03, 1.26, 0.79, 1.27, 1.28, 0.93, 1.36, 1.42, 0.75, 1.08, 1.12, 1.32, 1.15, 1.14, 0.92, 0.51, 0.9, 0.92, 0.94, 1.16, 0.69, 0.66, 1.07, 1.08, 1.51, 1.27, 1.13, 0.98];
 const TRIALE = .86;    // before stage 31 the campaign is gentle, and so are the trials
 const POWA = .2, POWB = .03, AIHUNT = .03, TUNE = [0.744, 0.891, 0.709, 0.741, 0.971, 0.654, 1.029, 0.751, 0.777, 1.098, 0.739, 0.815, 0.739, 0.845, 0.68, 0.736, 0.817, 0.66, 1.022, 0.811, 1.034, 0.696, 0.793, 0.926, 0.701, 0.649, 0.589, 0.79, 0.834, 0.514, 0.481, 0.744, 0.793, 0.555, 0.569, 0.634, 1.111, 0.618, 0.641, 0.819, 0.511, 0.671, 0.683, 0.634, 0.823, 0.549, 0.631, 0.611, 0.939, 0.761, 1.017, 0.658, 0.722, 0.788, 0.584, 0.566, 0.919, 0.562, 0.637, 0.679, 0.781, 0.675, 0.698, 0.671, 0.685, 0.794, 0.853, 0.694, 0.702, 0.846, 0.439, 0.519, 0.617, 0.84, 0.529, 0.628, 0.729, 0.58, 0.785, 0.803, 0.623, 0.611, 0.569, 0.627, 0.642, 0.529, 0.617, 0.692, 0.457, 0.55, 0.562, 0.574, 0.706, 0.579, 0.528, 0.657, 0.635, 0.782, 0.682, 0.649, 0.685, 0.691, 0.845, 0.642, 1.019, 0.873, 0.711, 0.56, 0.563, 0.495, 0.513, 0.56, 0.448, 0.329, 0.589, 0.769, 0.844, 0.584, 0.642, 0.646, 0.696, 0.793, 0.701, 0.735, 0.66, 0.558, 0.584, 0.599, 0.599, 0.484, 0.541, 0.525, 0.63, 0.692, 0.899, 0.601, 0.646, 0.665, 0.652, 0.59, 0.654, 0.586, 0.528, 0.462, 0.824, 0.722, 0.692, 0.77, 0.583, 0.497, 0.725, 0.58, 0.62, 0.797, 0.509, 0.503, 0.655, 0.667, 0.994, 0.708, 0.617, 0.719, 0.569, 0.564, 0.877, 0.601, 0.463, 0.396, 0.706, 0.547, 0.61, 0.646, 0.615, 0.531, 0.516, 0.763, 0.722, 0.604, 0.47, 0.455, 0.598, 0.823, 0.729, 0.6, 0.589, 0.518, 0.818, 0.633, 0.888, 0.589, 0.534, 0.661, 0.732, 0.555, 0.681, 0.779, 0.555, 0.522, 0.618, 0.616, 0.707, 0.667, 0.611, 0.565, 0.594, 0.593, 0.849, 0.643, 0.54, 0.672, 0.888, 0.745, 0.834, 0.688, 0.641, 0.649, 0.691, 0.603, 0.596, 0.674, 0.584, 0.53, 0.758, 0.629, 0.693, 0.812, 0.528, 0.613, 0.61, 0.674, 0.912, 0.717, 0.603, 0.669, 0.529, 0.792, 0.597, 0.479, 0.543, 0.509, 0.673, 0.608, 0.749, 0.681, 0.693, 0.567, 0.475, 0.59, 0.736, 0.611, 0.601, 0.576, 0.574, 0.874, 0.689, 0.818, 0.715, 0.565, 0.589, 0.741, 0.966, 0.518, 0.619, 0.518, 0.514, 0.564, 0.706, 0.584, 0.557, 0.56, 0.585, 0.723, 0.619, 0.753, 0.503, 0.455, 0.718, 0.656, 0.786, 0.836, 0.6, 0.571, 0.605, 0.781, 0.793, 0.488, 0.612, 0.886, 0.565, 0.675, 0.718, 0.548, 0.493, 0.522, 0.76, 0.512, 0.686, 0.749, 0.483, 0.541, 0.711, 0.509, 0.768, 0.651, 0.498, 0.691, 0.851, 0.723, 0.905, 0.745, 0.658, 0.724, 0.568, 0.59, 0.9, 0.77, 0.669, 0.844, 0.596, 0.609, 0.757, 0.644, 0.497, 0.558, 0.692, 0.589, 0.812, 0.701, 0.598, 0.841, 0.814, 0.762, 0.794, 0.619, 0.584, 0.742, 0.609, 0.628, 0.799, 0.535, 0.582, 0.714, 0.597, 0.749, 0.562, 0.693, 0.493, 0.498, 0.851, 0.536, 0.586, 0.836, 0.518, 0.671, 0.549, 0.714, 0.804, 0.592, 0.535, 0.561, 0.662, 0.616, 0.707, 0.673, 0.393, 0.603, 0.588, 0.641, 0.611, 0.479, 0.465, 0.596, 0.705, 0.717, 0.59, 0.822, 0.539, 0.529, 0.66, 0.549, 0.742, 0.605, 0.411, 0.728, 0.732, 0.79, 0.768, 0.696, 0.507, 0.851, 0.685, 0.597, 0.775, 0.794, 0.551, 0.736, 0.67, 0.712, 0.732, 0.684, 0.633, 0.692, 0.565, 0.686, 0.615, 0.656, 0.45, 0.595, 0.71, 0.591, 0.571, 0.612, 0.56, 0.623, 0.654, 0.638, 0.644, 0.731, 0.471, 0.619, 0.609, 0.714, 0.752, 0.912, 0.463, 0.691, 0.654, 0.735, 0.693, 0.566, 0.57, 0.518, 0.616, 0.576, 0.711, 0.569, 0.502, 0.696, 0.798, 0.703, 0.661, 0.934, 0.522, 0.731, 0.599, 0.453, 0.866, 0.585, 0.464, 0.596, 0.68, 0.653, 0.493, 0.676, 0.454, 0.495, 0.754, 0.734, 0.745, 0.584, 0.591, 0.535, 0.724, 0.681, 0.605, 0.578, 0.529, 0.576, 0.662, 0.54, 0.664, 0.494, 0.555, 0.458];    // TUNE: one factor per stage, found by letting a plain bot play each stage until it won as often as planned; past the citadel the computer grows along with the levels its bosses unlock
 // the castle level that n beaten region bosses allow: one more for each, and from the 14th on one more for every second
@@ -449,7 +462,7 @@ function mulFor(o, k) {
   if (!S || !GROW[S.mode]) return m;
   if (o === 2) { m.hp = m.dmg = S.aiPow || 1; return m; }
   const P = S.pl[o], d = CARDS[k]; if (!P || !d) return m;
-  const up = P.up || {}, f = !P.lv ? 1 : d.of ? copyF(P.lv[d.of], P.lv.copycat) : plMul(Math.max(P.lv[k] | 0, P.lk || 0));    // a card that is not from your own deck comes at the level of your deck
+  const up = P.up || {}, f = !P.lv ? 1 : d.of ? copyF(P.lv[d.of], P.lv.copycat) : plMul(Math.max(P.lv[k] | 0, S.R.lucky || S.R.draft || S.R.nospell || !P.deck.includes(k) ? P.lk || 0 : 0));    // a card that is not from your own deck comes at the level of your deck
   m.hp = m.dmg = f; m.ug = ugf(f);
   if (d.kind === 'spell') { m.dmg *= (P.role === 'mage' ? 1.3 : 1) * (1 + .2 * (up.spell || 0)); return m; }
   m.hp *= 1 + .12 * (up.hp || 0); m.dmg *= 1 + .12 * (up.dmg || 0); m.rate = 1 / (1 + .1 * (up.rate || 0));
@@ -464,9 +477,10 @@ function roleMul(ro, k, m) {
 }
 function mkPl(p) { const pl = mkHand(validDeck(p.deck) ? p.deck : DEF_DECK, { name: p.n, g: p.g, lv: cleanLv(p.lv), role: ROLES.includes(p.role) ? p.role : 'summoner', base: cleanBase(p.base), up: {} }); pl.rg = regenOf(pl); return pl; }
 // the team's lanterns follow whoever built them up the most
+const lampF = () => (S.R.glass ? .5 : 1) * (S.R.vault ? 2.2 : S.R.sudd ? 1.6 : 1);
 function tuneLamps() {
   if (!GROW[S.mode]) return; S.hunt = Math.max(0, ...S.pl.map(p => p.base.hunt | 0)); const lv = Math.max(0, ...S.pl.map(p => p.base.lamp | 0)), add = BASE.lamp * (lv - (S.lamp || 0)), kp = S.pl.some(p => p.role === 'keeper') ? RO.kp : 1; if (add <= 0 && kp === (S.kp || 1)) return; S.kp = kp; if (add > 0) { S.lamp = lv; S.twM[0] += add; }
-  for (const t of S.towers) if (t.team === 0) { const mh = Math.round(side(t).hp * (1 + BASE.lamp * (S.lamp || 0)) * kp * (S.R.glass ? .5 : 1)); if (!t.dead) t.hp = Math.round(t.hp * mh / t.mh); t.mh = mh; }
+  for (const t of S.towers) if (t.team === 0) { const mh = Math.round(side(t).hp * (1 + BASE.lamp * (S.lamp || 0)) * kp * lampF()); if (!t.dead) t.hp = Math.round(t.hp * mh / t.mh); t.mh = mh; }
 }
 function bossSpawn(k, hpM, pwM) {
   const lane = (S.bn = (S.bn || 0) + 1) % 2;
@@ -490,11 +504,79 @@ function wavesTick(dt) {
   if (S.wave % 5 === 0) bossSpawn(BOSSES[(S.wave / 5 - 1) % BOSSES.length], 3 + S.wave * .25, 1.3 + S.wave * .03);
   fx({ k: 'ban', b: 'waveB', s: S.wave });
 }
+/* ------------------------------------------------------------------ the party
+   dash: carry a fighter over the far line. vault: one chest a side. sudd: the first lantern to fall decides. egg: an egg on a bridge hatches a dragon for whoever cracks it.
+   herd: buffaloes charge for both sides, more every time. ramp: energy keeps speeding up. boon: a gift for one of your cards now and then. super: your dearest fighter is a champion.
+   draft: the deck is chosen card by card, what you leave goes to the computer. genie: the energy both of you spend wakes the lantern spirit. */
+const PARTY = ['dash', 'vault', 'sudd', 'egg', 'herd', 'ramp', 'boon', 'super', 'draft', 'genie'], EGGS = ['dragon', 'dawndrake', 'irondrake', 'stormdrake', 'sundrake', 'everbird'], EGGN = 26;
+const superOf = P => P.deck.filter(k => CARDS[k].kind === 'unit').sort((a, b) => CARDS[b].c - CARDS[a].c || (CARDS[b].hp * (CARDS[b].n || 1)) - (CARDS[a].hp * (CARDS[a].n || 1)))[0];
+const partner = q => S.pl[1] && !S.pl[1].off ? (S[q] = 1 - (S[q] || 0)) : 0;    // help that belongs to both players goes to each in turn
+function boonOpts(P) {
+  const L = shuffle(P.deck.filter(k => !CARDS[k].echo)), T = { unit: ['pow', 'twin', 'boom', 'ward', 'pals'], bld: ['pow', 'ward', 'pals'], spell: ['again'] }, o = [];
+  for (const k of L.concat(L)) { if (o.length > 2) break; const m = P.mods && P.mods[k] || {}, q = shuffle(T[CARDS[k].kind] || []).find(t => (t === 'pow' || !m[t]) && !o.includes(t + ':' + k)); if (q) o.push(q + ':' + k); }
+  while (o.length < 3) o.push(['hp', 'dmg', 'rate'][o.length]); return o;
+}
+function boonOn(m, L, o, team, x, y, k) {
+  if (m.pow) for (const u of L) { const q = 1 + .4 * m.pow; u.hp = u.mh = Math.round(u.mh * q); u.pw = (u.pw || 1) * q; }
+  if (m.ward) for (const u of L) giveShield(u, u.mh * .4);
+  if (m.boom) { splashAt(team, x, y, 2.4, 190 * mulFor(o, k).dmg, true, .5, .6); fx({ k: 'blast', x: r2(x), y: r2(y) }); fx({ k: 'slam', x: r2(x), y: r2(y), r: 2.4 }); }
+  if (m.pals) spawn(o, 'geckos', x, clamp(y + (team ? 1 : -1), 1, FH - 1), .8, 3);
+}
+// a draft: six rounds of one card out of three
+const DRAFTN = 6, DRAFTR = [d => d.kind === 'unit' && d.c <= 3, d => d.kind === 'unit' && (d.rng || 0) >= 2.5, d => d.kind === 'unit' && d.c >= 5, d => d.kind === 'spell', d => d.kind === 'unit' && d.dmg, d => d.kind === 'bld' || d.kind === 'unit' && d.c === 4];
+function draftOn() { S.dr = { n: 0, left: [], got: S.pl.map(() => []) }; for (const P of S.pl) { P.deck0 = P.deck; P.hand = [null, null, null, null]; P.q = [null]; } draftRound(); }
+function draftRound() {
+  const D = S.dr; if (D.n >= DRAFTN) return draftEnd(); const used = new Set(D.left.concat(...D.got)), f = DRAFTR[D.n++];
+  S.pick = { kd: 'draft', n: D.n, t: 14, d: S.pl.map(() => false), o: S.pl.map(() => { const L = shuffle(CK.filter(k => !CARDS[k].hide && !CARDS[k].echo && !CARDS[k].of && !used.has(k) && f(CARDS[k]))).slice(0, 3); L.forEach(k => used.add(k)); return L; }) };
+}
+function draftEnd() {
+  const D = S.dr; S.pl.forEach((P, o) => { if (!D.got[o] || D.got[o].length < 5) return; P.deck = D.got[o]; const q = shuffle(P.deck); P.hand = q.slice(0, 4); P.q = q.slice(4); });
+  const L = shuffle(D.left), per = Math.min(8, Math.floor(L.length / S.ais.length)); S.ais.forEach((A, i) => { const q = L.slice(i * per, i * per + per); A.deck = q; const h = shuffle(q); A.hand = h.slice(0, 4); A.q = h.slice(4); }); S.dr = null;
+}
+// the lantern spirit: energy fills it, then it sends guards over every bridge and shields the whole team
+const genieN = () => Math.round(24 * S.em * (S.pl.length > 1 ? 1.7 : 1));
+function genieAdd(team, c) {
+  if ((S.gn[team] += c) < genieN()) return; S.gn[team] = 0; const M = S.towers[team ? 5 : 2], p = [];
+  BR.forEach((x, l) => { spawn(team ? 2 : partner('gp'), 'guard', x, team ? 11.4 : 18.6, .7, 1, null, team && S.ais.length > 1 ? l % 2 : 0); fx({ k: 'gate', x, y: team ? 11.4 : 18.6 }); });
+  for (const u of S.units) if (u.team === team && u.hp > 0 && !u.cl) { giveShield(u, u.mh * .3); p.push(r2(u.x), r2(u.y)); }
+  fx({ k: 'aegis', x: M.x, y: M.y, r: 4, p: p.slice(0, 24) }); fx({ k: 'ban', b: team ? 'genX' : 'genB' });
+}
+function partyTick(dt) {
+  const Q = S.R;
+  if (Q.ramp) { const e = Math.min(4, 1 + Math.floor(S.t / 45)); if (e > S.eb) { S.eb = e; fx({ k: 'ban', b: 'rampB', s: e }); } }
+  if (Q.boon && (S.bo = (S.bo == null ? 14 : S.bo) - dt) <= 0 && (S.bon || 0) < 6) { S.bo = 38; S.bon = (S.bon || 0) + 1; S.aiPow *= 1.06; S.pick = { kd: 'boon', t: 14, o: S.pl.map(boonOpts), d: S.pl.map(() => false) }; }
+  if (Q.herd && (S.hd = (S.hd == null ? 8 : S.hd) - dt) <= 0) {
+    S.hd = 16; const n = Math.min(BR.length > 2 ? 2 : 4, 1 + Math.floor((S.hn = (S.hn || 0) + 1) / 2)), o = partner('hp');
+    BR.forEach((x, l) => { spawn(0, 'buffalo', x, 28.6, .8, n); S.units.slice(-n).forEach(u => { u.o = o; }); spawn(2, 'buffalo', x, 1.4, .8, n, null, S.ais.length > 1 ? l % 2 : 0); fx({ k: 'gate', x, y: 28.6 }); fx({ k: 'gate', x, y: 1.4 }); }); fx({ k: 'ban', b: 'herdB', s: n * BR.length });
+  }
+  if (Q.egg) {
+    const E = S.eg || (S.eg = { w: 8, i: -1 });
+    if (E.i < 0) { if ((E.w -= dt) <= 0) { E.i = Math.floor(Math.random() * BR.length); E.n = EGGN * (S.pl.length > 1 ? 1.5 : 1); E.h = [E.n, E.n]; fx({ k: 'orbnew', x: BR[E.i], y: 15 }); fx({ k: 'ban', b: 'eggB' }); } }
+    else {
+      for (const u of S.units) if (!u.bldg && u.dep <= 0 && u.hp > 0 && !CARDS[u.k].cart && Math.hypot(u.x - BR[E.i], u.y - 15) <= 2.5 + u.r) E.h[u.team] -= dt * Math.max(1, CARDS[u.k].c / (CARDS[u.k].n || 1));
+      const w = E.h[0] <= 0 ? 0 : E.h[1] <= 0 ? 1 : -1;
+      if (w >= 0) { const x = BR[E.i], k = EGGS[Math.floor(Math.random() * EGGS.length)]; spawn(w ? 2 : partner('ep'), k, x, w ? 13 : 17, .8, 1, null, w && S.ais.length > 1 && x > 9 ? 1 : 0); fx({ k: 'hatch', x, y: 15 }); fx({ k: 'gate', x, y: w ? 13 : 17 }); fx({ k: 'ban', b: w ? 'eggX' : 'eggW' }); E.i = -1; E.w = 18; }
+    }
+  }
+}
+// a run is scored: the field is swept clean and the big lantern of the other side goes one step lower. The third run puts it out
+function scoreRun(u) {
+  const G = S.gl, w = u.team, M = S.towers[w ? 2 : 5], p = []; if (w) G.b++; else G.a++; fx({ k: 'cartin', x: r2(u.x), y: r2(u.y), x1: r2(u.x), y1: w ? 27 : 3 });
+  for (const e of S.units.slice(0, 40)) p.push(r2(e.x), r2(e.y)); fx({ k: 'swap', p }); S.units = []; S.casts = []; S.pj = [];
+  if ((w ? G.b : G.a) >= G.n) return; S.cr[w]++; M.hp = Math.round(M.mh * (1 - (w ? G.b : G.a) / G.n)); for (const P of S.pl) P.e = Math.max(P.e, 6); for (const A of S.ais) A.e = Math.max(A.e, 6); fx({ k: 'ban', b: w ? 'dashX' : 'dashB', s: (w ? G.b : G.a) + '/' + G.n });
+}
+// a full bar of flags: a volley of fireworks takes a good bite out of the big lantern, but never the last of it
+function volley(win) {
+  const t = S.towers[win ? 5 : 2]; if (t.dead) return; const low = t.mh * .1; if (t.hp > low) t.hp = Math.round(Math.max(low, t.hp - t.mh * .3)); t.fl = .4;
+  fx({ k: 'cartin', x: t.x, y: 15, x1: t.x, y1: t.y }); fx({ k: 'ban', b: win ? 'volB' : 'volX' });
+}
 function openPick() { S.pick = { t: 25, o: S.pl.map(() => shuffle(UPS).slice(0, 3)), d: S.pl.map(() => false) }; fx({ k: 'ban', b: 'pickB' }); }
 function doPick(o, i) {
   const P = S.pick; if (!P || P.d[o] !== false || !P.o[o]) return;
   const u = P.o[o][clamp(i | 0, 0, 2)], pl = S.pl[o]; P.d[o] = true;
-  if (u === 'repair') { for (const t of S.towers) if (t.team === 0 && !t.dead) t.hp = Math.min(t.mh, t.hp + t.mh * .4); }
+  if (P.kd === 'draft') { (S.dr.got[o] = S.dr.got[o] || []).push(u); S.dr.left.push(...P.o[o].filter(k => k !== u)); if (P.d.every(Boolean)) { S.pick = null; draftRound(); } return; }
+  if (u.includes(':')) { const [q, k] = u.split(':'), M = pl.mods || (pl.mods = {}), m = M[k] || (M[k] = {}); m[q] = (m[q] || 0) + 1; }
+  else if (u === 'repair') { for (const t of S.towers) if (t.team === 0 && !t.dead) t.hp = Math.min(t.mh, t.hp + t.mh * .4); }
   else if (u === 'tower') S.twM[0] += .25;
   else pl.up[u] = (pl.up[u] || 0) + 1;
   pl.rg = regenOf(pl);
@@ -704,15 +786,25 @@ Object.assign(TX.vi, { reg_cactus: 'Hẻm Núi Xương Rồng', reg_orchard: 'V�
   mod_thorn: 'Quân máy mọc gai: ai đánh gần thì bị dội lại 20% sát thương. Quân bắn xa không sao.', mod_orb: 'Thỉnh thoảng một giọt sáng hiện trên cầu. Bên nào chạm trước được 3 năng lượng.', mod_aged: 'Cứ 3 giây quân máy còn sống trên sân thêm 5% máu và sát thương, tối đa 8 lần. Đừng để chúng sống lâu.', mod_twins: 'Cứ 3 lần thả quân, máy có một lần kèm theo bản sao. Bản sao chịu 3 đòn là tan.', mod_muster: 'Cứ 36 giây hai bên cùng được một quân mạnh giống hệt nhau, ở cùng một đường.',
   orbB: 'Giọt sáng kìa!', mustB: 'Viện binh hai bên!' });
 Object.assign(TX.en, { reg_flagfield: 'Field of Flags', reg_borderfort: 'Border Fort', reg_starhill: 'Falling Star Hill', reg_lampway: 'Lantern Parade', reg_trophywood: 'Boss Hunters\' Wood', reg_hourglass: 'Hourglass Desert', reg_bloodring: 'Ring of Champions', reg_luckyfair: 'Lucky Fair', reg_titanland: 'Land of Giants', reg_twintown: 'Twin Town', reg_nomagic: 'City without Magic', reg_lampglass: 'Glass Lantern Village', reg_drybed: 'Dry Riverbed', reg_fourbridge: 'Four Bridges', reg_turnvale: 'Turnaround Vale', reg_grandfair: 'Grand Lantern Festival',
-  tabCamp: 'Campaign', tabTrial: 'Trials', newT: 'NEW', trialInfo: 'Trials are as strong as the furthest campaign stage you have opened (now {n}), and pay the same gold.',
-  mod_flag: 'GOAL: every bridge has a flag. Stand there without enemies to take it. Each flag you hold gives 1 point a second; the first side to fill its bar wins.', mod_hold: 'GOAL: hold out for 2:30 and you win. The computer gets 20% more energy.', mod_star: 'GOAL: stars fall from the sky. Touch one to pick it up (+1 energy). The first side with 12 stars wins.', mod_cart: 'GOAL: bring 3 lantern carts to the enemy lanterns. A cart rolls when your fighters walk beside it and crawls when it is alone.', mod_hunt: 'GOAL: bring down {q} to win. The big enemy lantern is sealed until then.', mod_rush: 'GOAL: win before 2:30 runs out. Each small lantern you put out adds 45 seconds.', mod_kill: 'GOAL: beat enemy fighters. Each gives points equal to its cost, a boss 10. The first side with {k} points wins.',
+  tabCamp: 'Campaign', tabTrial: 'Trials', newT: 'NEW', trialInfo: 'Stages here are as strong as the furthest campaign stage you have opened (now {n}), and pay the same gold.',
+  mod_flag: 'Every bridge has a flag. Stand there without enemies to take it. Each flag you hold gives 1 point a second. A full bar fires a volley that takes 30% off the enemy\'s big lantern, then starts over. To win you still have to put that lantern out.', mod_hold: 'GOAL: hold out for 2:30 and you win. The computer gets 20% more energy.', mod_star: 'GOAL: stars fall from the sky. Touch one to pick it up (+1 energy). The first side with 12 stars wins.', mod_cart: 'GOAL: bring 3 lantern carts to the enemy lanterns. A cart rolls when your fighters walk beside it and crawls when it is alone.', mod_hunt: 'GOAL: bring down {q} to win. The big enemy lantern is sealed until then.', mod_rush: 'GOAL: win before 2:30 runs out. Each small lantern you put out adds 45 seconds.', mod_kill: 'GOAL: beat enemy fighters. Each gives points equal to its cost, a boss 10. The first side with {k} points wins.',
   mod_lucky: 'After your first four cards everything you draw is random, from all cards, at the level of your deck. The computer too.', mod_giga: 'Giants on both sides: +60% health, +30% damage, but slower.', mod_dbl: 'Every fighter card brings a copy along, on both sides. A copy falls to three blows.', mod_nospell: 'No spells for anybody. Your spells stay at home, so your fighters come round sooner.', mod_glass: 'All lanterns on both sides have half their health.', mod_dry: 'The stream has dried up: everybody walks straight across, no bridge needed.', mod_four: 'Four bridges over the stream.', mod_swap: 'Every 26 s everybody on the field changes lanes, on both sides.',
-  goalB_flag: 'Take the flags: {s} points win!', goalB_hold: 'Hold out for {s} seconds!', goalB_star: 'Pick up {s} stars first!', goalB_cart: 'Bring {s} carts to the enemy!', goalB_hunt: 'Bring down the boss to win!', goalB_rush: '{s} seconds to win!', goalB_kill: 'First to {s} points!', gl_hold: 'Hold out', gl_rush: 'Time left', gl_hunt: 'Boss', gl_cart: 'Carts', moreT: '+{s} seconds!', lastT: '20 seconds left!', cartB: 'A lantern cart sets off!', cartX: 'The cart is lost!', swapB: 'Lanes are about to swap!' });
+  goalB_flag: 'Hold the flags to shell the big lantern!', goalB_hold: 'Hold out for {s} seconds!', goalB_star: 'Pick up {s} stars first!', goalB_cart: 'Bring {s} carts to the enemy!', goalB_hunt: 'Bring down the boss to win!', goalB_rush: '{s} seconds to win!', goalB_kill: 'First to {s} points!', gl_hold: 'Hold out', gl_rush: 'Time left', gl_hunt: 'Boss', gl_cart: 'Carts', moreT: '+{s} seconds!', lastT: '20 seconds left!', cartB: 'A lantern cart sets off!', cartX: 'The cart is lost!', swapB: 'Lanes are about to swap!' });
 Object.assign(TX.vi, { reg_flagfield: 'Bãi Lau Cắm Cờ', reg_borderfort: 'Ải Trấn Biên', reg_starhill: 'Đồi Sao Rơi', reg_lampway: 'Đường Rước Đèn', reg_trophywood: 'Rừng Săn Trùm', reg_hourglass: 'Sa Mạc Đồng Hồ Cát', reg_bloodring: 'Võ Đài Tử Chiến', reg_luckyfair: 'Hội Chợ May Rủi', reg_titanland: 'Xứ Khổng Lồ', reg_twintown: 'Phố Song Sinh', reg_nomagic: 'Thành Cấm Phép', reg_lampglass: 'Làng Đèn Thủy Tinh', reg_drybed: 'Lòng Sông Cạn', reg_fourbridge: 'Tứ Kiều Trấn', reg_turnvale: 'Thung Lũng Đảo Chiều', reg_grandfair: 'Đại Hội Đèn Lồng',
-  tabCamp: 'Chiến dịch', tabTrial: 'Thử thách', newT: 'MỚI', trialInfo: 'Ải thử thách mạnh ngang ải xa nhất bạn đã mở trong chiến dịch (đang là ải {n}) và cho vàng như ải đó.',
-  mod_flag: 'MỤC TIÊU: mỗi cầu có một lá cờ. Đứng ở đó mà không có địch thì chiếm được. Mỗi cờ đang giữ cho 1 điểm mỗi giây, bên nào đầy thanh trước thì thắng.', mod_hold: 'MỤC TIÊU: trụ được 2 phút 30 giây là thắng. Máy hồi năng lượng nhanh hơn 20%.', mod_star: 'MỤC TIÊU: sao rơi từ trên trời xuống, quân chạm vào là nhặt được (+1 năng lượng). Bên nào đủ 12 sao trước thì thắng.', mod_cart: 'MỤC TIÊU: đưa 3 xe đèn tới đèn địch. Có quân mình đi cạnh thì xe chạy nhanh, đi một mình thì bò chậm.', mod_hunt: 'MỤC TIÊU: hạ {q} là thắng. Nhà chính của máy bị phong ấn, không đánh được.', mod_rush: 'MỤC TIÊU: phải thắng trước khi hết 2 phút 30 giây. Phá mỗi đèn nhỏ được thêm 45 giây.', mod_kill: 'MỤC TIÊU: hạ quân địch, mỗi quân cho điểm bằng giá của nó, trùm cho 10. Bên nào đủ {k} điểm trước thì thắng.',
+  tabCamp: 'Chiến dịch', tabTrial: 'Thử thách', newT: 'MỚI', trialInfo: 'Ải khu này mạnh ngang ải xa nhất bạn đã mở trong chiến dịch (đang là ải {n}) và cho vàng như ải đó.',
+  mod_flag: 'Mỗi cầu có một lá cờ. Đứng ở đó mà không có địch thì chiếm được. Mỗi cờ đang giữ cho 1 điểm mỗi giây. Đầy thanh thì pháo bắn mất 30% máu nhà chính của địch rồi đếm lại từ đầu. Muốn thắng vẫn phải tự tay phá nhà chính.', mod_hold: 'MỤC TIÊU: trụ được 2 phút 30 giây là thắng. Máy hồi năng lượng nhanh hơn 20%.', mod_star: 'MỤC TIÊU: sao rơi từ trên trời xuống, quân chạm vào là nhặt được (+1 năng lượng). Bên nào đủ 12 sao trước thì thắng.', mod_cart: 'MỤC TIÊU: đưa 3 xe đèn tới đèn địch. Có quân mình đi cạnh thì xe chạy nhanh, đi một mình thì bò chậm.', mod_hunt: 'MỤC TIÊU: hạ {q} là thắng. Nhà chính của máy bị phong ấn, không đánh được.', mod_rush: 'MỤC TIÊU: phải thắng trước khi hết 2 phút 30 giây. Phá mỗi đèn nhỏ được thêm 45 giây.', mod_kill: 'MỤC TIÊU: hạ quân địch, mỗi quân cho điểm bằng giá của nó, trùm cho 10. Bên nào đủ {k} điểm trước thì thắng.',
   mod_lucky: 'Sau 4 lá đầu, lá nào rút lên cũng là ngẫu nhiên trong tất cả lá bài, cấp bằng cấp bộ bài của bạn. Máy cũng vậy.', mod_giga: 'Quân hai bên đều to xác: thêm 60% máu, 30% sát thương, nhưng đi chậm hơn.', mod_dbl: 'Lá quân nào thả ra cũng kèm một bản sao, cả hai bên. Bản sao chịu 3 đòn là tan.', mod_nospell: 'Không ai được dùng phép. Lá phép của bạn ở nhà, nên quân quay vòng nhanh hơn.', mod_glass: 'Mọi đèn của hai bên chỉ còn nửa máu.', mod_dry: 'Sông cạn khô: quân đi thẳng qua ở mọi chỗ, không cần cầu.', mod_four: 'Có bốn cây cầu qua sông.', mod_swap: 'Cứ 26 giây mọi quân trên sân, cả hai bên, đổi sang đường bên kia.',
-  goalB_flag: 'Chiếm cờ: đủ {s} điểm là thắng!', goalB_hold: 'Trụ vững {s} giây!', goalB_star: 'Nhặt đủ {s} sao trước!', goalB_cart: 'Đưa {s} xe đèn tới nhà địch!', goalB_hunt: 'Hạ trùm là thắng!', goalB_rush: 'Có {s} giây để thắng!', goalB_kill: 'Đủ {s} điểm trước là thắng!', gl_hold: 'Trụ vững', gl_rush: 'Còn lại', gl_hunt: 'Máu trùm', gl_cart: 'Xe đèn', moreT: 'Thêm {s} giây!', lastT: 'Còn 20 giây!', cartB: 'Xe đèn lên đường!', cartX: 'Mất xe đèn rồi!', swapB: 'Sắp đổi đường!' });
+  goalB_flag: 'Giữ cờ để bắn phá nhà chính!', goalB_hold: 'Trụ vững {s} giây!', goalB_star: 'Nhặt đủ {s} sao trước!', goalB_cart: 'Đưa {s} xe đèn tới nhà địch!', goalB_hunt: 'Hạ trùm là thắng!', goalB_rush: 'Có {s} giây để thắng!', goalB_kill: 'Đủ {s} điểm trước là thắng!', gl_hold: 'Trụ vững', gl_rush: 'Còn lại', gl_hunt: 'Máu trùm', gl_cart: 'Xe đèn', moreT: 'Thêm {s} giây!', lastT: 'Còn 20 giây!', cartB: 'Xe đèn lên đường!', cartX: 'Mất xe đèn rồi!', swapB: 'Sắp đổi đường!' });
+Object.assign(TX.en, { tabParty: 'Party', reg_goalrun: 'Run for the Line', reg_goldvault: 'Treasure Vault', reg_suddenkeep: 'Sudden End', reg_dragonnest: 'Dragon Egg', reg_stampede: 'Stampede', reg_risingsun: 'Rising Energy', reg_magicmarket: 'Gift Rush', reg_herohall: 'Champions', reg_drafttable: 'Card Draft', reg_geniepeak: 'Lantern Spirit',
+  mod_dash: 'GOAL: no small lanterns. Bring a fighter over the line in front of the enemy\'s big lantern to score; the field is then swept clean. The third run puts the lantern out. Only fighters that came from your own half count.', mod_vault: 'No small lanterns, and nothing shoots: each side only has a treasure chest. Break the enemy\'s chest first.', mod_sudd: 'The first lantern to fall, big or small, ends the battle.', mod_egg: 'A dragon egg appears on a bridge. Fighters standing next to it crack it; the side that cracks it first gets the dragon.', mod_herd: 'Every 16 s buffaloes charge from behind both big lanterns, more each time.', mod_ramp: 'Energy keeps speeding up: ×2 after 45 s, ×3 after 90 s, ×4 after 135 s.', mod_boon: 'Up to 6 times the battle stops and each player picks one gift for a card in the own deck. The computer gets 6% stronger each time.', mod_super: 'The dearest fighter in every deck is a champion: twice the health, 50% more damage. Yours: {c}.', mod_draft: 'You do not bring a deck: pick 1 card out of 3, six times, all at the level of your deck. What you leave goes to the computer.', mod_genie: 'All energy your team spends fills the spirit\'s bar. When it is full, a guard goes to every bridge and your whole team gets a shield. The computer has a spirit too.',
+  goalB_dash: 'Carry {s} runs over the line!', party_vault: 'Break the chest!', party_sudd: 'The first lantern decides!', party_egg: 'Crack the dragon egg!', party_herd: 'The buffaloes are coming!', party_ramp: 'Energy keeps rising!', party_boon: 'Gifts for your cards!', party_super: 'Your champion is ready!', party_draft: 'Your new deck is ready!', party_genie: 'Wake the lantern spirit!',
+  rampB: 'Energy ×{s}!', herdB: '{s} buffaloes charge!', eggB: 'A dragon egg!', eggW: 'The dragon is yours!', eggX: 'The enemy got the dragon!', dashB: 'Run scored! {s}', dashX: 'They scored! {s}', volB: 'Volley at their lantern!', volX: 'Volley at your lantern!', genB: 'Your spirit wakes!', genX: 'Their spirit wakes!',
+  boonH: 'Pick a gift', draftH: 'Card {n} of {m}', draftT: 'The two you leave go to the computer.', bo_pow: '{c}: +40% health and damage', bo_twin: '{c}: brings a copy along', bo_boom: '{c}: lands with a blast', bo_ward: '{c}: arrives with a shield', bo_pals: '{c}: brings 3 geckos', bo_again: '{c}: strikes twice' });
+Object.assign(TX.vi, { tabParty: 'Đại tiệc', reg_goalrun: 'Chạy Về Đích', reg_goldvault: 'Kho Báu', reg_suddenkeep: 'Đột Tử', reg_dragonnest: 'Trứng Rồng', reg_stampede: 'Đàn Trâu Tràn', reg_risingsun: 'Năng Lượng Dâng', reg_magicmarket: 'Mưa Quà', reg_herohall: 'Dũng Tướng', reg_drafttable: 'Bốc Bài', reg_geniepeak: 'Thần Đèn',
+  mod_dash: 'MỤC TIÊU: không có đèn nhỏ. Đưa một quân qua vạch trước nhà chính địch là ghi một điểm, rồi sân được dọn sạch. Điểm thứ ba làm nhà chính sập. Chỉ tính quân đi từ nửa sân nhà.', mod_vault: 'Không có đèn nhỏ, không ai bắn: mỗi bên chỉ có một rương báu. Phá rương của địch trước là thắng.', mod_sudd: 'Đèn nào sập trước, dù lớn hay nhỏ, là hết trận luôn.', mod_egg: 'Trứng rồng hiện trên cầu. Quân đứng cạnh thì đập dần vỏ trứng, bên nào đập vỡ trước thì được con rồng.', mod_herd: 'Cứ 16 giây một đàn trâu lao ra từ sau nhà chính của cả hai bên, càng về sau càng đông.', mod_ramp: 'Năng lượng hồi càng lúc càng nhanh: ×2 sau 45 giây, ×3 sau 90 giây, ×4 sau 135 giây.', mod_boon: 'Tối đa 6 lần, trận dừng lại để mỗi người chọn một món quà cho một lá trong bài của mình. Mỗi lần như vậy máy mạnh thêm 6%.', mod_super: 'Quân đắt nhất trong mỗi bộ bài thành dũng tướng: máu gấp đôi, thêm 50% sát thương. Của bạn: {c}.', mod_draft: 'Không mang bài theo: chọn 1 trong 3 lá, sáu lượt, cấp bằng cấp bộ bài của bạn. Lá bạn bỏ lại thì máy lấy.', mod_genie: 'Năng lượng cả đội tiêu sẽ nạp cho Thần Đèn. Đầy thanh thì mỗi cầu có một lính gác và cả đội được khiên. Máy cũng có Thần Đèn.',
+  goalB_dash: 'Đưa quân qua vạch {s} lần!', party_vault: 'Phá rương báu!', party_sudd: 'Đèn nào sập trước là xong!', party_egg: 'Đập trứng rồng!', party_herd: 'Đàn trâu sắp tới!', party_ramp: 'Năng lượng đang dâng!', party_boon: 'Quà cho lá bài!', party_super: 'Dũng tướng sẵn sàng!', party_draft: 'Bộ bài mới đã xong!', party_genie: 'Đánh thức Thần Đèn!',
+  rampB: 'Năng lượng ×{s}!', herdB: '{s} con trâu lao tới!', eggB: 'Trứng rồng kìa!', eggW: 'Rồng về phe mình!', eggX: 'Địch lấy mất rồng!', dashB: 'Ghi điểm! {s}', dashX: 'Địch ghi điểm! {s}', volB: 'Pháo nã nhà chính địch!', volX: 'Nhà chính mình trúng pháo!', genB: 'Thần Đèn thức giấc!', genX: 'Thần Đèn địch thức giấc!',
+  boonH: 'Chọn một món quà', draftH: 'Lá {n}/{m}', draftT: 'Hai lá bỏ lại thì máy lấy.', bo_pow: '{c}: +40% máu và sát thương', bo_twin: '{c}: kèm một bản sao', bo_boom: '{c}: nổ khi đáp xuống', bo_ward: '{c}: ra sân có sẵn khiên', bo_pals: '{c}: dẫn theo 3 tắc kè', bo_again: '{c}: đánh hai lần' });
 CN.en.rocket = ['Dragon Rocket', 'Flies out of your big lantern: a small blast with the hardest hit of all spells. It takes a while to land.'];
 CN.vi.rocket = ['Hỏa Tiễn Rồng', 'Bay ra từ nhà chính của bạn: vùng nổ nhỏ nhưng đau nhất trong các phép. Bay hơi lâu mới tới.'];
 Object.assign(CN.en, {
@@ -805,7 +897,7 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 function mkHand(deck, extra) { const d = shuffle(deck); return Object.assign({ deck: deck.slice(), hand: d.slice(0, 4), q: d.slice(4), e: 5 }, extra); }
 // the hand under the rules of a stage: no spells at all, or a stream of random cards after the first four
 function ruleHand(P, ai) {
-  if (!S.R.nospell && !S.R.lucky) return; P.lk = P.deck.reduce((n, k) => n + ((P.lv && P.lv[k]) | 0 || 1), 0) / P.deck.length;
+  if (!['nospell', 'lucky', 'egg', 'herd', 'boon', 'draft', 'genie'].some(k => S.R[k])) return; P.lk = P.deck.reduce((n, k) => n + ((P.lv && P.lv[k]) | 0 || 1), 0) / P.deck.length;
   if (S.R.nospell) { const d = P.deck.filter(k => CARDS[k].kind !== 'spell'); for (const k of ['guard', 'sling', 'spears', 'giant', 'drakes', 'mage']) if (d.length < 6 && !d.includes(k)) d.push(k); const q = shuffle(d); P.hand = q.slice(0, 4); P.q = q.slice(4); if (ai) P.deck = d; }
   if (S.R.lucky) P.q = [luckyCard(P)];
 }
@@ -840,7 +932,7 @@ function newGame(players, df, cfg) {
     mode, stage: stg ? stg.i : 0, at: stg ? stg.at : 0, gl: null, cfg: { m: mode, st: stg ? stg.i : 0 }, mid: Math.random().toString(36).slice(2, 9), R: Object.fromEntries((stg ? stg.ru : []).map(k => [k, 1])), em: stg ? stg.em : 1, cas: stg ? stg.cas : 0, mt: 12, sn: 18, ft: 0, es: 30, wave: 0, wt: 8, gold: 0, raze: 0, eb: 1, spM: 1, aiPow: 1, twM: [1, 1], pick: null, ht: null, bt: null, bk: null,
     pl: [], ais: [newAI(stg && stg.st)] };
   S.ai = S.ais[0]; setBoard(stg ? stg.ru : []);
-  if (S.R.glass) for (const t of S.towers) t.hp = t.mh = t.mh / 2;
+  for (const t of S.towers) { t.hp = t.mh = t.mh * lampF(); if (bare && t.k !== 'M') { t.dead = true; t.hp = 0; } }
   S.pl = players.map(mkPl); for (const p of S.pl) ruleHand(p); tuneLamps(); if (mode !== 'waves') { S.mir = stg ? stg.mir : Math.random() < SHARE ? 5 + Math.floor(Math.random() * 6) : 0; Object.assign(S.ai, mkHand(shareDeck(S.ai.st, S.pl.map(p => p.deck), S.mir), {})); }
   ruleHand(S.ai, 1); fxAll = []; parts = []; ground = []; pops = []; emos = []; party = null; gloom = 0; punch = 0; flashA = 0; uMem = new Map(); pMem = new Map(); kicks = new Map(); banners = []; sel = -1; pend = []; aiTune();
   if (stg) {
@@ -848,8 +940,8 @@ function newGame(players, df, cfg) {
     if (S.R.rich) { S.eb = 2; for (const p of S.pl) p.e = EMAX; for (const A of S.ais) A.e = 8; }
     if (S.R.fast) S.spM = 1.3; if (S.R.giga) S.spM = .84;
     if (S.R.horde) S.ht = 15;
-    if (stg.boss && !S.R.hunt) { S.bt = 25; S.bk = stg.boss; S.bk2 = stg.boss2; }
-    goalStart(stg); fx({ k: 'ban', b: 'stageB', s: stNo(stg.i) }); if (S.gl) fx({ k: 'ban', b: 'goalB_' + S.gl.k, s: S.gl.n, dl: 1.7 }); else fx({ k: 'ban', b: 'aiStyle', s: S.ai.st, dl: 1.7 }); if (S.mir) fx({ k: 'ban', b: 'mirB', s: mirN(S.mir, S.pl[0].deck.length) + '/' + S.pl[0].deck.length, dl: S.ais.length > 1 ? 5.1 : 3.4 });
+    if (stg.boss && !S.R.hunt && !S.R.dash) { S.bt = 25; S.bk = stg.boss; S.bk2 = stg.boss2; }
+    goalStart(stg); if (S.R.genie) S.gn = [0, 0]; if (S.R.draft) draftOn(); fx({ k: 'ban', b: 'stageB', s: stNo(stg.i) }); const pm = PARTY.find(k => S.R[k] && k !== 'dash'); if (S.gl) fx({ k: 'ban', b: 'goalB_' + S.gl.k, s: S.gl.n, dl: 1.7 }); else if (pm) fx({ k: 'ban', b: 'party_' + pm, dl: 1.7 }); else fx({ k: 'ban', b: 'aiStyle', s: S.ai.st, dl: 1.7 }); if (S.mir) fx({ k: 'ban', b: 'mirB', s: mirN(S.mir, S.pl[0].deck.length) + '/' + S.pl[0].deck.length, dl: S.ais.length > 1 ? 5.1 : 3.4 });
   } else if (mode === 'waves') { for (const A of S.ais) A.e = 0; fx({ k: 'ban', b: 'wavesB' }); }
   else { fx({ k: 'ban', b: 'go' }); fx({ k: 'ban', b: 'aiStyle', s: S.ai.st, dl: 1.7 }); if (S.mir) fx({ k: 'ban', b: 'mirB', s: mirN(S.mir, S.pl[0].deck.length) + '/' + S.pl[0].deck.length, dl: S.ais.length > 1 ? 5.1 : 3.4 }); }
 }
@@ -861,8 +953,8 @@ function canPlace(towers, team, k, x, y) {
   if (y > RIVER0 - .3 && y < RIVER1 + .3) return false;
   if (d.any) { for (const t of towers) if (!t.dead && Math.hypot(t.x - x, t.y - y) < t.r + (d.kind === 'bld' ? d.r : .5)) return false; return true; }
   const left = x < 9;
-  if (team === 0) { const open = towers[3 + (left ? 0 : 1)].dead; if (y < (open ? 9.5 : RIVER1 + .5)) return false; }
-  else { const open = towers[left ? 0 : 1].dead; if (y > (open ? 20.5 : RIVER0 - .5)) return false; }
+  if (team === 0) { const open = !bare && towers[3 + (left ? 0 : 1)].dead; if (y < (open ? 9.5 : RIVER1 + .5)) return false; }
+  else { const open = !bare && towers[left ? 0 : 1].dead; if (y > (open ? 20.5 : RIVER0 - .5)) return false; }
   if (d.kind === 'bld') for (const t of towers) if (!t.dead && Math.hypot(t.x - x, t.y - y) < t.r + d.r) return false;
   return true;
 }
@@ -887,16 +979,19 @@ function playCard(o, s, k, x, y, dep) {
   const d = CARDS[k], team = o === 2 ? 1 : 0, src = k; if (d.echo) return 'echo';
   if (P.e < d.c) return 'energy';
   if (!canPlace(S.towers, team, k, x, y)) return 'zone';
-  P.e -= d.c; const ro = roleOf(o); if (ro === 'titan' && d.c >= RO.tiC) { P.e += 1; fx({ k: 'rl', i: 14, o, n: 1, p: [r2(x), r2(y)] }); } P.hand[i] = P.q.shift(); P.q.push(S.R.lucky ? luckyCard(P) : k); k = baseOf(k); catTo(P.hand, k); catTo(P.q, k); aiSaw(o, k, x);
+  P.e -= d.c; const ro = roleOf(o), mo = P.mods && P.mods[src], sup = S.R.super && d.kind === 'unit' && src === superOf(P); if (S.gn) genieAdd(team, d.c); if (ro === 'titan' && d.c >= RO.tiC) { P.e += 1; fx({ k: 'rl', i: 14, o, n: 1, p: [r2(x), r2(y)] }); } P.hand[i] = P.q.shift(); P.q.push(S.R.lucky ? luckyCard(P) : k); k = baseOf(k); catTo(P.hand, k); catTo(P.q, k); aiSaw(o, k, x);
   breakSeals(o, o === 2 && S.ai.k2 ? 1 : 0);
   if (src !== k) fx({ k: 'echo', x: r2(x), y: r2(y), o });
   if (d.kind === 'spell') { const m = mulFor(o, src); S.casts.push({ id: ++S.pid, k, x, y, team, o, t: d.delay, src, pw: m.dmg, ug: m.ug, du: durUp(d, m.ug), a2: o === 2 && S.ai.k2 ? 1 : 0 }); fx({ k: 'cast', c: k, x: r2(x), y: r2(y), o });
     if (S.R.veto && team === 0) { S.vn = (S.vn | 0) + 1; if (S.vn % 4 === 0) S.casts[S.casts.length - 1].vt = 1; else fx({ k: 'vcount', x: r2(x), y: r2(y), n: S.vn % 4 }); }
+    if (mo && mo.again) { const c = S.casts[S.casts.length - 1]; S.casts.push(Object.assign({}, c, { id: ++S.pid, t: c.t + 1.1 })); }
     spellCast(team, x, y); return null; }
   const n0 = S.units.length; S.mob = ro === 'horde'; spawn(o, k, x, y, ((dep == null ? 1 : dep) + (d.any ? .8 : 0)) * (ro === 'vanguard' && d.kind === 'unit' ? .5 : 1), null, src); S.mob = false;
   if (ro && d.kind === 'unit') roleOn(ro, S.units.slice(n0), CARDS[k]);
   if (S.R.champ && o === 2 && d.kind === 'unit' && (P.chn = (P.chn || 0) + 1) % 4 === 0) for (const u of S.units.slice(n0)) { u.el = 1; u.hp = u.mh = Math.round(u.mh * 1.9); u.pw = (u.pw || 1) * 1.35; }
-  if (S.R.dbl && d.kind === 'unit') { S.mkCl = 1; const n1 = S.units.length, X = clamp(x + (x < 9 ? 1.1 : -1.1), .5, FW - .5); spawn(o, k, X, clamp(y + (team ? -.6 : .6), 1, FH - 1), dep == null ? 1 : dep, null, src); S.mkCl = 0; for (const u of S.units.slice(n1)) fx({ k: 'twin', x: r2(u.x), y: r2(u.y) }); }
+  if (sup) for (const u of S.units.slice(n0)) { u.el = 1; u.hp = u.mh = Math.round(u.mh * 2); u.pw = (u.pw || 1) * 1.5; }
+  if (mo) boonOn(mo, S.units.slice(n0), o, team, x, y, src);
+  if ((S.R.dbl || mo && mo.twin) && d.kind === 'unit') { S.mkCl = 1; const n1 = S.units.length, X = clamp(x + (x < 9 ? 1.1 : -1.1), .5, FW - .5); spawn(o, k, X, clamp(y + (team ? -.6 : .6), 1, FH - 1), dep == null ? 1 : dep, null, src); S.mkCl = 0; for (const u of S.units.slice(n1)) fx({ k: 'twin', x: r2(u.x), y: r2(u.y) }); }
   if (S.R.twins && o === 2 && d.kind === 'unit' && (P.twn = (P.twn || 0) + 1) % 3 === 0) { S.mkCl = 1; const n1 = S.units.length, X = clamp(x + (x < 9 ? 1.1 : -1.1), .5, FW - .5); spawn(o, k, X, Math.max(1, y - .6), dep == null ? 1 : dep, null, src); S.mkCl = 0; for (const u of S.units.slice(n1)) fx({ k: 'twin', x: r2(u.x), y: r2(u.y) }); }
   fx({ k: 'dep', x: r2(x), y: r2(y), o, c: k });
   return null;
@@ -1026,7 +1121,7 @@ const bigOne = k => !CARDS[k].hide && (CARDS[k].c >= 5 || CARDS[k].rar === 4);
 // the computer's big lantern can't be burnt down in one rush: when it loses WAKE.p of its health within WAKE.t seconds it shuts itself in, throws everybody back and calls guards. That happens WAKE.n times a battle, then never again; steady damage does not wake it
 const WAKE = { p: .2, t: 3, n: 2 }, GATE_T = [3, 4.5];
 function sudden(t, n) {    // how much of blow n still gets through before the shield closes, or -1 when nothing happens
-  if (t.k !== 'M' || !t.tower || t.team !== 1 || S.mode === 'waves' || (t.wk || 0) >= WAKE.n) return -1;
+  if (t.k !== 'M' || !t.tower || t.team !== 1 || S.mode === 'waves' || S.R.vault || (t.wk || 0) >= WAKE.n) return -1;
   const q = Math.floor(S.t * 5), L = t.bw = (t.bw || []).filter(b => q - b[0] < WAKE.t * 5), sum = L.reduce((a, b) => a + b[1], 0), top = t.mh * WAKE.p;
   if (sum + n >= top) { t.bw = []; return Math.max(0, top - sum); }
   if (L.length && L[L.length - 1][0] === q) L[L.length - 1][1] += n; else L.push([q, n]); return -1;
@@ -1047,7 +1142,7 @@ const shielded = T => !T[3].dead || !T[4].dead;
 const COPYHP = 3;
 function damage(t, n, dot) {
   if (t.dead || t.hp <= 0) return; if (!t.tower) { if (t.dsh > 0 || CARDS[t.k].hole && hidden(t)) return; if (t.pm > 0) n *= CARDS[t.k].palmC; }    // in the middle of a dash or down in its hole nothing hits it
-  if (t.id === S.towers[5].id && (shielded(S.towers) && S.R.shield || S.gl && S.gl.k === 'hunt')) return; if (t.inv > 0) return; if (t.jp > 0 && CARDS[t.k].dodge) return; if (!t.tower && CARDS[t.k].armor) n *= 1 - CARDS[t.k].armor; if (S.cas && !t.tower && t.team === 0 && bigOne(t.k)) n *= 1 + AIHUNT * S.cas; if (t.boss && S.hunt) n *= 1 + BASE.hunt * S.hunt; t.fl = .1;
+  if (t.id === S.towers[5].id && (shielded(S.towers) && S.R.shield || S.gl && S.gl.k === 'hunt') || t.tower && bare === 'dash') return; if (t.inv > 0) return; if (t.jp > 0 && CARDS[t.k].dodge) return; if (!t.tower && CARDS[t.k].armor) n *= 1 - CARDS[t.k].armor; if (S.cas && !t.tower && t.team === 0 && bigOne(t.k)) n *= 1 + AIHUNT * S.cas; if (t.boss && S.hunt) n *= 1 + BASE.hunt * S.hunt; t.fl = .1;
   if (t.br > 0 && !dot) { t.br--; fx({ k: 'block', x: r2(t.x), y: r2(t.y), n: t.br }); return; }    // a holy guard shrugs off the first blows completely
   if (t.sh > 0) { t.sh -= n; if (t.sh <= 0) { t.sh = 0; if (t.wd) { t.wd = 0; t.hr = Math.max(t.hr || 0, .1); } fx({ k: 'shbrk', x: r2(t.x), y: r2(t.y), r: t.r }); } return; }    // a shield takes the whole blow that breaks it
   if (t.cl) { if (dot) { t.cz = (t.cz || 0) + dot; if (t.cz < 1) return; t.cz -= 1; } t.ck = (t.ck || 0) + 1; t.hp = COPYHP - t.ck; return; }
@@ -1375,6 +1470,7 @@ function towerDown(t) {
   if (S.R.wrath && t.team === 1 && t.k !== 'M') { S.aiPow *= 1.25; for (const A of S.ais) A.mul *= 1.12; fx({ k: 'ban', b: 'wrathB' }); }
   if (t.k === 'M' && t.team === 1 && S.mode === 'waves') { razeEnemy(); return; }
   if (t.k === 'M') { for (const o of S.towers) if (o.team === t.team && !o.dead) { o.dead = true; o.hp = 0; S.cr[1 - t.team]++; } endMatch(t.team === 1 ? 'win' : 'lose'); }
+  else if (S.R.sudd) goalEnd(t.team === 1);
 }
 function endMatch(res) { if (S.ph === 'over') return; S.ph = 'over'; S.res = res; fx({ k: 'end', r: res }); aiFeel(res === 'win' ? [38, 39, 'cry', 'gg'] : [40, 41, 'haha', 'proud']); }
 function stepUnit(u, dt) {
@@ -1449,6 +1545,7 @@ function stepUnit(u, dt) {
   if (t && (t.hp <= 0 || t.dead || t.team === u.team || unseen(t, d))) t = null;
   if (!t || (u.rt <= 0 && !u.inR)) { const n = findTarget(u); if (n !== t) { u.inR = false; u.lp = 0; } t = n; u.tgt = t ? t.id : 0; u.rt = .35; }
   if (!t) { if (d.post && Math.hypot(u.px - u.x, u.py - u.y) > .3) moveUnit(u, u.px, u.py, d.spd * .7 * dt * sl); return; }
+  if (bare === 'dash' && t.tower && !u.bldg) { u.inR = false; moveUnit(u, u.x, u.team ? FH - 1 : 1, d.spd * dt * sl * (S.spM || 1)); return; }    // nothing to hit here: straight on for the line
   const dist = Math.hypot(t.x - u.x, t.y - u.y) - t.r - u.r;
   if (d.minR && dist < d.minR) { u.tgt = 0; u.rt = 0; return; }    // too close to aim at
   if (dist <= d.rng + (u.inR ? .3 : 0)) {
@@ -1622,8 +1719,9 @@ function rulesTick(dt) {
   if (Q.mend) for (const t of S.towers) if (t.team === 1 && !t.dead) { t.qt = t.fl > 0 ? 0 : (t.qt || 0) + dt; if (t.qt > 3 && t.hp < t.mh) { t.hp = Math.min(t.mh, t.hp + t.mh * .01 * dt); t.ht = (t.ht || 0) - dt; if (t.ht <= 0) { t.ht = 2; fx({ k: 'heal', x: t.x, y: t.y }); } } }
 }
 /* ------------------------------------------------------------------ the goals of the trials
-   Putting out the big lantern always wins (except in a hunt, where it is sealed); each goal is one more way to win, or to lose. */
-const GOALS = ['hold', 'rush', 'hunt', 'flag', 'kill', 'cart', 'star'], GOAL = { hold: 150, rush: 150, more: 45, kill: 40, star: 12, cart: 3, flag: 60, hunt: 2, huntE: .4, huntP: .6 }, killN = em => Math.round(GOAL.kill * em / 5) * 5;    // later stages have more energy, so more has to fall
+   Putting out the big lantern always wins (except in a hunt, where it is sealed); each goal is one more way to win, or to lose. Flags only fire at the big lantern. */
+const GOALS = ['dash', 'hold', 'rush', 'hunt', 'flag', 'kill', 'cart', 'star'], GOAL = { hold: 150, rush: 150, more: 45, kill: 40, star: 12, cart: 3, flag: 40, dash: 3, hunt: 2, huntE: .4, huntP: .6 }, killN = em => Math.round(GOAL.kill * em / 5) * 5;    // later stages have more energy, so more has to fall
+const DASHY = 5.4;    // how deep the end zone is
 function goalStart(stg) {
   const k = GOALS.find(q => S.R[q]); S.gl = null; if (!k) return; const G = S.gl = { k, a: 0, b: 0, n: GOAL[k], w: 6 };
   if (k === 'hold' || k === 'rush') G.a = G.n; else if (k === 'hunt') { G.a = G.n = 100; G.w = 10; G.q = stg.hb; } else if (k === 'flag') { G.n *= BR.length; G.f = BR.map(() => [-1, 0]); } else if (k === 'star') G.s = []; else if (k === 'kill') G.n = killN(S.em);
@@ -1638,6 +1736,9 @@ function goalTick(dt) {
   if (G.k === 'hunt') {
     if (G.q) { if ((G.w -= dt) <= 0) { const n = S.units.length; if (S.at < 30) bossCall(G.q, GOAL.huntE, GOAL.huntP); else bossCall(G.q, GOAL.hunt); for (const u of S.units.slice(n)) if (u.boss) u.gb = 1; G.q = null; G.h = S.units.reduce((h, u) => h + (u.gb ? u.mh : 0), 0); } return; }
     let h = 0; for (const u of S.units) if (u.gb && u.hp > 0) h += u.hp; G.a = h / G.h * 100; if (h <= 0) goalEnd(true); return;
+  }
+  if (G.k === 'dash') {    // only somebody who walked over from the own half may score
+    for (const u of S.units) { if (!here(u)) continue; if (u.team ? u.y < 15 : u.y > 15) u.okz = 1; if (u.okz && (u.team ? u.y >= FH - DASHY : u.y <= DASHY)) { scoreRun(u); break; } }
   }
   if (G.k === 'flag') G.f.forEach((f, i) => {    // whoever stands at a bridge alone takes its flag, and keeps it after walking on
     const on = [0, 0]; for (const u of S.units) if (here(u) && !u.boss && Math.hypot(u.x - BR[i], u.y - 15) <= 2.2 + u.r * .5) on[u.team] = 1;
@@ -1654,6 +1755,7 @@ function goalTick(dt) {
     else if (G.on && !S.units.some(u => u.id === G.on && u.hp > 0)) { G.on = 0; G.w = 13; fx({ k: 'ban', b: 'cartX' }); }
     else if (!G.on && G.a < G.n && (G.w -= dt) <= 0) { const l = G.ln == null ? Math.floor(Math.random() * BR.length) : (G.ln + 1) % BR.length; G.ln = l; spawn(0, 'lampcart', BR[l], 22, .6, 1); const u = S.units[S.units.length - 1]; u.hp = u.mh = Math.round(CARDS.lampcart.hp * S.aiPow * (S.pl.length > 1 ? 1.4 : 1)); u.gx = BR[l]; G.on = u.id; fx({ k: 'gate', x: BR[l], y: 22 }); fx({ k: 'ban', b: 'cartB' }); }
   }
+  if (G.k === 'flag') { if (G.a >= G.n) { G.a = 0; volley(true); } if (G.b >= G.n) { G.b = 0; volley(false); } return; }    // the flags help, but the big lantern has to be put out by hand
   if (G.a >= G.n) goalEnd(true); else if (G.b >= G.n) goalEnd(false);
 }
 // the cart crawls by itself and rolls when one of your own walks beside it; at the computer's lanterns it bursts into fireworks
@@ -1673,7 +1775,7 @@ function step(dt) {
   if (S.mode === 'waves') wavesTick(dt); rolesTick(dt);
   if (S.ht != null) { S.ht -= dt; if (S.ht <= 0) { S.ht = 20; BR.forEach((x, l) => spawn(2, 'raptors', x, 9, .6, BR.length > 1 ? 3 : 5, null, S.ais.length > 1 ? l % 2 : 0)); fx({ k: 'ban', b: 'hordeB' }); } }
   if (S.bt != null) { S.bt -= dt; if (S.bt <= 0) { S.bt = S.bk2 ? 90 : 75; bossCall([S.bk, S.bk2].filter(Boolean)); } }
-  if (S.mode === 'camp') { rulesTick(dt); if (S.gl) { goalTick(dt); if (S.ph !== 'play') return; } }
+  if (S.mode === 'camp') { rulesTick(dt); partyTick(dt); if (S.pick) return; if (S.gl) { goalTick(dt); if (S.ph !== 'play') return; } }
   for (const A of S.ais) A.e = Math.min(A.max, A.e + rate * A.mul);
   byId.clear(); for (const t of S.towers) byId.set(t.id, t); for (const u of S.units) byId.set(u.id, u);
   for (const c of S.casts) { const d = CARDS[c.k]; if (c.done) continue; c.t -= dt; if (c.t <= 0 && !c.on) { if (nulled(c)) { c.done = true; continue; } castLand(c); c.on = 1; if (!d.dur) c.done = true; } if (c.on && d.dur) { zoneTick(c, d, dt); if (c.t <= -(c.du || d.dur)) { c.done = true; if (d.tail) { let y = clamp(c.y, .6, FH - .6); if (y > RIVER0 - .4 && y < RIVER1 + .4) y = c.team ? RIVER1 + .5 : RIVER0 - .5; spawn(c.o, d.tail, clamp(c.x, .6, FW - .6), y, .3, d.tailN, c.src || c.k, c.a2); fx({ k: 'tail', x: r2(c.x), y: r2(c.y) }); } } } }
@@ -1695,7 +1797,7 @@ function step(dt) {
   S.pj = S.pj.filter(p => !p.done);
   for (const t of S.towers) shieldAge(t, dt);
   for (const t of S.towers) {
-    if (t.dead) continue; const d = side(t); t.cd -= dt * (t.wk ? S.pl.length > 1 ? 1.6 : 1.25 : 1); if (t.inv > 0) t.inv -= dt; if (t.fl > 0) t.fl -= dt;
+    if (t.dead || bare) continue; const d = side(t); t.cd -= dt * (t.wk ? S.pl.length > 1 ? 1.6 : 1.25 : 1); if (t.inv > 0) t.inv -= dt; if (t.fl > 0) t.fl -= dt;
     let e = t.tgt ? byId.get(t.tgt) : null;
     if (!e || e.hp <= 0 || e.team === t.team || hidden(e) || Math.hypot(e.x - t.x, e.y - t.y) - e.r > d.rng) {
       e = null; let bd = Infinity;
@@ -1933,7 +2035,7 @@ function aiTurn(dt) {
     }
     if (close && th.v > th.def + 2 && A.e < 4) return;
   }
-  if (S.gl && goalMove(A, units, smart)) return;
+  if ((S.gl || S.eg) && goalMove(A, units, smart)) return;
   // 4. back up our own survivors on their way across
   if (smart) {
     for (const l of [0, 1]) {
@@ -1994,9 +2096,9 @@ function aiTurn(dt) {
 }
 // flags and stars: somebody cheap goes to take what lies open
 function goalMove(A, units, smart) {
-  const G = S.gl; if (G.k !== 'flag' && G.k !== 'star' || (A.gm || 0) > S.t || A.e < 3) return false;
-  const M = mineOf().filter(m => !m.bldg), go = units.filter(c => c.d.kind === 'unit' && c.d.dmg && (G.k === 'flag' ? c.d.c <= 5 : !c.d.bt)).sort((a, b) => a.d.c - b.d.c)[0]; if (!go) return false;
-  const spot = G.k === 'flag' ? G.f.map((f, i) => ({ x: BR[i], y: 15, o: f[0] })).filter(f => f.o !== 1) : G.s.filter(q => q.d < 1 && q.y <= 15), free = spot.filter(q => !M.some(m => Math.hypot(m.x - q.x, m.y - q.y) < (G.k === 'flag' ? 4 : 2.2))).sort(() => Math.random() - .5)[0]; if (!free) return false;
+  const G = S.eg && S.eg.i >= 0 && Math.random() < .6 || !S.gl ? { k: 'egg' } : S.gl; if (G.k === 'egg' && !(S.eg && S.eg.i >= 0) || G.k !== 'flag' && G.k !== 'star' && G.k !== 'egg' || (A.gm || 0) > S.t || A.e < 3) return false;
+  const M = mineOf().filter(m => !m.bldg), go = units.filter(c => c.d.kind === 'unit' && c.d.dmg && (G.k !== 'star' ? c.d.c <= 5 : !c.d.bt)).sort((a, b) => a.d.c - b.d.c)[0]; if (!go) return false;
+  const spot = G.k === 'egg' ? [{ x: BR[S.eg.i], y: 15 }] : G.k === 'flag' ? G.f.map((f, i) => ({ x: BR[i], y: 15, o: f[0] })).filter(f => f.o !== 1) : G.s.filter(q => q.d < 1 && q.y <= 15), free = spot.filter(q => !M.some(m => Math.hypot(m.x - q.x, m.y - q.y) < (G.k === 'star' ? 2.2 : 3.6))).sort(() => Math.random() - .5)[0]; if (!free) return false;
   A.gm = S.t + (smart ? 3 : 7); return aiPlay(go, free.x, Math.min(free.y, 13));
 }
 // a card that helps a lead fighter: shooters and splash behind a tank, a tank in front of a shooter
@@ -3296,9 +3398,9 @@ function portrait(k, o) {
 }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 // the meadow, the stream and the bridges, painted once at the screen's resolution
-const TINT = { flagfield: ['#c8d020', .8, '#ffe860', .16], borderfort: ['#8a9a5a', .7, '#3a3428', .24], starhill: ['#4a3ab8', .88, '#0e0c3c', .28], lampway: ['#c8482e', .8, '#5a1420', .22], trophywood: ['#2f7a3a', .85, '#0c2a18', .26], hourglass: ['#ffb030', .86, '#ffe49a', .24], bloodring: ['#b83a2a', .82, '#3a1010', .22], luckyfair: ['#e05ab0', .78, '#ffe0a0', .2], titanland: ['#7a8a4a', .8, '#c8b890', .2], twintown: ['#3aa8c8', .82, '#e0d0ff', .2], nomagic: ['#6a7488', .85, '#2a3040', .24], lampglass: ['#58d0b8', .82, '#f0fff8', .24], drybed: ['#d88a4a', .84, '#ffe0b0', .16], fourbridge: ['#4aa85a', .7, '#c8f0e0', .12], turnvale: ['#8a5ad8', .82, '#c0e8ff', .18], grandfair: ['#d83a5a', .8, '#ffc84a', .2], cardarena: ['#4a8a5a', .7, '#1a4a3a', .24], glassworks: ['#4ac0dc', .84, '#c8f0ff', .16], runefield: ['#3a9a6a', .84, '#2a4ac0', .2], soulcrypt: ['#1a7a68', .84, '#0a2a3a', .26], library: ['#b06020', .86, '#5a1a4a', .2], bloodmoon: ['#a01c34', .86, '#2a0a2a', .24], sunflower: ['#a8c82a', .72, '#ffe86a', .14], crystalmine: ['#7a3ac0', .86, '#2a1a7a', .24], ghostship: ['#1f7f94', .84, '#1a2a6a', .24], chessland: ['#4aa06a', .8, '#e8e0a8', .14], candytown: ['#ff7ac0', .85, '#ffd0ea', .22], floatisle: ['#3ac8a0', .82, '#c8f0ff', .16], goldcity: ['#e0b03a', .76, '#fff0a0', .2], mushglow: ['#14607e', .85, '#2a1a7a', .24], dragonbone: ['#d0702a', .84, '#6a1a1a', .24], clocktower: ['#c0963a', .84, '#3a4a9a', .22], shadowfort: ['#3c2490', .88, '#0a0830', .28], sealshrine: ['#d89a4a', .84, '#c83a4a', .14], cardking: ['#6a22c8', .9, '#ff4ab0', .16], cactus: ['#e0a040', .7, '#c8602a', .16], orchard: ['#8ad05a', .5, '#ffb0c8', .22], oldwood: ['#1f7a3a', .7, '#0a2a16', .3], looking: ['#8ad8e8', .62, '#e8f8ff', .24], drill: ['#d09a5a', .7, '#a8302a', .14], terraces: ['#b8d03a', .7, '#3a9a5a', .16], lanternst: ['#6a3a8a', .7, '#ff8a3a', .16], pearl: ['#ffd890', .86, '#ffe8b8', .3], thunder: ['#5a6a9a', .75, '#1a1e4a', .32], vineruin: ['#7a9a5a', .72, '#3a3a2a', .24], theatre: ['#c83a4a', .6, '#5a0e2a', .26], dinovale: ['#5fae2a', .7, '#d8782a', .16], icehall: ['#a8c8ff', .75, '#f4f8ff', .34], sungate: ['#ffc83a', .75, '#ff7a2a', .18], moonhall: ['#4a5ac8', .75, '#d8d0ff', .16], lotus: ['#3fbf9a', .55, '#ffb0d8', .14], warcamp: ['#b08a3a', .7, '#4a2a10', .2], fogvale: ['#7a7ab0', .65, '#c8c4e8', .26], quarry: ['#a89070', .8, '#5a4a38', .24], temple: ['#e8a83a', .6, '#ffdf8a', .14], palms: ['#8ac02a', .65, '#ffd86a', .12], plum: ['#f0a8c8', .6, '#f6f0ff', .26], saltflat: ['#e6e0d0', .75, '#bfe6ff', .22], jade: ['#1fae72', .75, '#06382a', .28], cinder: ['#6a5a5e', .8, '#2a1210', .36], cloudbridge: ['#8fc4ff', .7, '#ffffff', .22], roost: ['#d8582a', .75, '#3a0e06', .3], necropolis: ['#8a86a8', .75, '#1a1830', .4], deluge: ['#2a90c0', .75, '#062e52', .3], summit: ['#6ab04a', .55, '#ffe08a', .16],  coral: ['#2fc7c0', .55, '#ffb8a0', .14], bamboo: ['#4fae3a', .55, '#d8f08a', .12], volcano: ['#8a4a3a', .75, '#2a0c08', .34], icefall: ['#7fc4f0', .7, '#eaf6ff', .3], market: ['#9a3ad0', .62, '#ff7a3a', .13], pass: ['#e8803a', .72, '#ffb060', .16], bog: ['#7a8f2a', .65, '#22330c', .28], bloodcave: ['#a02a4a', .7, '#1c0410', .42], clockwork: ['#c8642a', .8, '#3a1a0c', .24], savanna: ['#ffae10', .85, '#ffc23a', .24], bronze: ['#2f9a7a', .6, '#0c3a34', .24], rift: ['#7a3ad0', .75, '#12042e', .4], aurora: ['#3a8ac8', .65, '#0a2a4a', .24], sunken: ['#1a78c8', .8, '#04204a', .28], inferno: ['#b0301a', .8, '#1c0404', .42], starsea: ['#3a4ad0', .8, '#080a30', .46], throne: ['#8a1f5a', .85, '#ffb020', .14], storm: ['#4a6ab8', .6, '#1a2448', .3], delta: ['#5ab87a', .4, '#2a6a5a', .16], tombs: ['#c87a4a', .55, '#5a2e1a', .24], foxwood: ['#e05a9a', .5, '#4a1440', .26], dragons: ['#12b8b0', .6, '#0e5a72', .14], heaven: ['#4f8cff', .62, '#ffd76a', .1], sands: ['#ffb45a', .55, '#f2c27a', .3], jungle: ['#2f8a3a', .5, '#103a20', .22], glacier: ['#9fd8ff', .6, '#eaf6ff', .42], graves: ['#5a4a9a', .6, '#1a1440', .26], sky: ['#ffc6ee', .5, '#cfe4ff', .34], hellforge: ['#ff5a32', .6, '#3a0e10', .36], void: ['#8a3cff', .7, '#1a0a3e', .3], marsh: ['#4fa58a', .35, '#24433c', .12], peaks: ['#ff8a4a', .4, '#4a2016', .14], frost: ['#a8e4ff', .45, '#e8f6ff', .22], citadel: ['#7a5ad0', .45, '#1c1440', .2] };
+const TINT = { goalrun: ['#3fb83a', .85, '#d8ff8a', .16], goldvault: ['#d8a020', .85, '#5a2a08', .2], suddenkeep: ['#b82848', .82, '#2a0818', .24], dragonnest: ['#e0622a', .84, '#4a1010', .24], stampede: ['#f0a81e', .86, '#4ac83a', .24], risingsun: ['#ff9a4a', .82, '#ffd0e0', .22], magicmarket: ['#9a4ae0', .84, '#ff9ae0', .2], herohall: ['#3a6ae0', .84, '#ffe08a', .16], drafttable: ['#1f9a6a', .86, '#0a3a28', .22], geniepeak: ['#2ab8d0', .84, '#5a3ad0', .22], flagfield: ['#c8d020', .8, '#ffe860', .16], borderfort: ['#8a9a5a', .7, '#3a3428', .24], starhill: ['#4a3ab8', .88, '#0e0c3c', .28], lampway: ['#c8482e', .8, '#5a1420', .22], trophywood: ['#2f7a3a', .85, '#0c2a18', .26], hourglass: ['#ffb030', .86, '#ffe49a', .24], bloodring: ['#b83a2a', .82, '#3a1010', .22], luckyfair: ['#e05ab0', .78, '#ffe0a0', .2], titanland: ['#7a8a4a', .8, '#c8b890', .2], twintown: ['#3aa8c8', .82, '#e0d0ff', .2], nomagic: ['#6a7488', .85, '#2a3040', .24], lampglass: ['#58d0b8', .82, '#f0fff8', .24], drybed: ['#d88a4a', .84, '#ffe0b0', .16], fourbridge: ['#4aa85a', .7, '#c8f0e0', .12], turnvale: ['#8a5ad8', .82, '#c0e8ff', .18], grandfair: ['#d83a5a', .8, '#ffc84a', .2], cardarena: ['#4a8a5a', .7, '#1a4a3a', .24], glassworks: ['#4ac0dc', .84, '#c8f0ff', .16], runefield: ['#3a9a6a', .84, '#2a4ac0', .2], soulcrypt: ['#1a7a68', .84, '#0a2a3a', .26], library: ['#b06020', .86, '#5a1a4a', .2], bloodmoon: ['#a01c34', .86, '#2a0a2a', .24], sunflower: ['#a8c82a', .72, '#ffe86a', .14], crystalmine: ['#7a3ac0', .86, '#2a1a7a', .24], ghostship: ['#1f7f94', .84, '#1a2a6a', .24], chessland: ['#4aa06a', .8, '#e8e0a8', .14], candytown: ['#ff7ac0', .85, '#ffd0ea', .22], floatisle: ['#3ac8a0', .82, '#c8f0ff', .16], goldcity: ['#e0b03a', .76, '#fff0a0', .2], mushglow: ['#14607e', .85, '#2a1a7a', .24], dragonbone: ['#d0702a', .84, '#6a1a1a', .24], clocktower: ['#c0963a', .84, '#3a4a9a', .22], shadowfort: ['#3c2490', .88, '#0a0830', .28], sealshrine: ['#d89a4a', .84, '#c83a4a', .14], cardking: ['#6a22c8', .9, '#ff4ab0', .16], cactus: ['#e0a040', .7, '#c8602a', .16], orchard: ['#8ad05a', .5, '#ffb0c8', .22], oldwood: ['#1f7a3a', .7, '#0a2a16', .3], looking: ['#8ad8e8', .62, '#e8f8ff', .24], drill: ['#d09a5a', .7, '#a8302a', .14], terraces: ['#b8d03a', .7, '#3a9a5a', .16], lanternst: ['#6a3a8a', .7, '#ff8a3a', .16], pearl: ['#ffd890', .86, '#ffe8b8', .3], thunder: ['#5a6a9a', .75, '#1a1e4a', .32], vineruin: ['#7a9a5a', .72, '#3a3a2a', .24], theatre: ['#c83a4a', .6, '#5a0e2a', .26], dinovale: ['#5fae2a', .7, '#d8782a', .16], icehall: ['#a8c8ff', .75, '#f4f8ff', .34], sungate: ['#ffc83a', .75, '#ff7a2a', .18], moonhall: ['#4a5ac8', .75, '#d8d0ff', .16], lotus: ['#3fbf9a', .55, '#ffb0d8', .14], warcamp: ['#b08a3a', .7, '#4a2a10', .2], fogvale: ['#7a7ab0', .65, '#c8c4e8', .26], quarry: ['#a89070', .8, '#5a4a38', .24], temple: ['#e8a83a', .6, '#ffdf8a', .14], palms: ['#8ac02a', .65, '#ffd86a', .12], plum: ['#f0a8c8', .6, '#f6f0ff', .26], saltflat: ['#e6e0d0', .75, '#bfe6ff', .22], jade: ['#1fae72', .75, '#06382a', .28], cinder: ['#6a5a5e', .8, '#2a1210', .36], cloudbridge: ['#8fc4ff', .7, '#ffffff', .22], roost: ['#d8582a', .75, '#3a0e06', .3], necropolis: ['#8a86a8', .75, '#1a1830', .4], deluge: ['#2a90c0', .75, '#062e52', .3], summit: ['#6ab04a', .55, '#ffe08a', .16],  coral: ['#2fc7c0', .55, '#ffb8a0', .14], bamboo: ['#4fae3a', .55, '#d8f08a', .12], volcano: ['#8a4a3a', .75, '#2a0c08', .34], icefall: ['#7fc4f0', .7, '#eaf6ff', .3], market: ['#9a3ad0', .62, '#ff7a3a', .13], pass: ['#e8803a', .72, '#ffb060', .16], bog: ['#7a8f2a', .65, '#22330c', .28], bloodcave: ['#a02a4a', .7, '#1c0410', .42], clockwork: ['#c8642a', .8, '#3a1a0c', .24], savanna: ['#ffae10', .85, '#ffc23a', .24], bronze: ['#2f9a7a', .6, '#0c3a34', .24], rift: ['#7a3ad0', .75, '#12042e', .4], aurora: ['#3a8ac8', .65, '#0a2a4a', .24], sunken: ['#1a78c8', .8, '#04204a', .28], inferno: ['#b0301a', .8, '#1c0404', .42], starsea: ['#3a4ad0', .8, '#080a30', .46], throne: ['#8a1f5a', .85, '#ffb020', .14], storm: ['#4a6ab8', .6, '#1a2448', .3], delta: ['#5ab87a', .4, '#2a6a5a', .16], tombs: ['#c87a4a', .55, '#5a2e1a', .24], foxwood: ['#e05a9a', .5, '#4a1440', .26], dragons: ['#12b8b0', .6, '#0e5a72', .14], heaven: ['#4f8cff', .62, '#ffd76a', .1], sands: ['#ffb45a', .55, '#f2c27a', .3], jungle: ['#2f8a3a', .5, '#103a20', .22], glacier: ['#9fd8ff', .6, '#eaf6ff', .42], graves: ['#5a4a9a', .6, '#1a1440', .26], sky: ['#ffc6ee', .5, '#cfe4ff', .34], hellforge: ['#ff5a32', .6, '#3a0e10', .36], void: ['#8a3cff', .7, '#1a0a3e', .3], marsh: ['#4fa58a', .35, '#24433c', .12], peaks: ['#ff8a4a', .4, '#4a2016', .14], frost: ['#a8e4ff', .45, '#e8f6ff', .22], citadel: ['#7a5ad0', .45, '#1c1440', .2] };
 // streams that are not water: [edge, middle, glints]
-const RIVC = { flagfield: ['#2a6ab0', '#5ab0f0', '#fff6d0'], borderfort: ['#2a4a5a', '#5a8a98', '#e0f0f0'], starhill: ['#10104a', '#4a50d8', '#fff4b0'], lampway: ['#5a1a4a', '#c84a8a', '#ffe08a'], trophywood: ['#0c3a34', '#2a9a7a', '#d0ffe8'], hourglass: ['#2a7a9a', '#6ad0e0', '#ffffff'], bloodring: ['#4a0a10', '#b8242c', '#ffc8a0'], luckyfair: ['#6a2ac0', '#c86af8', '#fff0a8'], titanland: ['#2a5a7a', '#6aa8c8', '#ffffff'], twintown: ['#4a3ab0', '#8ab0ff', '#ffffff'], nomagic: ['#20283a', '#56688a', '#d8e4ff'], lampglass: ['#2a9aa8', '#a0f8f0', '#ffffff'], fourbridge: ['#1a6aa8', '#4ac0f0', '#e8fbff'], turnvale: ['#3a1a7a', '#7ad0f8', '#f0e0ff'], grandfair: ['#7a1a3a', '#ff8a3a', '#fff0a8'], cardarena: ['#1a3a8a', '#4a8af0', '#fff0c0'], glassworks: ['#3a8ab8', '#a8ecff', '#ffffff'], runefield: ['#1a2a7a', '#5a7af8', '#e0e8ff'], soulcrypt: ['#0a3a34', '#2ab890', '#d8fff0'], library: ['#3a1a5a', '#8a4ac8', '#ffe0a8'], bloodmoon: ['#4a0818', '#c82040', '#ffc0b8'], sunflower: ['#1a7ac0', '#5ac8f8', '#ffffc8'], crystalmine: ['#2a1a6a', '#8a5af0', '#f8d8ff'], ghostship: ['#0a2a4a', '#2a8a9a', '#c8fff0'], chessland: ['#2a4a6a', '#6aa0c8', '#ffffff'], candytown: ['#c83a8a', '#ff9ad0', '#ffffff'], floatisle: ['#4a90e0', '#b0e0ff', '#ffffff'], goldcity: ['#8a5a08', '#f0b83a', '#fffbd0'], mushglow: ['#0a3a5a', '#2ac8c8', '#e0ffff'], dragonbone: ['#6a1a08', '#f0602a', '#ffe8a0'], clocktower: ['#3a3a5a', '#8a90b8', '#ffe8b0'], shadowfort: ['#120a30', '#5a2ab0', '#e0b8ff'], sealshrine: ['#7a2a1a', '#e08a4a', '#fff0b8'], cardking: ['#4a0a6a', '#c84af0', '#fff0a8'], cactus: ['#8a6a3a', '#d8b070', '#fff0c8'], orchard: ['#2a8ab0', '#7ad8f0', '#ffe0ee'], oldwood: ['#0a4a3a', '#2a9a6a', '#c8ffd8'], looking: ['#5aa8d8', '#d0f0ff', '#ffffff'], drill: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], terraces: ['#2a7a8a', '#7ad8c8', '#f0ffe0'], lanternst: ['#1a1450', '#5a3ab0', '#ffc88a'], pearl: ['#0a9ab0', '#5af0e0', '#ffffff'], thunder: ['#14205a', '#3a5ad0', '#fff8a0'], vineruin: ['#2a4a1a', '#6a9a3a', '#e0ffb0'], theatre: ['#5a0a20', '#c02a48', '#ffd890'], dinovale: ['#1a6a8a', '#3ac0c8', '#e8ffd0'], icehall: ['#6a90e0', '#c8dcff', '#ffffff'], sungate: ['#b05a08', '#ffb02a', '#fff4b0'], moonhall: ['#141a5a', '#5a6af0', '#f4f0ff'], lotus: ['#12806a', '#4fd8a8', '#ffe0f0'], warcamp: ['#5a4320', '#b08a4a', '#ffe8b0'], fogvale: ['#3a3a6a', '#8a88c8', '#eeeaff'], quarry: ['#4a4034', '#8f8472', '#f0e4c8'], temple: ['#0f6a8a', '#3fc0d8', '#fff0b0'], plum: ['#6a8ac0', '#c4e0ff', '#ffffff'], saltflat: ['#58b8c8', '#b8f4f0', '#ffffff'], jade: ['#04503a', '#18c88a', '#d0ffe8'], cinder: ['#5a1408', '#e0541a', '#ffc060'], cloudbridge: ['#8ab8f0', '#e8f4ff', '#ffffff'], roost: ['#8a1c08', '#ff7a1e', '#ffe08a'], necropolis: ['#2a2450', '#6a5ac0', '#e0d8ff'], deluge: ['#043a70', '#1890d8', '#e0f8ff'], summit: ['#1a5a9e', '#4ab0f0', '#fff4c0'],  coral: ['#0a7a9a', '#2fd8e0', '#e0ffff'], bamboo: ['#0f7a7a', '#3fd0c0', '#e0fff4'], market: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], pass: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], savanna: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], volcano: ['#8a1c08', '#ff7a1e', '#ffe08a'], inferno: ['#7a1004', '#ff5a14', '#ffd060'], bog: ['#3a5210', '#86b02a', '#dcff8a'], bloodcave: ['#4a0416', '#b01634', '#ff8aa0'], clockwork: ['#1c1814', '#4a4038', '#e0b070'], rift: ['#2a0a5a', '#9a3cff', '#f0c8ff'], starsea: ['#0a0c3a', '#3040c0', '#e8f0ff'], sunken: ['#04306a', '#18a0d8', '#d8fbff'], bronze: ['#0c4a44', '#2fb890', '#d0ffe8'], throne: ['#8a5a0c', '#ffc93a', '#fff8d0'] };
+const RIVC = { goalrun: ['#1a6ac8', '#4ab8ff', '#ffffff'], goldvault: ['#8a5a08', '#ffc83a', '#fff6c0'], suddenkeep: ['#4a0820', '#d82a5a', '#ffc0d0'], dragonnest: ['#7a1a08', '#ff6a1e', '#ffe08a'], stampede: ['#2a6a8a', '#5ac0d8', '#f0ffff'], risingsun: ['#c84a6a', '#ff9a8a', '#fff0c0'], magicmarket: ['#4a1aa8', '#b86aff', '#ffd0ff'], herohall: ['#1a2a8a', '#5a8aff', '#fff0a8'], drafttable: ['#0a4a5a', '#2ab0b8', '#d8fff4'], geniepeak: ['#2a2a9a', '#6ad8ff', '#f0e8ff'], flagfield: ['#2a6ab0', '#5ab0f0', '#fff6d0'], borderfort: ['#2a4a5a', '#5a8a98', '#e0f0f0'], starhill: ['#10104a', '#4a50d8', '#fff4b0'], lampway: ['#5a1a4a', '#c84a8a', '#ffe08a'], trophywood: ['#0c3a34', '#2a9a7a', '#d0ffe8'], hourglass: ['#2a7a9a', '#6ad0e0', '#ffffff'], bloodring: ['#4a0a10', '#b8242c', '#ffc8a0'], luckyfair: ['#6a2ac0', '#c86af8', '#fff0a8'], titanland: ['#2a5a7a', '#6aa8c8', '#ffffff'], twintown: ['#4a3ab0', '#8ab0ff', '#ffffff'], nomagic: ['#20283a', '#56688a', '#d8e4ff'], lampglass: ['#2a9aa8', '#a0f8f0', '#ffffff'], fourbridge: ['#1a6aa8', '#4ac0f0', '#e8fbff'], turnvale: ['#3a1a7a', '#7ad0f8', '#f0e0ff'], grandfair: ['#7a1a3a', '#ff8a3a', '#fff0a8'], cardarena: ['#1a3a8a', '#4a8af0', '#fff0c0'], glassworks: ['#3a8ab8', '#a8ecff', '#ffffff'], runefield: ['#1a2a7a', '#5a7af8', '#e0e8ff'], soulcrypt: ['#0a3a34', '#2ab890', '#d8fff0'], library: ['#3a1a5a', '#8a4ac8', '#ffe0a8'], bloodmoon: ['#4a0818', '#c82040', '#ffc0b8'], sunflower: ['#1a7ac0', '#5ac8f8', '#ffffc8'], crystalmine: ['#2a1a6a', '#8a5af0', '#f8d8ff'], ghostship: ['#0a2a4a', '#2a8a9a', '#c8fff0'], chessland: ['#2a4a6a', '#6aa0c8', '#ffffff'], candytown: ['#c83a8a', '#ff9ad0', '#ffffff'], floatisle: ['#4a90e0', '#b0e0ff', '#ffffff'], goldcity: ['#8a5a08', '#f0b83a', '#fffbd0'], mushglow: ['#0a3a5a', '#2ac8c8', '#e0ffff'], dragonbone: ['#6a1a08', '#f0602a', '#ffe8a0'], clocktower: ['#3a3a5a', '#8a90b8', '#ffe8b0'], shadowfort: ['#120a30', '#5a2ab0', '#e0b8ff'], sealshrine: ['#7a2a1a', '#e08a4a', '#fff0b8'], cardking: ['#4a0a6a', '#c84af0', '#fff0a8'], cactus: ['#8a6a3a', '#d8b070', '#fff0c8'], orchard: ['#2a8ab0', '#7ad8f0', '#ffe0ee'], oldwood: ['#0a4a3a', '#2a9a6a', '#c8ffd8'], looking: ['#5aa8d8', '#d0f0ff', '#ffffff'], drill: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], terraces: ['#2a7a8a', '#7ad8c8', '#f0ffe0'], lanternst: ['#1a1450', '#5a3ab0', '#ffc88a'], pearl: ['#0a9ab0', '#5af0e0', '#ffffff'], thunder: ['#14205a', '#3a5ad0', '#fff8a0'], vineruin: ['#2a4a1a', '#6a9a3a', '#e0ffb0'], theatre: ['#5a0a20', '#c02a48', '#ffd890'], dinovale: ['#1a6a8a', '#3ac0c8', '#e8ffd0'], icehall: ['#6a90e0', '#c8dcff', '#ffffff'], sungate: ['#b05a08', '#ffb02a', '#fff4b0'], moonhall: ['#141a5a', '#5a6af0', '#f4f0ff'], lotus: ['#12806a', '#4fd8a8', '#ffe0f0'], warcamp: ['#5a4320', '#b08a4a', '#ffe8b0'], fogvale: ['#3a3a6a', '#8a88c8', '#eeeaff'], quarry: ['#4a4034', '#8f8472', '#f0e4c8'], temple: ['#0f6a8a', '#3fc0d8', '#fff0b0'], plum: ['#6a8ac0', '#c4e0ff', '#ffffff'], saltflat: ['#58b8c8', '#b8f4f0', '#ffffff'], jade: ['#04503a', '#18c88a', '#d0ffe8'], cinder: ['#5a1408', '#e0541a', '#ffc060'], cloudbridge: ['#8ab8f0', '#e8f4ff', '#ffffff'], roost: ['#8a1c08', '#ff7a1e', '#ffe08a'], necropolis: ['#2a2450', '#6a5ac0', '#e0d8ff'], deluge: ['#043a70', '#1890d8', '#e0f8ff'], summit: ['#1a5a9e', '#4ab0f0', '#fff4c0'],  coral: ['#0a7a9a', '#2fd8e0', '#e0ffff'], bamboo: ['#0f7a7a', '#3fd0c0', '#e0fff4'], market: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], pass: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], savanna: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], volcano: ['#8a1c08', '#ff7a1e', '#ffe08a'], inferno: ['#7a1004', '#ff5a14', '#ffd060'], bog: ['#3a5210', '#86b02a', '#dcff8a'], bloodcave: ['#4a0416', '#b01634', '#ff8aa0'], clockwork: ['#1c1814', '#4a4038', '#e0b070'], rift: ['#2a0a5a', '#9a3cff', '#f0c8ff'], starsea: ['#0a0c3a', '#3040c0', '#e8f0ff'], sunken: ['#04306a', '#18a0d8', '#d8fbff'], bronze: ['#0c4a44', '#2fb890', '#d0ffe8'], throne: ['#8a5a0c', '#ffc93a', '#fff8d0'] };
 // small things that grow or stand on the grass of the far regions, one painter for each
 const DECO = {
   flagfield: (g, i) => { if (i % 3) { g.lineCap = 'round'; for (const x of [-.24, -.08, .1, .26]) { g.strokeStyle = '#b89a3a'; g.lineWidth = .05; ln(g, x * .6, .3, x, -.4 - Math.abs(x)); E(g, x, -.5 - Math.abs(x), .055, .18, '#fff4d0'); } g.strokeStyle = INK; } else { box(g, -.04, -.75, .08, 1.05, .03, WOOD); poly(g, [[.04, -.72], [.55, -.6], [.42, -.42], [.55, -.24], [.04, -.3]], i % 2 ? '#7ad84a' : '#ff8ac8'); } },
@@ -3384,6 +3486,8 @@ const DECO = {
   starsea: (g, i) => { const z = i % 2 ? .36 : .24; glow(g, 0, -.1, z * 2.6, i % 3 ? '255,235,150' : '150,200,255', .6); g.beginPath(); for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5, r = q % 2 ? z * .45 : z; q ? g.lineTo(Math.cos(a) * r, -.1 + Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, -.1 + Math.sin(a) * r); } g.closePath(); g.fillStyle = i % 3 ? '#ffe27a' : '#bfe0ff'; g.fill(); g.stroke(); },
   throne: (g, i) => { box(g, -.25, .12, .5, .2, .03, '#a8741a'); box(g, -.13, -.35, .26, .5, .04, '#e8b83a'); box(g, -.22, -.45, .44, .13, .04, '#ffd95a'); glow(g, 0, -.62, .6, '255,210,90', .75); poly(g, [[-.12, -.46], [-.06, -.7], [0, -.62], [.05, -.85], [.13, -.46]], '#ff9a2a', false); poly(g, [[-.05, -.46], [0, -.66], [.06, -.46]], '#fff2b0', false); },
 };
+// the fields of the party borrow what stands on the grass from places that look alike
+for (const [a, b] of [['goalrun', 'flagfield'], ['goldvault', 'grandfair'], ['suddenkeep', 'bloodring'], ['dragonnest', 'drybed'], ['stampede', 'fourbridge'], ['risingsun', 'lampway'], ['magicmarket', 'lampglass'], ['herohall', 'titanland'], ['drafttable', 'luckyfair'], ['geniepeak', 'starhill']]) DECO[a] = DECO[b];
 let bgReg = '';
 function drawBg() {
   const w = Math.round(FW * PX), h = Math.round(FH * PX);
@@ -3495,17 +3599,17 @@ function towerBody(g, team, main, dead) {
   else { g.fillStyle = '#2a2230'; g.fillRect(-.4 * s, ly - .4 * s, .8 * s, .12 * s); }
 }
 function drawTower(g, t, T) {
-  const main = t.k === 'M', s = main ? 1.3 : 1, P = PAL[t.team === 0 ? 0 : 2];
-  if (!t.dead) {
+  if (bare && t.k !== 'M') return; const main = t.k === 'M', s = main ? 1.3 : 1, P = PAL[t.team === 0 ? 0 : 2], ch = bare === 'vault' && !t.dead; if (ch) chestAt(g, t, T);
+  if (!t.dead && !ch) {
     const fl = 1 + .08 * Math.sin(T * 7 + t.id) + .04 * Math.sin(T * 17 + t.id * 3), ly = t.y - 1.15 * s;
     const halo = g.createRadialGradient(t.x, ly, .1, t.x, ly, 2.8 * s); halo.addColorStop(0, `rgba(${P.glow},${.38 * fl})`); halo.addColorStop(1, `rgba(${P.glow},0)`);
     g.fillStyle = halo; g.beginPath(); g.arc(t.x, ly, 2.8 * s, 0, TAU); g.fill();
   }
-  drawSprite(g, towerSprite(t.team, main, t.dead), t.x, t.y - .6, 1, 1);
+  if (!ch) drawSprite(g, towerSprite(t.team, main, t.dead), t.x, t.y - .6, 1, 1);
   if (t.dead) return;
   const ly = t.y - 1.15 * s, z = .2 * s * (1 + .2 * Math.sin(T * 11 + t.id));
-  g.fillStyle = 'rgba(255,255,235,.95)'; g.beginPath(); g.ellipse(t.x, ly, z * .5, z * .7, 0, 0, TAU); g.fill();
-  if (t.fl > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .3; drawSprite(g, towerSprite(t.team, main, false), t.x, t.y - .6, 1, 1); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  if (!ch) { g.fillStyle = 'rgba(255,255,235,.95)'; g.beginPath(); g.ellipse(t.x, ly, z * .5, z * .7, 0, 0, TAU); g.fill(); }
+  if (t.fl > 0 && !ch) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .3; drawSprite(g, towerSprite(t.team, main, false), t.x, t.y - .6, 1, 1); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
   if (t.sh > 0) drawShield(g, t.x, t.y - .45 * s, 1.75 * s, Math.min(1, t.sh / (t.sm || t.sh)), t.fl > 0, T, t.id, 1);
   const bw = 2.2 * s, by = t.y + 1.25 * s;
   box(g, t.x - bw / 2 - .08, by - .08, bw + .16, .36, .16, '#120e18', false);
@@ -3568,7 +3672,7 @@ function bossOut(x, y) {
   addShake(.8); addPunch(.06); screenFlash(.3); pop(U('bossDown'), FW / 2, 12.4, '#ffd25e', 1.7, 2); noise(.9, .6); [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .35, 'triangle', .07, 1, i * .09));
 }
 // the weather of each region, drawn without keeping any particles
-const SKY = { flagfield: 'leaf', borderfort: 'sand', starhill: 'star', lampway: 'glim', trophywood: 'leaf', hourglass: 'sand', bloodring: 'ember', luckyfair: 'petal', titanland: 'cloud', twintown: 'glim', nomagic: 'mote', lampglass: 'glim', drybed: 'sand', fourbridge: 'bubble', turnvale: 'void', grandfair: 'petal', cardarena: 'glim', glassworks: 'glim', runefield: 'wisp', soulcrypt: 'wisp', library: 'glim', bloodmoon: 'mote', sunflower: 'petal', crystalmine: 'glim', ghostship: 'rain', chessland: 'cloud', candytown: 'petal', floatisle: 'cloud', goldcity: 'glim', mushglow: 'spore', dragonbone: 'ember', clocktower: 'ember', shadowfort: 'void', sealshrine: 'petal', cardking: 'star', cactus: 'sand', orchard: 'petal', oldwood: 'leaf', looking: 'glim', drill: 'sand', terraces: 'leaf', lanternst: 'glim', pearl: 'bubble', thunder: 'rain', vineruin: 'spore', theatre: 'glim', dinovale: 'leaf', icehall: 'flake', sungate: 'ember', moonhall: 'star', lotus: 'petal', warcamp: 'sand', fogvale: 'wisp', quarry: 'sand', temple: 'glim', palms: 'fly', plum: 'petal', saltflat: 'glim', jade: 'glim', cinder: 'ember', cloudbridge: 'cloud', roost: 'ember', necropolis: 'wisp', deluge: 'rain', summit: 'cloud',  coral: 'bubble', bamboo: 'leaf', volcano: 'ember', icefall: 'flake', market: 'glim', pass: 'sand', bog: 'spore', bloodcave: 'mote', clockwork: 'ember', savanna: 'sand', bronze: 'glim', rift: 'void', aurora: 'flake', sunken: 'bubble', inferno: 'ember', starsea: 'star', throne: 'glim', woods: 'fly', marsh: 'spore', peaks: 'ember', frost: 'flake', citadel: 'mote', sands: 'sand', jungle: 'spore', glacier: 'flake', graves: 'wisp', sky: 'cloud', hellforge: 'ember', void: 'void', storm: 'rain', delta: 'fly', tombs: 'sand', foxwood: 'petal', dragons: 'ember', heaven: 'cloud' };
+const SKY = { goalrun: 'petal', goldvault: 'glim', suddenkeep: 'ember', dragonnest: 'ember', stampede: 'sand', risingsun: 'cloud', magicmarket: 'wisp', herohall: 'glim', drafttable: 'leaf', geniepeak: 'star', flagfield: 'leaf', borderfort: 'sand', starhill: 'star', lampway: 'glim', trophywood: 'leaf', hourglass: 'sand', bloodring: 'ember', luckyfair: 'petal', titanland: 'cloud', twintown: 'glim', nomagic: 'mote', lampglass: 'glim', drybed: 'sand', fourbridge: 'bubble', turnvale: 'void', grandfair: 'petal', cardarena: 'glim', glassworks: 'glim', runefield: 'wisp', soulcrypt: 'wisp', library: 'glim', bloodmoon: 'mote', sunflower: 'petal', crystalmine: 'glim', ghostship: 'rain', chessland: 'cloud', candytown: 'petal', floatisle: 'cloud', goldcity: 'glim', mushglow: 'spore', dragonbone: 'ember', clocktower: 'ember', shadowfort: 'void', sealshrine: 'petal', cardking: 'star', cactus: 'sand', orchard: 'petal', oldwood: 'leaf', looking: 'glim', drill: 'sand', terraces: 'leaf', lanternst: 'glim', pearl: 'bubble', thunder: 'rain', vineruin: 'spore', theatre: 'glim', dinovale: 'leaf', icehall: 'flake', sungate: 'ember', moonhall: 'star', lotus: 'petal', warcamp: 'sand', fogvale: 'wisp', quarry: 'sand', temple: 'glim', palms: 'fly', plum: 'petal', saltflat: 'glim', jade: 'glim', cinder: 'ember', cloudbridge: 'cloud', roost: 'ember', necropolis: 'wisp', deluge: 'rain', summit: 'cloud',  coral: 'bubble', bamboo: 'leaf', volcano: 'ember', icefall: 'flake', market: 'glim', pass: 'sand', bog: 'spore', bloodcave: 'mote', clockwork: 'ember', savanna: 'sand', bronze: 'glim', rift: 'void', aurora: 'flake', sunken: 'bubble', inferno: 'ember', starsea: 'star', throne: 'glim', woods: 'fly', marsh: 'spore', peaks: 'ember', frost: 'flake', citadel: 'mote', sands: 'sand', jungle: 'spore', glacier: 'flake', graves: 'wisp', sky: 'cloud', hellforge: 'ember', void: 'void', storm: 'rain', delta: 'fly', tombs: 'sand', foxwood: 'petal', dragons: 'ember', heaven: 'cloud' };
 function skyFx(g, reg, T) {
   const k = SKY[reg]; if (!k || k === 'fly') return; const n = Math.round(26 * FXQ), hz = (a, b, i) => ((Math.sin(i * a + b) * 43758.5) % 1 + 1) % 1; g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < n; i++) {
@@ -4119,7 +4223,7 @@ function addFx(e) {
     if (e.o === myIdx()) fxAll.push({ k: 'comet', x: 9, y: FH + 2, x1: e.x, y1: e.y, t: now, life: .34, c: SPC[e.c] || '255,220,110' }); if (e.o !== 2) tone(760, .15, 'triangle', .05, 1.5); }
   else if (e.k === 'ban') { const dl = e.dl || 0; banners.push({ txt: e.b, s: e.s, t: now + dl }); tone(e.b === 'ot' ? 330 : 520, .3, 'triangle', .07, 1.5, dl); tone(e.b === 'ot' ? 440 : 780, .35, 'triangle', .06, 1.2, .15 + dl); }
   else if (e.k === 'gift') { toast(U('giftT', { p: e.n })); tone(990, .12, 'triangle', .06); tone(1320, .14, 'triangle', .05, 1, .08); }
-  else if (e.k === 'up') { toast(U('upT', { p: e.n, u: U('up_' + e.u) })); tone(784, .14, 'triangle', .06); }
+  else if (e.k === 'up') { toast(U('upT', { p: e.n, u: upName(e.u) })); tone(784, .14, 'triangle', .06); }
   else if (e.k === 'end') { const w = e.r === 'win'; party = { win: w, end: now + (w ? 7 : 5), nx: now + .2 }; if (w) { screenFlash(.35); fxAll.push({ k: 'rays', x: FW / 2, y: FH / 2, t: now, life: 2.5, r: 15, c: '255,225,130' }); } [0, .15, .3].forEach((d, i) => tone(w ? [523, 659, 784][i] : [392, 330, 262][i], .35, 'triangle', .08, 1, d)); }
   if (parts.length > 600) parts.splice(0, parts.length - 600); if (fxAll.length > 160) fxAll.splice(0, fxAll.length - 160); if (ground.length > 26) ground.splice(0, ground.length - 26);
 }
@@ -4318,6 +4422,34 @@ function goalFloor(g, G, T) {
     g.beginPath(); g.moveTo(fx0 + .05, y - 1.45); g.quadraticCurveTo(fx0 + .4, y - 1.6 + wv, fx0 + .95, y - 1.38 + wv); g.lineTo(fx0 + .78, y - 1.1 + wv); g.lineTo(fx0 + .95, y - .82 + wv); g.quadraticCurveTo(fx0 + .4, y - .98 + wv, fx0 + .05, y - .78); g.closePath(); g.fillStyle = c; g.fill(); g.stroke();
   });
 }
+// the two end zones of a run: chequered ground behind a glowing line
+function endZones(g, T) {
+  for (const m of [0, 1]) {
+    const y0 = m ? 0 : FH - DASHY, y1 = m ? DASHY : FH, [c, rgb] = TEAMC[m], ln0 = m ? DASHY : FH - DASHY; g.fillStyle = `rgba(${rgb},.26)`; g.fillRect(0, y0, FW, y1 - y0);
+    g.fillStyle = 'rgba(255,255,255,.13)'; for (let i = 0; i < 12; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) g.fillRect(i * 1.5, y0 + j * DASHY / 4, 1.5, DASHY / 4);
+    g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) glow(g, 1.5 + i * 3, ln0, 2.1, rgb, .32 + .14 * Math.sin(T * 4 + i), .7); g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#ffffff'; g.fillRect(0, ln0 - .1, FW, .2); g.fillStyle = c; g.setLineDash([]); for (let i = -1; i < 12; i++) g.fillRect(((i * 1.6 + T * .8) % 19.2), ln0 - .1, .8, .2);
+  }
+}
+// the treasure chest that stands in for the big lantern
+function chestAt(g, t, T) {
+  const P = PAL[t.team === 0 ? 0 : 2], hurt = t.hp / t.mh, sh = t.fl > 0 ? Math.sin(T * 60) * .05 : 0; g.save(); g.translate(t.x + sh, t.y - .2); g.strokeStyle = INK; g.lineWidth = .08; g.lineJoin = 'round';
+  g.globalCompositeOperation = 'lighter'; glow(g, 0, -.7, 3, '255,205,80', .5 + .12 * Math.sin(T * 3)); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(0, 1.05, 2, .5, 0, 0, TAU); g.fill();
+  poly(g, [[-1.7, -.55], [-1.45, -1.75], [1.45, -1.75], [1.7, -.55]], '#7a3f1c'); box(g, -1.5, -1.62, 3, .22, .08, '#a8622c', false); for (const x of [-1.05, .8]) box(g, x, -1.74, .26, 1.2, .04, GOLD);
+  for (let i = 0; i < 9; i++) E(g, -1.35 + i * .34, -.52 - (i % 3) * .14, .22, .18, i % 2 ? '#ffd23a' : '#ffb81e'); E(g, -.5, -.78, .17, .17, '#ff4a6a'); E(g, .55, -.8, .17, .17, '#4ad0ff');
+  box(g, -1.7, -.42, 3.4, 1.42, .1, '#8f4c22'); box(g, -1.62, -.34, 3.24, .3, .06, '#b8703a', false); for (const x of [-1.25, 1]) box(g, x, -.42, .26, 1.42, .04, GOLD); box(g, -1.7, .82, 3.4, .2, .06, GOLD);
+  box(g, -.36, -.3, .72, .74, .12, P.a); E(g, 0, 0, .13, .13, INK, false); box(g, -.05, 0, .1, .26, .02, INK, false);
+  if (hurt < .66) { g.lineWidth = .07; ln(g, -1, .1, -.7, .5); ln(g, -.7, .5, -.95, .85); } if (hurt < .33) { g.lineWidth = .07; ln(g, .7, -.1, .95, .35); ln(g, .95, .35, .65, .75); } g.restore();
+}
+// the dragon egg on a bridge, with what each side still has to crack
+function eggAt(g, [i, a, b], T) {
+  const x = BR[i], y = 14.7, w = Math.min(a, b), sh = Math.sin(T * (w < .5 ? 26 : 5)) * (w < .5 ? .07 : .03); g.save(); g.translate(x, y);
+  g.globalCompositeOperation = 'lighter'; glow(g, 0, 0, 2.6, '255,120,60', .5 + .15 * Math.sin(T * 4)); glow(g, 0, .3, 1.6, '255,230,120', .5); g.globalCompositeOperation = 'source-over'; g.strokeStyle = INK; g.lineWidth = .07; g.lineJoin = 'round';
+  E(g, 0, .72, .95, .3, '#8a5a2a'); for (let q = 0; q < 7; q++) ln(g, -.8 + q * .27, .62, -.7 + q * .24, .86); g.rotate(sh); E(g, 0, 0, .68, .88, '#e8452e'); E(g, -.12, -.12, .46, .6, '#ff7a4a', false); E(g, -.24, -.36, .14, .2, '#ffe0c0', false);
+  for (const [X, Y] of [[.3, -.3], [-.3, .25], [.2, .3], [.02, -.02], [-.02, -.62]]) poly(g, [[X - .12, Y], [X, Y - .14], [X + .12, Y], [X, Y + .14]], '#ffcf4a');
+  g.strokeStyle = '#fff6d0'; g.lineWidth = .06; if (w < .75) { ln(g, -.1, -.85, .08, -.5); ln(g, .08, -.5, -.12, -.22); } if (w < .4) { ln(g, .62, .05, .28, .12); ln(g, .28, .12, .1, .45); ln(g, -.62, -.1, -.3, 0); } g.restore();
+  [[a, '#ffb52e', -1.42], [b, '#b56cff', -1.2]].forEach(([q, c, Y]) => { box(g, x - .85, y + Y, 1.7, .18, .06, '#120e18', false); box(g, x - .82, y + Y + .03, 1.64 * Math.max(0, 1 - q), .12, .04, c, false); });
+}
 function starShape(g, r, fill) { g.beginPath(); for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5, z = q % 2 ? r * .48 : r; q ? g.lineTo(Math.cos(a) * z, Math.sin(a) * z) : g.moveTo(Math.cos(a) * z, Math.sin(a) * z); } g.closePath(); g.fillStyle = fill; g.fill(); g.stroke(); }
 function starAt(g, [x, y, d, t], T) {
   const k = d / 2.2, up = k * 9, X = x + k * 3, Y = y - .35 - up + (d ? 0 : Math.sin(T * 3 + x) * .1), a = t < 4 && !d ? .55 + .45 * Math.sin(T * 14) : 1; g.save();
@@ -4328,7 +4460,7 @@ function starAt(g, [x, y, d, t], T) {
 const flies = Array.from({ length: 14 }, (_, i) => ({ x: (i * 7.3) % FW, y: (i * 11.7) % FH, p: i * 1.7 }));
 function render(v, now) {
   const T = now / 1000, g = cx, sg = v.md && v.md.m === 'camp' ? stageOf(v.md.st, v.md.at) : null, gl = v.md && v.md.gl || null, RU = sg ? sg.ru : [], reg = sg ? REGIONS[sg.r].id : '';
-  if (reg !== bgReg || boardOf(RU) !== board) { bgReg = reg; setBoard(RU); drawBg(); }
+  bare = bareOf(RU); if (reg !== bgReg || boardOf(RU) !== board) { bgReg = reg; setBoard(RU); drawBg(); }
   const raw = now - (render.last || now); if (raw > 4 && raw < 120) { fxMs += (raw - fxMs) * .04; if (T - fxAt > 1.5) { fxAt = T; tuneFx(T); } }
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.fillStyle = '#0b1117'; g.fillRect(0, 0, W, H);
@@ -4380,6 +4512,7 @@ function render(v, now) {
   for (const t of v.towers) { drawTower(g, t, T); if (!v.pz && !t.dead && t.hp < t.mh * .4 && often(t.hp < t.mh * .2 ? 12 : 6)) { const tx = t.x + rnd(-.8, .8), ty = t.y - rnd(.3, 1.3); emit(1, () => ({ x: tx, y: ty, vy: rnd(-1.4, -.7), vx: rnd(-.2, .2), ty: Math.random() < .45 ? 'g' : 's', c: Math.random() < .45 ? '255,130,40' : '70,64,74', r: rnd(.2, .42), life: rnd(.5, .9), gr: 0 })); } }
   // ground first, flyers on top
   g.lineWidth = .05;
+  if (bare === 'dash') endZones(g, T);
   if (gl) goalFloor(g, gl, T);
   if (RU.includes('shield') && shielded(v.towers) || gl && gl.k === 'hunt' && !v.towers[5].dead) { const t = v.towers[5]; g.globalCompositeOperation = 'lighter'; glow(g, t.x, t.y - .5, 3, '130,120,255', .4 + .1 * Math.sin(T * 3)); g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgba(200,190,255,.85)'; g.lineWidth = .1; g.beginPath(); g.arc(t.x, t.y - .4, 2.55, 0, TAU); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = .06; g.beginPath(); g.arc(t.x, t.y - .4, 2.3, T, T + 1.3); g.stroke(); }
   // a night stage: the computer's fighters only show near your own fighters and lanterns
@@ -4497,6 +4630,7 @@ function render(v, now) {
   }
   uMem = mem2;
   if (gl && gl.s) for (const q of gl.s) starAt(g, q, T);
+  if (v.md && v.md.eg) eggAt(g, v.md.eg, T);
   if (v.orb) { const O = v.orb, y = O.y - .35 + Math.sin(T * 3) * .12, a = O.t < 3 ? .55 + .45 * Math.sin(T * 14) : 1; g.save(); g.globalAlpha = a; glow(g, O.x, y, 1.7, '255,110,220', .7); g.save(); g.translate(O.x, y); g.rotate(T * .7); g.strokeStyle = 'rgba(255,230,250,.9)'; g.lineWidth = .06; g.setLineDash([.3, .24]); g.beginPath(); g.arc(0, 0, .78, 0, TAU); g.stroke(); g.setLineDash([]); g.restore(); g.strokeStyle = INK; g.lineWidth = .07; E(g, O.x, y, .46, .46, '#ff5ec8'); E(g, O.x - .13, y - .15, .17, .13, '#ffe6f8', false); g.fillStyle = '#fff'; g.strokeStyle = '#5a1048'; g.lineWidth = .1; g.font = '800 .46px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeText('+3', O.x, y + .04); g.fillText('+3', O.x, y + .04); g.restore(); }
   for (const c of v.casts) if (CARDS[c.k].dur && c.t <= 0) drawZone(g, c, CARDS[c.k], T, 1);
   // what flies through the air
@@ -4664,8 +4798,8 @@ function render(v, now) {
 
 /* ------------------------------------------------------------------ the views both sides draw */
 const myIdx = () => role === 'guest' ? 1 : 0;
-const mdOf = () => ({ m: S.mode, st: S.stage, w: S.wave, wt: Math.max(0, Math.ceil(S.wt)), id: S.mid, eb: S.eb, g: S.gold, tm: S.towers.map(t => t.mh), at: S.at, gl: glPack() });
-const glPack = () => { const G = S.gl; if (!G) return null; const o = { k: G.k, a: r2(G.a), b: r2(G.b), n: G.n }; if (G.f) o.f = G.f.map(f => [f[0], r2(f[1])]); if (G.s) o.s = G.s.map(q => [q.x, q.y, r2(Math.max(0, q.d)), r2(q.t)]); return o; };
+const mdOf = () => ({ m: S.mode, st: S.stage, w: S.wave, wt: Math.max(0, Math.ceil(S.wt)), id: S.mid, eb: S.eb, g: S.gold, tm: S.towers.map(t => t.mh), at: S.at, gl: glPack(), eg: S.eg && S.eg.i >= 0 ? [S.eg.i, r2(S.eg.h[0] / S.eg.n), r2(S.eg.h[1] / S.eg.n)] : null });
+const glPack = () => { const G = S.gl || S.gn && { k: 'genie', a: S.gn[0], b: S.gn[1], n: genieN() }; if (!G) return null; const o = { k: G.k, a: r2(G.a), b: r2(G.b), n: G.n }; if (G.f) o.f = G.f.map(f => [f[0], r2(f[1])]); if (G.s) o.s = G.s.map(q => [q.x, q.y, r2(Math.max(0, q.d)), r2(q.t)]); return o; };
 // what a player is about to do: the card in their hand, where they aim it, and cards already dropped that wait for energy
 let mateAim = null, aimKey = '', aimT = 0;
 function aimPack(v) {
@@ -4685,7 +4819,7 @@ function sendAim(now) {
   const q = aimPack(V), key = JSON.stringify(q); if (key === aimKey ? (!q.am && !q.w.length) || now - aimT < 1500 : now - aimT < (conn.relay ? 150 : 70)) return;
   if (backlog(conn) > 24000) return; aimKey = key; aimT = now; try { conn.send(Object.assign({ t: 'aim' }, q)); } catch (e) {}
 }
-const pickFor = o => S.pick && S.pick.o[o] ? { o: S.pick.o[o], d: S.pick.d[o], t: Math.max(0, Math.ceil(S.pick.t)) } : null;
+const pickFor = o => S.pick && S.pick.o[o] ? { kd: S.pick.kd || '', n: S.pick.n || 0, o: S.pick.o[o], d: S.pick.d[o], t: Math.max(0, Math.ceil(S.pick.t)) } : null;
 function hostView() {
   const me = S.pl[0], mate = S.pl[1];
   return { left: S.left, ot: S.ot, dbl: S.dbl, tri: S.tri, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ais[0].st, as2: S.ais[1] ? S.ais[1].st : null, cr: S.cr,
@@ -4738,11 +4872,12 @@ let sel = -1, aim = null, V = null;
 const selKey = v => sel >= 0 && v && v.me && v.me.hand[sel] || null;
 const cardsEl = $('#cards');
 const cardEls = [0, 1, 2, 3].map(i => { const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.dataset.i = i; b.innerHTML = '<span class="pic"><img alt=""></span><span class="nm"></span><b></b><i></i>'; cardsEl.appendChild(b); return b; });
+const upName = u => u.includes(':') ? U('bo_' + u.split(':')[0], { c: CNm(u.split(':')[1]) }) : U('up_' + u);
 // what this battle is about: a clock to hold or to beat, or a race between the two sides
 const goalEl = $('#goal'), mmss = t => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 function goalHud(G) {
   if (goalEl.hidden === !!G) goalEl.hidden = !G; if (!G) { goalHud.k = ''; return; }
-  const race = G.k === 'flag' || G.k === 'kill' || G.k === 'star', a = Math.min(G.n, Math.floor(G.a)), b = Math.min(G.n, Math.floor(G.b)), tm = G.k === 'hold' || G.k === 'rush', key = [G.k, tm ? mmss(G.a) : G.k === 'hunt' ? Math.ceil(G.a) : a, b, LANG].join(); if (goalHud.k === key) return; goalHud.k = key;
+  const race = G.k === 'dash' || G.k === 'genie' || G.k === 'flag' || G.k === 'kill' || G.k === 'star', a = Math.min(G.n, Math.floor(G.a)), b = Math.min(G.n, Math.floor(G.b)), tm = G.k === 'hold' || G.k === 'rush', key = [G.k, tm ? mmss(G.a) : G.k === 'hunt' ? Math.ceil(G.a) : a, b, LANG].join(); if (goalHud.k === key) return; goalHud.k = key;
   goalEl.className = (race ? 'race' : '') + (G.k === 'rush' && G.a <= 20 ? ' hot' : ''); const bar = (n, c) => `<s class="${c}"><i style="transform:scaleX(${Math.min(1, n / G.n).toFixed(3)})"></i></s>`;
   goalEl.innerHTML = `<span aria-hidden="true">${RICO[G.k]}</span>` + (race ? `<b class="us">${a}</b>${bar(G.a, 'us')}<em>${G.n}</em>${bar(G.b, 'th')}<b class="th">${b}</b>` : `<em>${esc(U('gl_' + G.k))}</em>${bar(G.a, G.k === 'hunt' ? 'th' : 'us')}<b>${tm ? mmss(G.a) : G.k === 'hunt' ? Math.ceil(G.a) + '%' : a + '/' + G.n}</b>`);
 }
@@ -4757,8 +4892,8 @@ function hud(v) {
   if (ml + '|' + lastCr !== hud.ml) { hud.ml = ml + '|' + lastCr; $('#clockL').textContent = ml || U(v.ot ? 'otL' : 'timeL'); }
   const pk = v.pick, pkey = pk ? pk.o.join() + pk.d + LANG + (pk.d ? '' : pk.t) : '';
   if (pkey !== hud.pk) { hud.pk = pkey; const p = $('#pickPane'); p.hidden = !pk || v.ph !== 'play';
-    if (pk) { $('#pickH').textContent = U(pk.d ? 'pickWait' : 'pickH'); $('#pickT').textContent = pk.d ? '' : U('pickT', { t: pk.t }); const b = $('#pickBtns');
-      b.innerHTML = pk.d ? '' : pk.o.map((u, i) => `<button type="button" class="btn up" data-i="${i}">${esc(U('up_' + u))}</button>`).join(''); b.querySelectorAll('button').forEach(x => x.onclick = () => act({ t: 'pick', i: +x.dataset.i })); } }
+    if (pk) { $('#pickH').textContent = pk.d ? U('pickWait') : pk.kd === 'draft' ? U('draftH', { n: pk.n, m: DRAFTN }) : U(pk.kd === 'boon' ? 'boonH' : 'pickH'); $('#pickT').textContent = pk.d ? '' : (pk.kd === 'draft' ? U('draftT') + ' ' : '') + U('pickT', { t: pk.t }); const b = $('#pickBtns'); b.className = 'btns ' + (pk.kd === 'draft' ? 'dcards' : 'col');
+      b.innerHTML = pk.d ? '' : pk.o.map((u, i) => `<button type="button" class="btn up" data-i="${i}">${pk.kd === 'draft' ? `<img alt="" src="${portrait(u, myIdx())}"><b>${CARDS[u].c}</b><span>${esc(CNm(u))}</span>` : (u.includes(':') ? `<img alt="" src="${portrait(u.split(':')[1], myIdx())}">` : '') + `<span>${esc(upName(u))}</span>`}</button>`).join(''); b.querySelectorAll('button').forEach(x => x.onclick = () => act({ t: 'pick', i: +x.dataset.i })); } }
   const mt = v.mate ? `${myIdx() ? 'p0' : ''}|${v.mate.off ? 1 : 0}|${v.mate.r}|${v.mate.n} ⚡${Math.floor(v.mate.e)}` : '';
   if (mt !== lastMate) { lastMate = mt; const el = $('#mate'); el.hidden = !v.mate; if (v.mate) { el.textContent = `${v.mate.off ? '' : '🎁 '}${v.mate.n} ${v.mate.off ? '· ' + U('mateOff') : '⚡' + Math.floor(v.mate.e)}`; el.title = (v.mate.r ? U('r_' + v.mate.r) + ' · ' : '') + U('giftHint'); el.className = 'mate' + (myIdx() ? ' p0' : '') + (v.mate.off ? ' off' : ''); } }
   matePanel(v.mate, v.ph);
@@ -4779,9 +4914,9 @@ function hud(v) {
   if (over) {
     const k = v.res + LANG + v.cr.join() + (v.md ? v.md.id : '');
     if ($('#endPane')._k !== k) { $('#endPane')._k = k; $('#endTitle').textContent = U(v.res || 'draw'); $('#endTitle').style.color = v.res === 'win' ? '#ffcf7a' : v.res === 'lose' ? '#c98bff' : '#fff'; $('#endSub').textContent = U('endSub', { a: v.cr[0], b: v.cr[1], d: U('d_' + (v.df || 'normal')), s: v.as ? U('st_' + v.as) + (v.as2 ? ' + ' + U('st_' + v.as2) : '') : '' });
-      const md = v.md, r = grant(v); $('#nextBtn').hidden = !(md && md.m === 'camp' && v.res === 'win' && md.st + 1 < NSTAGE && md.st + 1 !== NC);
+      const md = v.md, r = grant(v); $('#nextBtn').hidden = !(md && md.m === 'camp' && v.res === 'win' && !lastSt(md.st));
       if (md && md.m === 'waves') { $('#endTitle').textContent = U('wavesOver'); $('#endTitle').style.color = '#ffcf7a'; $('#endSub').textContent = U('wavesEnd', { w: md.w }) + (r && r.rec ? ' · ' + U('newRec') : ''); }
-      else if (md && md.m === 'camp') $('#endSub').textContent = v.res === 'win' && r ? '★'.repeat(r.stars || 1) + '☆'.repeat(3 - (r.stars || 1)) + (r.cap ? ' · ' + U('capUp', { n: r.cap }) : r.first && md.st + 1 < NSTAGE && md.st + 1 !== NC ? ' · ' + U('nextOpen') : '') : U('campLose', { n: stNo(md.st) });
+      else if (md && md.m === 'camp') $('#endSub').textContent = v.res === 'win' && r ? '★'.repeat(r.stars || 1) + '☆'.repeat(3 - (r.stars || 1)) + (r.cap ? ' · ' + U('capUp', { n: r.cap }) : r.first && !lastSt(md.st) ? ' · ' + U('nextOpen') : '') : U('campLose', { n: stNo(md.st) });
       $('#endGold').innerHTML = r && r.g ? r.items.map(x => `<li><span>${esc(U('g_' + x[0], x[2]))}</span><b>+${fmtG(x[1])}</b></li>`).join('') + `<li class="tot"><span>${esc(U('goldTot', { g: fmtG(PROG.gold) }))}</span><b>+${fmtG(r.g)} 🪙</b></li>` : ''; }
   }
 }
@@ -4913,7 +5048,7 @@ function hostAct(i, a) {
     const r = playCard(i, a.s | 0, String(a.k), +a.x, +a.y, i === 1 ? Math.max(.4, 1 - RTT / 2000) : 1);
     if (r) { if (i === 0) toast(U('no_' + r), true); else if (conn && conn.open) try { conn.send({ t: 'no', r }); } catch (e) {} }
   } else if (a.t === 'pause') { if (S.ph === 'play') S.paused = S.paused ? null : (S.pl[i] || {}).name || '?'; }
-  else if (a.t === 'again' || a.t === 'next') { if (S.ph === 'over') { const c = Object.assign({}, S.cfg); if (a.t === 'next' && c.m === 'camp' && S.res === 'win') c.st = Math.min(NSTAGE - 1, c.st + 1); newGame(S.pl.map(p => ({ n: p.name, deck: p.deck, g: p.g, lv: p.lv, role: p.role, base: p.base })), S.df, c); } }
+  else if (a.t === 'again' || a.t === 'next') { if (S.ph === 'over') { const c = Object.assign({}, S.cfg); if (a.t === 'next' && c.m === 'camp' && S.res === 'win') c.st = Math.min(NSTAGE - 1, c.st + 1); newGame(S.pl.map(p => ({ n: p.name, deck: p.deck0 || p.deck, g: p.g, lv: p.lv, role: p.role, base: p.base })), S.df, c); } }
   else if (a.t === 'emo') sayEmo(i, a.e, a.c);
   else if (a.t === 'pick') { if (S.pick) doPick(i, a.i); }
   else if (a.t === 'gift') { const P = S.pl[i], M = S.pl[1 - i]; if (S.ph === 'play' && !S.paused && P && M && P.e >= 2) { P.e -= 2; M.e = Math.min(EMAX, M.e + (GROW[S.mode] && P.role === 'quarter' ? 3 : 2)); fx({ k: 'gift', n: P.name }); } }
@@ -5623,23 +5758,23 @@ function buildMode() {
   let h = gold + baseBlock() + `<label>${esc(U('roleL'))}</label><button type="button" class="rolebtn" id="roleOpen"><span class="ri" aria-hidden="true">${ROICO[PROG.role]}</span><span class="rt"><b>${esc(U('r_' + PROG.role))}</b><small>${esc(U('rd_' + PROG.role))}</small></span><em>${esc(U('roleCh'))}</em></button>`;
   if (PROG.mode === 'camp') {
     const NR = REGIONS.length, rs = r => [0, 1, 2, 3, 4, 5].reduce((n, j) => n + (PROG.stars[r * 6 + j] | 0), 0); if (mapR == null || mapR >= NR) mapR = Math.floor(PROG.stage / 6);
-    const r = mapR, R = REGIONS[r], st = stageOf(PROG.stage), tr = r >= NM, lo = tr ? NM : 0, hi = tr ? NR : NM, chOf = n => Math.floor((n - lo) / CHAP), won = Array.from({ length: NSTAGE - NC }, (_, i) => PROG.stars[NC + i] | 0).filter(Boolean).length;
-    h += `<div class="mtabs" role="tablist"><button type="button" role="tab" data-w="0" aria-selected="${!tr}">${esc(U('tabCamp'))}</button><button type="button" role="tab" data-w="1" aria-selected="${tr}">🎪 ${esc(U('tabTrial'))} <small>${won ? won + '/' + (NSTAGE - NC) : esc(U('newT'))}</small></button></div>`;
-    h += `<div class="map"><div class="reg g-${R.id}"><div class="rnav"><button type="button" data-g="-1" aria-label="${esc(U('regPrev'))}" ${r > lo ? '' : 'disabled'}>‹</button><div><small>${esc(U('regN', { a: r - lo + 1, b: hi - lo }))} · ★ ${rs(r)}/18</small><b>${esc(U('reg_' + R.id))}</b></div><button type="button" data-g="1" aria-label="${esc(U('regNext'))}" ${r < hi - 1 ? '' : 'disabled'}>›</button></div>
+    const r = mapR, R = REGIONS[r], st = stageOf(PROG.stage), sc = secOf(r), [lo, hi] = SECS[sc], chOf = n => Math.floor((n - lo) / CHAP), won = q => { const [a, b] = SECS[q]; let n = 0; for (let i = a * 6; i < b * 6; i++) if ((PROG.stars[i] | 0) > 0) n++; return n ? n + '/' + (b - a) * 6 : esc(U('newT')); };
+    h += `<div class="mtabs" role="tablist">${[['tabCamp', ''], ['tabTrial', '🎪 '], ['tabParty', '🎉 ']].map(([k, e], q) => `<button type="button" role="tab" data-w="${q}" aria-selected="${sc === q}">${e}${esc(U(k))}${q ? `<small>${won(q)}</small>` : ''}</button>`).join('')}</div>`;
+    h += `<div class="map"><div class="reg g-${R.id}"><div class="rnav"><button type="button" data-g="-1" aria-label="${esc(U('regPrev'))}" ${r > lo ? '' : 'disabled'}>‹</button><div><small>${esc(U('regN', { a: r - lo + 1, b: hi - lo }))} · ★ ${rs(r)}/18</small><b>${esc(U('reg_' + R.id))}</b></div><button type="button" data-g="1" aria-label="${esc(U('regNext'))}" ${r < hi - 1 ? '' : 'disabled'}>›</button></div>${sc === 2 && r !== Math.floor(PROG.stage / 6) ? `<p class="rwhat">${RICO[PARTY[r - lo]]} ${esc(U('mod_' + PARTY[r - lo], { c: CNm(superOf({ deck: myDeck.length ? myDeck : DEF_DECK }) || 'giant') }))}</p>` : ''}
       <div class="stg">${[0, 1, 2, 3, 4, 5].map(j => { const i = r * 6 + j, s = PROG.stars[i] | 0, op = stageOpen(i);
       return `<button type="button" data-s="${i}" class="${i === PROG.stage ? 'sel' : ''} ${op ? '' : 'lock'} ${j === 5 ? 'boss' : ''}" ${op ? '' : 'aria-disabled="true"'}><span>${op ? stNo(i) : '🔒'}</span><em>${stageOf(i, 0).ru.map(k => RICO[k] || '').join('')}</em><i>${'★'.repeat(s)}${'☆'.repeat(op ? 3 - s : 0)}</i></button>`; }).join('')}</div>
       <div class="chaps">${Array.from({ length: Math.ceil((hi - lo) / CHAP) }, (_, c) => { const i0 = (lo + c * CHAP) * 6, a = stNo(i0), b = stNo(Math.min(hi, lo + (c + 1) * CHAP) * 6 - 1), op = stageOpen(i0); return `<button type="button" data-c="${c}" class="${chOf(r) === c ? 'on' : ''} ${op ? '' : 'lock'}" aria-label="${esc(U('chap', { n: c + 1, a, b }))}">${a}–${b}</button>`; }).join('')}</div>
       <div class="rdots">${REGIONS.map((x, n) => n < lo || n >= hi || chOf(n) !== chOf(r) ? '' : `<button type="button" data-d="${n}" class="${n === r ? 'on' : ''} ${rs(n) >= 18 ? 'full' : stageOpen(n * 6) ? 'open' : ''}" aria-label="${esc(U('reg_' + x.id))}"><i></i></button>`).join('')}</div></div></div>`;
-    h += `<div class="sinfo2"><b>${esc(U('stageInfo', { n: stNo(st.i), r: U('reg_' + REGIONS[st.r].id), l: st.lv, s: U('st_' + st.st) }))}</b><ul class="rules">${(st.ru.length ? st.ru : ['none']).map(k => `<li><span>${RICO[k] || '🏮'}</span>${esc(U('mod_' + k, { n: mirN(st.mir, myDeck.length || DMAX) + '/' + (myDeck.length || DMAX), b: st.boss ? CNm(st.boss) : '', b2: st.boss2 ? CNm(st.boss2) : '', k: killN(st.em), q: st.hb ? st.hb.map(CNm).join(' + ') : '' }))}</li>`).join('')}${st.sp ? `<li><span>🎪</span>${esc(U('trialInfo', { n: st.at + 1 }))}</li>` : ''}${st.cas ? `<li><span>🏯</span>${esc(U('aiCas', { n: st.cas, e: nf(Math.round(st.em * 10) / 10), l: Math.round(BASE.lamp * 100 * st.cas), h: Math.round(AIHUNT * 100 * st.cas) }))}</li>` : ''}${st.at >= HUNT_AT ? `<li><span>🎯</span>${esc(U('huntInfo'))}</li>` : ''}<li><span>💠</span>${esc(U('wakeInfo', { p: WAKE.p * 100, t: WAKE.t, n: WAKE.n }))}</li><li><span>👥</span>${esc(U('duoInfo', { n: duoOf(st.at).n, t: duoOf(st.at).t }))}</li></ul>${st.cas && Math.min(...Object.keys(BASE).map(k => PROG.base[k])) < st.cas - 2 ? `<span class="low">${esc(U('recC', { n: st.cas }))}</span><br>` : ''}<span class="${deckLv() + .5 >= recLv(st.at) ? 'ok' : 'low'}">${esc(U('recL', { n: recLv(st.at), m: nf(deckLv()) }))}${st.boss ? ' · ' + esc(U('recB')) : ''}</span></div>`;
+    h += `<div class="sinfo2"><b>${esc(U('stageInfo', { n: stNo(st.i), r: U('reg_' + REGIONS[st.r].id), l: st.lv, s: U('st_' + st.st) }))}</b><ul class="rules">${(st.ru.length ? st.ru : ['none']).map(k => `<li><span>${RICO[k] || '🏮'}</span>${esc(U('mod_' + k, { n: mirN(st.mir, myDeck.length || DMAX) + '/' + (myDeck.length || DMAX), b: st.boss ? CNm(st.boss) : '', b2: st.boss2 ? CNm(st.boss2) : '', k: killN(st.em), c: CNm(superOf({ deck: myDeck.length ? myDeck : DEF_DECK }) || 'giant'), q: st.hb ? st.hb.map(CNm).join(' + ') : '' }))}</li>`).join('')}${st.sp ? `<li><span>${secOf(st.r) > 1 ? '🎉' : '🎪'}</span>${esc(U('trialInfo', { n: st.at + 1 }))}</li>` : ''}${st.cas ? `<li><span>🏯</span>${esc(U('aiCas', { n: st.cas, e: nf(Math.round(st.em * 10) / 10), l: Math.round(BASE.lamp * 100 * st.cas), h: Math.round(AIHUNT * 100 * st.cas) }))}</li>` : ''}${st.at >= HUNT_AT ? `<li><span>🎯</span>${esc(U('huntInfo'))}</li>` : ''}${bareOf(st.ru) ? '' : `<li><span>💠</span>${esc(U('wakeInfo', { p: WAKE.p * 100, t: WAKE.t, n: WAKE.n }))}</li>`}<li><span>👥</span>${esc(U('duoInfo', { n: duoOf(st.at).n, t: duoOf(st.at).t }))}</li></ul>${st.cas && Math.min(...Object.keys(BASE).map(k => PROG.base[k])) < st.cas - 2 ? `<span class="low">${esc(U('recC', { n: st.cas }))}</span><br>` : ''}<span class="${deckLv() + .5 >= recLv(st.at) ? 'ok' : 'low'}">${esc(U('recL', { n: recLv(st.at), m: nf(deckLv()) }))}${st.boss ? ' · ' + esc(U('recB')) : ''}</span></div>`;
   } else h += `<p class="sinfo2">${esc(U('wavesInfo', { b: PROG.best | 0 }))}</p>`;
   h += `<p class="phint">${esc(U('progHint'))}</p>` + earn;
   box.innerHTML = h; wire();
   box.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const k = b.dataset.b, c = baseCost(PROG.base[k]); if (PROG.base[k] >= bCap()) return; if (PROG.gold < c) return lobbyMsg('noGold', true); PROG.gold -= c; PROG.base[k]++; saveProg(); tone(880, .12, 'triangle', .06); lobbyMsg(null); buildMode(); });
   $('#roleOpen').onclick = () => rolePop();
   box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const i = +b.dataset.s; if (!stageOpen(i)) { lobbyMsg('locked', true); return; } PROG.stage = i; saveProg(); lobbyMsg(null); buildMode(); });
-  box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { mapR = clamp(mapR + +b.dataset.g, mapR >= NM ? NM : 0, mapR >= NM ? REGIONS.length - 1 : NM - 1); buildMode(); });
-  box.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = +b.dataset.w, at = Math.floor(PROG.stage / 6); if (w === (mapR >= NM ? 1 : 0)) return; mapR = w ? at >= NM ? at : NM : at < NM ? at : Math.floor(refAt() / 6); buildMode(); });
-  box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = +b.dataset.c, at = Math.floor(PROG.stage / 6); const lo = mapR >= NM ? NM : 0; mapR = at >= lo && at >= NM === lo > 0 && Math.floor((at - lo) / CHAP) === c ? at : lo + c * CHAP; buildMode(); });
+  box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const [lo, hi] = SECS[secOf(mapR)]; mapR = clamp(mapR + +b.dataset.g, lo, hi - 1); buildMode(); });
+  box.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = +b.dataset.w, at = Math.floor(PROG.stage / 6); if (w === secOf(mapR)) return; mapR = secOf(at) === w ? at : w ? SECS[w][0] : Math.floor(refAt() / 6); buildMode(); });
+  box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = +b.dataset.c, at = Math.floor(PROG.stage / 6); const q = secOf(mapR), lo = SECS[q][0]; mapR = secOf(at) === q && Math.floor((at - lo) / CHAP) === c ? at : lo + c * CHAP; buildMode(); });
   box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { mapR = +b.dataset.d; buildMode(); });
 }
 // every role on one phone screen: tap one to take it, and read what it does under the grid
@@ -5688,7 +5823,7 @@ function grant(v) {
       const st = r.stars = 3 - Math.min(2, v.cr[1]); r.first = !old;
       add('stars', starG(at, st) - starG(at, old), { s: '★'.repeat(st) }); if (old) add('again', starG(at, st) * .4);
       if (!old && i % 6 === 5) add('boss', 500 * (Math.floor(at / 6) + 1));
-      PROG.stars[i] = Math.max(old, st); if (!old && i % 6 === 5 && i >= 29 && i + 1 < NC) r.cap = lvCap(); if (PROG.stage === i && i + 1 < NSTAGE && i + 1 !== NC) PROG.stage = i + 1;
+      PROG.stars[i] = Math.max(old, st); if (!old && i % 6 === 5 && i >= 29 && i + 1 < NC) r.cap = lvCap(); if (PROG.stage === i && !lastSt(i)) PROG.stage = i + 1;
     } else if (fought) add('lose', stageG(at) * (.2 + .15 * down));
   } else { const b = QUICKG[v.df] || QUICKG.normal; if (win) add('quick', b); else if (fought) add('lose', b * (.2 + .15 * down)); }
   if (r.g && v.mate && !v.mate.off) add('duo', r.g * .25);
@@ -5752,5 +5887,5 @@ setSound(); applyLang(); resize();
 if (!q.get('gift')) freshen();
 if (q.get('gift')) { redeem(q.get('gift')); q.delete('gift'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); }
 if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__ll = { TRIAL, GOAL, NC, REGIONS, stNo, refAt, get BR() { return BR; }, warm, hud, tuneFx, sBuf, get fxMs() { return fxMs; }, set fxMs(x) { fxMs = x; }, get RES() { return RES; }, get DPR() { return DPR; }, get sWk() { return sWk; }, SPR, GLOWS, get FXQ() { return FXQ; }, set FXQ(x) { FXQ = x; }, SND, SPS, SFX, sMake, snd, sDep, sHit, sFall, SBUF, get AC() { return AC; }, get sOut() { return sOut(); }, get sLive() { return sLive; }, ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
+window.__ll = { doPick, volley, PARTY, superOf, secOf, lastSt, stageOpen, TRIAL, GOAL, NC, REGIONS, stNo, refAt, get BR() { return BR; }, warm, hud, tuneFx, sBuf, get fxMs() { return fxMs; }, set fxMs(x) { fxMs = x; }, get RES() { return RES; }, get DPR() { return DPR; }, get sWk() { return sWk; }, SPR, GLOWS, get FXQ() { return FXQ; }, set FXQ(x) { FXQ = x; }, SND, SPS, SFX, sMake, snd, sDep, sHit, sFall, SBUF, get AC() { return AC; }, get sOut() { return sOut(); }, get sLive() { return sLive; }, ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
 })();
