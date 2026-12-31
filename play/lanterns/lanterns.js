@@ -7,8 +7,8 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
-const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 68;
+const PEER_OPTS = { debug: 0, relayMs: 3000, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
+const BUILD = 69;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -599,8 +599,8 @@ const TX = {
     yourName: 'Your name', diffL: 'Computer strength', d_easy: 'Easy', d_normal: 'Normal', d_hard: 'Hard', d_nightmare: 'Nightmare',
     deckH: 'Battle deck', deckSlot: 'Deck {n}', slotE: 'Empty', swapT: 'Tap the card that {n} replaces', swapNo: 'Cancel', swapIn: 'Swap into deck', collH: 'Card collection', collN: '{n} cards', findL: 'Find a card by name', findX: 'Clear search', findN: '{n} found', find0: 'No card with that name.', inDeck: 'in your deck', fAll: 'All', sCost: 'By energy', sRar: 'By rarity', sLv: 'By level', deckUsed: 'Switched to “{n}”.', deckNeed: 'Your deck needs 8 to 10 cards (you have {n}).', deckFull: 'You already have 10: take one out first.',
     solo: 'Play solo', create: 'Make a co-op room', join: 'Join the room', joinCode: 'Join', codeIn: 'Room code', rejoinRoom: 'Back to room {c}', invited: 'You are invited to room {c}.',
-    roomReady: 'Room ready', roomSub: 'Send this link to your partner. The battle starts as soon as they open it.', roomCode: 'Room code', copy: 'Copy link', copied: 'Copied!', share: 'Share…', waiting: 'Waiting for your partner', soloInstead: 'Start alone, they can jump in',
-    connecting: 'Connecting…', netRetry: 'The network dropped, trying again…', netErr: 'Network error ({e}). Try again.', holdRoom: 'Getting room {c} back…', waitHost: 'Looking for the room… (the host must have the page open)', natErr: 'The two phones cannot reach each other yet, trying another way…', roomClosed: 'No room with that code. Check it and try again.', joinedWait: 'In! Loading the battle…', rejoining: 'Reconnecting…', full: 'That room already has two players.', libErr: 'The connection library did not load: only solo works now.',
+    copy: 'Copy link', copied: 'Copied!', share: 'Share…', soloInstead: 'Start alone, they can jump in',
+    connecting: 'Connecting…', netRetry: 'The network dropped, trying again…', netErr: 'Network error ({e}). Try again.', holdRoom: 'Getting room {c} back…', waitHost: 'Looking for the room… The host must have the page open. Check the code too.', natErr: 'The two phones cannot reach each other yet, trying another way…', roomClosed: 'No room with that code. Check it and try again.', joinedWait: 'You are in!', rejoining: 'Reconnecting…', full: 'That room already has two players.', libErr: 'The connection library did not load: only solo works now.',
     next: 'Next', no_energy: 'Not enough energy.', no_zone: 'Drop units on your own half (dark areas are closed).', no_gone: 'That card is no longer in your hand.', no_over: 'The battle is over.', no_echo: 'Play another card first, then the Copycat can copy it.', echoT: 'Copy!', no_paused: 'The game is paused.', no_wait: 'Wait for the next card.',
     dbl: 'Double energy!', go: 'Fight!', aiStyle: 'The computer plays: {s}', st_beatdown: 'Heavy push', st_siege: 'Siege', st_air: 'Air raid', st_rush: 'Rush', st_swarm: 'Swarm', st_control: 'Defend and counter', st_chip: 'Spell chip', aiTag: 'Computer · {d}', usTag: 'You', usTag2: 'Your team', timeL: 'Time', tri: 'Triple energy!', otL: 'Overtime', ot: 'Overtime: next lantern wins!', win: 'Victory!', lose: 'Defeat', draw: 'Draw', endSub: 'Lanterns out: {a} for you, {b} for the computer · {d} · {s}', again: 'Play again', menu: 'Back to menu',
     paused: 'Paused', pausedBy: '{p} paused the game', resume: 'Resume', quit: 'Quit', mateOff: 'offline', mateLeft: '{p} lost the connection: their cards wait until they come back.', mateIn: '{p} joined the battle!',
@@ -612,8 +612,8 @@ const TX = {
     yourName: 'Tên của bạn', diffL: 'Độ khó của máy', d_easy: 'Dễ', d_normal: 'Vừa', d_hard: 'Khó', d_nightmare: 'Ác mộng',
     deckH: 'Bộ bài chiến đấu', deckSlot: 'Bộ bài {n}', slotE: 'Trống', swapT: 'Chạm lá muốn bỏ ra để thay bằng {n}', swapNo: 'Thôi', swapIn: 'Đổi vào bộ bài', collH: 'Bộ sưu tập', collN: '{n} lá', findL: 'Tìm lá bài theo tên', findX: 'Xóa ô tìm', findN: 'tìm thấy {n} lá', find0: 'Không có lá nào tên như vậy.', inDeck: 'đang trong bộ bài', fAll: 'Tất cả', sCost: 'Theo năng lượng', sRar: 'Theo độ hiếm', sLv: 'Theo cấp', deckUsed: 'Đã đổi sang bộ “{n}”.', deckNeed: 'Bộ bài cần từ 8 đến 10 lá (đang có {n}).', deckFull: 'Đã đủ 10 lá: bỏ bớt một lá trước.',
     solo: 'Chơi một mình', create: 'Tạo phòng chơi đôi', join: 'Vào phòng', joinCode: 'Vào', codeIn: 'Mã phòng', rejoinRoom: 'Vào lại phòng {c}', invited: 'Bạn được mời vào phòng {c}.',
-    roomReady: 'Phòng đã sẵn sàng', roomSub: 'Gửi link này cho đồng đội. Trận bắt đầu ngay khi họ mở link.', roomCode: 'Mã phòng', copy: 'Chép link', copied: 'Đã chép!', share: 'Chia sẻ…', waiting: 'Đang chờ đồng đội', soloInstead: 'Đánh trước, bạn vào sau cũng được',
-    connecting: 'Đang kết nối…', netRetry: 'Mạng chập chờn, đang thử lại…', netErr: 'Lỗi mạng ({e}). Thử lại nhé.', holdRoom: 'Đang lấy lại phòng {c}…', waitHost: 'Đang tìm phòng… (chủ phòng phải đang mở trang)', natErr: 'Hai máy chưa nối được với nhau, đang thử đường khác…', roomClosed: 'Không thấy phòng có mã này. Kiểm tra lại nhé.', joinedWait: 'Vào rồi! Đang tải trận…', rejoining: 'Đang nối lại…', full: 'Phòng này đã đủ hai người.', libErr: 'Không tải được thư viện kết nối: giờ chỉ chơi một mình được.',
+    copy: 'Chép link', copied: 'Đã chép!', share: 'Chia sẻ…', soloInstead: 'Đánh trước, bạn vào sau cũng được',
+    connecting: 'Đang kết nối…', netRetry: 'Mạng chập chờn, đang thử lại…', netErr: 'Lỗi mạng ({e}). Thử lại nhé.', holdRoom: 'Đang lấy lại phòng {c}…', waitHost: 'Đang tìm phòng… Chủ phòng phải đang mở trang. Xem lại mã có đúng không.', natErr: 'Hai máy chưa nối được với nhau, đang thử đường khác…', roomClosed: 'Không thấy phòng có mã này. Kiểm tra lại nhé.', joinedWait: 'Vào rồi!', rejoining: 'Đang nối lại…', full: 'Phòng này đã đủ hai người.', libErr: 'Không tải được thư viện kết nối: giờ chỉ chơi một mình được.',
     next: 'Tiếp', no_energy: 'Chưa đủ năng lượng.', no_zone: 'Chỉ thả quân ở nửa sân của mình (vùng tối là không được).', no_gone: 'Lá này không còn trong tay.', no_over: 'Trận đã xong.', no_echo: 'Đánh một lá khác trước, rồi Mèo Nhại mới có gì để chép.', echoT: 'Nhại lại!', no_paused: 'Đang tạm dừng.', no_wait: 'Chờ lá bài tiếp theo.',
     dbl: 'Năng lượng ×2!', go: 'Bắt đầu!', aiStyle: 'Máy chọn lối đánh: {s}', st_beatdown: 'Đẩy quân trâu', st_siege: 'Công thành', st_air: 'Không quân', st_rush: 'Đánh nhanh', st_swarm: 'Bầy đàn', st_control: 'Thủ rồi phản công', st_chip: 'Phép rỉa máu', aiTag: 'Máy · {d}', usTag: 'Bạn', usTag2: 'Đội mình', timeL: 'Thời gian', tri: 'Năng lượng ×3!', otL: 'Hiệp phụ', ot: 'Hiệp phụ: hạ đèn trước là thắng!', win: 'Chiến thắng!', lose: 'Thua rồi', draw: 'Hòa', endSub: 'Đèn bị hạ: máy mất {a}, mình mất {b} · {d} · {s}', again: 'Đấu lại', menu: 'Về sảnh',
     paused: 'Tạm dừng', pausedBy: '{p} đã tạm dừng', resume: 'Chơi tiếp', quit: 'Thoát', mateOff: 'mất mạng', mateLeft: '{p} mất kết nối: bài của họ chờ tới khi họ vào lại.', mateIn: '{p} đã vào trận!',
@@ -713,6 +713,8 @@ Object.assign(TX.en, { reg_coral: 'Coral Bay', reg_bamboo: 'Swordsman Bamboo Woo
 Object.assign(TX.vi, { reg_coral: 'Vịnh San Hô', reg_bamboo: 'Rừng Trúc Kiếm Khách', reg_volcano: 'Đảo Núi Lửa', reg_icefall: 'Sông Băng', reg_market: 'Chợ Nổi Ba Cầu', reg_pass: 'Cầu Độc Đạo', reg_bog: 'Đầm Khí Độc', reg_bloodcave: 'Hang Dơi Máu', reg_clockwork: 'Xưởng Thuốc Nổ', reg_savanna: 'Thảo Nguyên Cuồng Nộ', reg_bronze: 'Thành Chuông Đồng', reg_rift: 'Khe Nứt Không Gian', reg_aurora: 'Miền Cực Quang', reg_sunken: 'Thủy Cung', reg_inferno: 'Vực Dung Nham', reg_starsea: 'Biển Sao', reg_throne: 'Điện Đèn Vĩnh Hằng',
   mod_tide: 'Cứ 24 giây nước lũ dâng: quân dưới đất ở gần sông của cả hai bên bị cuốn lùi và bị chậm. Khổng lồ và quân biết bơi đứng vững.', mod_champ: 'Cứ 4 lần thả quân, máy có một lần ra Quán Quân: máu gần gấp đôi, đánh đau hơn 35%.', mod_geyser: 'Cứ 9 giây có 3 cột lửa phun lên, đốt và hất văng quân dưới đất của cả hai bên. Thấy vòng tròn thì tránh.', mod_icy: 'Sông đóng băng: quân đi thẳng qua sông ở mọi chỗ, không cần cầu.', mod_mid: 'Có cây cầu thứ ba ở giữa, dẫn thẳng tới đèn lớn. Máy cũng dùng cầu này.', mod_lone: 'Chỉ có một cây cầu ở giữa, mọi quân dưới đất phải đi qua đó.', mod_miasma: 'Khí độc: quân của bạn mất dần 1,3% máu mỗi giây, thấp nhất còn 20%.', mod_vamp: 'Quân của máy hút máu: hồi 35% sát thương mỗi đòn đánh.', mod_burst: 'Quân của máy chết là nổ, đốt mọi quân đứng gần.', mod_fury: 'Quân của máy còn dưới nửa máu thì nổi điên: đánh và chạy nhanh hơn 50%.', mod_hush: 'Cứ 26 giây một đèn của bạn ngủ quên 8 giây, không bắn được.', mod_gate: 'Cứ 30 giây một cổng không gian mở ra, thả miễn phí một quân mạnh của máy ngay trước cầu.',
   tideB: 'Nước lũ sắp tới!', hushB: 'Một đèn của bạn ngủ quên!', gateB: 'Cổng không gian mở ra!', mainB: 'Đèn lớn nổi giận!', chap: 'Chương {n}: ải {a} đến {b}' });
+Object.assign(TX.en, { roomT: 'Room', leaveRm: 'Leave room', rmInv: 'Send this link or code to your partner. The same link keeps working, and once you are both in, you stay in the room after every battle.', rmYou: '{p} (you)', rmWait: 'Waiting for your partner', rmOk: 'in the room', rmEd: 'building a deck', rmOff: 'lost the connection, waiting for them', rmGo: '⚔️ Start, both of you go in', rmPick: 'Next battle: {s}', rmGw: 'When the host starts, you go straight into the battle.', rmPlay: 'A battle is on', rmIn: 'Go into the battle', rmEnd: 'looking at the result', mateRm: '{p} is in the room!', hostLob: '{p} went back to the lobby.', roomShut: 'The host closed the room.', mateBye: '{p} left the room.', mateAway: 'in the lobby' });
+Object.assign(TX.vi, { roomT: 'Phòng', leaveRm: 'Rời phòng', rmInv: 'Gửi link hoặc mã này cho đồng đội. Link dùng lại được nhiều ngày, và khi đã vào thì cả hai ở luôn trong phòng, hết trận không phải nhập lại mã.', rmYou: '{p} (bạn)', rmWait: 'Đang chờ đồng đội vào', rmOk: 'đã vào phòng', rmEd: 'đang xếp bộ bài', rmOff: 'mất kết nối, đang chờ vào lại', rmGo: '⚔️ Bắt đầu, cả hai cùng vào', rmPick: 'Trận tới: {s}', rmGw: 'Chủ phòng bấm bắt đầu là bạn vào trận luôn.', rmPlay: 'Trận đang diễn ra', rmIn: 'Vào trận', rmEnd: 'đang xem kết quả', mateRm: '{p} đã vào phòng!', hostLob: '{p} đã về sảnh.', roomShut: 'Chủ phòng đã đóng phòng.', mateBye: '{p} đã rời phòng.', mateAway: 'đang ở sảnh' });
 Object.assign(TX.en, { bigB: 'Giants are coming!', hunt_gulper: 'Toad Gulper is hungry!', hunt_sweeper: 'Broom Monk clears the way!', hunt_warden: 'Lantern Warden wakes up!',
   duoInfo: 'With two players the computer gets {n} free giant(s) every {t} s.', huntInfo: 'The computer calls hunters: the Toad Gulper swallows toads whole, the Broom Monk sweeps crowds away, the Lantern Warden stuns whoever sneaks up on a lantern.' });
 Object.assign(TX.vi, { bigB: 'Quân khủng kéo tới!', hunt_gulper: 'Khủng Long Nuốt Cóc!', hunt_sweeper: 'Sư Quét Chùa ra tay!', hunt_warden: 'Hộ Pháp Giữ Đèn!',
@@ -4824,7 +4826,7 @@ function hostView() {
   const me = S.pl[0], mate = S.pl[1];
   return { left: S.left, ot: S.ot, dbl: S.dbl, tri: S.tri, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ais[0].st, as2: S.ais[1] ? S.ais[1].st : null, cr: S.cr,
     towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 || u.dsh > 0, iv: hidden(u), pm: u.pm > 0 || u.qk > 0, hs: u.hs > 0, hz: u.hz > 0, cg: u.cg || 0, cu: u.cu > 0, cl: !!u.cl, gr: u.gr || 0, fl: u.fl, bs: u.boss, el: !!u.el, a2: u.a2, fs: !!u.fs, vn: u.vn > 0, en: u.en > 0, rv: u.rv || 0, br: u.br || 0, rf: u.rfx > S.t, fz: !!u.fz, fv: u.fv || 0, mc: u.mcT > 0, mk: u.mk > 0, sh: u.sh > 0 ? Math.max(1, Math.round(Math.min(1, u.sh / (u.sm || u.sh)) * 7)) : 0 })),
-    orb: S.orb || null, md: mdOf(), pick: pickFor(0), pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? Object.assign({ n: mate.name, r: GROW[S.mode] ? mate.role : '', e: mate.e, off: role === 'host' && !(conn && conn.open), hand: mate.hand, nx: mate.q[0] }, aimRead(conn && conn.open && mateAim && performance.now() - mateAim.at < 5000 ? mateAim : null, mate.hand)) : null };
+    orb: S.orb || null, md: mdOf(), pick: pickFor(0), pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? Object.assign({ n: mate.name, r: GROW[S.mode] ? mate.role : '', e: mate.e, off: role === 'host' && (!(conn && conn.open) || !!(mateP && mateP.aw)), aw: !!(conn && conn.open), hand: mate.hand, nx: mate.q[0] }, aimRead(conn && conn.open && mateAim && performance.now() - mateAim.at < 5000 ? mateAim : null, mate.hand)) : null };
 }
 function snap() {
   const Uu = [], PJ = [], C = [];
@@ -4894,8 +4896,8 @@ function hud(v) {
   if (pkey !== hud.pk) { hud.pk = pkey; const p = $('#pickPane'); p.hidden = !pk || v.ph !== 'play';
     if (pk) { $('#pickH').textContent = pk.d ? U('pickWait') : pk.kd === 'draft' ? U('draftH', { n: pk.n, m: DRAFTN }) : U(pk.kd === 'boon' ? 'boonH' : 'pickH'); $('#pickT').textContent = pk.d ? '' : (pk.kd === 'draft' ? U('draftT') + ' ' : '') + U('pickT', { t: pk.t }); const b = $('#pickBtns'); b.className = 'btns ' + (pk.kd === 'draft' ? 'dcards' : 'col');
       b.innerHTML = pk.d ? '' : pk.o.map((u, i) => `<button type="button" class="btn up" data-i="${i}">${pk.kd === 'draft' ? `<img alt="" src="${portrait(u, myIdx())}"><b>${CARDS[u].c}</b><span>${esc(CNm(u))}</span>` : (u.includes(':') ? `<img alt="" src="${portrait(u.split(':')[1], myIdx())}">` : '') + `<span>${esc(upName(u))}</span>`}</button>`).join(''); b.querySelectorAll('button').forEach(x => x.onclick = () => act({ t: 'pick', i: +x.dataset.i })); } }
-  const mt = v.mate ? `${myIdx() ? 'p0' : ''}|${v.mate.off ? 1 : 0}|${v.mate.r}|${v.mate.n} ⚡${Math.floor(v.mate.e)}` : '';
-  if (mt !== lastMate) { lastMate = mt; const el = $('#mate'); el.hidden = !v.mate; if (v.mate) { el.textContent = `${v.mate.off ? '' : '🎁 '}${v.mate.n} ${v.mate.off ? '· ' + U('mateOff') : '⚡' + Math.floor(v.mate.e)}`; el.title = (v.mate.r ? U('r_' + v.mate.r) + ' · ' : '') + U('giftHint'); el.className = 'mate' + (myIdx() ? ' p0' : '') + (v.mate.off ? ' off' : ''); } }
+  const mt = v.mate ? `${myIdx() ? 'p0' : ''}|${v.mate.off ? (v.mate.aw ? 2 : 1) : 0}|${v.mate.r}|${v.mate.n} ⚡${Math.floor(v.mate.e)}` : '';
+  if (mt !== lastMate) { lastMate = mt; const el = $('#mate'); el.hidden = !v.mate; if (v.mate) { el.textContent = `${v.mate.off ? '' : '🎁 '}${v.mate.n} ${v.mate.off ? '· ' + U(v.mate.aw ? 'mateAway' : 'mateOff') : '⚡' + Math.floor(v.mate.e)}`; el.title = (v.mate.r ? U('r_' + v.mate.r) + ' · ' : '') + U('giftHint'); el.className = 'mate' + (myIdx() ? ' p0' : '') + (v.mate.off ? ' off' : ''); } }
   matePanel(v.mate, v.ph);
   const me = v.me; if (!me) return;
   const ef = (me.e / EMAX).toFixed(3); if (hud.ef !== ef) { hud.ef = ef; $('#eFill').style.transform = 'scaleX(' + ef + ')'; }
@@ -4914,7 +4916,7 @@ function hud(v) {
   if (over) {
     const k = v.res + LANG + v.cr.join() + (v.md ? v.md.id : '');
     if ($('#endPane')._k !== k) { $('#endPane')._k = k; $('#endTitle').textContent = U(v.res || 'draw'); $('#endTitle').style.color = v.res === 'win' ? '#ffcf7a' : v.res === 'lose' ? '#c98bff' : '#fff'; $('#endSub').textContent = U('endSub', { a: v.cr[0], b: v.cr[1], d: U('d_' + (v.df || 'normal')), s: v.as ? U('st_' + v.as) + (v.as2 ? ' + ' + U('st_' + v.as2) : '') : '' });
-      const md = v.md, r = grant(v); $('#nextBtn').hidden = !(md && md.m === 'camp' && v.res === 'win' && !lastSt(md.st));
+      const md = v.md, r = grant(v); $('#againBtn').hidden = false; $('#nextBtn').hidden = !(md && md.m === 'camp' && v.res === 'win' && !lastSt(md.st));
       if (md && md.m === 'waves') { $('#endTitle').textContent = U('wavesOver'); $('#endTitle').style.color = '#ffcf7a'; $('#endSub').textContent = U('wavesEnd', { w: md.w }) + (r && r.rec ? ' · ' + U('newRec') : ''); }
       else if (md && md.m === 'camp') $('#endSub').textContent = v.res === 'win' && r ? '★'.repeat(r.stars || 1) + '☆'.repeat(3 - (r.stars || 1)) + (r.cap ? ' · ' + U('capUp', { n: r.cap }) : r.first && !lastSt(md.st) ? ' · ' + U('nextOpen') : '') : U('campLose', { n: stNo(md.st) });
       $('#endGold').innerHTML = r && r.g ? r.items.map(x => `<li><span>${esc(U('g_' + x[0], x[2]))}</span><b>+${fmtG(x[1])}</b></li>`).join('') + `<li class="tot"><span>${esc(U('goldTot', { g: fmtG(PROG.gold) }))}</span><b>+${fmtG(r.g)} 🪙</b></li>` : ''; }
@@ -5027,6 +5029,8 @@ $('#pauseBtn').onclick = () => act({ t: 'pause' });
 $('#resumeBtn').onclick = () => act({ t: 'pause' });
 $('#againBtn').onclick = () => act({ t: 'again' });
 $('#nextBtn').onclick = () => act({ t: 'next' });
+// back to the lobby without loading the page again: that would hang up on your partner
+document.querySelectorAll('#pausePane a, #endPane a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toLobby(); }));
 $('#mate').onclick = () => act({ t: 'gift' });
 
 /* ------------------------------------------------------------------ actions (local or over the wire) */
@@ -5048,7 +5052,7 @@ function hostAct(i, a) {
     const r = playCard(i, a.s | 0, String(a.k), +a.x, +a.y, i === 1 ? Math.max(.4, 1 - RTT / 2000) : 1);
     if (r) { if (i === 0) toast(U('no_' + r), true); else if (conn && conn.open) try { conn.send({ t: 'no', r }); } catch (e) {} }
   } else if (a.t === 'pause') { if (S.ph === 'play') S.paused = S.paused ? null : (S.pl[i] || {}).name || '?'; }
-  else if (a.t === 'again' || a.t === 'next') { if (S.ph === 'over') { const c = Object.assign({}, S.cfg); if (a.t === 'next' && c.m === 'camp' && S.res === 'win') c.st = Math.min(NSTAGE - 1, c.st + 1); newGame(S.pl.map(p => ({ n: p.name, deck: p.deck0 || p.deck, g: p.g, lv: p.lv, role: p.role, base: p.base })), S.df, c); } }
+  else if (a.t === 'again' || a.t === 'next') { if (S.ph === 'over') { const c = Object.assign({}, S.cfg); if (a.t === 'next' && c.m === 'camp' && S.res === 'win') c.st = Math.min(NSTAGE - 1, c.st + 1); const L = S.pl.map(p => ({ n: p.name, deck: p.deck0 || p.deck, g: p.g, lv: p.lv, role: p.role, base: p.base })); newGame(role !== 'host' ? L : roomMate() ? [L[0], mateP] : [L[0]], S.df, c); if (roomMate()) mateP.aw = 0; } }
   else if (a.t === 'emo') sayEmo(i, a.e, a.c);
   else if (a.t === 'pick') { if (S.pick) doPick(i, a.i); }
   else if (a.t === 'gift') { const P = S.pl[i], M = S.pl[1 - i]; if (S.ph === 'play' && !S.paused && P && M && P.e >= 2) { P.e -= 2; M.e = Math.min(EMAX, M.e + (GROW[S.mode] && P.role === 'quarter' ? 3 : 2)); fx({ k: 'gift', n: P.name }); } }
@@ -5118,28 +5122,83 @@ const GID = (() => { try { let g = localStorage.getItem('ll-gid'); if (!g) { g =
 let peer = null, conn = null, role = null, myName = 'Player', lastSeen = 0, guestLost = null, mateWas = '';
 let G = { prev: null, cur: null, at: 0, iv: 0, sendT: 0 };
 function show(id) {
-  ['sLobby', 'sWait'].forEach(s => { $('#' + s).hidden = s !== id; });
-  const game = id === 'game'; $('#top').hidden = $('#bar').hidden = !game;
+  $('#sLobby').hidden = id !== 'sLobby'; const game = id === 'game'; if (game) { closePop(); const f = document.activeElement; if (f && f !== document.body && f.blur) f.blur(); }
+  $('#top').hidden = $('#bar').hidden = !game;
   if (!game) { hud.pk = null; $('#pickPane').hidden = $('#pausePane').hidden = $('#endPane').hidden = $('#sinfo').hidden = $('#tip').hidden = true; }
-  emoPanel(false); emoIcon(); sel = -1; aim = null; barKey = ''; lastClock = lastCr = lastMate = ''; resize();
+  emoPanel(false); emoIcon(); sel = -1; aim = null; barKey = ''; lastClock = lastCr = lastMate = ''; resize(); syncRoom();
 }
+const NETK = new Set(['connecting', 'netRetry', 'netErr', 'holdRoom', 'waitHost', 'natErr', 'joinedWait', 'rejoining']);    // shown inside the room card
+// the room outlives the battles: { r: 'h' host or 'g' guest, c: code, on: the room is up, lob: what the host last told us }. mateP: the partner's name, deck and levels
+let RM = null, mateP = null, skipMid = null, inMid = null;
+const linkUp = () => !!(conn && conn.open) && (!lastSeen || Date.now() - lastSeen < 10000), roomMate = () => role === 'host' && mateP && linkUp();    // a partner silent for 10 s is away: start without them, they get their seat when they are back
+function setSess(r, c) { try { if (r) sessionStorage.setItem('ll-sess', JSON.stringify({ r, c })); else sessionStorage.removeItem('ll-sess'); } catch (e) {} }    // this tab's room, so a reload walks back into it
+function readSess() { try { const x = JSON.parse(sessionStorage.getItem('ll-sess') || 'null'); return x && /^[hg]$/.test(x.r) && /^[a-z0-9]{4,12}$/.test(x.c) ? x : null; } catch (e) { return null; } }
+const mePack = () => { const ok = validDeck(myDeck); return { name: myName, deck: ok ? myDeck : undefined, ed: ok ? 0 : 1, lv: PROG.lv, role: PROG.role, base: PROG.base, g: GID, aw: playing() ? 0 : 1 }; };
+// each side tells the other what changed: the guest its deck and levels, the host the battle it picked
+function syncRoom() {
+  if (!conn || !conn.open || !RM || RM.r === 'g' && !conn._in) return;
+  const q = role === 'host' ? { t: 'lob', n: myName, m: PROG.mode, st: PROG.stage, df: myDiff, g: S ? S.ph === 'play' ? 1 : 2 : 0 } : role === 'guest' ? Object.assign({ t: 'me' }, mePack()) : null, k = JSON.stringify(q);
+  if (q && conn._sy !== k) { conn._sy = k; try { conn.send(q); } catch (e) {} }
+}
+const nextName = b => b.m === 'camp' ? U('stageN', { n: stNo(b.st) }) + ' · ' + U('reg_' + REGIONS[Math.floor(b.st / 6)].id) : b.m === 'waves' ? U('m_waves') : U('m_quick') + ' · ' + U('d_' + b.df);
+const inviteUrl = () => location.origin + '/play/lanterns/?room=' + RM.c;
+function renderRoom() {
+  const el = $('#room'); if (el.hidden !== !RM) el.hidden = !RM; if (!RM) { el._k = ''; return; }
+  const h = RM.r === 'h', on = linkUp(), L = RM.lob, msg = NETK.has(lobbyKey) ? U(lobbyKey, lobbyArgs) : '', seat = (i, n, t, c) => `<li class="${c}"><span aria-hidden="true">${i}</span><b>${esc(n)}</b><small>${esc(t)}</small></li>`;
+  let r = '';
+  if (h) r = seat('👑', U('rmYou', { p: myName }), '', 'ok') + (mateP ? seat(on ? '🟢' : '🟠', mateP.n, U(!on ? 'rmOff' : mateP.ed ? 'rmEd' : 'rmOk'), on ? 'ok' : 'off') : RM.on ? `<li class="wait"><span aria-hidden="true">⏳</span><b class="dots">${esc(U('rmWait'))}</b></li>` : '');
+  else if (L) r = seat(on ? '👑' : '🟠', L.n, on ? L.g === 2 ? U('rmEnd') : L.g ? U('rmPlay') : '' : U('rmOff'), on ? 'ok' : 'off') + seat('🟢', U('rmYou', { p: myName }), validDeck(myDeck) ? '' : U('rmEd'), 'ok');
+  const inv = h && RM.on && !(mateP && on), html = `<div class="rmh"><span>${esc(U('roomT'))}</span><strong>${esc(RM.c.toUpperCase())}</strong><button type="button" class="chip" id="rmLeave">${esc(U('leaveRm'))}</button></div>
+    ${r ? `<ul class="rms">${r}</ul>` : ''}${inv ? `<p>${esc(U('rmInv'))}</p><div class="invite"><input id="invite" readonly aria-label="Link" value="${esc(inviteUrl())}"><button class="btn" type="button" id="copyBtn">${esc(U('copy'))}</button>${navigator.share ? `<button class="btn ghost" type="button" id="shareBtn">${esc(U('share'))}</button>` : ''}</div>` : ''}
+    ${h || L ? `<p class="rmn">${esc(U('rmPick', { s: nextName(h ? { m: PROG.mode, st: PROG.stage, df: myDiff } : L) }))}</p>` : ''}${!h && L && on && !L.g ? `<p>${esc(U('rmGw'))}</p>` : ''}
+    ${msg ? `<p class="msg${lobbyErr ? ' err' : ''}">${esc(msg)}</p>` : ''}${h && RM.on ? `<button type="button" class="btn ${mateP && on ? 'big' : 'ghost'} rmgo" id="rmGo">${esc(U(mateP && on ? 'rmGo' : 'soloInstead'))}</button>` : ''}${!h && on && L && L.g === 1 ? `<button type="button" class="btn big rmgo" id="rmIn">${esc(U('rmIn'))}</button>` : ''}`;
+  if (el._k === html) return; el._k = html; el.innerHTML = html;
+  $('#rmLeave').onclick = () => leaveRoom(); const a = $('#rmGo'), b = $('#rmIn'), c = $('#copyBtn'), d = $('#shareBtn'), x = $('#lobbyBtns .rmgo');
+  if (a) a.onclick = startRoom; if (b) b.onclick = () => { readName(); skipMid = null; };
+  if (c) c.onclick = async () => { const i = $('#invite'); try { await navigator.clipboard.writeText(i.value); } catch (e) { i.select(); document.execCommand('copy'); } c.textContent = U('copied'); setTimeout(() => { c.textContent = U('copy'); }, 1500); };
+  if (d) d.onclick = () => navigator.share({ title: 'Lantern Lanes', url: inviteUrl() }).catch(() => {});
+  if (x) { x.textContent = U(mateP && on ? 'rmGo' : 'soloInstead'); x.className = 'btn rmgo ' + (mateP && on ? 'big' : 'ghost'); }
+}
+// the host starts: whoever is in the room goes in at the same moment. Alone is fine too, the partner can walk in later
+function startRoom() {
+  readName(); if (role !== 'host' || S || !deckOk()) return; const two = roomMate();
+  newGame(two ? [me0(), mateP] : [me0()], myDiff, gcfg()); keepCode(hostCode); mateAim = null; if (two) mateP.aw = 0; show('game');
+  if (two) try { conn.send(snap()); S.fxOut = []; } catch (e) {}
+}
+const freshG = () => ({ prev: null, cur: null, at: 0, iv: 0, sendT: 0 });
+// leave the battle, keep the room
+function toLobby() {
+  settle(); const v = G.cur;
+  if (role === 'guest') { if (v && v.ph === 'play' && v.md) { skipMid = v.md.id; if (v.pz) act({ t: 'pause' }); } G = freshG(); pend = []; actQ = []; }
+  else if (role === 'host') { if (S && S.pl[1] && conn && conn.open) try { conn.send(snap()); } catch (e) {} S = null; }
+  else { reset(); role = null; }
+  V = null; waits = []; show('sLobby'); buildLobby(); $('#sLobby').scrollTop = 0; if (!peer) freshen();
+}
+function leaveRoom() {
+  const c = conn, p = peer; try { if (c && c.open) c.send({ t: 'bye' }); } catch (e) {}
+  conn = peer = null; setTimeout(() => { try { c && c.close(); } catch (e) {} try { p && p.destroy(); } catch (e) {} }, 400);
+  noRoom(); reset(); role = null; lobbyMsg(null); show('sLobby'); buildLobby();
+}
+function noRoom() { RM = null; hostCode = null; mateP = null; skipMid = inMid = null; setSess(); if (q.get('room')) { q.delete('room'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); } }
 let lobbyKey = null, lobbyArgs = null, lobbyErr = false;
-function lobbyMsg(k, err, a) { lobbyKey = k; lobbyErr = !!err; lobbyArgs = a; const m = $('#lobbyMsg'); m.textContent = k ? U(k, a) : ''; m.classList.toggle('err', lobbyErr); }
-function reset() { settle(); try { conn && conn.close(); peer && peer.destroy(); } catch (e) {} peer = conn = null; pend = []; actQ = []; RTT = 0; LK = ''; S = null; lastSeen = 0; guestLost = null; G = { prev: null, cur: null, at: 0, iv: 0, sendT: 0 }; }
+function lobbyMsg(k, err, a) { lobbyKey = k; lobbyErr = !!err; lobbyArgs = a; const m = $('#lobbyMsg'); const r = RM && NETK.has(k); m.textContent = k && !r ? U(k, a) : ''; m.classList.toggle('err', lobbyErr); renderRoom(); }
+function reset() { settle(); const c0 = conn, p0 = peer; peer = conn = null; try { c0 && c0.close(); } catch (e) {} try { p0 && p0.destroy(); } catch (e) {} pend = []; actQ = []; RTT = 0; LK = ''; S = null; lastSeen = 0; guestLost = null; G = { prev: null, cur: null, at: 0, iv: 0, sendT: 0 }; }
 function deckOk() { if (validDeck(myDeck)) return true; lobbyMsg('deckNeed', true, { n: myDeck.length }); return false; }
-function startSolo() { if (!deckOk()) return; reset(); role = 'solo'; newGame([me0()], myDiff, gcfg()); show('game'); }
-// the room code is kept for 3 hours, so a reload keeps the link you already sent working
-function savedCode() { try { const r = JSON.parse(localStorage.getItem('ll-room') || 'null'); if (r && Date.now() - r.t < 3 * 3600e3 && /^[a-z0-9]{4}$/.test(r.c)) return r.c; } catch (e) {} return null; }
+function startSolo() { if (!deckOk()) return; noRoom(); reset(); role = 'solo'; newGame([me0()], myDiff, gcfg()); show('game'); }
+// the room code is kept for 30 days: the link you once sent keeps working
+function savedCode() { try { const r = JSON.parse(localStorage.getItem('ll-room') || 'null'); if (r && Date.now() - r.t < 30 * 864e5 && /^[a-z0-9]{4}$/.test(r.c)) return r.c; } catch (e) {} return null; }
 function keepCode(c) { try { localStorage.setItem('ll-room', JSON.stringify({ c, t: Date.now() })); } catch (e) {} }
 let hostCode = null, holdN = 0, netN = 0, gNet = 0;
 const knownCodes = new Set();
+// the same token after a reload lets this tab take its room back from the meeting server at once
+const TOK = (() => { try { let t = sessionStorage.getItem('ll-tok'); if (!t) { t = Math.random().toString(36).slice(2, 13); sessionStorage.setItem('ll-tok', t); } return t; } catch (e) { return Math.random().toString(36).slice(2, 13); } })();
 function host(want) {
-  if (!deckOk()) return;
+  if (!want && !deckOk()) return;
   const code = want || savedCode() || Array.from({ length: 4 }, () => CODE_AB[Math.floor(Math.random() * CODE_AB.length)]).join('');
   const again = code === hostCode, keep = again && role === 'host' && S ? S : null;    // the link died mid-battle: keep playing while the room comes back
-  reset(); role = 'host'; hostCode = code; if (keep) S = keep; if (!again) { holdN = 0; lobbyMsg('connecting'); }
-  const id = PREFIX + code, me = peer = new DualPeer(id, PEER_OPTS);
-  me.on('open', () => { knownCodes.add(code); holdN = 0; netN = 0; keepCode(code); $('#roomCode').textContent = code.toUpperCase(); $('#invite').value = location.origin + '/play/lanterns/?room=' + code; $('#shareBtn').hidden = !navigator.share; lobbyMsg(null); if (!S) show('sWait'); });
+  reset(); role = 'host'; hostCode = code; if (keep) S = keep; RM = { r: 'h', c: code, on: again && !!(RM && RM.on) }; if (!again) { holdN = 0; lobbyMsg('connecting'); buildLobby(); $('#sLobby').scrollTop = 0; }
+  const id = PREFIX + code, me = peer = new DualPeer(id, Object.assign({ token: TOK }, PEER_OPTS));
+  me.on('open', () => { knownCodes.add(code); holdN = 0; netN = 0; keepCode(code); setSess('h', code); const first = !RM.on; RM.on = true; if (NETK.has(lobbyKey)) lobbyMsg(null); else renderRoom(); if (first && !S) buildLobby(); });
   const onGuest = c => {
     // a new link is let in on its 'join': the same phone coming back, or anyone when nobody live is connected
     const admit = d => { const live = conn && conn.open && Date.now() - lastSeen < 4000, seat = S && S.pl[1]; if (d.g && seat && seat.g === d.g) return true; if (d.g && conn && conn.g === d.g) return true; return !live; };
@@ -5150,16 +5209,17 @@ function host(want) {
         else if (d.t === 'join' && admit(d)) { const old = conn; conn = c; c.g = d.g; if (old) { try { old.close(); } catch (e) {} } }
         else { if (d.t === 'join') { try { c.send({ t: 'busy' }); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 400); } return; }
       }
-      lastSeen = Date.now();
+      lastSeen = Date.now(); if (d.t !== 'join' && d.t !== 'bye') seatMate();
       if (d.t === 'join') {
         hostSeq = typeof d.n0 === 'number' ? d.n0 : -1;
-        const deck = validDeck(d.deck) ? d.deck : DEF_DECK, nm = clean(d.name);
+        const nm = clean(d.name), was = mateP; takeMate(d);
         if (S && S.pl[1]) { S.pl[1].name = nm; S.pl[1].g = d.g; }
-        else if (S) { S.pl.push(mkPl({ n: nm, deck, g: d.g, lv: d.lv, role: d.role, base: d.base })); ruleHand(S.pl[S.pl.length - 1]); tuneLamps(); aiTune(); }
-        else { newGame([me0(), { n: nm, deck, g: d.g, lv: d.lv, role: d.role, base: d.base }], myDiff, gcfg()); show('game'); }
-        if (mateWas !== nm) toast(U('mateIn', { p: nm })); mateWas = nm;
-        try { c.send(snap()); S.fxOut = []; } catch (e) {}
+        else seatMate();
+        if (S ? mateWas !== nm : !was) { toast(U(S ? 'mateIn' : 'mateRm', { p: nm })); if (!S) [660, 880].forEach((f, i) => tone(f, .16, 'triangle', .06, 1, i * .1)); } mateWas = nm;
+        c._sy = ''; syncRoom(); renderRoom(); if (S && S.pl[1]) try { c.send(snap()); S.fxOut = []; } catch (e) {}
       }
+      else if (d.t === 'me') { takeMate(d); renderRoom(); }
+      else if (d.t === 'bye') { if (mateP) toast(U('mateBye', { p: mateP.n })); mateP = null; mateWas = ''; dropGuest(c, true); }
       else if (d.t === 'ping') { if (d.k != null) try { c.send({ t: 'pong', k: d.k }); } catch (e) {} }
       else if (d.t === 'pong') gotPong(d.k);
       else if (d.t === 'aim') mateAim = { am: d.am, w: d.w, at: performance.now() };
@@ -5184,25 +5244,47 @@ function host(want) {
     if (e.type !== 'peer-unavailable') lobbyMsg('netErr', true, { e: e.type });
   });
 }
-function dropGuest(c) {
-  if (c !== conn) return; conn = null; try { c.close(); } catch (e) {}
-  if (S && S.pl[1]) toast(U('mateLeft', { p: S.pl[1].name }), true);
+function takeMate(d) { mateP = { n: clean(d.name), deck: validDeck(d.deck) ? d.deck : mateP && mateP.g === d.g && mateP.deck || DEF_DECK, g: d.g, lv: d.lv, role: d.role, base: d.base, ed: d.ed ? 1 : 0, aw: d.aw ? 1 : 0 }; }
+function seatMate() { if (S && S.ph === 'play' && !S.pl[1] && mateP) { S.pl.push(mkPl(mateP)); ruleHand(S.pl[1]); tuneLamps(); aiTune(); } }
+function dropGuest(c, quiet) {
+  if (c !== conn) return; conn = null; try { c.close(); } catch (e) {} renderRoom();
+  if (!quiet && S && S.pl[1]) toast(U('mateLeft', { p: S.pl[1].name }), true);
 }
 function hostWatch() {
   if (role !== 'host' || !hostCode || conn && conn.open) return;
   if (!peer || peer.destroyed) { if (knownCodes.has(hostCode)) host(hostCode); }
   else if (peer.disconnected && !peer._rcT) { try { peer.reconnect(); } catch (e) {} }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) hostWatch(); });
+// a phone cuts the lines of a page you are not looking at (you went to a chat app to send the link), and often does not say so.
+// Coming back, the page checks: does the partner still answer? If not, every line is opened afresh right away
+let hidAt = 0, wakeT = 0;
+function wakeUp() {
+  const me = peer; if (!RM || !me) return; if (me.destroyed) return hostWatch();
+  if (!conn || !conn.open) { me.wake(); if (me._kick) setTimeout(me._kick, 900); return; }
+  const t = Date.now(); try { conn.send({ t: 'ping', k: Math.round(performance.now()) }); } catch (e) {}
+  clearTimeout(wakeT); wakeT = setTimeout(() => { if (peer !== me || !conn || lastSeen > t + 700) return; if (role === 'host') { me.wake(); dropGuest(conn); } else if (guestLost) guestLost(); }, 3200);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hidAt = Date.now(); return; } if (hidAt && Date.now() - hidAt > 5000) wakeUp(); else hostWatch(); hidAt = 0; keepOn(); });
+addEventListener('online', wakeUp);
 addEventListener('pageshow', hostWatch);
+addEventListener('pagehide', e => { if (!e.persisted && conn) try { conn.close(); } catch (x) {} });    // a reload tells the partner at once
+// the screen stays on while you wait in a room or play: a sleeping phone hangs up
+let wl = null, wlT = 0;
+async function keepOn() {
+  if (!navigator.wakeLock || wl === 1) return; const want = !document.hidden && (RM || playing()), n = performance.now();
+  if (want && !wl && n > wlT) { wlT = n + 10000; wl = 1; try { const x = await navigator.wakeLock.request('screen'); wl = x; x.addEventListener('release', () => { if (wl === x) wl = null; }); } catch (e) { wl = null; } }
+  else if (!want && wl) { const x = wl; wl = null; try { x.release(); } catch (e) {} }
+}
 setInterval(hostWatch, 5000);
 function rejoin(room) { reset(); role = null; show('sLobby'); buildLobby(); join(room); lobbyMsg('rejoining'); }
 function join(room) {
-  reset(); role = 'guest'; lobbyMsg('connecting');
-  const id = PREFIX + room.toLowerCase(), me = peer = new DualPeer(PEER_OPTS), t0 = Date.now(); let joined = false, retry = null, stuckN = 0, busyN = 0;
+  room = room.toLowerCase(); const back = !!(RM && RM.r === 'g' && RM.c === room && RM.lob); reset(); role = 'guest'; if (!back) RM = { r: 'g', c: room, lob: null }; lobbyMsg('connecting'); buildLobby(); if (!back) $('#sLobby').scrollTop = 0;
+  const id = PREFIX + room, me = peer = new DualPeer(PEER_OPTS), t0 = Date.now(); let joined = false, retry = null, stuckN = 0, busyN = 0;
   const ok = () => peer === me && !me.destroyed;
-  const fail = (k, a) => { if (!ok()) return; clearTimeout(retry); reset(); role = null; show('sLobby'); lobbyMsg(k, true, a); buildLobby(); };
-  const again = m => { if (!ok() || joined || conn && conn.open) return; if (Date.now() - t0 > 600000) return fail(stuckN ? 'natErr' : 'roomClosed'); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, 3000); };
+  const fail = (k, a) => { if (!ok()) return; clearTimeout(retry); noRoom(); reset(); role = null; show('sLobby'); lobbyMsg(k, true, a); buildLobby(); };
+  const again = m => { if (!ok() || joined || conn && conn.open) return; if (Date.now() - t0 > (back ? 3 * 3600e3 : 600000)) return fail(stuckN ? 'natErr' : 'roomClosed'); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, Date.now() - t0 > 180000 ? 6000 : 2500); };
+  const entered = () => { joined = true; gNet = 0; clearTimeout(retry); lobbyMsg(null); try { localStorage.setItem('ll-last', JSON.stringify({ c: room, t: Date.now() })); } catch (e) {} setSess('g', room); guestLost = () => rejoin(room); };
+  me._kick = () => { if (!ok() || joined) return; clearTimeout(retry); attempt(); };
   // if the direct link does not open in a while, also try through the relay; whichever opens first is used
   let hub = null, rc = null;
   const useRelay = () => { if (!ok() || joined || rc && !rc._closed) return; hub = hub || relayHub(me, 'll1'); const c = rc = hub.dial(id); bindGuest(c); };
@@ -5211,7 +5293,9 @@ function join(room) {
     if (me.disconnected) return again();
     try { conn && !conn.relay && conn.close(); } catch (e) {}
     const c = conn = me.connect(id, { reliable: true });
-    setTimeout(() => { if (!c.open) useRelay(); }, 14000);
+    setTimeout(() => { if (!c.open) useRelay(); }, 6000);
+    // without the backup route, a call nobody picks up is made again sooner
+    if (c.routes && !c.routes.some(r => r._kind === 'mq')) setTimeout(() => { if (c === conn && !c.open && !joined && !c.routes.some(r => r.peerConnection && r.peerConnection.remoteDescription)) { clearTimeout(stuck); again(); } }, 6000);
     const stuck = setTimeout(() => { if (c === conn && !c.open) { stuckN++; again(); } }, 12000);
     const pc = c.peerConnection; if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (pc.iceConnectionState === 'failed' && c === conn && !c.open) { clearTimeout(stuck); stuckN = Math.max(2, stuckN + 1); again('natErr'); } });
     c.on('open', () => clearTimeout(stuck));
@@ -5220,7 +5304,7 @@ function join(room) {
   function bindGuest(c) {
     c.on('open', () => {
       if (conn && conn.open && conn !== c) { c.close(); return; }
-      conn = c; lobbyMsg('joinedWait'); c.send({ t: 'join', name: myName, deck: myDeck, lv: PROG.lv, role: PROG.role, base: PROG.base, g: GID, n0: actQ.length ? actQ[0].n - 1 : actSeq });
+      conn = c; lobbyMsg('joinedWait'); c.send(Object.assign({ t: 'join' }, mePack(), { n0: actQ.length ? actQ[0].n - 1 : actSeq })); c._sy = JSON.stringify(Object.assign({ t: 'me' }, mePack())); c._in = 1;
     });
     c.on('data', d => {
       if (!d || c !== conn) return;
@@ -5229,13 +5313,24 @@ function join(room) {
       if (d.t === 'no') { toast(U('no_' + d.r), true); return; }
       if (d.t === 'ping') { if (d.k != null) try { c.send({ t: 'pong', k: d.k }); } catch (e) {} return; }
       if (d.t === 'pong') { gotPong(d.k); return; }
-      if (d.t === 'busy') { if (busyN++ < 6) { try { c.close(); } catch (e) {} conn = null; return again('rejoining'); } return fail('full'); }
+      if (d.t === 'busy') { if (busyN++ < 3) { try { c.close(); } catch (e) {} conn = null; return again('rejoining'); } return fail('full'); }
+      if (d.t === 'bye') { const w = RM && RM.lob; return fail('roomShut', w ? { p: w.n } : null); }
+      if (d.t === 'lob') {
+        if (!joined) entered(); d.n = clean(d.n); d.st = clamp(d.st | 0, 0, NSTAGE - 1); if (!DIFF[d.df]) d.df = 'normal'; RM.lob = d; const v = G.cur;
+        if (!d.g && playing()) { if (v && v.ph === 'over') { grant(v); $('#againBtn').hidden = $('#nextBtn').hidden = true; } else { toLobby(); toast(U('hostLob', { p: d.n })); } }    // the host left: stay on the result as long as you like
+        renderRoom(); return;
+      }
       if (d.t === 's') {
         if (d.ak != null) { actQ = actQ.filter(q => q.n > d.ak); pend = pend.filter(q => q.n > d.ak); }
         // the game arrives but the host has not heard us for 4 s: the link works one way only, so make a new one
         if (joined && d.hq >= 40) { const tn = performance.now(); c._hq0 = c._hq0 || tn; if (tn - c._hq0 > 3000 && !c._oneWay) { c._oneWay = true; try { c.close(); } catch (e) {} return; } } else c._hq0 = 0;
-        if (!joined) { joined = true; gNet = 0; clearTimeout(retry); lobbyMsg(null); show('game'); try { localStorage.setItem('ll-last', JSON.stringify({ c: room.toLowerCase(), t: Date.now() })); } catch (e) {} guestLost = () => rejoin(room); }
-        const v = decode(d);
+        if (!joined) entered();
+        const v = decode(d), id = v.md && v.md.id;
+        if (!playing()) {    // in the lobby: a battle that starts takes you in, unless it is the one you walked out of
+          if (id === skipMid || v.ph !== 'play' && (id !== inMid || id === granted)) return;
+          skipMid = null; G = freshG(); pend = []; actQ = []; audio(); show('game');
+        }
+        inMid = id;
         const tn = performance.now(), gap = tn - (G.at || tn); if (gap > 20 && gap < 400) G.iv = (G.iv || gap) * .8 + gap * .2;
         G.prev = G.cur || v; G.cur = v; G.at = tn;
         (d.FX || []).forEach(addFx);
@@ -5250,15 +5345,18 @@ function join(room) {
     if (!ok()) return; if (!joined && ['peer-unavailable', 'network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type)) return again(); if (!joined) fail('netErr', { e: e.type });
   });
 }
-// heartbeat: both sides ping every second. A phone stops the page while its owner is in another app,
-// so wait 45 s of silence before deciding the other player is gone.
+// heartbeat: both sides ping every second. A phone stops the page while its owner is in another app, so the host keeps
+// the line for 45 s. The guest looks for the room again much sooner: that costs nothing, its seat is kept
+let beatT = 0;
 setInterval(() => {
-  pingHud();
+  pingHud(); keepOn(); if (!conn) beatT = 0; syncRoom(); if (RM && !$('#sLobby').hidden) renderRoom();
   if (!conn || !conn.open) return;
   try { conn.send({ t: 'ping', k: Math.round(performance.now()) }); } catch (e) {}
   // a hidden host page gets no animation frames: keep the guest's view fed
-  if (role === 'host' && S && performance.now() - G.sendT > 1000 && backlog(conn) < 64000) try { conn.send(snap()); S.fxOut = []; } catch (e) {}
-  if (!lastSeen || Date.now() - lastSeen < 45000) return;
+  if (role === 'host' && S && S.pl[1] && performance.now() - G.sendT > 1000 && backlog(conn) < 64000) try { conn.send(snap()); S.fxOut = []; } catch (e) {}
+  const lim = role === 'host' ? 45000 : playing() ? 15000 : 8000, t = Date.now(), slept = beatT && t - beatT > 5000; beatT = t;
+  if (slept && lastSeen) lastSeen = Math.max(lastSeen, t - lim + 4000);    // this page itself was asleep: give the partner a moment to answer
+  if (!lastSeen || t - lastSeen < lim) return;
   if (role === 'host') dropGuest(conn);
   else if (role === 'guest' && guestLost) guestLost();
 }, 1000);
@@ -5288,7 +5386,7 @@ function frame(now) {
   if (role === 'solo' || role === 'host') {
     if (!S) return;
     if (dt > .025) { step(dt / 2); step(dt / 2); } else step(dt);
-    if (role === 'host' && conn && conn.open && now - G.sendT > sendMs() && backlog(conn) < 24000) { G.sendT = now; try { conn.send(snap()); } catch (e) {} S.fxOut = []; }
+    if (role === 'host' && S.pl[1] && conn && conn.open && now - G.sendT > sendMs() && backlog(conn) < 24000) { G.sendT = now; try { conn.send(snap()); } catch (e) {} S.fxOut = []; }
     else if (!conn) S.fxOut = [];
     if (S.fxOut.length > 200) S.fxOut.splice(0, S.fxOut.length - 200);
     V = hostView(); tickWait(V); render(V, now); hud(V); warm(V);
@@ -5703,7 +5801,7 @@ $('#pop').addEventListener('click', e => { if (e.target.id === 'pop') closePop()
 function saveDeck() {
   DSL.d[DSL.i] = myDeck.slice(); try { localStorage.setItem('ll-deck', JSON.stringify(myDeck)); localStorage.setItem('ll-decks', JSON.stringify(DSL)); } catch (e) {}
   if (myDeck.length >= DMIN && lobbyKey === 'deckNeed') lobbyMsg(null);
-  buildDeck();
+  buildDeck(); syncRoom();
 }
 // the lobby's two areas: the ten cards you fight with on top, every other card below it
 let swapK = null, colF = 'all', colS = 0, colQ = '';
@@ -5856,10 +5954,11 @@ function buildLobby() {
   buildDiff(); buildMode(); buildDeck();
   const b = $('#lobbyBtns'); b.innerHTML = '';
   const add = (k, cls, fn, a) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = U(k, a); x.onclick = () => { readName(); fn(); }; b.appendChild(x); };
-  const room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12);
+  if (RM) { if (RM.r === 'h' && RM.on) { add('soloInstead', 'ghost rmgo', startRoom); $('#room')._k = ''; } renderRoom(); return; }
+  renderRoom(); const room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12).toLowerCase();
   if (room) { add('join', 'big', () => join(room)); if (!$('#lobbyMsg').textContent) lobbyMsg('invited', false, { c: room.toUpperCase() }); }
   let last = null; try { last = JSON.parse(localStorage.getItem('ll-last') || 'null'); } catch (e) {}
-  const lastOk = !room && last && Date.now() - last.t < 3 * 86400e3 && /^[a-z0-9]{4}$/.test(last.c);
+  const lastOk = !room && last && Date.now() - last.t < 30 * 864e5 && /^[a-z0-9]{4}$/.test(last.c);
   add('solo', room ? 'ghost' : 'big', startSolo);
   if (!room) add('create', 'ghost', () => host());
   if (lastOk) add('rejoinRoom', 'ghost', () => join(last.c), { c: last.c.toUpperCase() });
@@ -5879,13 +5978,16 @@ $('#pLang').onclick = () => $('#langBtn').click();
 $('#langBtn').onclick = () => { LANG = LANG === 'en' ? 'vi' : 'en'; try { localStorage.setItem('ll-lang', LANG); } catch (e) {} applyLang(); };
 const setSound = () => { $('#soundBtn').textContent = soundOn ? '🔊' : '🔇'; };
 $('#soundBtn').onclick = () => { soundOn = !soundOn; try { localStorage.setItem('ll-sound', soundOn ? 'on' : 'off'); } catch (e) {} setSound(); audio(); };
-$('#copyBtn').onclick = async () => { const i = $('#invite'); try { await navigator.clipboard.writeText(i.value); } catch (e) { i.select(); document.execCommand('copy'); } $('#copyBtn').textContent = U('copied'); setTimeout(() => $('#copyBtn').textContent = U('copy'), 1500); };
-$('#shareBtn').onclick = () => navigator.share({ title: 'Lantern Lanes', url: $('#invite').value }).catch(() => {});
-// start alone while the room stays open: the partner takes the second seat when they arrive
-$('#soloInstead').onclick = () => { if (role !== 'host' || S) return; newGame([me0()], myDiff, gcfg()); show('game'); };
+$('#name').addEventListener('change', () => { readName(); syncRoom(); renderRoom(); });
 setSound(); applyLang(); resize();
-if (!q.get('gift')) freshen();
+// a reload walks back into its room, and an invite link goes straight in: no code to type. First a quick look for a newer game
+(async () => {
+  const gift = q.get('gift'), room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12).toLowerCase(), ss = readSess(); myName = clean($('#name').value);
+  if (!gift && await Promise.race([freshen(), new Promise(r => setTimeout(r, 1500))])) return;
+  if (typeof DualPeer === 'undefined' || peer || S || RM) return;
+  if (ss && (!room || room === ss.c)) ss.r === 'h' ? host(ss.c) : join(ss.c); else if (room.length >= 4) join(room);
+})();
 if (q.get('gift')) { redeem(q.get('gift')); q.delete('gift'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); }
-if (typeof Peer === 'undefined') lobbyMsg('libErr', true);
-window.__ll = { doPick, volley, PARTY, superOf, secOf, lastSt, stageOpen, TRIAL, GOAL, NC, REGIONS, stNo, refAt, get BR() { return BR; }, warm, hud, tuneFx, sBuf, get fxMs() { return fxMs; }, set fxMs(x) { fxMs = x; }, get RES() { return RES; }, get DPR() { return DPR; }, get sWk() { return sWk; }, SPR, GLOWS, get FXQ() { return FXQ; }, set FXQ(x) { FXQ = x; }, SND, SPS, SFX, sMake, snd, sDep, sHit, sFall, SBUF, get AC() { return AC; }, get sOut() { return sOut(); }, get sLive() { return sLive; }, ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
+if (typeof DualPeer === 'undefined') lobbyMsg('libErr', true);
+window.__ll = { doPick, volley, PARTY, superOf, secOf, lastSt, stageOpen, TRIAL, GOAL, NC, REGIONS, stNo, refAt, get BR() { return BR; }, warm, hud, tuneFx, sBuf, get fxMs() { return fxMs; }, set fxMs(x) { fxMs = x; }, get RES() { return RES; }, get DPR() { return DPR; }, get sWk() { return sWk; }, SPR, GLOWS, get FXQ() { return FXQ; }, set FXQ(x) { FXQ = x; }, SND, SPS, SFX, sMake, snd, sDep, sHit, sFall, SBUF, get AC() { return AC; }, get sOut() { return sOut(); }, get sLive() { return sLive; }, ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get peer() { return peer; }, get RM() { return RM; }, get mateP() { return mateP; }, toLobby, leaveRoom, startRoom, wakeUp, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
 })();

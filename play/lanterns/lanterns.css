@@ -70,9 +70,13 @@ input{width:100%;font:inherit;color:var(--ink);background:#0c111c;border:1px sol
 .msg.err{color:#ff9a8a}
 .how{margin-top:12px;font-size:13px;color:var(--mute);background:rgba(255,255,255,.04);border:1px dashed var(--line);border-radius:14px;padding:8px 12px}
 .how b{color:var(--ink)}.how ul{margin:4px 0 0;padding-left:16px}.how li{margin:2px 0}
-.code{text-align:center;font-size:18px}.code b{font-size:34px;letter-spacing:6px;color:var(--amber);margin-left:8px}
 .invite{display:flex;gap:8px;margin-bottom:8px}.invite input{font-size:13px}
 #shareBtn{width:100%}
+.room{margin:0 0 12px;padding:12px;border-radius:16px;background:linear-gradient(180deg,#24406b,#1a2a50);border:2px solid #4f8fe0;display:flex;flex-direction:column;gap:8px}.room[hidden]{display:none}
+.room p{margin:0;font-size:13.5px;color:#cfdcf5;text-align:center;line-height:1.35}.room .msg:not(.err){color:#ffdf9a}.room .rmn{font-weight:800;color:#fff}
+.rmh{display:flex;align-items:center;gap:8px;font-weight:800}.rmh strong{flex:1;font-size:28px;line-height:1;letter-spacing:5px;color:var(--amber)}.rmh .chip{min-height:34px;color:var(--ink)}
+.rms{list-style:none;margin:0;padding:0;display:grid;gap:5px}.rms li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:11px;background:rgba(0,0,0,.28);min-width:0}.rms b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.rms small{margin-left:auto;font-size:12.5px;font-weight:700;color:#8ff0cd;text-align:right}.rms .off small{color:#ffc07a}
+.room .invite{margin:0}.room .invite input{min-width:0}.room .invite .btn{white-space:nowrap;padding:8px 12px}.rmgo{width:100%}
 .dots::after{content:'';animation:dots 1.4s steps(4) infinite}
 @keyframes dots{25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 

@@ -31,11 +31,17 @@
       if (this.dead) return;
       let ws; try { ws = this.ws = new WebSocket(this.url, 'mqtt'); } catch (e) { return this._retry(); }
       ws.binaryType = 'arraybuffer'; this.buf = new Uint8Array(0);
-      ws.onopen = () => ws.send(pkt(0x10, [...mstr('MQTT'), 4, 2, 0, 40, ...mstr('nd' + rnd(14))]));
-      ws.onmessage = ev => { const d = new Uint8Array(ev.data), b = new Uint8Array(this.buf.length + d.length); b.set(this.buf); b.set(d, this.buf.length); this.buf = b; this._parse(); };
+      ws.onopen = () => this.ws === ws && ws.send(pkt(0x10, [...mstr('MQTT'), 4, 2, 0, 40, ...mstr('nd' + rnd(14))]));
+      ws.onmessage = ev => { if (this.ws !== ws) return; this.rx = Date.now(); const d = new Uint8Array(ev.data), b = new Uint8Array(this.buf.length + d.length); b.set(this.buf); b.set(d, this.buf.length); this.buf = b; this._parse(); };
       ws.onclose = ws.onerror = () => { if (this.ws !== ws) return; this.ws = null; clearInterval(this.ping); const was = this.ok; this.ok = false; if (was) this.emit('down'); this._retry(); };
     }
     _retry() { if (this.dead || this._rt) return; this.fails++; this.emit('fail'); this._rt = setTimeout(() => { this._rt = null; this._go(); }, Math.min(30000, 1000 * 2 ** Math.min(this.fails, 5))); }
+    // drop the socket and open a new one now: after a phone sleeps, the old one may look open and be dead
+    fresh() {
+      if (this.dead) return; clearTimeout(this._rt); this._rt = null; clearInterval(this.ping); const ws = this.ws, was = this.ok; this.ws = null; this.ok = false; this.fails = 0;
+      if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(); } catch (e) {} }
+      if (was) this.emit('down'); this._go();
+    }
     kick() { if (this._rt && !this.ok) { clearTimeout(this._rt); this._rt = null; this._go(); } }
     _parse() {
       for (;;) {
@@ -49,7 +55,7 @@
           this.ws.send(pkt(0x82, [0, 1, ...mstr(this.topic), 0]));
         } else if (type === 9) {                // SUBACK
           this.ok = true; this.fails = 0; clearInterval(this.ping);
-          this.ping = setInterval(() => { try { this.ws && this.ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 25000);
+          this.ping = setInterval(() => { if (Date.now() - this.rx > 70000) return this.fresh(); try { this.ws && this.ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 25000);
           this.emit('up');
         } else if (type === 3) {                // PUBLISH (QoS 0)
           const tl = (body[0] << 8) | body[1], qos = (b[0] >> 1) & 3, off = 2 + tl + (qos ? 2 : 0);
@@ -112,7 +118,7 @@
     _send(m) { m.c = this.cid; this.mp.send(this.peer, m, this.via); }
     _hi() {
       this._send({ k: 'hi' }); let n = 0;
-      this._hiT = setInterval(() => { if (this.pc || this._closed) return clearInterval(this._hiT); if (++n >= 3) { clearInterval(this._hiT); this.unavail = true; this.emit('unavailable'); this.mp.emit('error', { type: 'peer-unavailable', message: 'Could not connect to peer ' + this.peer }); return; } this._send({ k: 'hi' }); }, 1500);
+      this._hiT = setInterval(() => { if (this.pc || this._closed) return clearInterval(this._hiT); if (++n === 3) { this.unavail = true; this.emit('unavailable'); this.mp.emit('error', { type: 'peer-unavailable', message: 'Could not connect to peer ' + this.peer }); if (this._closed) return; } if (n > 40) return clearInterval(this._hiT); this._send({ k: 'hi' }); }, 1500);
     }
     _pc() {
       const pc = this.pc = new RTCPeerConnection((this.mp.opts && this.mp.opts.config) || {});
@@ -133,7 +139,7 @@
         if (m.k === 'ok' && this.caller && !this.pc) {
           clearInterval(this._hiT); const pc = this._pc(); this._dc(pc.createDataChannel('d', { ordered: true }));
           await pc.setLocalDescription(await pc.createOffer()); this._send({ k: 'sdp', d: pc.localDescription.toJSON ? pc.localDescription.toJSON() : { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
-          this._rlT = setTimeout(() => { if (!this.open && !this._closed) this._toRelay(); }, 6000);
+          this._rlT = setTimeout(() => { if (!this.open && !this._closed) this._toRelay(); }, this.mp.opts.relayMs || 6000);    // the direct line still takes over if it opens later
         } else if (m.k === 'sdp') {
           if (m.d.type === 'offer') {
             if (this.pc) return; const pc = this._pc(); pc.ondatachannel = e => this._dc(e.channel);
@@ -215,7 +221,7 @@
       this.id = this.wantId || 'g-' + rnd(12); this.destroyed = false; this._open = false; this._dc = new Set(); this._sockL = []; this.pjN = 0;
       const self = this;
       this.socket = { on(ev, fn) { self._sockL.push([ev, fn]); if (self.pj && self.pj.socket) self.pj.socket.on(ev, fn); return this; }, send(m) { if (self.pj && self.pj.socket && !self.pj.destroyed) self.pj.socket.send(m); } };
-      this.mq = new MqttPeer(this.id, { config: this.opts.config, claim: hasId });
+      this.mq = new MqttPeer(this.id, { config: this.opts.config, claim: hasId, relayMs: this.opts.relayMs });
       this.mq.on('open', () => this._check());
       this.mq.on('disconnected', () => this._check());
       this.mq.on('connection', c => this.emit('connection', c));
@@ -263,6 +269,13 @@
     _go() { if (this.destroyed || this._open) return; if (!(this.pj && this.pj.open) && !this.mq.open) return; this._open = true; this.emit('open', this.id); }
     connect(dst, opts) { return new DualConn(this, dst, opts); }
     reconnect() { if (this.destroyed) return; this.mq.reconnect(); const pj = this.pj; if (pj && !pj.destroyed && pj.disconnected && !this._pjT) try { pj.reconnect(); } catch (e) {} }
+    // the page was asleep: open every line afresh (links that are already open stay)
+    wake() {
+      if (this.destroyed) return; for (const c of this.mq.cl) c.fresh();
+      const pj = this.pj, stop = () => { clearTimeout(this._pjT); this._pjT = null; }; if (!pj) return; this.pjN = 0;
+      if (pj.destroyed) { stop(); this._newPj(); return; }
+      try { if (!pj.disconnected) pj.disconnect(); stop(); pj.reconnect(); } catch (e) {}
+    }
     destroy() { if (this.destroyed) return; this.destroyed = true; this._open = false; clearTimeout(this._pjT); clearTimeout(this._wait); for (const c of [...this._dc]) c.close(); try { this.pj && this.pj.destroy(); } catch (e) {} this.mq.destroy(); this.emit('close'); }
   }
   window.DualPeer = DualPeer;

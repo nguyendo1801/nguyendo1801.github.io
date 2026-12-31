@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/play/lanterns/lanterns.css?v=33">
+<link rel="stylesheet" href="/play/lanterns/lanterns.css?v=34">
 </head>
 <body>
 <canvas id="cv" aria-label="Battlefield"></canvas>
@@ -21,6 +21,7 @@
     <div class="top-row"><a class="home" href="/">← Nguyen Do</a><span><button class="chip" id="langBtn" type="button">EN · VI</button> <button class="chip" id="soundBtn" type="button">🔊</button></span></div>
     <h1>Lantern <span>Lanes</span></h1>
     <p class="sub" data-t="tagline"></p>
+    <section class="room" id="room" aria-live="polite" hidden></section>
     <label for="name" data-t="yourName"></label>
     <input id="name" maxlength="14" autocomplete="nickname">
     <label data-t="modeL"></label>
@@ -43,18 +44,6 @@
       <div class="deck" id="deck"></div>
     </section>
     <div class="how" id="how"></div>
-  </div>
-</section>
-
-<section class="screen" id="sWait" hidden>
-  <div class="panel">
-    <h1 data-t="roomReady"></h1>
-    <p class="sub" data-t="roomSub"></p>
-    <p class="code"><span data-t="roomCode"></span><b id="roomCode">····</b></p>
-    <div class="invite"><input id="invite" readonly aria-label="Invite link"><button class="btn" type="button" id="copyBtn" data-t="copy"></button></div>
-    <button class="btn ghost" type="button" id="shareBtn" hidden data-t="share"></button>
-    <p class="msg"><span class="dots" data-t="waiting"></span></p>
-    <div class="btns"><button class="btn ghost" type="button" id="soloInstead" data-t="soloInstead"></button></div>
   </div>
 </section>
 
@@ -100,7 +89,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="/play/relay.js?v=2"></script>
-<script src="/play/mqnet.js?v=1"></script>
-<script src="/play/lanterns/lanterns.js?v=68"></script>
+<script src="/play/mqnet.js?v=2"></script>
+<script src="/play/lanterns/lanterns.js?v=69"></script>
 </body>
 </html>
