@@ -82,11 +82,12 @@
     get disconnected() { return !this.open && !this.destroyed; }
     _up() {
       if (this.destroyed || this.open) return;
-      if (this.claimed || !this.opts.claim) { this.claimed = true; this.open = true; return this.emit('open', this.id); }
+      // back after a break: if somebody else took this id meanwhile, they answer and the owner of this peer is told
+      if (this.claimed || !this.opts.claim) { if (this.opts.claim) { this._re = Date.now(); this.send(this.id, { k: 'who', re: 1 }); } this.claimed = true; this.open = true; return this.emit('open', this.id); }
       if (this._claiming) return;
       // make sure nobody else is using this id (a room code someone is already hosting)
       this._claiming = true; this._taken = false; this.send(this.id, { k: 'who' });
-      setTimeout(() => { this._claiming = false; if (this.destroyed) return; if (this._taken) return this.emit('error', { type: 'unavailable-id', message: 'ID "' + this.id + '" is taken' }); this.claimed = true; if (this.cl.some(c => c.ok)) { this.open = true; this.emit('open', this.id); } }, 1300);
+      setTimeout(() => { this._claiming = false; if (this.destroyed) return; if (this._taken) return this.emit('error', { type: 'unavailable-id', live: true, message: 'ID "' + this.id + '" is taken' }); this.claimed = true; if (this.cl.some(c => c.ok)) { this.open = true; this.emit('open', this.id); } }, 1300);
     }
     _down() { if (this.open && !this.cl.some(c => c.ok)) { this.open = false; this.emit('disconnected'); } }
     send(dst, m, via) {
@@ -97,8 +98,11 @@
     _msg(m, bi) {
       if (!m || !m.k || m.x === this.inst || this.destroyed) return;
       if (this.seen.has(m.i)) return; this.seen.add(m.i); this.seenQ.push(m.i); if (this.seenQ.length > 600) this.seen.delete(this.seenQ.shift());
-      if (m.k === 'who') { if (this.claimed && m.s === this.id) this.send(this.id, { k: 'here' }); return; }
-      if (m.k === 'here') { if (this._claiming) this._taken = true; return; }
+      if (m.k === 'who') {    // two that ask at the same moment: the higher number keeps the id
+        const asking = this._claiming || m.re && Date.now() - (this._re || 0) < 4000;
+        if (m.s === this.id && (asking ? this.inst > m.x : this.claimed)) this.send(this.id, { k: 'here' }); return;
+      }
+      if (m.k === 'here') { if (this._claiming) this._taken = true; else if (this.claimed && Date.now() - (this._re || 0) < 4000) { this._re = 0; this.emit('error', { type: 'unavailable-id', live: true, message: 'ID "' + this.id + '" was taken' }); } return; }
       const key = m.s + '|' + m.c; let c = this.conns.get(key);
       if (m.k === 'hi') {
         if (!this.open) return;
@@ -245,7 +249,7 @@
         if (e.type === 'peer-unavailable') { const m = String(e.message || ''); for (const c of this._dc) if (m.indexOf(c.peer) >= 0) c._pjUnavailable(); return; }
         if (e.type === 'unavailable-id') {
           // the PeerJS server still holds our room for an old connection; MQTT can carry the room meanwhile
-          this._pjTaken = true; this._pjLater(() => this._newPj(), 6000);
+          this._pjTaken = true; this._pjLater(() => this._newPj(), 6000); this.emit('pj-taken'); if (this.destroyed) return;
           if (!this.mq.open && this.mq.cl.every(c => !c.ok && c.fails > 0)) this.emit('error', e);
           return;
         }

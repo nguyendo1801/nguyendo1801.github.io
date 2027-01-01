@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, relayMs: 3000, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 69;
+const BUILD = 70;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -600,7 +600,7 @@ const TX = {
     deckH: 'Battle deck', deckSlot: 'Deck {n}', slotE: 'Empty', swapT: 'Tap the card that {n} replaces', swapNo: 'Cancel', swapIn: 'Swap into deck', collH: 'Card collection', collN: '{n} cards', findL: 'Find a card by name', findX: 'Clear search', findN: '{n} found', find0: 'No card with that name.', inDeck: 'in your deck', fAll: 'All', sCost: 'By energy', sRar: 'By rarity', sLv: 'By level', deckUsed: 'Switched to “{n}”.', deckNeed: 'Your deck needs 8 to 10 cards (you have {n}).', deckFull: 'You already have 10: take one out first.',
     solo: 'Play solo', create: 'Make a co-op room', join: 'Join the room', joinCode: 'Join', codeIn: 'Room code', rejoinRoom: 'Back to room {c}', invited: 'You are invited to room {c}.',
     copy: 'Copy link', copied: 'Copied!', share: 'Share…', soloInstead: 'Start alone, they can jump in',
-    connecting: 'Connecting…', netRetry: 'The network dropped, trying again…', netErr: 'Network error ({e}). Try again.', holdRoom: 'Getting room {c} back…', waitHost: 'Looking for the room… The host must have the page open. Check the code too.', natErr: 'The two phones cannot reach each other yet, trying another way…', roomClosed: 'No room with that code. Check it and try again.', joinedWait: 'You are in!', rejoining: 'Reconnecting…', full: 'That room already has two players.', libErr: 'The connection library did not load: only solo works now.',
+    connecting: 'Connecting…', netRetry: 'The network dropped, trying again…', netErr: 'Network error ({e}). Try again.', holdRoom: 'Getting room {c} back…', waitHost: 'Keep this page open: as soon as your partner opens the game too, you are connected. Check that the code is the same.', natErr: 'The room is there, but your two networks do not let each other through. Get on the same Wi-Fi, or both switch to mobile data. Still trying…', roomClosed: 'No room with that code. Check it and try again.', joinedWait: 'You are in!', rejoining: 'Reconnecting…', full: 'That room already has two players.', libErr: 'The connection library did not load: only solo works now.',
     next: 'Next', no_energy: 'Not enough energy.', no_zone: 'Drop units on your own half (dark areas are closed).', no_gone: 'That card is no longer in your hand.', no_over: 'The battle is over.', no_echo: 'Play another card first, then the Copycat can copy it.', echoT: 'Copy!', no_paused: 'The game is paused.', no_wait: 'Wait for the next card.',
     dbl: 'Double energy!', go: 'Fight!', aiStyle: 'The computer plays: {s}', st_beatdown: 'Heavy push', st_siege: 'Siege', st_air: 'Air raid', st_rush: 'Rush', st_swarm: 'Swarm', st_control: 'Defend and counter', st_chip: 'Spell chip', aiTag: 'Computer · {d}', usTag: 'You', usTag2: 'Your team', timeL: 'Time', tri: 'Triple energy!', otL: 'Overtime', ot: 'Overtime: next lantern wins!', win: 'Victory!', lose: 'Defeat', draw: 'Draw', endSub: 'Lanterns out: {a} for you, {b} for the computer · {d} · {s}', again: 'Play again', menu: 'Back to menu',
     paused: 'Paused', pausedBy: '{p} paused the game', resume: 'Resume', quit: 'Quit', mateOff: 'offline', mateLeft: '{p} lost the connection: their cards wait until they come back.', mateIn: '{p} joined the battle!',
@@ -613,7 +613,7 @@ const TX = {
     deckH: 'Bộ bài chiến đấu', deckSlot: 'Bộ bài {n}', slotE: 'Trống', swapT: 'Chạm lá muốn bỏ ra để thay bằng {n}', swapNo: 'Thôi', swapIn: 'Đổi vào bộ bài', collH: 'Bộ sưu tập', collN: '{n} lá', findL: 'Tìm lá bài theo tên', findX: 'Xóa ô tìm', findN: 'tìm thấy {n} lá', find0: 'Không có lá nào tên như vậy.', inDeck: 'đang trong bộ bài', fAll: 'Tất cả', sCost: 'Theo năng lượng', sRar: 'Theo độ hiếm', sLv: 'Theo cấp', deckUsed: 'Đã đổi sang bộ “{n}”.', deckNeed: 'Bộ bài cần từ 8 đến 10 lá (đang có {n}).', deckFull: 'Đã đủ 10 lá: bỏ bớt một lá trước.',
     solo: 'Chơi một mình', create: 'Tạo phòng chơi đôi', join: 'Vào phòng', joinCode: 'Vào', codeIn: 'Mã phòng', rejoinRoom: 'Vào lại phòng {c}', invited: 'Bạn được mời vào phòng {c}.',
     copy: 'Chép link', copied: 'Đã chép!', share: 'Chia sẻ…', soloInstead: 'Đánh trước, bạn vào sau cũng được',
-    connecting: 'Đang kết nối…', netRetry: 'Mạng chập chờn, đang thử lại…', netErr: 'Lỗi mạng ({e}). Thử lại nhé.', holdRoom: 'Đang lấy lại phòng {c}…', waitHost: 'Đang tìm phòng… Chủ phòng phải đang mở trang. Xem lại mã có đúng không.', natErr: 'Hai máy chưa nối được với nhau, đang thử đường khác…', roomClosed: 'Không thấy phòng có mã này. Kiểm tra lại nhé.', joinedWait: 'Vào rồi!', rejoining: 'Đang nối lại…', full: 'Phòng này đã đủ hai người.', libErr: 'Không tải được thư viện kết nối: giờ chỉ chơi một mình được.',
+    connecting: 'Đang kết nối…', netRetry: 'Mạng chập chờn, đang thử lại…', netErr: 'Lỗi mạng ({e}). Thử lại nhé.', holdRoom: 'Đang lấy lại phòng {c}…', waitHost: 'Cứ để trang này mở: người kia mở game là hai bạn gặp nhau ngay. Nhớ xem mã có giống nhau không.', natErr: 'Đã thấy phòng, nhưng mạng của hai máy không cho nối với nhau. Thử bắt chung một Wi-Fi, hoặc cả hai chuyển sang 4G. Vẫn đang thử tiếp…', roomClosed: 'Không thấy phòng có mã này. Kiểm tra lại nhé.', joinedWait: 'Vào rồi!', rejoining: 'Đang nối lại…', full: 'Phòng này đã đủ hai người.', libErr: 'Không tải được thư viện kết nối: giờ chỉ chơi một mình được.',
     next: 'Tiếp', no_energy: 'Chưa đủ năng lượng.', no_zone: 'Chỉ thả quân ở nửa sân của mình (vùng tối là không được).', no_gone: 'Lá này không còn trong tay.', no_over: 'Trận đã xong.', no_echo: 'Đánh một lá khác trước, rồi Mèo Nhại mới có gì để chép.', echoT: 'Nhại lại!', no_paused: 'Đang tạm dừng.', no_wait: 'Chờ lá bài tiếp theo.',
     dbl: 'Năng lượng ×2!', go: 'Bắt đầu!', aiStyle: 'Máy chọn lối đánh: {s}', st_beatdown: 'Đẩy quân trâu', st_siege: 'Công thành', st_air: 'Không quân', st_rush: 'Đánh nhanh', st_swarm: 'Bầy đàn', st_control: 'Thủ rồi phản công', st_chip: 'Phép rỉa máu', aiTag: 'Máy · {d}', usTag: 'Bạn', usTag2: 'Đội mình', timeL: 'Thời gian', tri: 'Năng lượng ×3!', otL: 'Hiệp phụ', ot: 'Hiệp phụ: hạ đèn trước là thắng!', win: 'Chiến thắng!', lose: 'Thua rồi', draw: 'Hòa', endSub: 'Đèn bị hạ: máy mất {a}, mình mất {b} · {d} · {s}', again: 'Đấu lại', menu: 'Về sảnh',
     paused: 'Tạm dừng', pausedBy: '{p} đã tạm dừng', resume: 'Chơi tiếp', quit: 'Thoát', mateOff: 'mất mạng', mateLeft: '{p} mất kết nối: bài của họ chờ tới khi họ vào lại.', mateIn: '{p} đã vào trận!',
@@ -713,8 +713,8 @@ Object.assign(TX.en, { reg_coral: 'Coral Bay', reg_bamboo: 'Swordsman Bamboo Woo
 Object.assign(TX.vi, { reg_coral: 'Vịnh San Hô', reg_bamboo: 'Rừng Trúc Kiếm Khách', reg_volcano: 'Đảo Núi Lửa', reg_icefall: 'Sông Băng', reg_market: 'Chợ Nổi Ba Cầu', reg_pass: 'Cầu Độc Đạo', reg_bog: 'Đầm Khí Độc', reg_bloodcave: 'Hang Dơi Máu', reg_clockwork: 'Xưởng Thuốc Nổ', reg_savanna: 'Thảo Nguyên Cuồng Nộ', reg_bronze: 'Thành Chuông Đồng', reg_rift: 'Khe Nứt Không Gian', reg_aurora: 'Miền Cực Quang', reg_sunken: 'Thủy Cung', reg_inferno: 'Vực Dung Nham', reg_starsea: 'Biển Sao', reg_throne: 'Điện Đèn Vĩnh Hằng',
   mod_tide: 'Cứ 24 giây nước lũ dâng: quân dưới đất ở gần sông của cả hai bên bị cuốn lùi và bị chậm. Khổng lồ và quân biết bơi đứng vững.', mod_champ: 'Cứ 4 lần thả quân, máy có một lần ra Quán Quân: máu gần gấp đôi, đánh đau hơn 35%.', mod_geyser: 'Cứ 9 giây có 3 cột lửa phun lên, đốt và hất văng quân dưới đất của cả hai bên. Thấy vòng tròn thì tránh.', mod_icy: 'Sông đóng băng: quân đi thẳng qua sông ở mọi chỗ, không cần cầu.', mod_mid: 'Có cây cầu thứ ba ở giữa, dẫn thẳng tới đèn lớn. Máy cũng dùng cầu này.', mod_lone: 'Chỉ có một cây cầu ở giữa, mọi quân dưới đất phải đi qua đó.', mod_miasma: 'Khí độc: quân của bạn mất dần 1,3% máu mỗi giây, thấp nhất còn 20%.', mod_vamp: 'Quân của máy hút máu: hồi 35% sát thương mỗi đòn đánh.', mod_burst: 'Quân của máy chết là nổ, đốt mọi quân đứng gần.', mod_fury: 'Quân của máy còn dưới nửa máu thì nổi điên: đánh và chạy nhanh hơn 50%.', mod_hush: 'Cứ 26 giây một đèn của bạn ngủ quên 8 giây, không bắn được.', mod_gate: 'Cứ 30 giây một cổng không gian mở ra, thả miễn phí một quân mạnh của máy ngay trước cầu.',
   tideB: 'Nước lũ sắp tới!', hushB: 'Một đèn của bạn ngủ quên!', gateB: 'Cổng không gian mở ra!', mainB: 'Đèn lớn nổi giận!', chap: 'Chương {n}: ải {a} đến {b}' });
-Object.assign(TX.en, { roomT: 'Room', leaveRm: 'Leave room', rmInv: 'Send this link or code to your partner. The same link keeps working, and once you are both in, you stay in the room after every battle.', rmYou: '{p} (you)', rmWait: 'Waiting for your partner', rmOk: 'in the room', rmEd: 'building a deck', rmOff: 'lost the connection, waiting for them', rmGo: '⚔️ Start, both of you go in', rmPick: 'Next battle: {s}', rmGw: 'When the host starts, you go straight into the battle.', rmPlay: 'A battle is on', rmIn: 'Go into the battle', rmEnd: 'looking at the result', mateRm: '{p} is in the room!', hostLob: '{p} went back to the lobby.', roomShut: 'The host closed the room.', mateBye: '{p} left the room.', mateAway: 'in the lobby' });
-Object.assign(TX.vi, { roomT: 'Phòng', leaveRm: 'Rời phòng', rmInv: 'Gửi link hoặc mã này cho đồng đội. Link dùng lại được nhiều ngày, và khi đã vào thì cả hai ở luôn trong phòng, hết trận không phải nhập lại mã.', rmYou: '{p} (bạn)', rmWait: 'Đang chờ đồng đội vào', rmOk: 'đã vào phòng', rmEd: 'đang xếp bộ bài', rmOff: 'mất kết nối, đang chờ vào lại', rmGo: '⚔️ Bắt đầu, cả hai cùng vào', rmPick: 'Trận tới: {s}', rmGw: 'Chủ phòng bấm bắt đầu là bạn vào trận luôn.', rmPlay: 'Trận đang diễn ra', rmIn: 'Vào trận', rmEnd: 'đang xem kết quả', mateRm: '{p} đã vào phòng!', hostLob: '{p} đã về sảnh.', roomShut: 'Chủ phòng đã đóng phòng.', mateBye: '{p} đã rời phòng.', mateAway: 'đang ở sảnh' });
+Object.assign(TX.en, { roomT: 'Room', leaveRm: 'Leave room', rmInv: 'Send this link or code to your partner. The room opens by itself whenever you open the game, so the same link keeps working, and once you are both in, you stay in the room after every battle.', rmYou: '{p} (you)', rmWait: 'Waiting for your partner', rmOk: 'in the room', rmEd: 'building a deck', rmOff: 'lost the connection, waiting for them', rmGo: '⚔️ Start, both of you go in', rmPick: 'Next battle: {s}', rmGw: 'When the host starts, you go straight into the battle.', rmPlay: 'A battle is on', rmIn: 'Go into the battle', rmEnd: 'looking at the result', mateRm: '{p} is in the room!', hostLob: '{p} went back to the lobby.', roomShut: 'The host closed the room.', mateBye: '{p} left the room.', mateAway: 'in the lobby', rmSeek: 'Looking for your partner', otherTab: 'This room is now open in another tab.', netOk: 'Meeting server {a} · backup {b} · game {v}', netNo: 'This phone cannot reach the meeting servers. Try other Wi-Fi or mobile data. (game {v})' });
+Object.assign(TX.vi, { roomT: 'Phòng', leaveRm: 'Rời phòng', rmInv: 'Gửi link hoặc mã này cho đồng đội. Mỗi lần bạn mở game là phòng này tự mở lại, nên link dùng mãi được, và khi đã vào thì cả hai ở luôn trong phòng, hết trận không phải nhập lại mã.', rmYou: '{p} (bạn)', rmWait: 'Đang chờ đồng đội vào', rmOk: 'đã vào phòng', rmEd: 'đang xếp bộ bài', rmOff: 'mất kết nối, đang chờ vào lại', rmGo: '⚔️ Bắt đầu, cả hai cùng vào', rmPick: 'Trận tới: {s}', rmGw: 'Chủ phòng bấm bắt đầu là bạn vào trận luôn.', rmPlay: 'Trận đang diễn ra', rmIn: 'Vào trận', rmEnd: 'đang xem kết quả', mateRm: '{p} đã vào phòng!', hostLob: '{p} đã về sảnh.', roomShut: 'Chủ phòng đã đóng phòng.', mateBye: '{p} đã rời phòng.', mateAway: 'đang ở sảnh', rmSeek: 'Đang tìm người kia', otherTab: 'Phòng này vừa mở ở một thẻ khác.', netOk: 'Máy chủ ghép phòng {a} · dự phòng {b} · bản {v}', netNo: 'Máy này không tới được máy chủ ghép phòng. Thử đổi Wi-Fi hoặc 4G. (bản {v})' });
 Object.assign(TX.en, { bigB: 'Giants are coming!', hunt_gulper: 'Toad Gulper is hungry!', hunt_sweeper: 'Broom Monk clears the way!', hunt_warden: 'Lantern Warden wakes up!',
   duoInfo: 'With two players the computer gets {n} free giant(s) every {t} s.', huntInfo: 'The computer calls hunters: the Toad Gulper swallows toads whole, the Broom Monk sweeps crowds away, the Lantern Warden stuns whoever sneaks up on a lantern.' });
 Object.assign(TX.vi, { bigB: 'Quân khủng kéo tới!', hunt_gulper: 'Khủng Long Nuốt Cóc!', hunt_sweeper: 'Sư Quét Chùa ra tay!', hunt_warden: 'Hộ Pháp Giữ Đèn!',
@@ -5098,7 +5098,7 @@ function checkVersion() {     // every 3 minutes: is a newer game on the site? t
 // in the lobby nothing can be lost, so a page left open or kept by the browser moves to the newest game by itself.
 // It tries once for each new version, and a gift code typed into an old page goes along
 async function freshen(gift) {
-  const idle = () => !S && !conn && !peer && !$('#sLobby').hidden && (gift || $('#pop').hidden); if (!idle()) return false;
+  const idle = () => !S && !(conn && conn.open) && !$('#sLobby').hidden && (gift || $('#pop').hidden); if (!idle()) return false;
   try {
     const m = /lanterns\.js\?v=(\d+)/.exec(await (await fetch('./?v=' + Date.now(), { cache: 'no-store' })).text()), n = m ? +m[1] : 0;
     if (n <= BUILD || !idle() || sessionStorage.getItem('ll-upd') === String(n)) return false;
@@ -5131,7 +5131,7 @@ const NETK = new Set(['connecting', 'netRetry', 'netErr', 'holdRoom', 'waitHost'
 // the room outlives the battles: { r: 'h' host or 'g' guest, c: code, on: the room is up, lob: what the host last told us }. mateP: the partner's name, deck and levels
 let RM = null, mateP = null, skipMid = null, inMid = null;
 const linkUp = () => !!(conn && conn.open) && (!lastSeen || Date.now() - lastSeen < 10000), roomMate = () => role === 'host' && mateP && linkUp();    // a partner silent for 10 s is away: start without them, they get their seat when they are back
-function setSess(r, c) { try { if (r) sessionStorage.setItem('ll-sess', JSON.stringify({ r, c })); else sessionStorage.removeItem('ll-sess'); } catch (e) {} }    // this tab's room, so a reload walks back into it
+function setSess(r, c, tmp) { try { if (r) sessionStorage.setItem('ll-sess', JSON.stringify({ r, c, tmp: tmp ? 1 : 0 })); else sessionStorage.removeItem('ll-sess'); } catch (e) {} }    // this tab's room, so a reload walks back into it
 function readSess() { try { const x = JSON.parse(sessionStorage.getItem('ll-sess') || 'null'); return x && /^[hg]$/.test(x.r) && /^[a-z0-9]{4,12}$/.test(x.c) ? x : null; } catch (e) { return null; } }
 const mePack = () => { const ok = validDeck(myDeck); return { name: myName, deck: ok ? myDeck : undefined, ed: ok ? 0 : 1, lv: PROG.lv, role: PROG.role, base: PROG.base, g: GID, aw: playing() ? 0 : 1 }; };
 // each side tells the other what changed: the guest its deck and levels, the host the battle it picked
@@ -5148,10 +5148,13 @@ function renderRoom() {
   let r = '';
   if (h) r = seat('👑', U('rmYou', { p: myName }), '', 'ok') + (mateP ? seat(on ? '🟢' : '🟠', mateP.n, U(!on ? 'rmOff' : mateP.ed ? 'rmEd' : 'rmOk'), on ? 'ok' : 'off') : RM.on ? `<li class="wait"><span aria-hidden="true">⏳</span><b class="dots">${esc(U('rmWait'))}</b></li>` : '');
   else if (L) r = seat(on ? '👑' : '🟠', L.n, on ? L.g === 2 ? U('rmEnd') : L.g ? U('rmPlay') : '' : U('rmOff'), on ? 'ok' : 'off') + seat('🟢', U('rmYou', { p: myName }), validDeck(myDeck) ? '' : U('rmEd'), 'ok');
+  else r = seat('🟢', U('rmYou', { p: myName }), '', 'ok') + `<li class="wait"><span aria-hidden="true">⏳</span><b class="dots">${esc(U('rmSeek'))}</b></li>`;
+  const net = on ? '' : netLine();
   const inv = h && RM.on && !(mateP && on), html = `<div class="rmh"><span>${esc(U('roomT'))}</span><strong>${esc(RM.c.toUpperCase())}</strong><button type="button" class="chip" id="rmLeave">${esc(U('leaveRm'))}</button></div>
     ${r ? `<ul class="rms">${r}</ul>` : ''}${inv ? `<p>${esc(U('rmInv'))}</p><div class="invite"><input id="invite" readonly aria-label="Link" value="${esc(inviteUrl())}"><button class="btn" type="button" id="copyBtn">${esc(U('copy'))}</button>${navigator.share ? `<button class="btn ghost" type="button" id="shareBtn">${esc(U('share'))}</button>` : ''}</div>` : ''}
     ${h || L ? `<p class="rmn">${esc(U('rmPick', { s: nextName(h ? { m: PROG.mode, st: PROG.stage, df: myDiff } : L) }))}</p>` : ''}${!h && L && on && !L.g ? `<p>${esc(U('rmGw'))}</p>` : ''}
-    ${msg ? `<p class="msg${lobbyErr ? ' err' : ''}">${esc(msg)}</p>` : ''}${h && RM.on ? `<button type="button" class="btn ${mateP && on ? 'big' : 'ghost'} rmgo" id="rmGo">${esc(U(mateP && on ? 'rmGo' : 'soloInstead'))}</button>` : ''}${!h && on && L && L.g === 1 ? `<button type="button" class="btn big rmgo" id="rmIn">${esc(U('rmIn'))}</button>` : ''}`;
+    ${msg ? `<p class="msg${lobbyErr ? ' err' : ''}">${esc(msg)}</p>` : ''}${net ? `<p class="rmnet">${esc(net)}</p>` : ''}${h ? `<button type="button" class="btn ${mateP && on ? 'big' : 'ghost'} rmgo" id="rmGo">${esc(U(mateP && on ? 'rmGo' : 'soloInstead'))}</button>` : ''}${!h && on && L && L.g === 1 ? `<button type="button" class="btn big rmgo" id="rmIn">${esc(U('rmIn'))}</button>` : ''}`;
+  const cf = $('#lobbyBtns .codejoin'); if (cf) cf.hidden = !!(mateP || L);
   if (el._k === html) return; el._k = html; el.innerHTML = html;
   $('#rmLeave').onclick = () => leaveRoom(); const a = $('#rmGo'), b = $('#rmIn'), c = $('#copyBtn'), d = $('#shareBtn'), x = $('#lobbyBtns .rmgo');
   if (a) a.onclick = startRoom; if (b) b.onclick = () => { readName(); skipMid = null; };
@@ -5162,7 +5165,7 @@ function renderRoom() {
 // the host starts: whoever is in the room goes in at the same moment. Alone is fine too, the partner can walk in later
 function startRoom() {
   readName(); if (role !== 'host' || S || !deckOk()) return; const two = roomMate();
-  newGame(two ? [me0(), mateP] : [me0()], myDiff, gcfg()); keepCode(hostCode); mateAim = null; if (two) mateP.aw = 0; show('game');
+  newGame(two ? [me0(), mateP] : [me0()], myDiff, gcfg()); if (!RM.tmp) keepCode(hostCode); mateAim = null; if (two) mateP.aw = 0; show('game');
   if (two) try { conn.send(snap()); S.fxOut = []; } catch (e) {}
 }
 const freshG = () => ({ prev: null, cur: null, at: 0, iv: 0, sendT: 0 });
@@ -5172,33 +5175,77 @@ function toLobby() {
   if (role === 'guest') { if (v && v.ph === 'play' && v.md) { skipMid = v.md.id; if (v.pz) act({ t: 'pause' }); } G = freshG(); pend = []; actQ = []; }
   else if (role === 'host') { if (S && S.pl[1] && conn && conn.open) try { conn.send(snap()); } catch (e) {} S = null; }
   else { reset(); role = null; }
-  V = null; waits = []; show('sLobby'); buildLobby(); $('#sLobby').scrollTop = 0; if (!peer) freshen();
+  V = null; waits = []; show('sLobby'); buildLobby(); $('#sLobby').scrollTop = 0; if (taken) { const c = taken; taken = null; return join(c); }
+  if (!peer) freshen().then(x => { if (!x) autoRoom(); });
 }
 function leaveRoom() {
   const c = conn, p = peer; try { if (c && c.open) c.send({ t: 'bye' }); } catch (e) {}
   conn = peer = null; setTimeout(() => { try { c && c.close(); } catch (e) {} try { p && p.destroy(); } catch (e) {} }, 400);
-  noRoom(); reset(); role = null; lobbyMsg(null); show('sLobby'); buildLobby();
+  roomOff(); noRoom(); reset(); role = null; lobbyMsg(null); show('sLobby'); buildLobby();
 }
-function noRoom() { RM = null; hostCode = null; mateP = null; skipMid = inMid = null; setSess(); if (q.get('room')) { q.delete('room'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); } }
+function noRoom() { taken = null; RM = null; hostCode = null; mateP = null; skipMid = inMid = null; setSess(); if (q.get('room')) { q.delete('room'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); } }
 let lobbyKey = null, lobbyArgs = null, lobbyErr = false;
 function lobbyMsg(k, err, a) { lobbyKey = k; lobbyErr = !!err; lobbyArgs = a; const m = $('#lobbyMsg'); const r = RM && NETK.has(k); m.textContent = k && !r ? U(k, a) : ''; m.classList.toggle('err', lobbyErr); renderRoom(); }
-function reset() { settle(); const c0 = conn, p0 = peer; peer = conn = null; try { c0 && c0.close(); } catch (e) {} try { p0 && p0.destroy(); } catch (e) {} pend = []; actQ = []; RTT = 0; LK = ''; S = null; lastSeen = 0; guestLost = null; G = { prev: null, cur: null, at: 0, iv: 0, sendT: 0 }; }
+function reset() { settle(); offBench(); const c0 = conn, p0 = peer; peer = conn = null; try { c0 && c0.close(); } catch (e) {} try { p0 && p0.destroy(); } catch (e) {} pend = []; actQ = []; RTT = 0; LK = ''; S = null; lastSeen = 0; guestLost = null; G = { prev: null, cur: null, at: 0, iv: 0, sendT: 0 }; }
 function deckOk() { if (validDeck(myDeck)) return true; lobbyMsg('deckNeed', true, { n: myDeck.length }); return false; }
 function startSolo() { if (!deckOk()) return; noRoom(); reset(); role = 'solo'; newGame([me0()], myDiff, gcfg()); show('game'); }
-// the room code is kept for 30 days: the link you once sent keeps working
-function savedCode() { try { const r = JSON.parse(localStorage.getItem('ll-room') || 'null'); if (r && Date.now() - r.t < 30 * 864e5 && /^[a-z0-9]{4}$/.test(r.c)) return r.c; } catch (e) {} return null; }
-function keepCode(c) { try { localStorage.setItem('ll-room', JSON.stringify({ c, t: Date.now() })); } catch (e) {} }
+// the room is kept for 30 days and opens again by itself whenever its owner opens the page, until they press "leave".
+// (Before, only the code was kept: the next day the friend looked for a room nobody had opened.)
+function readRm(k) { try { const r = JSON.parse(localStorage.getItem(k) || 'null'); if (r && Date.now() - r.t < 30 * 864e5 && /^[a-z0-9]{4,12}$/.test(r.c)) return r; } catch (e) {} return null; }
+function savedCode() { const r = readRm('ll-room'); return r ? r.c : null; }
+function keepCode(c) { try { localStorage.setItem('ll-room', JSON.stringify({ c, t: Date.now(), on: 1 })); } catch (e) {} }
+function roomOff() { const c = RM && RM.c; for (const k of ['ll-room', 'll-last']) { const r = readRm(k); if (r && r.c === c) { r.on = 0; try { localStorage.setItem(k, JSON.stringify(r)); } catch (e) {} } } }
+function autoRoom() {
+  if (typeof DualPeer === 'undefined' || peer || S || RM || $('#sLobby').hidden) return;
+  const h = readRm('ll-room'), g = readRm('ll-last'), ho = h && h.on !== 0, go = g && g.on !== 0 && Date.now() - g.t < 7 * 864e5;
+  if (ho && (!go || g.c === h.c || h.t >= g.t)) host(h.c); else if (go) join(g.c);
+}
+// a code or a link: your own room opens with you as its host, any other room is joined
+const enter = c => c === savedCode() ? host(c) : join(c);
+// two pages that both look for a room nobody has open would wait for ever (the owner came back in another browser, say).
+// So whoever waits sits down on the room's bench; the one who finds the bench taken opens the room for both of them
+let bench = null, taken = null, holdT = 0;
+function offBench() { const b = bench; bench = null; if (b) try { b.destroy(); } catch (e) {} }
+function sitDown(room, me) {
+  if (bench || peer !== me || conn && conn.open) return;
+  const b = bench = new DualPeer(PREFIX + room + '-b', Object.assign({ token: TOK }, PEER_OPTS));
+  const two = () => { if (bench !== b || peer !== me || conn && conn.open) return; offBench(); host(room, true); };
+  b.on('pj-taken', two); b.on('error', e => { if (e.type === 'unavailable-id') two(); });
+  b.on('connection', c => { setTimeout(() => { try { c.close(); } catch (e) {} }, 1500); if (bench === b && peer === me && me._kick) me._kick(); });    // the host just opened the room and rings
+  calmReconnect(b);
+}
+// is the page that holds this room alive, or is it only a dead line the meeting server has not dropped yet?
+function askLive(code, fn) {
+  let p; const done = x => { if (!p) return; const q = p; p = null; clearTimeout(t); setTimeout(() => { try { q.destroy(); } catch (e) {} }, 300); fn(x); }, t = setTimeout(() => done(false), 6000);
+  try { p = new Peer(PEER_OPTS); } catch (e) { clearTimeout(t); return fn(false); }
+  p.on('error', () => {}); p.on('open', () => { if (!p) return; const c = p.connect(PREFIX + code), pc = c && c.peerConnection; if (pc) pc.addEventListener('signalingstatechange', () => { if (pc.remoteDescription) { try { c.close(); } catch (e) {} done(true); } }); });    // a live page answers the call
+}
+// the same browser opened the room again in a new tab: the newest tab has it
+const TAB = Math.random().toString(36).slice(2), BC = typeof BroadcastChannel === 'function' ? new BroadcastChannel('ll-room') : null;
+if (BC) BC.onmessage = e => { const d = e.data || {}; if (d.tab === TAB || role !== 'host' || d.c !== hostCode || playing() && !document.hidden) return; noRoom(); reset(); role = null; show('sLobby'); lobbyMsg('otherTab'); buildLobby(); };
+// which meeting servers this phone reaches, in small print while nobody is connected: it says at once whose network is the trouble
+function netLine() {
+  const P = peer; if (!P || P.destroyed || !P.mq) return ''; const a = !!(P.pj && P.pj.open && !P.pj.disconnected), b = P.mq.cl.filter(c => c.ok).length;
+  if (a || b) { P._bad0 = 0; return U('netOk', { a: a ? '✓' : '✗', b: b ? '✓' : '✗', v: BUILD }); }
+  P._bad0 = P._bad0 || Date.now(); return Date.now() - P._bad0 > 8000 ? U('netNo', { v: BUILD }) : '';
+}
 let hostCode = null, holdN = 0, netN = 0, gNet = 0;
 const knownCodes = new Set();
 // the same token after a reload lets this tab take its room back from the meeting server at once
 const TOK = (() => { try { let t = sessionStorage.getItem('ll-tok'); if (!t) { t = Math.random().toString(36).slice(2, 13); sessionStorage.setItem('ll-tok', t); } return t; } catch (e) { return Math.random().toString(36).slice(2, 13); } })();
-function host(want) {
+function host(want, tmp) {
   if (!want && !deckOk()) return;
   const code = want || savedCode() || Array.from({ length: 4 }, () => CODE_AB[Math.floor(Math.random() * CODE_AB.length)]).join('');
   const again = code === hostCode, keep = again && role === 'host' && S ? S : null;    // the link died mid-battle: keep playing while the room comes back
-  reset(); role = 'host'; hostCode = code; if (keep) S = keep; RM = { r: 'h', c: code, on: again && !!(RM && RM.on) }; if (!again) { holdN = 0; lobbyMsg('connecting'); buildLobby(); $('#sLobby').scrollTop = 0; }
+  reset(); role = 'host'; hostCode = code; if (keep) S = keep; RM = { r: 'h', c: code, on: again && !!(RM && RM.on), tmp: tmp || again && RM && RM.tmp ? 1 : 0 }; if (tmp) knownCodes.add(code); if (BC) BC.postMessage({ tab: TAB, c: code }); if (!again) { holdN = 0; lobbyMsg('connecting'); buildLobby(); $('#sLobby').scrollTop = 0; }
   const id = PREFIX + code, me = peer = new DualPeer(id, Object.assign({ token: TOK }, PEER_OPTS));
-  me.on('open', () => { knownCodes.add(code); holdN = 0; netN = 0; keepCode(code); setSess('h', code); const first = !RM.on; RM.on = true; if (NETK.has(lobbyKey)) lobbyMsg(null); else renderRoom(); if (first && !S) buildLobby(); });
+  me.on('open', () => { knownCodes.add(code); holdN = 0; netN = 0; if (!RM.tmp) keepCode(code); setSess('h', code, RM.tmp); ring(); const first = !RM.on; RM.on = true; if (NETK.has(lobbyKey)) lobbyMsg(null); else renderRoom(); if (first && !S) buildLobby(); });
+  // somebody may be waiting on the bench: ring, so they come in now and not at their next look
+  const ring = () => { const c = me.connect(id + '-b', { reliable: true }); c.on('error', () => {}); setTimeout(() => { try { c.close(); } catch (e) {} }, 8000); };
+  // another live page has this room. Go and join it; in the middle of a battle, play on and join afterwards
+  const giveWay = () => { if (role !== 'host' || hostCode !== code) return; if (S) { taken = code; return; } join(code); };
+  let asked = 0;
+  me.on('pj-taken', () => { if (peer !== me || asked++ % 3) return; askLive(code, live => { if (live && peer === me && !me.destroyed) { try { me.destroy(); } catch (e) {} giveWay(); } }); });
   const onGuest = c => {
     // a new link is let in on its 'join': the same phone coming back, or anyone when nobody live is connected
     const admit = d => { const live = conn && conn.open && Date.now() - lastSeen < 4000, seat = S && S.pl[1]; if (d.g && seat && seat.g === d.g) return true; if (d.g && conn && conn.g === d.g) return true; return !live; };
@@ -5209,13 +5256,17 @@ function host(want) {
         else if (d.t === 'join' && admit(d)) { const old = conn; conn = c; c.g = d.g; if (old) { try { old.close(); } catch (e) {} } }
         else { if (d.t === 'join') { try { c.send({ t: 'busy' }); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 400); } return; }
       }
+      if (d.t === 'join' && d.own && RM.tmp && !S) {    // the owner is here: hand the room over
+        try { c.send({ t: 'swap' }); } catch (e) {} holdT = Date.now() + 6000;
+        setTimeout(() => { if (peer !== me) return; conn = null; try { c.close(); } catch (e) {} try { me.destroy(); } catch (e) {} setTimeout(() => { if (role === 'host' && peer === me) join(code); }, 2200); }, 300); return;
+      }
       lastSeen = Date.now(); if (d.t !== 'join' && d.t !== 'bye') seatMate();
       if (d.t === 'join') {
         hostSeq = typeof d.n0 === 'number' ? d.n0 : -1;
         const nm = clean(d.name), was = mateP; takeMate(d);
         if (S && S.pl[1]) { S.pl[1].name = nm; S.pl[1].g = d.g; }
         else seatMate();
-        if (S ? mateWas !== nm : !was) { toast(U(S ? 'mateIn' : 'mateRm', { p: nm })); if (!S) [660, 880].forEach((f, i) => tone(f, .16, 'triangle', .06, 1, i * .1)); } mateWas = nm;
+        if (S ? mateWas !== nm : !was) { toast(U(S ? 'mateIn' : 'mateRm', { p: nm })); if (!S) [660, 880].forEach((f, i) => tone(f, .16, 'triangle', .06, 1, i * .1)); } mateWas = nm; if (NETK.has(lobbyKey)) lobbyMsg(null);
         c._sy = ''; syncRoom(); renderRoom(); if (S && S.pl[1]) try { c.send(snap()); S.fxOut = []; } catch (e) {}
       }
       else if (d.t === 'me') { takeMate(d); renderRoom(); }
@@ -5231,13 +5282,15 @@ function host(want) {
     c.on('close', () => dropGuest(c));
   };
   me.on('connection', onGuest);
-  relayHub(me, 'll1', onGuest);
   calmReconnect(me);
   me.on('error', e => {
     if (e.type === 'unavailable-id' && peer === me) {
       try { me.destroy(); } catch (x) {}
-      // our own room is still held by the old connection: wait for it instead of making a new code
-      if ((knownCodes.has(code) || code === savedCode()) && holdN < 25) { holdN++; lobbyMsg('holdRoom', false, { c: code.toUpperCase() }); return setTimeout(() => { if (role === 'host' && hostCode === code) host(code); }, 3000); }
+      // our own room: a live page has it (join that one), or only a dead line of our own (wait for it)
+      if (knownCodes.has(code) || code === savedCode()) {
+        holdT = Date.now() + 12000; if (e.live) return giveWay(); if (!S) lobbyMsg('holdRoom', false, { c: code.toUpperCase() });
+        return askLive(code, live => { if (role !== 'host' || hostCode !== code || peer !== me) return; if (live) return giveWay(); setTimeout(() => { if (role === 'host' && hostCode === code && peer === me) host(code); }, 1500); });
+      }
       try { localStorage.removeItem('ll-room'); } catch (x) {} hostCode = null; return host();
     }
     if (['network', 'socket-error', 'socket-closed', 'server-error'].includes(e.type) && peer === me) { lobbyMsg('netRetry'); const w = netWait(netN++); return setTimeout(() => { if (role !== 'host' || hostCode !== code || peer !== me) return; if (me.destroyed) host(code); else if (me.disconnected) try { me.reconnect(); } catch (x) {} }, w); }
@@ -5251,7 +5304,7 @@ function dropGuest(c, quiet) {
   if (!quiet && S && S.pl[1]) toast(U('mateLeft', { p: S.pl[1].name }), true);
 }
 function hostWatch() {
-  if (role !== 'host' || !hostCode || conn && conn.open) return;
+  if (role !== 'host' || !hostCode || conn && conn.open || taken || Date.now() < holdT) return;
   if (!peer || peer.destroyed) { if (knownCodes.has(hostCode)) host(hostCode); }
   else if (peer.disconnected && !peer._rcT) { try { peer.reconnect(); } catch (e) {} }
 }
@@ -5281,22 +5334,19 @@ function join(room) {
   room = room.toLowerCase(); const back = !!(RM && RM.r === 'g' && RM.c === room && RM.lob); reset(); role = 'guest'; if (!back) RM = { r: 'g', c: room, lob: null }; lobbyMsg('connecting'); buildLobby(); if (!back) $('#sLobby').scrollTop = 0;
   const id = PREFIX + room, me = peer = new DualPeer(PEER_OPTS), t0 = Date.now(); let joined = false, retry = null, stuckN = 0, busyN = 0;
   const ok = () => peer === me && !me.destroyed;
-  const fail = (k, a) => { if (!ok()) return; clearTimeout(retry); noRoom(); reset(); role = null; show('sLobby'); lobbyMsg(k, true, a); buildLobby(); };
-  const again = m => { if (!ok() || joined || conn && conn.open) return; if (Date.now() - t0 > (back ? 3 * 3600e3 : 600000)) return fail(stuckN ? 'natErr' : 'roomClosed'); lobbyMsg(m || (stuckN >= 2 ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, Date.now() - t0 > 180000 ? 6000 : 2500); };
-  const entered = () => { joined = true; gNet = 0; clearTimeout(retry); lobbyMsg(null); try { localStorage.setItem('ll-last', JSON.stringify({ c: room, t: Date.now() })); } catch (e) {} setSess('g', room); guestLost = () => rejoin(room); };
+  const fail = (k, a) => { if (!ok()) return; clearTimeout(retry); roomOff(); noRoom(); reset(); role = null; show('sLobby'); lobbyMsg(k, true, a); buildLobby(); };
+  const again = m => { if (!ok() || joined || conn && conn.open) return; if (Date.now() - t0 > 3 * 3600e3) return fail(stuckN ? 'natErr' : 'roomClosed'); lobbyMsg(m || (stuckN ? 'natErr' : 'waitHost')); clearTimeout(retry); retry = setTimeout(attempt, Date.now() - t0 > 600000 ? 12000 : Date.now() - t0 > 180000 ? 6000 : 2500); };
+  setTimeout(() => { if (ok() && !joined) sitDown(room, me); }, back ? 12000 : 5000);
+  const entered = () => { joined = true; gNet = 0; offBench(); clearTimeout(retry); lobbyMsg(null); try { localStorage.setItem('ll-last', JSON.stringify({ c: room, t: Date.now(), on: 1 })); } catch (e) {} setSess('g', room); guestLost = () => rejoin(room); };
   me._kick = () => { if (!ok() || joined) return; clearTimeout(retry); attempt(); };
-  // if the direct link does not open in a while, also try through the relay; whichever opens first is used
-  let hub = null, rc = null;
-  const useRelay = () => { if (!ok() || joined || rc && !rc._closed) return; hub = hub || relayHub(me, 'll1'); const c = rc = hub.dial(id); bindGuest(c); };
   function attempt() {
     if (!ok() || joined || conn && conn.open) return;
     if (me.disconnected) return again();
-    try { conn && !conn.relay && conn.close(); } catch (e) {}
+    try { conn && conn.close(); } catch (e) {}
     const c = conn = me.connect(id, { reliable: true });
-    setTimeout(() => { if (!c.open) useRelay(); }, 6000);
     // without the backup route, a call nobody picks up is made again sooner
     if (c.routes && !c.routes.some(r => r._kind === 'mq')) setTimeout(() => { if (c === conn && !c.open && !joined && !c.routes.some(r => r.peerConnection && r.peerConnection.remoteDescription)) { clearTimeout(stuck); again(); } }, 6000);
-    const stuck = setTimeout(() => { if (c === conn && !c.open) { stuckN++; again(); } }, 12000);
+    const stuck = setTimeout(() => { if (c === conn && !c.open) { if ((c.routes || []).some(r => { const p = r.peerConnection || r.pc; return p && p.remoteDescription; })) stuckN++; again(); } }, 12000);    // the room answered but no line opens: the two networks do not let each other through
     const pc = c.peerConnection; if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (pc.iceConnectionState === 'failed' && c === conn && !c.open) { clearTimeout(stuck); stuckN = Math.max(2, stuckN + 1); again('natErr'); } });
     c.on('open', () => clearTimeout(stuck));
     bindGuest(c);
@@ -5304,7 +5354,7 @@ function join(room) {
   function bindGuest(c) {
     c.on('open', () => {
       if (conn && conn.open && conn !== c) { c.close(); return; }
-      conn = c; lobbyMsg('joinedWait'); c.send(Object.assign({ t: 'join' }, mePack(), { n0: actQ.length ? actQ[0].n - 1 : actSeq })); c._sy = JSON.stringify(Object.assign({ t: 'me' }, mePack())); c._in = 1;
+      conn = c; lobbyMsg('joinedWait'); c.send(Object.assign({ t: 'join' }, mePack(), { own: savedCode() === room ? 1 : 0, n0: actQ.length ? actQ[0].n - 1 : actSeq })); c._sy = JSON.stringify(Object.assign({ t: 'me' }, mePack())); c._in = 1;
     });
     c.on('data', d => {
       if (!d || c !== conn) return;
@@ -5314,11 +5364,12 @@ function join(room) {
       if (d.t === 'ping') { if (d.k != null) try { c.send({ t: 'pong', k: d.k }); } catch (e) {} return; }
       if (d.t === 'pong') { gotPong(d.k); return; }
       if (d.t === 'busy') { if (busyN++ < 3) { try { c.close(); } catch (e) {} conn = null; return again('rejoining'); } return fail('full'); }
+      if (d.t === 'swap') { lobbyMsg('rejoining'); conn = null; try { c.close(); } catch (e) {} setTimeout(() => { if (peer === me) host(room); }, 900); return; }
       if (d.t === 'bye') { const w = RM && RM.lob; return fail('roomShut', w ? { p: w.n } : null); }
       if (d.t === 'lob') {
-        if (!joined) entered(); d.n = clean(d.n); d.st = clamp(d.st | 0, 0, NSTAGE - 1); if (!DIFF[d.df]) d.df = 'normal'; RM.lob = d; const v = G.cur;
+        const first = !RM.lob; if (!joined) entered(); d.n = clean(d.n); d.st = clamp(d.st | 0, 0, NSTAGE - 1); if (!DIFF[d.df]) d.df = 'normal'; RM.lob = d; const v = G.cur;
         if (!d.g && playing()) { if (v && v.ph === 'over') { grant(v); $('#againBtn').hidden = $('#nextBtn').hidden = true; } else { toLobby(); toast(U('hostLob', { p: d.n })); } }    // the host left: stay on the result as long as you like
-        renderRoom(); return;
+        if (first && !playing()) buildLobby(); else renderRoom(); return;
       }
       if (d.t === 's') {
         if (d.ak != null) { actQ = actQ.filter(q => q.n > d.ak); pend = pend.filter(q => q.n > d.ak); }
@@ -5336,7 +5387,7 @@ function join(room) {
         (d.FX || []).forEach(addFx);
       }
     });
-    c.on('close', () => { if (c !== conn || !ok()) return; if (joined) rejoin(room); else { if (c === rc) rc = null; again(); } });
+    c.on('close', () => { if (c !== conn || !ok()) return; if (joined) rejoin(room); else again(); });
   }
   me.on('open', attempt);
   calmReconnect(me);
@@ -5954,16 +6005,17 @@ function buildLobby() {
   buildDiff(); buildMode(); buildDeck();
   const b = $('#lobbyBtns'); b.innerHTML = '';
   const add = (k, cls, fn, a) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = U(k, a); x.onclick = () => { readName(); fn(); }; b.appendChild(x); };
-  if (RM) { if (RM.r === 'h' && RM.on) { add('soloInstead', 'ghost rmgo', startRoom); $('#room')._k = ''; } renderRoom(); return; }
+  const codeForm = () => { const f = document.createElement('form'); f.className = 'codejoin'; f.innerHTML = `<input maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(U('codeIn'))}" aria-label="${esc(U('codeIn'))}"><button class="btn" type="submit">${esc(U('joinCode'))}</button>`;
+    f.onsubmit = e => { e.preventDefault(); const c = f.querySelector('input').value.replace(/[^a-z0-9]/gi, '').toLowerCase(); if (c.length >= 4 && !(RM && RM.c === c)) { readName(); if (RM) noRoom(); enter(c); } }; b.appendChild(f); };
+  if (RM) { if (RM.r === 'h') add('soloInstead', 'ghost rmgo', startRoom); else if (!RM.lob) add('solo', 'ghost', startSolo); if (!mateP && !RM.lob) codeForm(); $('#room')._k = ''; renderRoom(); return; }
   renderRoom(); const room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12).toLowerCase();
-  if (room) { add('join', 'big', () => join(room)); if (!$('#lobbyMsg').textContent) lobbyMsg('invited', false, { c: room.toUpperCase() }); }
+  if (room) { add('join', 'big', () => enter(room)); if (!$('#lobbyMsg').textContent) lobbyMsg('invited', false, { c: room.toUpperCase() }); }
   let last = null; try { last = JSON.parse(localStorage.getItem('ll-last') || 'null'); } catch (e) {}
   const lastOk = !room && last && Date.now() - last.t < 30 * 864e5 && /^[a-z0-9]{4}$/.test(last.c);
   add('solo', room ? 'ghost' : 'big', startSolo);
   if (!room) add('create', 'ghost', () => host());
-  if (lastOk) add('rejoinRoom', 'ghost', () => join(last.c), { c: last.c.toUpperCase() });
-  if (!room) { const f = document.createElement('form'); f.className = 'codejoin'; f.innerHTML = `<input maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(U('codeIn'))}" aria-label="${esc(U('codeIn'))}"><button class="btn" type="submit">${esc(U('joinCode'))}</button>`;
-    f.onsubmit = e => { e.preventDefault(); const c = f.querySelector('input').value.replace(/[^a-z0-9]/gi, '').toLowerCase(); if (c.length >= 4) { readName(); join(c); } }; b.appendChild(f); }
+  if (lastOk) add('rejoinRoom', 'ghost', () => enter(last.c), { c: last.c.toUpperCase() });
+  if (!room) codeForm();
 }
 function applyLang() {
   document.documentElement.lang = LANG;
@@ -5985,9 +6037,9 @@ setSound(); applyLang(); resize();
   const gift = q.get('gift'), room = (q.get('room') || '').replace(/[^a-z0-9]/gi, '').slice(0, 12).toLowerCase(), ss = readSess(); myName = clean($('#name').value);
   if (!gift && await Promise.race([freshen(), new Promise(r => setTimeout(r, 1500))])) return;
   if (typeof DualPeer === 'undefined' || peer || S || RM) return;
-  if (ss && (!room || room === ss.c)) ss.r === 'h' ? host(ss.c) : join(ss.c); else if (room.length >= 4) join(room);
+  if (ss && (!room || room === ss.c)) ss.r === 'h' ? host(ss.c, !!ss.tmp) : enter(ss.c); else if (room.length >= 4) enter(room); else autoRoom();
 })();
 if (q.get('gift')) { redeem(q.get('gift')); q.delete('gift'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); }
 if (typeof DualPeer === 'undefined') lobbyMsg('libErr', true);
-window.__ll = { doPick, volley, PARTY, superOf, secOf, lastSt, stageOpen, TRIAL, GOAL, NC, REGIONS, stNo, refAt, get BR() { return BR; }, warm, hud, tuneFx, sBuf, get fxMs() { return fxMs; }, set fxMs(x) { fxMs = x; }, get RES() { return RES; }, get DPR() { return DPR; }, get sWk() { return sWk; }, SPR, GLOWS, get FXQ() { return FXQ; }, set FXQ(x) { FXQ = x; }, SND, SPS, SFX, sMake, snd, sDep, sHit, sFall, SBUF, get AC() { return AC; }, get sOut() { return sOut(); }, get sLive() { return sLive; }, ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get peer() { return peer; }, get RM() { return RM; }, get mateP() { return mateP; }, toLobby, leaveRoom, startRoom, wakeUp, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
+window.__ll = { doPick, volley, PARTY, superOf, secOf, lastSt, stageOpen, TRIAL, GOAL, NC, REGIONS, stNo, refAt, get BR() { return BR; }, warm, hud, tuneFx, sBuf, get fxMs() { return fxMs; }, set fxMs(x) { fxMs = x; }, get RES() { return RES; }, get DPR() { return DPR; }, get sWk() { return sWk; }, SPR, GLOWS, get FXQ() { return FXQ; }, set FXQ(x) { FXQ = x; }, SND, SPS, SFX, sMake, snd, sDep, sHit, sFall, SBUF, get AC() { return AC; }, get sOut() { return sOut(); }, get sLive() { return sLive; }, ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get peer() { return peer; }, get RM() { return RM; }, get mateP() { return mateP; }, toLobby, leaveRoom, startRoom, wakeUp, get bench() { return bench; }, autoRoom, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
 })();
