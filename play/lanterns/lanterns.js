@@ -8,7 +8,7 @@
 const $ = s => document.querySelector(s);
 const PREFIX = 'lanternlanes-v1-', CODE_AB = 'abcdefghjkmnpqrstuvwxyz23456789';
 const PEER_OPTS = { debug: 0, relayMs: 3000, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BUILD = 70;
+const BUILD = 71;
 const TAU = Math.PI * 2, SEND_MS = 66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const r2 = v => Math.round(v * 100) / 100;
@@ -248,6 +248,7 @@ const CARDS = {
   wasp: { c: 1, kind: 'unit', n: 1, hp: 60, dmg: 34, hit: .8, rng: .3, spd: 2, r: .22, air: true, hitsAir: true, hide: true },
   lampcart: { c: 5, kind: 'unit', n: 1, hp: 2600, dmg: 0, hit: 1, rng: .5, spd: 1.05, r: .62, cart: true, hide: true },
   raider: { c: 1, kind: 'unit', n: 1, hp: 170, dmg: 95, hit: 1.1, rng: .4, spd: 1.8, r: .32, hide: true },
+  jail: { c: 4, kind: 'bld', n: 1, hp: 1100, life: 400, r: .85, hide: true },
   ember: { c: 1, kind: 'unit', n: 1, hp: 180, dmg: 45, hit: 1.3, rng: 1.6, spd: 1.4, r: .3, air: true, hitsAir: true, proj: 'spark', pv: 10, hide: true },
 };
 // how rare a card is: 1 common, 2 rare, 3 epic, 4 legendary. Rarity is for looks, every card levels up the same way
@@ -385,11 +386,25 @@ const REGIONS = [
   { id: 'herohall', boss: 'ironhorse', st: ['beatdown', 'rush', 'siege'], ru: [['super'], ['super', 'fast'], ['super', 'flag'], ['super', 'nospell'], ['duel', 'super'], ['super', 'hunt']] },
   { id: 'drafttable', boss: 'foxlady', st: ['rush', 'control', 'beatdown'], ru: [['draft'], ['draft', 'rich'], ['draft', 'dry'], ['draft', 'star'], ['duel', 'draft'], ['draft', 'boon']] },
   { id: 'geniepeak', boss: 'sealgod', st: ['control', 'summon', 'swarm'], ru: [['genie'], ['genie', 'rich'], ['genie', 'four'], ['genie', 'cart'], ['duel', 'genie'], ['genie', 'flag', 'dbl']] },
+  // side by side: rules that take two players
+  { id: 'handclap', boss: 'warlord', st: ['beatdown', 'rush', 'swarm'], ru: [['combo'], ['combo', 'fast'], ['combo', 'flag'], ['combo', 'rich'], ['duel', 'combo'], ['combo', 'tide']] },
+  { id: 'twolocks', boss: 'golem', st: ['control', 'siege', 'rush'], ru: [['keys'], ['keys', 'four'], ['keys', 'dark'], ['keys', 'egg'], ['duel', 'keys'], ['keys', 'storm']] },
+  { id: 'twohues', boss: 'foxlady', st: ['swarm', 'air', 'control'], ru: [['hue'], ['hue', 'horde'], ['hue', 'star'], ['hue', 'snow'], ['duel', 'hue'], ['hue', 'undead']] },
+  { id: 'onepurse', boss: 'elephant', st: ['rush', 'beatdown', 'chip'], ru: [['purse'], ['purse', 'boon'], ['purse', 'kill'], ['purse', 'orb'], ['duel', 'purse'], ['purse', 'giga']] },
+  { id: 'ironcage', boss: 'boneking', st: ['control', 'rush', 'summon'], ru: [['cage'], ['cage', 'fast'], ['cage', 'hold'], ['cage', 'vault'], ['duel', 'cage'], ['cage', 'fog']] },
+  { id: 'ropebridge', boss: 'hydra', st: ['swarm', 'beatdown', 'siege'], ru: [['chain'], ['chain', 'rich'], ['chain', 'dry'], ['chain', 'herd'], ['duel', 'chain'], ['chain', 'rise']] },
+  { id: 'lampescort', boss: 'trex', st: ['rush', 'control', 'swarm'], ru: [['duet'], ['duet', 'four'], ['duet', 'snow'], ['duet', 'mid'], ['duel', 'duet'], ['duet', 'gate']] },
+  { id: 'twinsouls', boss: 'drumgiant', st: ['beatdown', 'control', 'air'], ru: [['bond'], ['bond', 'rich'], ['bond', 'icy'], ['bond', 'genie'], ['duel', 'bond'], ['bond', 'fury']] },
+  { id: 'backtoback', boss: 'mountaingod', st: ['siege', 'swarm', 'rush'], ru: [['cross'], ['cross', 'kill'], ['cross', 'fort'], ['cross', 'ramp'], ['duel', 'cross'], ['cross', 'meteor']] },
+  { id: 'cardpost', boss: 'toadking', st: ['summon', 'beatdown', 'control'], ru: [['pass'], ['pass', 'super'], ['pass', 'star'], ['pass', 'rush'], ['duel', 'pass'], ['pass', 'armor']] },
+  { id: 'oneheart', boss: 'magma', st: ['rush', 'control', 'beatdown'], ru: [['combo', 'keys'], ['hue', 'chain'], ['purse', 'cage'], ['duet', 'combo'], ['cross', 'pass'], ['bond', 'hue']] },
+  { id: 'soulmates', boss: 'sealgod', boss2: 'hydra', st: ['control', 'swarm', 'beatdown'], ru: [['keys', 'cage'], ['chain', 'purse'], ['cross', 'hue'], ['duet', 'pass'], ['bond', 'combo'], ['keys', 'chain', 'flag']] },
 ];
-const RICO = { dash: '🏁', vault: '💰', sudd: '💥', egg: '🐣', herd: '🐃', ramp: '🌅', boon: '✨', super: '🦸', draft: '🃏', genie: '🧞', hold: '🏯', rush: '⏳', hunt: '🐲', flag: '🚩', kill: '🥊', cart: '🏮', star: '⭐', lucky: '🎲', nospell: '🙅', dbl: '✌️', glass: '🥚', giga: '🐘', swap: '🔀', dry: '🏜️', four: '4️⃣', tough: '🛡️', rich: '⚡', horde: '🦖', fast: '💨', boss: '👑', twin: '👑', duel: '⚔️', fort: '🏰', meteor: '☄️', snow: '❄️', undead: '💀', thief: '🌫️', mend: '💚', wrath: '🔥', mirror: '🎭', esc: '📈', shield: '🔮', dark: '🌙', storm: '⛈️', ambush: '🌀', armor: '🔰', decay: '🕯️', rise: '♻️', tide: '🌊', champ: '🏅', geyser: '🌋', icy: '🧊', mid: '🌉', lone: '🚪', miasma: '☠️', vamp: '🩸', burst: '💣', fury: '😡', hush: '🔕', gate: '🕳️', fog: '🌁', titan: '🗿', sprite: '✨', tremor: '⛰️', refl: '🪞', veto: '🚫', soul: '👻', pits: '🃏', arcane: '🔯', leech: '🧛', thorn: '🌵', orb: '🔆', aged: '🌳', twins: '👯', muster: '🎺' };
-const MODS = ['none', 'tough', 'rich', 'horde', 'fast', 'boss'], NSTAGE = REGIONS.length * 6, NM = 84, NC = NM * 6, NP = 100;    // the campaign is the first NM regions, the trials come after stage NC, the party from region NP on
-const SECS = [[0, NM], [NM, NP], [NP, REGIONS.length]], secOf = r => r >= NP ? 2 : r >= NM ? 1 : 0, lastSt = i => SECS.some(q => i + 1 === q[1] * 6);
-const stNo = i => i < NC ? i + 1 : i < NP * 6 ? 'T' + (i - NC + 1) : 'P' + (i - NP * 6 + 1), refAt = () => { let i = 0; while (i < NC - 1 && (PROG.stars[i] | 0) > 0) i++; return i; };    // the furthest stage that is open: trials are as hard as that one
+const TWINS = [['trex', 'mother'], ['golem', 'boneking'], ['elephant', 'hydra'], ['warlord', 'drumgiant'], ['magma', 'golem'], ['toadking', 'trex'], ['mountaingod', 'boneking'], ['hydra', 'warlord']];    // the pairs that have to fall together
+const RICO = { combo: '🤝', keys: '🗝️', hue: '🎨', purse: '👛', cage: '⛓️', chain: '🔗', duet: '👫', bond: '💞', cross: '🔃', pass: '🔁', dash: '🏁', vault: '💰', sudd: '💥', egg: '🐣', herd: '🐃', ramp: '🌅', boon: '✨', super: '🦸', draft: '🃏', genie: '🧞', hold: '🏯', rush: '⏳', hunt: '🐲', flag: '🚩', kill: '🥊', cart: '🏮', star: '⭐', lucky: '🎲', nospell: '🙅', dbl: '✌️', glass: '🥚', giga: '🐘', swap: '🔀', dry: '🏜️', four: '4️⃣', tough: '🛡️', rich: '⚡', horde: '🦖', fast: '💨', boss: '👑', twin: '👑', duel: '⚔️', fort: '🏰', meteor: '☄️', snow: '❄️', undead: '💀', thief: '🌫️', mend: '💚', wrath: '🔥', mirror: '🎭', esc: '📈', shield: '🔮', dark: '🌙', storm: '⛈️', ambush: '🌀', armor: '🔰', decay: '🕯️', rise: '♻️', tide: '🌊', champ: '🏅', geyser: '🌋', icy: '🧊', mid: '🌉', lone: '🚪', miasma: '☠️', vamp: '🩸', burst: '💣', fury: '😡', hush: '🔕', gate: '🕳️', fog: '🌁', titan: '🗿', sprite: '✨', tremor: '⛰️', refl: '🪞', veto: '🚫', soul: '👻', pits: '🃏', arcane: '🔯', leech: '🧛', thorn: '🌵', orb: '🔆', aged: '🌳', twins: '👯', muster: '🎺' };
+const MODS = ['none', 'tough', 'rich', 'horde', 'fast', 'boss'], NSTAGE = REGIONS.length * 6, NM = 84, NC = NM * 6, NP = 100, NT = 110;    // the campaign is the first NM regions, the trials come after stage NC, the party from region NP on, side by side from NT on
+const SECS = [[0, NM], [NM, NP], [NP, NT], [NT, REGIONS.length]], secOf = r => r >= NT ? 3 : r >= NP ? 2 : r >= NM ? 1 : 0, lastSt = i => SECS.some(q => i + 1 === q[1] * 6);
+const stNo = i => i < NC ? i + 1 : i < NP * 6 ? 'T' + (i - NC + 1) : i < NT * 6 ? 'P' + (i - NP * 6 + 1) : 'S' + (i - NT * 6 + 1), refAt = () => { let i = 0; while (i < NC - 1 && (PROG.stars[i] | 0) > 0) i++; return i; };    // the furthest stage that is open: trials are as hard as that one
 // one stage in five is a mirror: the computer brings between 5 and 10 out of every 10 cards in your own deck. One in every region, two in every fifth, the numbers 5 to 10 equally often
 const MIR = (() => {
   const M = {}, L = [], ok = (R, j) => !(R.ru && (R.ru[j].includes('duel') || R.ru[j].includes('lucky') || R.ru[j].includes('draft')));
@@ -397,13 +412,14 @@ const MIR = (() => {
   L.sort((a, b) => a - b).forEach((i, n) => { M[i] = [5, 8, 10, 6, 9, 7][n % 6]; }); return M;
 })();
 const mirN = (m, len) => m ? Math.max(Math.ceil(len / 2), Math.round(m / 10 * len)) : 0;    // a shorter deck of yours is mirrored by the same share
-function stageOf(i, at) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r], sp = r >= NM, p = sp ? Math.max(0, Math.min(NC - 1, at == null ? refAt() : at | 0)) : i, q = Math.floor(p / 6); const ru = (R.ru ? R.ru[j] : j && j < 5 ? [MODS[j]] : []).filter(k => k !== 'mirror').concat(MIR[i] ? 'mirror' : []).concat(j < 5 ? [] : R.boss2 ? 'twin' : 'boss').filter(k => !(R.hb || R.ru && (R.ru[j].includes('hunt') || R.ru[j].includes('dash'))) || k !== 'boss' && k !== 'twin'), lv = 1 + Math.floor(p / 3), n = p - 29, cas = n > 0 ? capOf(q - 4) : 0, tr = sp ? (TRIAL[i - NC] || 1) * (n > 0 ? 1 : TRIALE) : 1;
-  return { i, r, j, at: p, sp, mir: MIR[i] || 0, st: R.st[j % 3], ru, boss: j === 5 ? R.boss : null, boss2: j === 5 && R.boss2 || null, hb: ru.includes('hunt') ? j === 5 ? [R.boss, R.boss2].filter(Boolean) : [R.hb[j]] : null, lv, df: p < 4 ? 'easy' : p < 12 ? 'normal' : p < 22 ? 'hard' : 'nightmare', pow: (n > 0 ? (1.54 + POWA + POWB * n) * (sp ? tuneAt(n - 1) : TUNE[n - 1]) : lvMul(lv)) * tr,
+function stageOf(i, at) { const r = Math.floor(i / 6), j = i % 6, R = REGIONS[r], sp = r >= NM, p = sp ? Math.max(0, Math.min(NC - 1, at == null ? refAt() : at | 0)) : i, q = Math.floor(p / 6); const ru = (R.ru ? R.ru[j] : j && j < 5 ? [MODS[j]] : []).filter(k => k !== 'mirror').concat(MIR[i] ? 'mirror' : []).concat(j < 5 ? [] : R.boss2 ? 'twin' : 'boss').filter(k => !(R.hb || R.ru && (['hunt', 'dash', 'bond'].some(q => R.ru[j].includes(q)))) || k !== 'boss' && k !== 'twin'), lv = 1 + Math.floor(p / 3), n = p - 29, cas = n > 0 ? capOf(q - 4) : 0, tr = sp ? (TRIAL[i - NC] || 1) * (n > 0 ? 1 : TRIALE) : 1;
+  return { i, r, j, at: p, sp, mir: MIR[i] || 0, st: R.st[j % 3], ru, boss: j === 5 ? R.boss : null, boss2: j === 5 && R.boss2 || null, hb: ru.includes('hunt') ? j === 5 ? [R.boss, R.boss2].filter(Boolean) : [R.hb[j]] : ru.includes('bond') ? TWINS[i % TWINS.length] : null, lv, df: p < 4 ? 'easy' : p < 12 ? 'normal' : p < 22 ? 'hard' : 'nightmare', pow: (n > 0 ? (1.54 + POWA + POWB * n) * (sp ? tuneAt(n - 1) : TUNE[n - 1]) : lvMul(lv)) * tr,
     cas, em: cas ? (1 + BASE.core * cas) * (1 + .032 * Math.min(6, q - 5)) : 1 }; }    // cas: how far the computer has built its own castle, always as high as yours can be in that region
 const tuneAt = n => { let t = 0, c = 0; for (let k = Math.max(0, n - 6); k <= Math.min(TUNE.length - 1, n + 6); k++) { t += TUNE[k]; c++; } return t / c; };
 // what each trial's own rules and goal are worth, on top of the strength of the stage it follows
-const TRIAL = [1.17, 1.04, 1.23, 1.08, 1.02, 0.72, 1.04, 0.96, 1.35, 0.91, 0.97, 0.99, 1.33, 1.37, 1.03, 1.13, 1.01, 1.02, 1.17, 1.12, 1.54, 1.15, 0.96, 1.02, 1.29, 0.99, 1.16, 1.09, 1.07, 1.03, 0.92, 1.25, 1.05, 1.15, 0.98, 0.84, 1.63, 0.96, 1.36, 1.49, 1.12, 1.21, 1.05, 1.08, 1.13, 1.25, 0.75, 0.77, 1, 1.14, 1.04, 1.12, 0.87, 0.85, 1.11, 1, 0.97, 1.4, 0.73, 0.99, 1.28, 1.62, 1.1, 1.23, 1.15, 1.23, 1.28, 1.21, 1.1, 1.23, 0.97, 0.93, 1.33, 1.68, 0.93, 1.24, 0.93, 0.93, 1.28, 1.3, 1.31, 1.31, 1.19, 1.23, 1.27, 1.15, 1.16, 1.24, 0.86, 0.86, 1.06, 1.04, 1.02, 1.26, 1.14, 0.67,
-  1.4, 1.37, 1.24, 1.18, 0.93, 1.08, 1.05, 1.21, 1.41, 1.19, 1.07, 1.34, 1.21, 1.21, 1.22, 1.26, 0.98, 0.97, 1.21, 1.16, 1.42, 1.39, 0.94, 1.08, 1.44, 1.2, 1.33, 1.39, 0.93, 1.31, 1.08, 1.09, 1.03, 1.26, 0.79, 1.27, 1.28, 0.93, 1.36, 1.42, 0.75, 1.08, 1.12, 1.32, 1.15, 1.14, 0.92, 0.51, 0.9, 0.92, 0.94, 1.16, 0.69, 0.66, 1.07, 1.08, 1.51, 1.27, 1.13, 0.98];
+const TRIAL = [1.17, 1.04, 1.23, 1.08, 1.02, 0.72, 1.04, 0.96, 1.35, 0.91, 0.97, 0.99, 1.33, 1.37, 1.03, 1.13, 1.01, 1.02, 1.17, 1.12, 1.54, 1.15, 0.96, 1.02, 1.29, 0.99, 1.16, 1.09, 1.07, 1.03, 0.92, 1.25, 1.05, 1.15, 0.98, 0.84, 1.63, 0.96, 1.36, 1.49, 1.12, 1.21, 1.05, 1.08, 1.13, 1.25, 0.75, 0.77, 1, 1.14, 1.04, 1.12, 0.87, 0.85, 1.11, 1, 0.97, 1.4, 0.73, 0.99, 1.28, 1.62, 1.1, 1.23, 1.15, 1.23, 1.28, 1.21, 1.1, 1.23, 0.97, 0.93, 1.33, 1.68, 0.93, 1.24, 0.93, 0.93,
+  1.28, 1.3, 1.31, 1.31, 1.19, 1.23, 1.27, 1.15, 1.16, 1.24, 0.86, 0.86, 1.06, 1.04, 1.02, 1.26, 1.14, 0.67, 1.4, 1.37, 1.24, 1.18, 0.93, 1.08, 1.05, 1.21, 1.41, 1.19, 1.07, 1.34, 1.21, 1.21, 1.22, 1.26, 0.98, 0.97, 1.21, 1.16, 1.42, 1.39, 0.94, 1.08, 1.44, 1.2, 1.33, 1.39, 0.93, 1.31, 1.08, 1.09, 1.03, 1.26, 0.79, 1.27, 1.28, 0.93, 1.36, 1.42, 0.75, 1.08, 1.12, 1.32, 1.15, 1.14, 0.92, 0.51, 0.9, 0.92, 0.94, 1.16, 0.69, 0.66, 1.07, 1.08, 1.51, 1.27, 1.13, 0.98,
+  1.73, 1.54, 1.52, 1.55, 1.4, 1.23, 1, 1.17, 0.98, 0.9, 0.88, 0.89, 0.91, 0.73, 0.92, 0.8, 0.73, 0.65, 1.06, 0.94, 1.79, 1.01, 0.81, 1.11, 0.99, 0.99, 0.99, 1.07, 0.89, 0.93, 1.5, 1.95, 1.63, 1.77, 1.44, 1.69, 0.98, 1.19, 0.98, 1.06, 1.01, 0.96, 0.77, 0.83, 0.9, 0.77, 0.74, 0.68, 0.98, 1.35, 0.83, 1, 0.79, 0.83, 1.1, 0.93, 1.04, 1.06, 0.92, 0.93, 1.49, 1.24, 1.05, 1.41, 1.04, 0.76, 0.96, 1.6, 0.55, 1.1, 1.27, 1.46];
 const TRIALE = .86;    // before stage 31 the campaign is gentle, and so are the trials
 const POWA = .2, POWB = .03, AIHUNT = .03, TUNE = [0.744, 0.891, 0.709, 0.741, 0.971, 0.654, 1.029, 0.751, 0.777, 1.098, 0.739, 0.815, 0.739, 0.845, 0.68, 0.736, 0.817, 0.66, 1.022, 0.811, 1.034, 0.696, 0.793, 0.926, 0.701, 0.649, 0.589, 0.79, 0.834, 0.514, 0.481, 0.744, 0.793, 0.555, 0.569, 0.634, 1.111, 0.618, 0.641, 0.819, 0.511, 0.671, 0.683, 0.634, 0.823, 0.549, 0.631, 0.611, 0.939, 0.761, 1.017, 0.658, 0.722, 0.788, 0.584, 0.566, 0.919, 0.562, 0.637, 0.679, 0.781, 0.675, 0.698, 0.671, 0.685, 0.794, 0.853, 0.694, 0.702, 0.846, 0.439, 0.519, 0.617, 0.84, 0.529, 0.628, 0.729, 0.58, 0.785, 0.803, 0.623, 0.611, 0.569, 0.627, 0.642, 0.529, 0.617, 0.692, 0.457, 0.55, 0.562, 0.574, 0.706, 0.579, 0.528, 0.657, 0.635, 0.782, 0.682, 0.649, 0.685, 0.691, 0.845, 0.642, 1.019, 0.873, 0.711, 0.56, 0.563, 0.495, 0.513, 0.56, 0.448, 0.329, 0.589, 0.769, 0.844, 0.584, 0.642, 0.646, 0.696, 0.793, 0.701, 0.735, 0.66, 0.558, 0.584, 0.599, 0.599, 0.484, 0.541, 0.525, 0.63, 0.692, 0.899, 0.601, 0.646, 0.665, 0.652, 0.59, 0.654, 0.586, 0.528, 0.462, 0.824, 0.722, 0.692, 0.77, 0.583, 0.497, 0.725, 0.58, 0.62, 0.797, 0.509, 0.503, 0.655, 0.667, 0.994, 0.708, 0.617, 0.719, 0.569, 0.564, 0.877, 0.601, 0.463, 0.396, 0.706, 0.547, 0.61, 0.646, 0.615, 0.531, 0.516, 0.763, 0.722, 0.604, 0.47, 0.455, 0.598, 0.823, 0.729, 0.6, 0.589, 0.518, 0.818, 0.633, 0.888, 0.589, 0.534, 0.661, 0.732, 0.555, 0.681, 0.779, 0.555, 0.522, 0.618, 0.616, 0.707, 0.667, 0.611, 0.565, 0.594, 0.593, 0.849, 0.643, 0.54, 0.672, 0.888, 0.745, 0.834, 0.688, 0.641, 0.649, 0.691, 0.603, 0.596, 0.674, 0.584, 0.53, 0.758, 0.629, 0.693, 0.812, 0.528, 0.613, 0.61, 0.674, 0.912, 0.717, 0.603, 0.669, 0.529, 0.792, 0.597, 0.479, 0.543, 0.509, 0.673, 0.608, 0.749, 0.681, 0.693, 0.567, 0.475, 0.59, 0.736, 0.611, 0.601, 0.576, 0.574, 0.874, 0.689, 0.818, 0.715, 0.565, 0.589, 0.741, 0.966, 0.518, 0.619, 0.518, 0.514, 0.564, 0.706, 0.584, 0.557, 0.56, 0.585, 0.723, 0.619, 0.753, 0.503, 0.455, 0.718, 0.656, 0.786, 0.836, 0.6, 0.571, 0.605, 0.781, 0.793, 0.488, 0.612, 0.886, 0.565, 0.675, 0.718, 0.548, 0.493, 0.522, 0.76, 0.512, 0.686, 0.749, 0.483, 0.541, 0.711, 0.509, 0.768, 0.651, 0.498, 0.691, 0.851, 0.723, 0.905, 0.745, 0.658, 0.724, 0.568, 0.59, 0.9, 0.77, 0.669, 0.844, 0.596, 0.609, 0.757, 0.644, 0.497, 0.558, 0.692, 0.589, 0.812, 0.701, 0.598, 0.841, 0.814, 0.762, 0.794, 0.619, 0.584, 0.742, 0.609, 0.628, 0.799, 0.535, 0.582, 0.714, 0.597, 0.749, 0.562, 0.693, 0.493, 0.498, 0.851, 0.536, 0.586, 0.836, 0.518, 0.671, 0.549, 0.714, 0.804, 0.592, 0.535, 0.561, 0.662, 0.616, 0.707, 0.673, 0.393, 0.603, 0.588, 0.641, 0.611, 0.479, 0.465, 0.596, 0.705, 0.717, 0.59, 0.822, 0.539, 0.529, 0.66, 0.549, 0.742, 0.605, 0.411, 0.728, 0.732, 0.79, 0.768, 0.696, 0.507, 0.851, 0.685, 0.597, 0.775, 0.794, 0.551, 0.736, 0.67, 0.712, 0.732, 0.684, 0.633, 0.692, 0.565, 0.686, 0.615, 0.656, 0.45, 0.595, 0.71, 0.591, 0.571, 0.612, 0.56, 0.623, 0.654, 0.638, 0.644, 0.731, 0.471, 0.619, 0.609, 0.714, 0.752, 0.912, 0.463, 0.691, 0.654, 0.735, 0.693, 0.566, 0.57, 0.518, 0.616, 0.576, 0.711, 0.569, 0.502, 0.696, 0.798, 0.703, 0.661, 0.934, 0.522, 0.731, 0.599, 0.453, 0.866, 0.585, 0.464, 0.596, 0.68, 0.653, 0.493, 0.676, 0.454, 0.495, 0.754, 0.734, 0.745, 0.584, 0.591, 0.535, 0.724, 0.681, 0.605, 0.578, 0.529, 0.576, 0.662, 0.54, 0.664, 0.494, 0.555, 0.458];    // TUNE: one factor per stage, found by letting a plain bot play each stage until it won as often as planned; past the citadel the computer grows along with the levels its bosses unlock
 // the castle level that n beaten region bosses allow: one more for each, and from the 14th on one more for every second
@@ -488,7 +504,7 @@ function bossSpawn(k, hpM, pwM) {
   u.boss = 1; u.hp = u.mh = Math.round(u.mh * hpM); u.pw = (u.pw || 1) * pwM; u.r = CARDS[k].r * 1.35;
   fx({ k: 'boss', x: r2(u.x), y: r2(u.y) }); fx({ k: 'ban', b: 'bossB' }); aiFeel([29, 30, 'proud'], .8, 1.6);
 }
-function bossCall(L, m = 1, pm = 1) { const r = Math.floor(S.at / 6), q = Math.max(0, r - 4), two = L.length > 1; for (const k of L) bossSpawn(k, (q ? (7 + q * .5) * Math.max(1, 2400 / CARDS[k].hp) * (two ? .7 : 1) : 3 + r) * m, q ? (1.9 + q * .05) * (k === 'cart' ? .35 : 1) : (1.3 + .15 * r) * pm); }
+function bossCall(L, m = 1, pm = 1) { const r = Math.floor(S.at / 6), q = Math.max(0, r - 4), two = L.length > 1; for (const k of L) bossSpawn(k, (q ? (7 + q * .5) * Math.max(1, 2400 / CARDS[k].hp) * (two ? .7 : 1) : 3 + r) * m, (q ? (1.9 + q * .05) * (k === 'cart' ? .35 : 1) : 1.3 + .15 * r) * pm); }
 const WPOOL = () => CK.filter(k => CARDS[k].kind === 'unit' && !CARDS[k].hide);
 function wavesTick(dt) {
   S.wt -= dt; if (S.wt > 0) return;
@@ -590,6 +606,120 @@ function razeEnemy() {
   fx({ k: 'ban', b: 'razeB' });
 }
 const DMAX = 10, DMIN = 8;    // a deck holds ten cards; one with eight or nine may still play, so decks from before keep working
+/* ------------------------------------------------------------------ side by side
+   Ways to play that one pair of hands can't do. combo: fighters put down together are bound and strong, alone they are weak against lanterns. keys: the big lantern is locked until both of you stand on your plate.
+   hue: everybody of the computer's has a colour, and only the fighters of that colour hurt them well. purse: one energy bar for two. cage: one of you is locked up until the other breaks the cage.
+   chain: cards played in turns grow stronger. duet: lantern carts that roll only between fighters of both. bond: two bosses that must fall together. cross: fighters on your own side of the field, spells on your partner's.
+   pass: a card handed to your partner comes out stronger. S.two: are both of you here right now? Alone (or while your partner is offline) every rule has a form for one. */
+const TEAM = ['combo', 'keys', 'hue', 'purse', 'cage', 'chain', 'duet', 'bond', 'cross', 'pass'], KEYY = 11.2, KEYR = 2.1;
+const TM = { combo: 6, comboR: 4.5, low: .25, up: 1.5, key: 2, keep: 7, open: 20, openM: 1.5, on: 1.6, off: .2, off1: .4, hueT: 12, jail: 24, jailE: 30, free: 3, chain: 9, chP: .1, chW: .7, chN: 5, chD: .07, kneel: 8, kneel1: 18, solo: .6, side: 40, pass: 3, pass1: 8, passP: 1.6, tune: 3 };
+let HX = null;    // who strikes right now: the fighter, the spell or the shot that deals the blow being counted
+const away2 = () => role === 'host' && (!(conn && conn.open) || !!(mateP && mateP.aw));
+const keyAt = i => i ? BR[BR.length - 1] : BR[0], teamsOf = R => TEAM.filter(k => R[k]);
+const hueOf = t => t.tower ? t.k === 'L' ? 0 : t.k === 'R' ? 1 : S.hm : t.boss ? S.hm : t.hu == null ? -1 : t.hu, hcOf = h => S.two ? h.o : h.hc | 0;
+const jailed = (o, i) => !!(S.jl && S.jl.id && S.jl.o === o && (S.two || i > 1));
+function teamStart() {
+  const Q = S.R; S.two = S.pl.length > 1; S.tm = teamsOf(Q).length > 0; if (!S.tm) return;
+  if (Q.keys) S.key = { f: [0, 0], k: [0, 0], fl: 0, open: 0 }; if (Q.hue) { S.hm = 0; S.hT = TM.hueT; } if (Q.cage) S.jl = { w: 14, o: -1, id: 0, t: 0, n: Math.random() < .5 ? 0 : 1 };
+  if (Q.chain) S.chn = { n: 0, l: -1, t: 0 }; if (Q.cross) S.cx = { l: 0, t: TM.side }; if (Q.combo) { S.lp = []; S.lkn = 0; }
+}
+// how much of a blow gets through under the rules of the two of you
+function teamHit(t, h) {
+  if (h.o == null || h.o === 2 || h.team !== 0 || t.team !== 1 || CARDS[h.k] && CARDS[h.k].cart) return 1; let m = 1;
+  if (t.k === 'jail') return S.two && S.jl.o === h.o ? .2 : 1;
+  if (S.R.hue) { const c = hueOf(t); if (c >= 0) { if (c === hcOf(h)) m *= TM.on; else { m *= S.two ? TM.off : TM.off1; if (!(S.t - (S.ofT || -9) < 1.1)) { S.ofT = S.t; fx({ k: 'offc', x: r2(t.x), y: r2(t.y - t.r), m: c }); } } } }
+  if (S.R.combo && t.tower && !h.lk) m *= TM.low; return m;
+}
+// whatever a fighter shoots, casts or calls has the colour and the bond of the one it came from
+function teamKin(u, nu, np, nc) {
+  for (let i = nu; i < S.units.length; i++) { const e = S.units[i]; if (e.hc == null) e.hc = u.hc; if (u.lk) e.lk = 1; if (e.hu == null && e.team === u.team) e.hu = u.hu; }
+  for (let i = np; i < S.pj.length; i++) S.pj[i].hs = u;
+  for (let i = nc; i < S.casts.length; i++) { S.casts[i].hc = u.hc; if (u.lk) S.casts[i].lk = 1; }
+}
+function purseSync() {
+  if (!S.R.purse || !S.two) { S.ps = null; return; } const [a, b] = S.pl; if (S.ps == null) S.ps = (a.e + b.e) / 2; S.ps = clamp(a.e + b.e - S.ps, 0, EMAX); a.e = b.e = S.ps;
+}
+// player o has just played card k at (x, y): L are the fighters it brought, C its spells
+function teamPlay(o, k, x, y, L, C) {
+  const Q = S.R, P = S.pl[o], two = S.two, d = CARDS[k], key = two ? o : x < 9 ? 0 : 1; let m = 1, gold = 0;
+  if (P.gf && P.gf[k]) { delete P.gf[k]; m *= TM.passP; gold = 1; } if (P.bst) { P.bst = 0; m *= TM.passP; gold = 1; }
+  if (Q.hue && !two) { for (const e of L.concat(C)) e.hc = S.hc | 0; S.hc = 1 - (S.hc | 0); }
+  if (Q.chain) {
+    const N = S.chn; if (N.n && N.l === key) { if (N.n > 1) fx({ k: 'chx', x: r2(x), y: r2(y) }); N.n = 1; m *= TM.chW; } else N.n++; N.l = key; N.t = TM.chain; m *= 1 + TM.chP * Math.min(10, N.n - 1); if (N.n > 1) fx({ k: 'chn', x: r2(x), y: r2(y), n: N.n, o });
+    if (N.n % TM.chN === 0) { const t = S.towers.filter(t => t.team === 1 && !t.dead && t.k !== 'M').sort((a, b) => a.hp - b.hp)[0] || S.towers[5]; fx({ k: 'cartin', x: t.x, y: 15, x1: t.x, y1: t.y }); fx({ k: 'ban', b: 'chainB', s: N.n }); if (!t.dead) damage(t, t.mh * TM.chD * (t.k === 'M' ? 1 : 2)); }
+  }
+  if (Q.combo && d.kind !== 'spell') {
+    const W = S.lp, q = two ? W[1 - o] : W[0];
+    if (q && S.t - q.t <= TM.combo && Math.hypot(q.x - x, q.y - y) <= TM.comboR && (two || q.k !== k)) {
+      S.lp = []; S.lkn++; for (const u of q.L.concat(L)) if (u.hp > 0 && !u.lk) { u.lk = 1; u.pw = (u.pw || 1) * TM.up; if (!u.cl) giveShield(u, u.mh * .35); if (!u.bldg) spur(u, 7, HS); } fx({ k: 'link', x: r2(q.x), y: r2(q.y), x1: r2(x), y1: r2(y), n: S.lkn });
+    } else W[two ? o : 0] = { x: r2(x), y: r2(y), t: S.t, k, L };
+  }
+  if (Q.purse && two) { const q = S.pp; if (q && q.o !== o && S.t - q.t <= TM.tune) { P.e = Math.min(EMAX, P.e + 1); S.pp = null; fx({ k: 'tune', x: r2(x), y: r2(y) }); } else S.pp = { o, t: S.t }; }
+  if (Q.cross && !two && d.kind !== 'spell') S.cx.l = 1 - S.cx.l;
+  if (m !== 1) { for (const u of L) { if (u.cl) u.om = Math.round((u.om || u.mh) * m); else u.hp = u.mh = Math.round(u.mh * m); u.pw = (u.pw || 1) * m; if (gold) u.bg = 1; } for (const c of C) c.pw = (c.pw || 1) * m; if (gold) fx({ k: 'golden', x: r2(x), y: r2(y) }); }
+}
+// a borrowed card goes home to its owner after it was played
+function passHome(o, k) { const P = S.pl[o]; if (!P || !P.got || !P.got[k]) return false; delete P.got[k]; const M = S.pl[1 - o]; if (M && !M.q.includes(k) && !M.hand.includes(k)) M.q.push(k); return true; }
+// hand card k over: it is the next card your partner draws, charged with half as much again. Alone you put it aside for yourself
+function passCard(o, k) {
+  if (!S.R.pass || S.ph !== 'play') return 'over'; if (S.paused || S.pick) return 'paused'; const P = S.pl[o], two = S.two, M = two ? S.pl[1 - o] : P, i = P.hand.indexOf(k);
+  if (i < 0) return 'gone'; if (isCat(k) || P.got && P.got[k]) return 'passno'; if (jailed(o, i)) return 'jail'; if (P.pcd > S.t) return 'passcd';
+  const give = () => { (M.gf = M.gf || {})[k] = 1; };
+  if (!two) { P.hand[i] = P.q.shift(); P.q.unshift(k); give(); }
+  else if (M.hand.includes(k) || M.q.includes(k)) { P.hand[i] = P.q.shift(); P.q.push(k); const j = M.q.indexOf(k); if (j > 0) { M.q.splice(j, 1); M.q.unshift(k); } give(); }    // your partner has the same card: theirs is charged and comes up next
+  else { if (M.got && Object.keys(M.got).length >= 2) return 'passfull'; P.hand[i] = P.q.shift(); M.q.unshift(k); (M.got = M.got || {})[k] = 1; give(); }
+  P.pcd = S.t + (two ? TM.pass : TM.pass1); fx({ k: 'pass', o: two ? o : -1, c: k, n: P.name }); return null;
+}
+function jailFree(ok) { const J = S.jl, P = S.pl[J.o], u = byId.get(J.id); if (u && u.hp > 0) u.hp = 0; if (ok && P) { P.bst = 1; for (const q of S.pl) q.e = Math.min(EMAX, q.e + TM.free); } fx({ k: 'free', x: r2(J.x), y: J.y, m: ok ? 1 : 0 }); fx({ k: 'ban', b: ok ? 'freeB' : 'freeX' }); J.id = 0; J.o = -1; J.w = TM.jailE; }
+function teamTick(dt) {
+  if (S.pl.length > 1 && !away2()) S.twT = 4; else S.twT = (S.twT || 0) - dt; const was = S.two, two = S.two = S.pl.length > 1 && S.twT > 0, Q = S.R; if (!S.tm) return;
+  const here = u => !u.bldg && u.dep <= 0 && u.hp > 0 && u.team === 0 && !CARDS[u.k].cart;
+  if (Q.purse) { if (!two) for (const P of S.pl) P.e = Math.min(EMAX, P.e + dt / EREGEN * .3 * Math.max(S.eb || 1, S.tri ? 3 : S.dbl ? 2 : 1)); purseSync(); }
+  if (Q.keys) {
+    const K = S.key;
+    if (K.open > 0) { if ((K.open -= dt) <= 0) { K.open = 0; K.f = [0, 0]; K.fl ^= 1; fx({ k: 'ban', b: two ? 'keysX' : 'keysX1' }); } }
+    else {
+      for (const i of [0, 1]) {
+        const c = i ^ K.fl, x = keyAt(i); if (S.units.some(u => here(u) && (!two || u.o === c) && Math.hypot(u.x - x, u.y - KEYY) <= KEYR + u.r * .5)) { const p = K.f[i]; K.f[i] = Math.min(1, p + dt / TM.key); K.k[i] = TM.keep; if (p < 1 && K.f[i] >= 1) fx({ k: 'keyon', x, y: KEYY, o: two ? c : 2 }); }
+        else if ((K.k[i] -= dt) <= 0) K.f[i] = Math.max(0, K.f[i] - dt / 3);
+      }
+      if (K.f[0] >= 1 && K.f[1] >= 1) { K.open = TM.open; fx({ k: 'keyopen', x: 9, y: S.towers[5].y, x0: keyAt(0), x1: keyAt(1) }); fx({ k: 'ban', b: 'keysB', s: TM.open }); }
+    }
+  }
+  if (Q.hue) {
+    if ((S.hT -= dt) <= 0) { S.hT = TM.hueT; S.hm = 1 - S.hm; fx({ k: 'hue', x: 9, y: S.towers[5].y, m: S.hm }); }
+    for (const u of S.units) if (u.team === 1 && u.hu == null) { if (u.k === 'jail') { u.hu = -1; continue; } const g = S.hg; if (!g || g.k !== u.k || S.t - g.t > .3) S.hg = { k: u.k, t: S.t, c: g ? 1 - g.c : Math.random() < .5 ? 0 : 1 }; u.hu = S.hg.c; }
+  }
+  if (Q.cage) {
+    const J = S.jl;
+    if (J.id) { const u = S.units.find(u => u.id === J.id && u.hp > 0); J.t -= dt; if (!u) jailFree(J.t > .3); else if (J.t <= 0 || was && !two && J.o) { byId.set(u.id, u); jailFree(false); } }
+    else if (!S.pick && (J.w -= dt) <= 0) {
+      const l = Math.floor(Math.random() * BR.length); J.o = two ? J.n++ % 2 : 0; J.x = BR[l]; J.y = 11.6; J.t = TM.jail; spawn(2, 'jail', J.x, J.y, .5, 1, null, S.ais.length > 1 ? (J.x < 9 ? 0 : 1) : 0); J.id = S.units[S.units.length - 1].id; fx({ k: 'jail', x: J.x, y: J.y, o: two ? J.o : -1, n: two ? S.pl[J.o].name : '' }); if (J.x < 9 || J.x > 9) J.l = J.x < 9 ? 0 : 1;
+    }
+  }
+  if (Q.chain && S.chn.n && (S.chn.t -= dt) <= 0) { S.chn.n = 0; S.chn.l = -1; }
+  if (Q.cross && two) { const c = S.cx, p = c.t; c.t -= dt; if (p > 3 && c.t <= 3) fx({ k: 'ban', b: 'sideB' }); if (c.t <= 0) { c.t = TM.side; c.l = 1 - c.l; fx({ k: 'sides', m: c.l }); } }
+  if (Q.bond) for (const u of S.units) if (u.kn > 0) { u.stun = .2; if ((u.kn -= dt) <= 0) { u.kn = 0; u.stun = 0; u.hp = Math.round(u.mh * .5); fx({ k: 'rekin', x: r2(u.x), y: r2(u.y) }); fx({ k: 'ban', b: 'bondX' }); } }
+}
+// a twin that is beaten kneels; only when the other one is down as well do both of them fall
+function bondGuard() {
+  const B = S.units.filter(u => u.gb), D = B.find(u => u.hp <= 0 && !(u.kn > 0)); if (!D) return;
+  if (B.every(u => u === D || u.kn > 0)) { for (const u of B) { u.kn = 0; u.hp = 0; } return; }
+  D.hp = 1; D.kn = S.two ? TM.kneel : TM.kneel1; D.sh = 0; D.vn = 0; D.cu = 0; fx({ k: 'kneel', x: r2(D.x), y: r2(D.y) }); fx({ k: 'ban', b: 'bondB', s: Math.round(D.kn) });
+}
+// fighters go on your own side of the field, spells on your partner's
+let crsOf = () => { if (role === 'guest') { const q = V && V.md && V.md.tq; return q && q.cross ? [q.cross[0], q.two] : null; } return S && S.cx ? [S.cx.l, S.two] : null; };
+function sideOk(o, d, x) { const c = crsOf(); if (!c) return true; const left = c[0] === o; if (d.kind === 'spell') return !c[1] || (left ? x >= 9 : x <= 9); return left ? x <= 9 : x >= 9; }
+// what both screens have to know about it
+function tqPack() {
+  if (!S.tm) return null; const Q = S.R, o = { two: S.two ? 1 : 0 }, ix = L => Object.keys(L || {}).map(k => CK.indexOf(k));
+  if (Q.combo) o.combo = [S.lkn, ...S.lp.flatMap((q, i) => q && S.t - q.t < TM.combo ? [i, q.x, q.y, r2(TM.combo - (S.t - q.t))] : [])];
+  if (Q.keys) o.keys = [r2(S.key.f[0]), r2(S.key.f[1]), S.key.fl, r2(S.key.open)];
+  if (Q.hue) o.hue = [S.hm, Math.ceil(S.hT), S.hc | 0]; if (Q.purse) o.purse = 1; if (Q.cage) o.cage = [S.jl.o, Math.ceil(S.jl.t), Math.ceil(S.jl.w), ...S.pl.map(p => p.bst ? 1 : 0)];
+  if (Q.chain) o.chain = [S.chn.n, S.chn.l, r2(S.chn.t)]; if (Q.duet) o.duet = S.dw || [0, 0]; if (Q.bond) o.bond = S.units.filter(u => u.gb).map(u => Math.ceil(u.kn || 0));
+  if (Q.cross) o.cross = [S.cx.l, Math.ceil(S.cx.t)]; if (Q.pass) o.pass = S.pl.map(p => [Math.max(0, Math.ceil((p.pcd || 0) - S.t)), ...ix(p.gf)]);
+  return o;
+}
 const validDeck = d => Array.isArray(d) && d.length >= DMIN && d.length <= DMAX && new Set(d).size === d.length && d.every(k => CARDS[k] && !CARDS[k].hide);
 
 /* ------------------------------------------------------------------ text */
@@ -807,6 +937,43 @@ Object.assign(TX.vi, { tabParty: 'Đại tiệc', reg_goalrun: 'Chạy Về Đí
   goalB_dash: 'Đưa quân qua vạch {s} lần!', party_vault: 'Phá rương báu!', party_sudd: 'Đèn nào sập trước là xong!', party_egg: 'Đập trứng rồng!', party_herd: 'Đàn trâu sắp tới!', party_ramp: 'Năng lượng đang dâng!', party_boon: 'Quà cho lá bài!', party_super: 'Dũng tướng sẵn sàng!', party_draft: 'Bộ bài mới đã xong!', party_genie: 'Đánh thức Thần Đèn!',
   rampB: 'Năng lượng ×{s}!', herdB: '{s} con trâu lao tới!', eggB: 'Trứng rồng kìa!', eggW: 'Rồng về phe mình!', eggX: 'Địch lấy mất rồng!', dashB: 'Ghi điểm! {s}', dashX: 'Địch ghi điểm! {s}', volB: 'Pháo nã nhà chính địch!', volX: 'Nhà chính mình trúng pháo!', genB: 'Thần Đèn thức giấc!', genX: 'Thần Đèn địch thức giấc!',
   boonH: 'Chọn một món quà', draftH: 'Lá {n}/{m}', draftT: 'Hai lá bỏ lại thì máy lấy.', bo_pow: '{c}: +40% máu và sát thương', bo_twin: '{c}: kèm một bản sao', bo_boom: '{c}: nổ khi đáp xuống', bo_ward: '{c}: ra sân có sẵn khiên', bo_pals: '{c}: dẫn theo 3 tắc kè', bo_again: '{c}: đánh hai lần' });
+Object.assign(TX.en, { tabTeam: 'Side by side', reg_handclap: 'Joint Strike', reg_twolocks: 'Two Keys', reg_twohues: 'Two Hues', reg_onepurse: 'One Purse', reg_ironcage: 'Rescue', reg_ropebridge: 'Chain of Hands', reg_lampescort: 'Carts for Two', reg_twinsouls: 'Twin Souls', reg_backtoback: 'Back to Back', reg_cardpost: 'Pass the Card', reg_oneheart: 'One Heart', reg_soulmates: 'Kindred',
+  teamInfo: 'Made for two: get your partner in the room first. Alone you can still play, each rule then has a form for one.', teamMix: 'Two rules for two at once. Talk to each other!', youT: 'You', rulOne: 'Alone: {t}',
+  mod_combo: 'When you put fighters down within 6 s and 4.5 tiles of your partner\'s, both groups are bound: 50% more damage, a shield and more speed. Unbound fighters and spells do only 25% damage to lanterns.', one_combo: 'two different cards of your own, close together.',
+  mod_keys: 'The enemy\'s big lantern is locked. Each of you stands on the plate of your colour across the river; once both plates are full, it opens for 20 s and takes 50% more damage. Then the plates trade sides.', one_keys: 'any fighter works on both plates.',
+  mod_hue: 'Every enemy has an amber or a mint ring. Only the player of that colour hurts it well (+60%), the other does 20%. The small lanterns have one colour each, the big one and bosses change every 12 s.', one_hue: 'your cards are amber and mint in turn, and the wrong colour still does 40%.',
+  mod_purse: 'You share one energy bar that fills as fast as both of yours together. What one spends, the other lacks. Play within 3 s of each other and 1⚡ comes back.', one_purse: 'energy refills 30% faster.',
+  mod_cage: 'Every 30 s the computer locks one of you up: no cards until the cage on the field is broken. Your partner\'s fighters break it 5 times as fast. Saved in time: +3⚡ for both, and the next card of whoever was locked up is 60% stronger.', one_cage: 'two of your four cards are locked up.',
+  mod_chain: 'Play in turns: each card that follows your partner\'s within 9 s is 10% stronger than the one before, up to 100%. Two in a row by the same player break the chain, and the second is 30% weaker. Every 5th link fires at an enemy lantern.', one_chain: 'take turns between left and right.',
+  mod_duet: 'GOAL: bring 3 lantern carts to the enemy. A cart rolls only with fighters of both of you beside it. With one it creeps, with none it stands still.', one_duet: 'fighters of two different cards beside it.',
+  mod_bond: 'GOAL: beat {q}. Whoever falls first only kneels, and gets up with half the health after 8 s unless the other one falls too. The big lantern is sealed.', one_bond: 'you have 18 s, and they are weaker.',
+  mod_cross: 'Each of you puts fighters and buildings on one half only, and spells on your partner\'s half only. You trade sides every 40 s.', one_cross: 'left and right in turn, spells anywhere.',
+  mod_pass: 'Pick a card and tap your partner\'s hand (or drag it there): it is the next card they draw, 60% stronger. It comes back to you afterwards. Every 3 s.', one_pass: 'tap "Next" to put a card aside, it comes back 60% stronger.',
+  team_combo: 'Strike together!', team_keys: 'Two plates, one lock!', team_hue: 'Each your own colour!', team_purse: 'One purse for two!', team_cage: 'Save each other!', team_chain: 'Play in turns!', team_duet: 'Walk beside the cart!', team_bond: 'Bring both down together!', team_cross: 'Guard each other\'s back!', team_pass: 'Pass your cards!',
+  keysB: 'Unlocked for {s} s!', keysX: 'Locked. Plates trade sides!', keysX1: 'Locked again!', jailMe: 'You are locked up!', jailP: 'Save {s}!', jailB1: 'Two cards locked up!', freeB: 'Saved!', freeX: 'The cage opened by itself', chainB: 'Chain of {s}: fire!', bondB: 'One down! {s} s left', bondX: 'It got up again!', sideB: 'Trading sides soon!', sideL: 'You: left side', sideR: 'You: right side',
+  linkP: 'Joint strike!', chainX: 'Chain broken', tuneP: 'In tune +1⚡', passT: 'You passed {c}', passR: '{p} gave you {c}', passT1: '{c} is put aside', no_jail: 'Locked up! Your partner has to break the cage.', no_passcd: 'Wait a moment before you pass again.', no_passno: 'This card cannot be passed.', no_passfull: 'Your partner already holds 2 of your cards.',
+  hCageMe: 'Locked up! {p} can save you {t}s', hCageP: 'Break the cage, save {p}! {t}s', hCage1: 'Break the cage! {t}s', hCageW: 'Next cage in {t}s', hFree: 'Your next card is 60% stronger!', hCombo: 'Put fighters down together', hCombo1: 'Two cards close together', hComboP: 'Join {p} in the ring! {t}s', hCombo2: 'One more card in the ring! {t}s', hComboMe: 'Waiting for {p}',
+  hKeysOn: 'Big lantern open! {t}s', hKeysL: 'Your plate: left', hKeysR: 'Your plate: right', hKeys1: 'Stand on both plates', hHue: 'is yours to hit', hHue1: 'Your next card:', hHueM: 'Big one:', hChain: 'Play in turns', hChain1: 'Left and right in turn', hChMe: 'Your turn!', hChP: '{p}\'s turn', hChL: 'Now left', hChR: 'Now right',
+  hCrL: 'Fighters left · spells right', hCrR: 'Fighters right · spells left', hCr1L: 'Next: left side', hCr1R: 'Next: right side', hBond: 'They must fall together', hBondN: 'The other one, now! {t}s', hDuet: 'both beside the cart', hDuet1: 'Cards beside the cart: {n}/2', hPass: 'Pick a card, tap {p}\'s hand', hPassGo: 'Tap {p}\'s hand to pass it', hPass1: 'Pick a card, tap "Next"', hPassGo1: 'Tap "Next" to put it aside', hPassW: 'Pass again in {t}s', hPurse: 'You and {p} share the energy', hPurse1: 'Energy 30% faster' });
+Object.assign(TX.vi, { tabTeam: 'Sát cánh', reg_handclap: 'Hợp Kích', reg_twolocks: 'Hai Chìa Khóa', reg_twohues: 'Hai Sắc Đèn', reg_onepurse: 'Chung Một Ví', reg_ironcage: 'Giải Cứu', reg_ropebridge: 'Nối Vòng Tay', reg_lampescort: 'Rước Đèn Đôi', reg_twinsouls: 'Song Sinh', reg_backtoback: 'Tựa Lưng', reg_cardpost: 'Chuyền Bài', reg_oneheart: 'Đồng Tâm', reg_soulmates: 'Tri Kỷ',
+  teamInfo: 'Khu này làm cho 2 người: rủ đồng đội vào phòng trước rồi hãy bắt đầu. Chơi một mình vẫn được, luật tự đổi cho một người.', teamMix: 'Hai luật phối hợp cùng một lúc. Nhớ gọi nhau!', youT: 'Bạn', rulOne: 'Một mình: {t}',
+  mod_combo: 'Thả quân trong vòng 6 giây và cách quân đồng đội vừa thả không quá 4,5 ô thì hai nhóm kết đôi: thêm 50% sát thương, có khiên, chạy nhanh. Quân chưa kết đôi và phép chỉ gây 25% sát thương lên đèn.', one_combo: 'thả hai lá khác nhau gần nhau.',
+  mod_keys: 'Nhà chính của địch bị khóa. Mỗi người cho quân đứng lên ô khóa màu mình ở bên kia sông. Đầy cả hai ô thì nhà chính mở 20 giây và chịu thêm 50% sát thương, sau đó hai ô đổi bên.', one_keys: 'quân nào đứng ô nào cũng được.',
+  mod_hue: 'Quân địch nào cũng có vòng cam hoặc vòng ngọc. Chỉ người cùng màu đánh mới đau (thêm 60%), người kia chỉ gây 20%. Mỗi đèn nhỏ một màu, nhà chính và trùm đổi màu mỗi 12 giây.', one_hue: 'các lá bạn thả lần lượt mang màu cam rồi ngọc, sai màu vẫn gây 40%.',
+  mod_purse: 'Hai người dùng chung một thanh năng lượng, hồi nhanh bằng hai người cộng lại. Người này tiêu thì người kia hết. Thả bài cách nhau dưới 3 giây thì được hoàn 1⚡.', one_purse: 'năng lượng hồi nhanh hơn 30%.',
+  mod_cage: 'Cứ 30 giây máy nhốt một người: không thả được bài tới khi lồng trên sân bị phá. Quân của đồng đội phá lồng nhanh gấp 5. Cứu kịp thì cả hai được 3⚡, và lá tiếp theo của người bị nhốt mạnh thêm 60%.', one_cage: 'bị khóa 2 trong 4 lá trên tay.',
+  mod_chain: 'Thay phiên nhau thả bài: lá nào nối sau lá của đồng đội trong 9 giây thì mạnh hơn lá trước 10%, tối đa 100%. Một người thả hai lá liền là đứt chuỗi, lá sau còn yếu đi 30%. Cứ 5 nhịp thì pháo bắn vào đèn địch.', one_chain: 'thả bên trái rồi bên phải, luân phiên.',
+  mod_duet: 'MỤC TIÊU: đưa 3 xe đèn tới nhà địch. Xe chỉ chạy khi có quân của cả hai người đi cạnh. Có một người thì xe bò, không có ai thì xe đứng yên.', one_duet: 'cần quân của hai lá khác nhau đi cạnh.',
+  mod_bond: 'MỤC TIÊU: hạ {q}. Con ngã trước chỉ quỳ xuống, sau 8 giây đứng dậy với nửa máu, trừ khi con kia cũng ngã. Nhà chính của máy bị phong ấn.', one_bond: 'bạn có 18 giây, và hai con yếu hơn.',
+  mod_cross: 'Mỗi người chỉ thả quân và công trình ở một nửa sân, còn phép thì chỉ thả được bên nửa của đồng đội. Cứ 40 giây hai người đổi bên.', one_cross: 'thả trái rồi phải luân phiên, phép thả đâu cũng được.',
+  mod_pass: 'Chọn một lá rồi chạm vào tay bài của đồng đội (hoặc kéo sang đó): họ sẽ rút được lá ấy ngay lượt sau, mạnh thêm 60%. Đánh xong lá về lại với bạn. 3 giây chuyền được một lần.', one_pass: 'chạm ô "Tiếp" để cất một lá, rút lại thì mạnh thêm 60%.',
+  team_combo: 'Cùng nhau xông lên!', team_keys: 'Hai ô khóa, một cánh cửa!', team_hue: 'Ai màu nấy đánh!', team_purse: 'Hai người chung một ví!', team_cage: 'Nhớ cứu nhau!', team_chain: 'Thay phiên nhau thả!', team_duet: 'Cùng đi cạnh xe đèn!', team_bond: 'Hạ cả hai cùng lúc!', team_cross: 'Giữ lưng cho nhau!', team_pass: 'Chuyền bài cho nhau!',
+  keysB: 'Mở khóa {s} giây!', keysX: 'Khóa lại rồi, đổi ô!', keysX1: 'Khóa lại rồi!', jailMe: 'Bạn bị nhốt rồi!', jailP: 'Cứu {s} mau!', jailB1: 'Bị khóa hai lá bài!', freeB: 'Cứu được rồi!', freeX: 'Lồng tự mở', chainB: 'Chuỗi {s}: khai hỏa!', bondB: 'Một con đã quỳ! Còn {s} giây', bondX: 'Nó đứng dậy rồi!', sideB: 'Sắp đổi bên!', sideL: 'Bạn giữ bên trái', sideR: 'Bạn giữ bên phải',
+  linkP: 'Hợp kích!', chainX: 'Đứt chuỗi', tuneP: 'Ăn ý +1⚡', passT: 'Đã chuyền {c}', passR: '{p} chuyền cho bạn {c}', passT1: 'Đã cất {c}', no_jail: 'Đang bị nhốt! Chờ đồng đội phá lồng.', no_passcd: 'Chờ một chút rồi chuyền tiếp.', no_passno: 'Lá này không chuyền được.', no_passfull: 'Đồng đội đang giữ 2 lá của bạn rồi.',
+  hCageMe: 'Bị nhốt! Chờ {p} cứu {t}s', hCageP: 'Phá lồng cứu {p}! {t}s', hCage1: 'Phá lồng mau! {t}s', hCageW: 'Lồng tới sau {t}s', hFree: 'Lá tiếp theo mạnh thêm 60%!', hCombo: 'Thả quân sát nhau', hCombo1: 'Thả hai lá gần nhau', hComboP: 'Thả vào vòng của {p}! {t}s', hCombo2: 'Thêm một lá vào vòng! {t}s', hComboMe: 'Chờ {p} thả cùng',
+  hKeysOn: 'Nhà chính mở! {t}s', hKeysL: 'Ô của bạn: trái', hKeysR: 'Ô của bạn: phải', hKeys1: 'Đứng lên cả hai ô', hHue: 'là phần của bạn', hHue1: 'Lá sau màu', hHueM: 'Nhà chính', hChain: 'Thay phiên nhau thả', hChain1: 'Thả trái rồi phải', hChMe: 'Tới lượt bạn!', hChP: 'Tới lượt {p}', hChL: 'Giờ thả trái', hChR: 'Giờ thả phải',
+  hCrL: 'Quân trái · phép phải', hCrR: 'Quân phải · phép trái', hCr1L: 'Lá sau: bên trái', hCr1R: 'Lá sau: bên phải', hBond: 'Phải hạ cả hai cùng lúc', hBondN: 'Hạ nốt con kia! {t}s', hDuet: 'cả hai đi cạnh xe', hDuet1: 'Lá đi cạnh xe: {n}/2', hPass: 'Chọn lá, chạm tay bài {p}', hPassGo: 'Chạm tay bài {p} để chuyền', hPass1: 'Chọn lá, chạm ô "Tiếp"', hPassGo1: 'Chạm ô "Tiếp" để cất', hPassW: 'Chuyền tiếp sau {t}s', hPurse: 'Chung năng lượng với {p}', hPurse1: 'Năng lượng nhanh hơn 30%' });
+Object.assign(CN.en, { jail: ['Iron Cage', ''] }); Object.assign(CN.vi, { jail: ['Lồng Sắt', ''] });
 CN.en.rocket = ['Dragon Rocket', 'Flies out of your big lantern: a small blast with the hardest hit of all spells. It takes a while to land.'];
 CN.vi.rocket = ['Hỏa Tiễn Rồng', 'Bay ra từ nhà chính của bạn: vùng nổ nhỏ nhưng đau nhất trong các phép. Bay hơi lâu mới tới.'];
 Object.assign(CN.en, {
@@ -899,7 +1066,7 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 function mkHand(deck, extra) { const d = shuffle(deck); return Object.assign({ deck: deck.slice(), hand: d.slice(0, 4), q: d.slice(4), e: 5 }, extra); }
 // the hand under the rules of a stage: no spells at all, or a stream of random cards after the first four
 function ruleHand(P, ai) {
-  if (!['nospell', 'lucky', 'egg', 'herd', 'boon', 'draft', 'genie'].some(k => S.R[k])) return; P.lk = P.deck.reduce((n, k) => n + ((P.lv && P.lv[k]) | 0 || 1), 0) / P.deck.length;
+  if (!['nospell', 'lucky', 'egg', 'herd', 'boon', 'draft', 'genie', 'pass'].some(k => S.R[k])) return; P.lk = P.deck.reduce((n, k) => n + ((P.lv && P.lv[k]) | 0 || 1), 0) / P.deck.length;
   if (S.R.nospell) { const d = P.deck.filter(k => CARDS[k].kind !== 'spell'); for (const k of ['guard', 'sling', 'spears', 'giant', 'drakes', 'mage']) if (d.length < 6 && !d.includes(k)) d.push(k); const q = shuffle(d); P.hand = q.slice(0, 4); P.q = q.slice(4); if (ai) P.deck = d; }
   if (S.R.lucky) P.q = [luckyCard(P)];
 }
@@ -922,7 +1089,7 @@ function aiTune() {
     if (a.st === S.ais[0].st) { const o = SKEYS.filter(k => k !== a.st); a.st = o[Math.floor(Math.random() * o.length)]; Object.assign(a, mkHand(aiDeck(a.st), {})); }
     if (S.mode !== 'waves') Object.assign(a, mkHand(shareDeck(a.st, S.mir && S.pl[1] ? [S.pl[1].deck] : S.pl.map(p => p.deck), S.pl[1] ? S.mir : 0), {}));
     ruleHand(a, 1); a.lane = 1 - S.ais[0].lane; a.k2 = 1; if (S.mode === 'waves') a.e = 0; S.ais.push(a);
-    fx({ k: 'ban', b: 'aiStyleB', s: a.st, dl: S.t > 1 ? 0 : 3.4 });
+    if (!teamsOf(S.R).length) fx({ k: 'ban', b: 'aiStyleB', s: a.st, dl: S.t > 1 ? 0 : 3.4 });
   }
   for (const A of S.ais) { A.mul = S.mode === 'waves' ? 0 : D.mul * S.em * (duo ? (S.R.duel ? 1.05 : .9) + (S.mode === 'camp' && S.at < HUNT_AT ? DUO.mul : 0) : S.R.duel ? .62 : 1) * (S.R.hold ? 1.2 : 1); A.max = EMAX; }
   S.ai = S.ais[0]; evenLamps();    // also when the second player walks in halfway
@@ -943,13 +1110,14 @@ function newGame(players, df, cfg) {
     if (S.R.fast) S.spM = 1.3; if (S.R.giga) S.spM = .84;
     if (S.R.horde) S.ht = 15;
     if (stg.boss && !S.R.hunt && !S.R.dash) { S.bt = 25; S.bk = stg.boss; S.bk2 = stg.boss2; }
-    goalStart(stg); if (S.R.genie) S.gn = [0, 0]; if (S.R.draft) draftOn(); fx({ k: 'ban', b: 'stageB', s: stNo(stg.i) }); const pm = PARTY.find(k => S.R[k] && k !== 'dash'); if (S.gl) fx({ k: 'ban', b: 'goalB_' + S.gl.k, s: S.gl.n, dl: 1.7 }); else if (pm) fx({ k: 'ban', b: 'party_' + pm, dl: 1.7 }); else fx({ k: 'ban', b: 'aiStyle', s: S.ai.st, dl: 1.7 }); if (S.mir) fx({ k: 'ban', b: 'mirB', s: mirN(S.mir, S.pl[0].deck.length) + '/' + S.pl[0].deck.length, dl: S.ais.length > 1 ? 5.1 : 3.4 });
+    goalStart(stg); teamStart(); const tb = teamsOf(S.R); if (S.R.genie) S.gn = [0, 0]; if (S.R.draft) draftOn(); fx({ k: 'ban', b: 'stageB', s: stNo(stg.i) }); const pm = PARTY.find(k => S.R[k] && k !== 'dash'); if (S.gl) fx({ k: 'ban', b: 'goalB_' + S.gl.k, s: S.gl.n, dl: 1.7 }); else if (pm) fx({ k: 'ban', b: 'party_' + pm, dl: 1.7 }); else if (!tb.length) fx({ k: 'ban', b: 'aiStyle', s: S.ai.st, dl: 1.7 });
+    if (tb.length) { const t0 = S.gl || pm ? 3.9 : 1.7; tb.forEach((k, i) => fx({ k: 'ban', b: 'team_' + k, dl: t0 + i * 2.2 })); } else if (S.mir) fx({ k: 'ban', b: 'mirB', s: mirN(S.mir, S.pl[0].deck.length) + '/' + S.pl[0].deck.length, dl: S.ais.length > 1 ? 5.1 : 3.4 });
   } else if (mode === 'waves') { for (const A of S.ais) A.e = 0; fx({ k: 'ban', b: 'wavesB' }); }
   else { fx({ k: 'ban', b: 'go' }); fx({ k: 'ban', b: 'aiStyle', s: S.ai.st, dl: 1.7 }); if (S.mir) fx({ k: 'ban', b: 'mirB', s: mirN(S.mir, S.pl[0].deck.length) + '/' + S.pl[0].deck.length, dl: S.ais.length > 1 ? 5.1 : 3.4 }); }
 }
 const side = t => t.k === 'M' ? TWD.main : TWD.side;
-function canPlace(towers, team, k, x, y) {
-  const d = CARDS[k]; if (!d) return false;
+function canPlace(towers, team, k, x, y, who) {
+  const d = CARDS[k]; if (!d || who != null && !sideOk(who, d, x)) return false;
   if (d.kind === 'spell' && !d.own) return x >= 0 && x <= FW && y >= 0 && y <= FH;
   if (x < .4 || x > FW - .4 || y < .4 || y > FH - .4) return false;
   if (y > RIVER0 - .3 && y < RIVER1 + .3) return false;
@@ -967,8 +1135,8 @@ function freeSpot(u) {
 }
 // the closest spot to (x, y) where your team may really put card k
 function nearOk(towers, k, x, y) {
-  x = Math.max(0, Math.min(FW, x)); y = Math.max(0, Math.min(FH, y)); if (canPlace(towers, 0, k, x, y)) return { x, y };
-  let b = null, bd = 1e9; const put = (X, Y) => { const q = (X - x) ** 2 + (Y - y) ** 2; if (q < bd && canPlace(towers, 0, k, X, Y)) { bd = q; b = { x: X, y: Y }; } };
+  x = Math.max(0, Math.min(FW, x)); y = Math.max(0, Math.min(FH, y)); const me = myIdx(); if (canPlace(towers, 0, k, x, y, me)) return { x, y };
+  let b = null, bd = 1e9; const put = (X, Y) => { const q = (X - x) ** 2 + (Y - y) ** 2; if (q < bd && canPlace(towers, 0, k, X, Y, me)) { bd = q; b = { x: X, y: Y }; } };
   for (let Y = .42; Y < FH - .4; Y += .5) { put(x, Y); for (let X = .42; X < FW - .4; X += .5) put(X, Y); }
   if (b) { const c = b; for (let i = -6; i <= 6; i++) { put(x, c.y + i * .1); for (let j = -6; j <= 6; j++) put(c.x + j * .1, c.y + i * .1); } }
   return b;
@@ -977,24 +1145,25 @@ function nearOk(towers, k, x, y) {
 function playCard(o, s, k, x, y, dep) {
   if (S.ph !== 'play') return 'over'; if (S.paused) return 'paused';
   const P = o === 2 ? S.ai : S.pl[o]; if (!P || !CARDS[k]) return 'gone';
-  let i = P.hand[s] === k ? s : P.hand.indexOf(k); if (i < 0) return 'gone';
+  let i = P.hand[s] === k ? s : P.hand.indexOf(k); if (i < 0) return 'gone'; if (o !== 2 && jailed(o, i)) return 'jail';
   const d = CARDS[k], team = o === 2 ? 1 : 0, src = k; if (d.echo) return 'echo';
   if (P.e < d.c) return 'energy';
-  if (!canPlace(S.towers, team, k, x, y)) return 'zone';
-  P.e -= d.c; const ro = roleOf(o), mo = P.mods && P.mods[src], sup = S.R.super && d.kind === 'unit' && src === superOf(P); if (S.gn) genieAdd(team, d.c); if (ro === 'titan' && d.c >= RO.tiC) { P.e += 1; fx({ k: 'rl', i: 14, o, n: 1, p: [r2(x), r2(y)] }); } P.hand[i] = P.q.shift(); P.q.push(S.R.lucky ? luckyCard(P) : k); k = baseOf(k); catTo(P.hand, k); catTo(P.q, k); aiSaw(o, k, x);
+  if (!canPlace(S.towers, team, k, x, y, team ? null : o)) return 'zone';
+  P.e -= d.c; const ro = roleOf(o), mo = P.mods && P.mods[src], sup = S.R.super && d.kind === 'unit' && src === superOf(P); if (S.gn) genieAdd(team, d.c); if (ro === 'titan' && d.c >= RO.tiC) { P.e += 1; fx({ k: 'rl', i: 14, o, n: 1, p: [r2(x), r2(y)] }); } P.hand[i] = P.q.shift(); if (team || !passHome(o, k)) P.q.push(S.R.lucky ? luckyCard(P) : k); const n0 = S.units.length, c0 = S.casts.length, tm = S.tm && !team; k = baseOf(k); catTo(P.hand, k); catTo(P.q, k); aiSaw(o, k, x);
   breakSeals(o, o === 2 && S.ai.k2 ? 1 : 0);
   if (src !== k) fx({ k: 'echo', x: r2(x), y: r2(y), o });
   if (d.kind === 'spell') { const m = mulFor(o, src); S.casts.push({ id: ++S.pid, k, x, y, team, o, t: d.delay, src, pw: m.dmg, ug: m.ug, du: durUp(d, m.ug), a2: o === 2 && S.ai.k2 ? 1 : 0 }); fx({ k: 'cast', c: k, x: r2(x), y: r2(y), o });
     if (S.R.veto && team === 0) { S.vn = (S.vn | 0) + 1; if (S.vn % 4 === 0) S.casts[S.casts.length - 1].vt = 1; else fx({ k: 'vcount', x: r2(x), y: r2(y), n: S.vn % 4 }); }
     if (mo && mo.again) { const c = S.casts[S.casts.length - 1]; S.casts.push(Object.assign({}, c, { id: ++S.pid, t: c.t + 1.1 })); }
-    spellCast(team, x, y); return null; }
-  const n0 = S.units.length; S.mob = ro === 'horde'; spawn(o, k, x, y, ((dep == null ? 1 : dep) + (d.any ? .8 : 0)) * (ro === 'vanguard' && d.kind === 'unit' ? .5 : 1), null, src); S.mob = false;
+    if (tm) { teamPlay(o, src, x, y, [], S.casts.slice(c0)); purseSync(); } spellCast(team, x, y); return null; }
+  S.mob = ro === 'horde'; spawn(o, k, x, y, ((dep == null ? 1 : dep) + (d.any ? .8 : 0)) * (ro === 'vanguard' && d.kind === 'unit' ? .5 : 1), null, src); S.mob = false;
   if (ro && d.kind === 'unit') roleOn(ro, S.units.slice(n0), CARDS[k]);
   if (S.R.champ && o === 2 && d.kind === 'unit' && (P.chn = (P.chn || 0) + 1) % 4 === 0) for (const u of S.units.slice(n0)) { u.el = 1; u.hp = u.mh = Math.round(u.mh * 1.9); u.pw = (u.pw || 1) * 1.35; }
   if (sup) for (const u of S.units.slice(n0)) { u.el = 1; u.hp = u.mh = Math.round(u.mh * 2); u.pw = (u.pw || 1) * 1.5; }
   if (mo) boonOn(mo, S.units.slice(n0), o, team, x, y, src);
   if ((S.R.dbl || mo && mo.twin) && d.kind === 'unit') { S.mkCl = 1; const n1 = S.units.length, X = clamp(x + (x < 9 ? 1.1 : -1.1), .5, FW - .5); spawn(o, k, X, clamp(y + (team ? -.6 : .6), 1, FH - 1), dep == null ? 1 : dep, null, src); S.mkCl = 0; for (const u of S.units.slice(n1)) fx({ k: 'twin', x: r2(u.x), y: r2(u.y) }); }
   if (S.R.twins && o === 2 && d.kind === 'unit' && (P.twn = (P.twn || 0) + 1) % 3 === 0) { S.mkCl = 1; const n1 = S.units.length, X = clamp(x + (x < 9 ? 1.1 : -1.1), .5, FW - .5); spawn(o, k, X, Math.max(1, y - .6), dep == null ? 1 : dep, null, src); S.mkCl = 0; for (const u of S.units.slice(n1)) fx({ k: 'twin', x: r2(u.x), y: r2(u.y) }); }
+  if (tm) { teamPlay(o, src, x, y, S.units.slice(n0), []); purseSync(); }
   fx({ k: 'dep', x: r2(x), y: r2(y), o, c: k });
   return null;
 }
@@ -1031,7 +1200,7 @@ function spawn(o, k, x, y, dep, cnt, src, a2) {
   for (const u of S.units) if (u.sm == null) u.sm = u.sh || 0;    // how thick the shield was when new
 }
 // a phantom can't be aimed at until it strikes
-const hidden = e => !e.tower && !(e.mk > 0) && (e.vz > 0 || !!(CARDS[e.k].ghost || CARDS[e.k].hole) && !(e.iv > 0));
+const hidden = e => !e.tower && e.kn > 0 || !e.tower && !(e.mk > 0) && (e.vz > 0 || !!(CARDS[e.k].ghost || CARDS[e.k].hole) && !(e.iv > 0));
 const unseen = (e, d) => hidden(e) && !d.keen && !(d.haze && (e.iv > 0 || !CARDS[e.k].ghost && !CARDS[e.k].hole));    // can a fighter with card d not aim at e? keen eyes see everybody, haze only looks through smoke
 // inside the pink of a War Horn, or behind the shield of a Guardian Charm, nobody is stunned or thrown about
 const steady = e => e.hr > 0 || (e.wd && e.sh > 0);
@@ -1143,8 +1312,8 @@ const shielded = T => !T[3].dead || !T[4].dead;
 // a copy counts blows, not damage: it falls to the third one, however hard they are. Fire, poison and quakes (dot = how long this tick lasts) land one blow a second
 const COPYHP = 3;
 function damage(t, n, dot) {
-  if (t.dead || t.hp <= 0) return; if (!t.tower) { if (t.dsh > 0 || CARDS[t.k].hole && hidden(t)) return; if (t.pm > 0) n *= CARDS[t.k].palmC; }    // in the middle of a dash or down in its hole nothing hits it
-  if (t.id === S.towers[5].id && (shielded(S.towers) && S.R.shield || S.gl && S.gl.k === 'hunt') || t.tower && bare === 'dash') return; if (t.inv > 0) return; if (t.jp > 0 && CARDS[t.k].dodge) return; if (!t.tower && CARDS[t.k].armor) n *= 1 - CARDS[t.k].armor; if (S.cas && !t.tower && t.team === 0 && bigOne(t.k)) n *= 1 + AIHUNT * S.cas; if (t.boss && S.hunt) n *= 1 + BASE.hunt * S.hunt; t.fl = .1;
+  if (t.dead || t.hp <= 0 || t.kn > 0) return; if (HX) n *= teamHit(t, HX); if (!t.tower) { if (t.dsh > 0 || CARDS[t.k].hole && hidden(t)) return; if (t.pm > 0) n *= CARDS[t.k].palmC; }    // in the middle of a dash or down in its hole nothing hits it
+  if (t.id === S.towers[5].id && (shielded(S.towers) && S.R.shield || S.gl && S.gl.k === 'hunt' || S.key && !(S.key.open > 0)) || t.tower && bare === 'dash') return; if (S.key && t.id === S.towers[5].id) n *= TM.openM; if (t.inv > 0) return; if (t.jp > 0 && CARDS[t.k].dodge) return; if (!t.tower && CARDS[t.k].armor) n *= 1 - CARDS[t.k].armor; if (S.cas && !t.tower && t.team === 0 && bigOne(t.k)) n *= 1 + AIHUNT * S.cas; if (t.boss && S.hunt) n *= 1 + BASE.hunt * S.hunt; t.fl = .1;
   if (t.br > 0 && !dot) { t.br--; fx({ k: 'block', x: r2(t.x), y: r2(t.y), n: t.br }); return; }    // a holy guard shrugs off the first blows completely
   if (t.sh > 0) { t.sh -= n; if (t.sh <= 0) { t.sh = 0; if (t.wd) { t.wd = 0; t.hr = Math.max(t.hr || 0, .1); } fx({ k: 'shbrk', x: r2(t.x), y: r2(t.y), r: t.r }); } return; }    // a shield takes the whole blow that breaks it
   if (t.cl) { if (dot) { t.cz = (t.cz || 0) + dot; if (t.cz < 1) return; t.cz -= 1; } t.ck = (t.ck || 0) + 1; t.hp = COPYHP - t.ck; return; }
@@ -1555,7 +1724,7 @@ function stepUnit(u, dt) {
     u.ang = Math.atan2(t.y - u.y, t.x - u.x);
     if (u.cd <= 0) { u.cd = d.hit * (u.rm || 1) * (d.rev ? 1 - d.rev * (u.rv || 0) : 1); if (d.rev) u.rv = Math.min(d.revN, (u.rv || 0) + 1); attack(u, t, d); }
     if (d.wind && u.cd < d.wind) u.cg = 1 - u.cd / d.wind;
-  } else { u.inR = false; if (d.rev) u.rv = 0; if (d.hook && hookStep(u, t, d, dist, dt * sl)) return; if (!u.bldg) { let ch = d.charge && u.run >= d.charge ? 1.9 : 1; if (d.charge) u.run = (u.run || 0) + d.spd * dt * sl; if (d.leap && !u.lp && dist <= d.leap) { u.lp = 1; u.jp = .5; } if (u.jp > 0) { u.jp -= dt; ch = 4.5; } moveUnit(u, t.x, t.y, d.spd * dt * sl * ch * (S.spM || 1)); } }
+  } else { u.inR = false; if (d.rev) u.rv = 0; if (d.hook && hookStep(u, t, d, dist, dt * sl)) return; if (!u.bldg && !(t.tower && S.R.duet && waitsCart(u))) { let ch = d.charge && u.run >= d.charge ? 1.9 : 1; if (d.charge) u.run = (u.run || 0) + d.spd * dt * sl; if (d.leap && !u.lp && dist <= d.leap) { u.lp = 1; u.jp = .5; } if (u.jp > 0) { u.jp -= dt; ch = 4.5; } moveUnit(u, t.x, t.y, d.spd * dt * sl * ch * (S.spM || 1)); } }
 }
 // spells that stay a while: the dead rise, a bog poisons, a whirlwind pulls
 function zoneTick(c, d, dt) {
@@ -1725,7 +1894,7 @@ function rulesTick(dt) {
 const GOALS = ['dash', 'hold', 'rush', 'hunt', 'flag', 'kill', 'cart', 'star'], GOAL = { hold: 150, rush: 150, more: 45, kill: 40, star: 12, cart: 3, flag: 40, dash: 3, hunt: 2, huntE: .4, huntP: .6 }, killN = em => Math.round(GOAL.kill * em / 5) * 5;    // later stages have more energy, so more has to fall
 const DASHY = 5.4;    // how deep the end zone is
 function goalStart(stg) {
-  const k = GOALS.find(q => S.R[q]); S.gl = null; if (!k) return; const G = S.gl = { k, a: 0, b: 0, n: GOAL[k], w: 6 };
+  const k = S.R.bond ? 'hunt' : S.R.duet ? 'cart' : GOALS.find(q => S.R[q]); S.gl = null; if (!k) return; const G = S.gl = { k, a: 0, b: 0, n: GOAL[k], w: 6 };
   if (k === 'hold' || k === 'rush') G.a = G.n; else if (k === 'hunt') { G.a = G.n = 100; G.w = 10; G.q = stg.hb; } else if (k === 'flag') { G.n *= BR.length; G.f = BR.map(() => [-1, 0]); } else if (k === 'star') G.s = []; else if (k === 'kill') G.n = killN(S.em);
 }
 // the goal is reached: the big lantern of the side that lost goes out
@@ -1736,7 +1905,7 @@ function goalTick(dt) {
   if (G.k === 'hold') { if ((G.a -= dt) <= 0) { G.a = 0; goalEnd(true); } return; }
   if (G.k === 'rush') { const p = G.a; G.a -= dt; if (p > 20 && G.a <= 20) fx({ k: 'ban', b: 'lastT' }); if (G.a <= 0) { G.a = 0; goalEnd(false); } return; }
   if (G.k === 'hunt') {
-    if (G.q) { if ((G.w -= dt) <= 0) { const n = S.units.length; if (S.at < 30) bossCall(G.q, GOAL.huntE, GOAL.huntP); else bossCall(G.q, GOAL.hunt); for (const u of S.units.slice(n)) if (u.boss) u.gb = 1; G.q = null; G.h = S.units.reduce((h, u) => h + (u.gb ? u.mh : 0), 0); } return; }
+    if (G.q) { if ((G.w -= dt) <= 0) { const n = S.units.length; const w = S.R.bond && S.pl.length < 2 ? TM.solo : 1; if (S.at < 30) bossCall(G.q, GOAL.huntE * w, GOAL.huntP * w); else bossCall(G.q, GOAL.hunt * w, w); for (const u of S.units.slice(n)) if (u.boss) u.gb = 1; G.q = null; G.h = S.units.reduce((h, u) => h + (u.gb ? u.mh : 0), 0); } return; }
     let h = 0; for (const u of S.units) if (u.gb && u.hp > 0) h += u.hp; G.a = h / G.h * 100; if (h <= 0) goalEnd(true); return;
   }
   if (G.k === 'dash') {    // only somebody who walked over from the own half may score
@@ -1753,7 +1922,7 @@ function goalTick(dt) {
     G.s = G.s.filter(q => q.t > 0);
   }
   if (G.k === 'cart') {
-    const gone = S.units.find(u => u.gone); if (gone) { S.units = S.units.filter(u => u !== gone); G.a++; G.w = 7; G.on = 0; }
+    const gone = S.units.find(u => u.gone); if (gone) { S.units = S.units.filter(u => u !== gone); G.a++; G.w = 7; G.on = 0; S.dw = null; }
     else if (G.on && !S.units.some(u => u.id === G.on && u.hp > 0)) { G.on = 0; G.w = 13; fx({ k: 'ban', b: 'cartX' }); }
     else if (!G.on && G.a < G.n && (G.w -= dt) <= 0) { const l = G.ln == null ? Math.floor(Math.random() * BR.length) : (G.ln + 1) % BR.length; G.ln = l; spawn(0, 'lampcart', BR[l], 22, .6, 1); const u = S.units[S.units.length - 1]; u.hp = u.mh = Math.round(CARDS.lampcart.hp * S.aiPow * (S.pl.length > 1 ? 1.4 : 1)); u.gx = BR[l]; G.on = u.id; fx({ k: 'gate', x: BR[l], y: 22 }); fx({ k: 'ban', b: 'cartB' }); }
   }
@@ -1761,9 +1930,12 @@ function goalTick(dt) {
   if (G.a >= G.n) goalEnd(true); else if (G.b >= G.n) goalEnd(false);
 }
 // the cart crawls by itself and rolls when one of your own walks beside it; at the computer's lanterns it bursts into fireworks
+// carts for two: whoever walks with the cart does not run ahead of it
+function waitsCart(u) { if (u.team || !S.gl || !S.gl.on) return false; const c = byId.get(S.gl.on); return !!c && c.hp > 0 && Math.abs(u.x - c.x) < 4 && c.y - u.y > .5 && c.y - u.y < 6; }
 function cartStep(u, d, dt) {
-  if (u.slow > 0) u.slow -= dt; if (u.hs > 0) u.hs -= dt; const by = S.units.some(e => e.team === u.team && !e.bldg && !CARDS[e.k].cart && e.dep <= 0 && e.hp > 0 && Math.hypot(e.x - u.x, e.y - u.y) <= 3.4);
-  moveUnit(u, u.gx == null ? brAt(u.x) : u.gx, 8.2, d.spd * dt * (by ? 1 : .4) * (u.slow > 0 ? .55 : 1) * (u.hs > 0 ? 1 + HS : 1)); if (u.y > 8.5 || u.gone) return;
+  if (u.slow > 0) u.slow -= dt; if (u.hs > 0) u.hs -= dt; const L = S.units.filter(e => e.team === u.team && !e.bldg && !CARDS[e.k].cart && e.dep <= 0 && e.hp > 0 && Math.hypot(e.x - u.x, e.y - u.y) <= 3.4), by = L.length > 0;
+  let go = by ? 1 : .4; if (S.R.duet) { const q = S.dw = S.two ? [0, 1].map(o => L.some(e => e.o === o) ? 1 : 0) : [by ? 1 : 0, new Set(L.map(e => e.src)).size > 1 ? 1 : 0]; go = q[0] && q[1] ? 1.15 : q[0] || q[1] ? .3 : 0; if (q[0] && q[1]) u.hp = Math.min(u.mh, u.hp + u.mh * .015 * dt); }
+  moveUnit(u, u.gx == null ? brAt(u.x) : u.gx, 8.2, d.spd * dt * go * (u.slow > 0 ? .55 : 1) * (u.hs > 0 ? 1 + HS : 1)); if (u.y > 8.5 || u.gone) return;
   u.gone = 1; const s = S.towers[u.x < 9 ? 3 : 4], t = s.dead ? S.towers[5] : s; fx({ k: 'cartin', x: r2(u.x), y: r2(u.y), x1: t.x, y1: t.y }); damage(t, t.mh * .22);
 }
 function step(dt) {
@@ -1780,12 +1952,13 @@ function step(dt) {
   if (S.mode === 'camp') { rulesTick(dt); partyTick(dt); if (S.pick) return; if (S.gl) { goalTick(dt); if (S.ph !== 'play') return; } }
   for (const A of S.ais) A.e = Math.min(A.max, A.e + rate * A.mul);
   byId.clear(); for (const t of S.towers) byId.set(t.id, t); for (const u of S.units) byId.set(u.id, u);
-  for (const c of S.casts) { const d = CARDS[c.k]; if (c.done) continue; c.t -= dt; if (c.t <= 0 && !c.on) { if (nulled(c)) { c.done = true; continue; } castLand(c); c.on = 1; if (!d.dur) c.done = true; } if (c.on && d.dur) { zoneTick(c, d, dt); if (c.t <= -(c.du || d.dur)) { c.done = true; if (d.tail) { let y = clamp(c.y, .6, FH - .6); if (y > RIVER0 - .4 && y < RIVER1 + .4) y = c.team ? RIVER1 + .5 : RIVER0 - .5; spawn(c.o, d.tail, clamp(c.x, .6, FW - .6), y, .3, d.tailN, c.src || c.k, c.a2); fx({ k: 'tail', x: r2(c.x), y: r2(c.y) }); } } } }
-  S.casts = S.casts.filter(c => !c.done);
-  for (const u of S.units) { S.mkCl = u.cl; stepUnit(u, dt); } S.mkCl = 0;
+  teamTick(dt);
+  for (const c of S.casts) { const d = CARDS[c.k]; if (c.done) continue; if (S.tm) HX = c; c.t -= dt; if (c.t <= 0 && !c.on) { if (nulled(c)) { c.done = true; continue; } castLand(c); c.on = 1; if (!d.dur) c.done = true; } if (c.on && d.dur) { zoneTick(c, d, dt); if (c.t <= -(c.du || d.dur)) { c.done = true; if (d.tail) { let y = clamp(c.y, .6, FH - .6); if (y > RIVER0 - .4 && y < RIVER1 + .4) y = c.team ? RIVER1 + .5 : RIVER0 - .5; spawn(c.o, d.tail, clamp(c.x, .6, FW - .6), y, .3, d.tailN, c.src || c.k, c.a2); fx({ k: 'tail', x: r2(c.x), y: r2(c.y) }); } } } }
+  HX = null; S.casts = S.casts.filter(c => !c.done);
+  for (const u of S.units) { S.mkCl = u.cl; if (S.tm) { HX = u; const a = S.units.length, b = S.pj.length, c = S.casts.length; stepUnit(u, dt); if (S.units.length > a || S.pj.length > b || S.casts.length > c) teamKin(u, a, b, c); } else stepUnit(u, dt); } S.mkCl = 0; HX = null;
   collide();
   for (const p of S.pj) {
-    if (p.bm) { axeStep(p, dt); continue; }
+    if (S.tm) HX = p.hs && p.hs.team === p.team ? p.hs : p; if (p.bm) { axeStep(p, dt); continue; }
     let t = byId.get(p.tg); if (t && t.team === p.team) t = null; if (t && !t.dead && t.hp > 0) { p.tx = t.x; p.ty = t.y; }
     const dx = p.tx - p.x, dy = p.ty - p.y, m = Math.hypot(dx, dy), s = p.v * dt;
     if (m <= s + .05 && t && t.pm > 0 && !p.rf && bounce(p, t)) continue;
@@ -1796,7 +1969,7 @@ function step(dt) {
       if (p.hop) hopOn(p); }
     else { p.x += dx / m * s; p.y += dy / m * s; }
   }
-  S.pj = S.pj.filter(p => !p.done);
+  HX = null; S.pj = S.pj.filter(p => !p.done);
   for (const t of S.towers) shieldAge(t, dt);
   for (const t of S.towers) {
     if (t.dead || bare) continue; const d = side(t); t.cd -= dt * (t.wk ? S.pl.length > 1 ? 1.6 : 1.25 : 1); if (t.inv > 0) t.inv -= dt; if (t.fl > 0) t.fl -= dt;
@@ -1808,13 +1981,13 @@ function step(dt) {
     }
     if (e && t.cd <= 0) { t.cd = d.hit; if (CARDS[e.k].shock) shockBack(e, t); S.pj.push({ id: ++S.pid, k: 'bolt', x: t.x, y: t.y - (t.k === 'M' ? 1.3 : 1), tg: e.id, tx: e.x, ty: e.y, v: 13, dmg: d.dmg * (S.twM ? S.twM[t.team] : 1) * (t.team === 0 && S.kp > 1 ? RO.kpD : 1), sp: 0, team: t.team, by: t.id }); riposte(e, t, d.dmg); }
   }
-  curseSpread(); bannerKills();
-  for (const u of S.units.slice()) { const dd = CARDS[u.k]; if (u.hp > 0) continue; S.mkCl = u.cl; if (dd.deathBoom) { splashAt(u.team, u.x, u.y, dd.dbR || 1.8, dd.deathBoom * (u.pw || 1), false, 1); fx({ k: 'blast', x: r2(u.x), y: r2(u.y) }); } if (dd.burst && !u.rb) spawn(u.o, dd.onDeath || dd.spawn, u.x, (dd.onDeath === 'egg' || dd.onDeath && CARDS[dd.onDeath].kind === 'bld') && u.y > RIVER0 - .4 && u.y < RIVER1 + .4 ? (u.y < 15 ? RIVER0 - .6 : RIVER1 + .6) : u.y, .3, dd.burst * (u.bn || 1), u.src, u.a2); S.mkCl = 0;
+  if (S.R.bond) bondGuard(); curseSpread(); bannerKills();
+  for (const u of S.units.slice()) { const dd = CARDS[u.k]; if (u.hp > 0) continue; const nu = S.units.length, np = S.pj.length, nc = S.casts.length; if (S.tm) HX = u; S.mkCl = u.cl; if (dd.deathBoom) { splashAt(u.team, u.x, u.y, dd.dbR || 1.8, dd.deathBoom * (u.pw || 1), false, 1); fx({ k: 'blast', x: r2(u.x), y: r2(u.y) }); } if (dd.burst && !u.rb) spawn(u.o, dd.onDeath || dd.spawn, u.x, (dd.onDeath === 'egg' || dd.onDeath && CARDS[dd.onDeath].kind === 'bld') && u.y > RIVER0 - .4 && u.y < RIVER1 + .4 ? (u.y < 15 ? RIVER0 - .6 : RIVER1 + .6) : u.y, .3, dd.burst * (u.bn || 1), u.src, u.a2); S.mkCl = 0;
     if (S.R.undead && !u.cl && u.team === 1 && !u.bldg && !dd.hide) spawn(2, 'skel', u.x, u.y, .3, dd.c >= 4 && (dd.n || 1) < 3 ? 3 : 1, null, u.a2);
     if (S.R.burst && !u.cl && u.team === 1 && !u.bldg && !dd.hide) { splashAt(1, u.x, u.y, 1.7, 50 * dd.c / (dd.n || 1) * S.aiPow, false, .35); fx({ k: 'burst', x: r2(u.x), y: r2(u.y) }); }
     if (dd.frost) { splashAt(u.team, u.x, u.y, dd.frost, 80 * (u.pw || 1), true, .35); for (const e of S.units) if (e.team !== u.team && e.hp > 0 && Math.hypot(e.x - u.x, e.y - u.y) <= dd.frost + e.r) e.slow = Math.max(e.slow || 0, 2.5); fx({ k: 'boom', x: r2(u.x), y: r2(u.y), p: 'ice', r: dd.frost }); }
     if (dd.deathCast) S.casts.push({ id: ++S.pid, k: dd.deathCast, x: u.x, y: u.y, team: u.team, o: u.o, t: .05, pw: 1, a2: u.a2 });
-    if (u.cu > 0) toadBorn(u); friendToad(u); rolesDead(u, dd); if (S.gl) goalDead(u, dd); fallen(u, dd); }
+    if (u.cu > 0) toadBorn(u); friendToad(u); rolesDead(u, dd); if (S.gl) goalDead(u, dd); fallen(u, dd); if (S.tm) teamKin(u, nu, np, nc); } HX = null;
   for (const u of S.units) if (u.hp <= 0 && u.team === 0 && !u.cl && !u.bldg && CARDS[u.k].c >= 5 && !CARDS[u.k].hide && !(S.emq || []).length) aiFeel([31, 32, 33, 'haha'], .3, .5);
   for (const u of S.units) if (u.hp <= 0) fx({ k: 'die', x: r2(u.x), y: r2(u.y), o: u.o, a2: u.a2, b: u.mh >= 1000 ? 1 : 0, s: u.boss ? 1 : 0, c: baseOf(u.k) });
   S.units = S.units.filter(u => u.hp > 0);
@@ -2873,6 +3046,10 @@ function drawCritter(g, k, o, T, atk, ang) {
     case 'digger': hero(g, P, .84, wig, { coat: '#7d8a4a', coat2: '#5f6b34', pants: '#4a3f2a', boots: SKIN, belt: P.a, arm: -2.2 + hitK * 1.9,
       head: (g, x, y) => { poly(g, [[x - .36, y - .07], [x, y - .36], [x + .36, y - .07]], '#d8c070'); g.fillStyle = P.a; g.fillRect(x - .24, y - .13, .48, .045); },
       hold: (g, x, y) => { g.save(); g.translate(x, y); g.rotate(.3 + hitK * .5); box(g, -.025, -.5, .05, .66, .02, WOOD); poly(g, [[-.1, -.48], [.1, -.48], [.08, -.72], [0, -.8], [-.08, -.72]], STEEL); g.restore(); } }); break;
+    case 'jail': {    // an iron cage on a chain, with a little lantern keeper behind the bars
+      g.lineWidth = .07; E(g, 0, .62, .92, .3, '#4a4660'); box(g, -.86, .42, 1.72, .24, .06, '#6d7890'); E(g, 0, .02, .3, .34, '#ffb52e'); E(g, 0, -.38, .25, .24, SKIN); E(g, -.09, -.38, .035, .05, INK, false); E(g, .09, -.38, .035, .05, INK, false); g.lineWidth = .04; g.beginPath(); g.arc(0, -.2, .08, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); poly(g, [[-.3, -.52], [0, -.78], [.3, -.52]], '#d8382e');
+      for (const x of [-.24, .24]) E(g, x, .02, .08, .08, SKIN); g.lineWidth = .05; for (let i = 0; i < 6; i++) box(g, -.8 + i * .305, -.86, .1, 1.34, .04, i % 2 ? '#aab6cc' : '#8894ac'); g.lineWidth = .07; box(g, -.86, -.2, 1.72, .12, .04, '#6d7890'); g.beginPath(); g.moveTo(-.9, -.8); g.quadraticCurveTo(0, -1.42, .9, -.8); g.closePath(); g.fillStyle = '#6d7890'; g.fill(); g.stroke(); box(g, -.92, -.86, 1.84, .16, .05, '#aab6cc');
+      for (let i = 0; i < 3; i++) E(g, 0, -1.2 - i * .17, .07, .1, i % 2 ? '#8894ac' : '#dfe6f2'); box(g, -.17, -.02, .34, .3, .06, GOLD); E(g, 0, .1, .05, .05, INK, false); break; }
     case 'lampcart': {    // a festival cart: big wheels, a red roof and a great paper lantern
       const w = T * 4; g.lineWidth = .06; box(g, -.62, .02, 1.24, .22, .05, '#a8322a'); box(g, -.62, .02, 1.24, .07, .03, GOLD, false);
       for (const x of [-.38, .38]) { E(g, x, .28, .2, .2, WOOD2); E(g, x, .28, .13, .13, '#c98a4a'); g.lineWidth = .04; for (let i = 0; i < 3; i++) { const a = w + i * Math.PI / 3; ln(g, x - Math.cos(a) * .17, .28 - Math.sin(a) * .17, x + Math.cos(a) * .17, .28 + Math.sin(a) * .17); } g.lineWidth = .06; }
@@ -3328,7 +3505,7 @@ function drawCritter(g, k, o, T, atk, ang) {
 let PX = 40, UPX = 56;    // screen pixels a tile for the field and keeps (PX) and for fighters (UPX); set in resize()
 const SPRX = { lancer: 1.4, ankylo: 1.3, mother: 1.45, wall: 1.05, cannon: .95, firebirds: .8, paladin: 1.05, spears: 1.1, giant: 1.85, trex: 1.75, elder: 1.75, dragon: 1.15, trike: 1.3, ptero: 1.1, hut: 1.3, catapult: 1.45, nest: 1.1, rider: 1.1, mage: 1.05,
   pouncer: 1.05, bats: .62, shaman: 1.1, forge: 1.6, turtle: 1.2, balloon: 1.45, golem: 2, pebble: 1.1, mole: 1, geckos: .62,
-  crypt: 1.3, workshop: 1.45, batcave: 1.3, tigerden: 1.4, knighthall: 1.5, general: 1.3, brachio: 2.1, lair: 1.4, slingtower: 1.5, caller: 1.2, boneking: 1.75, stoneguard: 1.2, barracks: 1.4, portal: 1.25, hive: 1.15, witch: 1.2, herder: 1.15, skel: .85, imp: .7, recruit: .95, wasp: .55, raider: .8, ember: .55, lampcart: 1.35, warlord: 1.7, ghost: 1, magma: 1.75, cart: 1.25, pump: 1.25, maiden: 1.1, piercer: 1.1, angler: 1.2, toadmum: 1.2, toad: .6, countess: 1.2, logger: 1.15, ironhorse: 1.6, sundrake: 1.3, everbird: 1.45, egg: .6,
+  jail: 1.6, crypt: 1.3, workshop: 1.45, batcave: 1.3, tigerden: 1.4, knighthall: 1.5, general: 1.3, brachio: 2.1, lair: 1.4, slingtower: 1.5, caller: 1.2, boneking: 1.75, stoneguard: 1.2, barracks: 1.4, portal: 1.25, hive: 1.15, witch: 1.2, herder: 1.15, skel: .85, imp: .7, recruit: .95, wasp: .55, raider: .8, ember: .55, lampcart: 1.35, warlord: 1.7, ghost: 1, magma: 1.75, cart: 1.25, pump: 1.25, maiden: 1.1, piercer: 1.1, angler: 1.2, toadmum: 1.2, toad: .6, countess: 1.2, logger: 1.15, ironhorse: 1.6, sundrake: 1.3, everbird: 1.45, egg: .6,
   drumgiant: 1.95, hydra: 1.6, elephant: 1.75, warlady: 1.2, foxlady: 1.2, puppeteer: 1.35, puppet: .85, boxer: 1.05, serpent: 1.45, stego: 1.55, ramhead: 1.15, rattan: 1, kiteboy: 1.35, snowman: 1.05, fanboy: 1.1, clay: 1.1, kiln: 1.55, bigbow: 1.25,
   toadboy: 1.1, toadking: 1.75, tadjar: 1.3, toadgirl: 1.12, ptoad: .82, gulper: 1.75, sweeper: 1.35, warden: 1.9,
   icespirit: .7, firespirit: .75, cannoneer: 1.75, axeman: 1.3, monk: 1.1, dasher: 1.25, archqueen: 1.15, spitter: 1.05, darkrider: 1.5, zaptower: 1.15, cage: 1.1, tunnel: 1, wrestler: 1.2, digger: 1, rock: .95, mountaingod: 2.05, seagod: 1.35,
@@ -3400,9 +3577,9 @@ function portrait(k, o) {
 }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 // the meadow, the stream and the bridges, painted once at the screen's resolution
-const TINT = { goalrun: ['#3fb83a', .85, '#d8ff8a', .16], goldvault: ['#d8a020', .85, '#5a2a08', .2], suddenkeep: ['#b82848', .82, '#2a0818', .24], dragonnest: ['#e0622a', .84, '#4a1010', .24], stampede: ['#f0a81e', .86, '#4ac83a', .24], risingsun: ['#ff9a4a', .82, '#ffd0e0', .22], magicmarket: ['#9a4ae0', .84, '#ff9ae0', .2], herohall: ['#3a6ae0', .84, '#ffe08a', .16], drafttable: ['#1f9a6a', .86, '#0a3a28', .22], geniepeak: ['#2ab8d0', .84, '#5a3ad0', .22], flagfield: ['#c8d020', .8, '#ffe860', .16], borderfort: ['#8a9a5a', .7, '#3a3428', .24], starhill: ['#4a3ab8', .88, '#0e0c3c', .28], lampway: ['#c8482e', .8, '#5a1420', .22], trophywood: ['#2f7a3a', .85, '#0c2a18', .26], hourglass: ['#ffb030', .86, '#ffe49a', .24], bloodring: ['#b83a2a', .82, '#3a1010', .22], luckyfair: ['#e05ab0', .78, '#ffe0a0', .2], titanland: ['#7a8a4a', .8, '#c8b890', .2], twintown: ['#3aa8c8', .82, '#e0d0ff', .2], nomagic: ['#6a7488', .85, '#2a3040', .24], lampglass: ['#58d0b8', .82, '#f0fff8', .24], drybed: ['#d88a4a', .84, '#ffe0b0', .16], fourbridge: ['#4aa85a', .7, '#c8f0e0', .12], turnvale: ['#8a5ad8', .82, '#c0e8ff', .18], grandfair: ['#d83a5a', .8, '#ffc84a', .2], cardarena: ['#4a8a5a', .7, '#1a4a3a', .24], glassworks: ['#4ac0dc', .84, '#c8f0ff', .16], runefield: ['#3a9a6a', .84, '#2a4ac0', .2], soulcrypt: ['#1a7a68', .84, '#0a2a3a', .26], library: ['#b06020', .86, '#5a1a4a', .2], bloodmoon: ['#a01c34', .86, '#2a0a2a', .24], sunflower: ['#a8c82a', .72, '#ffe86a', .14], crystalmine: ['#7a3ac0', .86, '#2a1a7a', .24], ghostship: ['#1f7f94', .84, '#1a2a6a', .24], chessland: ['#4aa06a', .8, '#e8e0a8', .14], candytown: ['#ff7ac0', .85, '#ffd0ea', .22], floatisle: ['#3ac8a0', .82, '#c8f0ff', .16], goldcity: ['#e0b03a', .76, '#fff0a0', .2], mushglow: ['#14607e', .85, '#2a1a7a', .24], dragonbone: ['#d0702a', .84, '#6a1a1a', .24], clocktower: ['#c0963a', .84, '#3a4a9a', .22], shadowfort: ['#3c2490', .88, '#0a0830', .28], sealshrine: ['#d89a4a', .84, '#c83a4a', .14], cardking: ['#6a22c8', .9, '#ff4ab0', .16], cactus: ['#e0a040', .7, '#c8602a', .16], orchard: ['#8ad05a', .5, '#ffb0c8', .22], oldwood: ['#1f7a3a', .7, '#0a2a16', .3], looking: ['#8ad8e8', .62, '#e8f8ff', .24], drill: ['#d09a5a', .7, '#a8302a', .14], terraces: ['#b8d03a', .7, '#3a9a5a', .16], lanternst: ['#6a3a8a', .7, '#ff8a3a', .16], pearl: ['#ffd890', .86, '#ffe8b8', .3], thunder: ['#5a6a9a', .75, '#1a1e4a', .32], vineruin: ['#7a9a5a', .72, '#3a3a2a', .24], theatre: ['#c83a4a', .6, '#5a0e2a', .26], dinovale: ['#5fae2a', .7, '#d8782a', .16], icehall: ['#a8c8ff', .75, '#f4f8ff', .34], sungate: ['#ffc83a', .75, '#ff7a2a', .18], moonhall: ['#4a5ac8', .75, '#d8d0ff', .16], lotus: ['#3fbf9a', .55, '#ffb0d8', .14], warcamp: ['#b08a3a', .7, '#4a2a10', .2], fogvale: ['#7a7ab0', .65, '#c8c4e8', .26], quarry: ['#a89070', .8, '#5a4a38', .24], temple: ['#e8a83a', .6, '#ffdf8a', .14], palms: ['#8ac02a', .65, '#ffd86a', .12], plum: ['#f0a8c8', .6, '#f6f0ff', .26], saltflat: ['#e6e0d0', .75, '#bfe6ff', .22], jade: ['#1fae72', .75, '#06382a', .28], cinder: ['#6a5a5e', .8, '#2a1210', .36], cloudbridge: ['#8fc4ff', .7, '#ffffff', .22], roost: ['#d8582a', .75, '#3a0e06', .3], necropolis: ['#8a86a8', .75, '#1a1830', .4], deluge: ['#2a90c0', .75, '#062e52', .3], summit: ['#6ab04a', .55, '#ffe08a', .16],  coral: ['#2fc7c0', .55, '#ffb8a0', .14], bamboo: ['#4fae3a', .55, '#d8f08a', .12], volcano: ['#8a4a3a', .75, '#2a0c08', .34], icefall: ['#7fc4f0', .7, '#eaf6ff', .3], market: ['#9a3ad0', .62, '#ff7a3a', .13], pass: ['#e8803a', .72, '#ffb060', .16], bog: ['#7a8f2a', .65, '#22330c', .28], bloodcave: ['#a02a4a', .7, '#1c0410', .42], clockwork: ['#c8642a', .8, '#3a1a0c', .24], savanna: ['#ffae10', .85, '#ffc23a', .24], bronze: ['#2f9a7a', .6, '#0c3a34', .24], rift: ['#7a3ad0', .75, '#12042e', .4], aurora: ['#3a8ac8', .65, '#0a2a4a', .24], sunken: ['#1a78c8', .8, '#04204a', .28], inferno: ['#b0301a', .8, '#1c0404', .42], starsea: ['#3a4ad0', .8, '#080a30', .46], throne: ['#8a1f5a', .85, '#ffb020', .14], storm: ['#4a6ab8', .6, '#1a2448', .3], delta: ['#5ab87a', .4, '#2a6a5a', .16], tombs: ['#c87a4a', .55, '#5a2e1a', .24], foxwood: ['#e05a9a', .5, '#4a1440', .26], dragons: ['#12b8b0', .6, '#0e5a72', .14], heaven: ['#4f8cff', .62, '#ffd76a', .1], sands: ['#ffb45a', .55, '#f2c27a', .3], jungle: ['#2f8a3a', .5, '#103a20', .22], glacier: ['#9fd8ff', .6, '#eaf6ff', .42], graves: ['#5a4a9a', .6, '#1a1440', .26], sky: ['#ffc6ee', .5, '#cfe4ff', .34], hellforge: ['#ff5a32', .6, '#3a0e10', .36], void: ['#8a3cff', .7, '#1a0a3e', .3], marsh: ['#4fa58a', .35, '#24433c', .12], peaks: ['#ff8a4a', .4, '#4a2016', .14], frost: ['#a8e4ff', .45, '#e8f6ff', .22], citadel: ['#7a5ad0', .45, '#1c1440', .2] };
+const TINT = { handclap: ['#e0783a', .84, '#ffd08a', .2], twolocks: ['#5a6ad0', .84, '#141a50', .24], twohues: ['#2ab89a', .84, '#ffb04a', .22], onepurse: ['#b87a2a', .84, '#ffe08a', .2], ironcage: ['#6a7494', .8, '#1a1e38', .28], ropebridge: ['#5aa03a', .85, '#ffe49a', .2], lampescort: ['#c83a5a', .82, '#ffb04a', .24], twinsouls: ['#7a3ac0', .86, '#1a0a3a', .26], backtoback: ['#3a8ad0', .84, '#ff9a5a', .2], cardpost: ['#e06aa0', .82, '#fff0c0', .2], oneheart: ['#e04a7a', .84, '#ffd0a0', .2], soulmates: ['#4a4ad8', .86, '#ff8ac0', .24], goalrun: ['#3fb83a', .85, '#d8ff8a', .16], goldvault: ['#d8a020', .85, '#5a2a08', .2], suddenkeep: ['#b82848', .82, '#2a0818', .24], dragonnest: ['#e0622a', .84, '#4a1010', .24], stampede: ['#f0a81e', .86, '#4ac83a', .24], risingsun: ['#ff9a4a', .82, '#ffd0e0', .22], magicmarket: ['#9a4ae0', .84, '#ff9ae0', .2], herohall: ['#3a6ae0', .84, '#ffe08a', .16], drafttable: ['#1f9a6a', .86, '#0a3a28', .22], geniepeak: ['#2ab8d0', .84, '#5a3ad0', .22], flagfield: ['#c8d020', .8, '#ffe860', .16], borderfort: ['#8a9a5a', .7, '#3a3428', .24], starhill: ['#4a3ab8', .88, '#0e0c3c', .28], lampway: ['#c8482e', .8, '#5a1420', .22], trophywood: ['#2f7a3a', .85, '#0c2a18', .26], hourglass: ['#ffb030', .86, '#ffe49a', .24], bloodring: ['#b83a2a', .82, '#3a1010', .22], luckyfair: ['#e05ab0', .78, '#ffe0a0', .2], titanland: ['#7a8a4a', .8, '#c8b890', .2], twintown: ['#3aa8c8', .82, '#e0d0ff', .2], nomagic: ['#6a7488', .85, '#2a3040', .24], lampglass: ['#58d0b8', .82, '#f0fff8', .24], drybed: ['#d88a4a', .84, '#ffe0b0', .16], fourbridge: ['#4aa85a', .7, '#c8f0e0', .12], turnvale: ['#8a5ad8', .82, '#c0e8ff', .18], grandfair: ['#d83a5a', .8, '#ffc84a', .2], cardarena: ['#4a8a5a', .7, '#1a4a3a', .24], glassworks: ['#4ac0dc', .84, '#c8f0ff', .16], runefield: ['#3a9a6a', .84, '#2a4ac0', .2], soulcrypt: ['#1a7a68', .84, '#0a2a3a', .26], library: ['#b06020', .86, '#5a1a4a', .2], bloodmoon: ['#a01c34', .86, '#2a0a2a', .24], sunflower: ['#a8c82a', .72, '#ffe86a', .14], crystalmine: ['#7a3ac0', .86, '#2a1a7a', .24], ghostship: ['#1f7f94', .84, '#1a2a6a', .24], chessland: ['#4aa06a', .8, '#e8e0a8', .14], candytown: ['#ff7ac0', .85, '#ffd0ea', .22], floatisle: ['#3ac8a0', .82, '#c8f0ff', .16], goldcity: ['#e0b03a', .76, '#fff0a0', .2], mushglow: ['#14607e', .85, '#2a1a7a', .24], dragonbone: ['#d0702a', .84, '#6a1a1a', .24], clocktower: ['#c0963a', .84, '#3a4a9a', .22], shadowfort: ['#3c2490', .88, '#0a0830', .28], sealshrine: ['#d89a4a', .84, '#c83a4a', .14], cardking: ['#6a22c8', .9, '#ff4ab0', .16], cactus: ['#e0a040', .7, '#c8602a', .16], orchard: ['#8ad05a', .5, '#ffb0c8', .22], oldwood: ['#1f7a3a', .7, '#0a2a16', .3], looking: ['#8ad8e8', .62, '#e8f8ff', .24], drill: ['#d09a5a', .7, '#a8302a', .14], terraces: ['#b8d03a', .7, '#3a9a5a', .16], lanternst: ['#6a3a8a', .7, '#ff8a3a', .16], pearl: ['#ffd890', .86, '#ffe8b8', .3], thunder: ['#5a6a9a', .75, '#1a1e4a', .32], vineruin: ['#7a9a5a', .72, '#3a3a2a', .24], theatre: ['#c83a4a', .6, '#5a0e2a', .26], dinovale: ['#5fae2a', .7, '#d8782a', .16], icehall: ['#a8c8ff', .75, '#f4f8ff', .34], sungate: ['#ffc83a', .75, '#ff7a2a', .18], moonhall: ['#4a5ac8', .75, '#d8d0ff', .16], lotus: ['#3fbf9a', .55, '#ffb0d8', .14], warcamp: ['#b08a3a', .7, '#4a2a10', .2], fogvale: ['#7a7ab0', .65, '#c8c4e8', .26], quarry: ['#a89070', .8, '#5a4a38', .24], temple: ['#e8a83a', .6, '#ffdf8a', .14], palms: ['#8ac02a', .65, '#ffd86a', .12], plum: ['#f0a8c8', .6, '#f6f0ff', .26], saltflat: ['#e6e0d0', .75, '#bfe6ff', .22], jade: ['#1fae72', .75, '#06382a', .28], cinder: ['#6a5a5e', .8, '#2a1210', .36], cloudbridge: ['#8fc4ff', .7, '#ffffff', .22], roost: ['#d8582a', .75, '#3a0e06', .3], necropolis: ['#8a86a8', .75, '#1a1830', .4], deluge: ['#2a90c0', .75, '#062e52', .3], summit: ['#6ab04a', .55, '#ffe08a', .16],  coral: ['#2fc7c0', .55, '#ffb8a0', .14], bamboo: ['#4fae3a', .55, '#d8f08a', .12], volcano: ['#8a4a3a', .75, '#2a0c08', .34], icefall: ['#7fc4f0', .7, '#eaf6ff', .3], market: ['#9a3ad0', .62, '#ff7a3a', .13], pass: ['#e8803a', .72, '#ffb060', .16], bog: ['#7a8f2a', .65, '#22330c', .28], bloodcave: ['#a02a4a', .7, '#1c0410', .42], clockwork: ['#c8642a', .8, '#3a1a0c', .24], savanna: ['#ffae10', .85, '#ffc23a', .24], bronze: ['#2f9a7a', .6, '#0c3a34', .24], rift: ['#7a3ad0', .75, '#12042e', .4], aurora: ['#3a8ac8', .65, '#0a2a4a', .24], sunken: ['#1a78c8', .8, '#04204a', .28], inferno: ['#b0301a', .8, '#1c0404', .42], starsea: ['#3a4ad0', .8, '#080a30', .46], throne: ['#8a1f5a', .85, '#ffb020', .14], storm: ['#4a6ab8', .6, '#1a2448', .3], delta: ['#5ab87a', .4, '#2a6a5a', .16], tombs: ['#c87a4a', .55, '#5a2e1a', .24], foxwood: ['#e05a9a', .5, '#4a1440', .26], dragons: ['#12b8b0', .6, '#0e5a72', .14], heaven: ['#4f8cff', .62, '#ffd76a', .1], sands: ['#ffb45a', .55, '#f2c27a', .3], jungle: ['#2f8a3a', .5, '#103a20', .22], glacier: ['#9fd8ff', .6, '#eaf6ff', .42], graves: ['#5a4a9a', .6, '#1a1440', .26], sky: ['#ffc6ee', .5, '#cfe4ff', .34], hellforge: ['#ff5a32', .6, '#3a0e10', .36], void: ['#8a3cff', .7, '#1a0a3e', .3], marsh: ['#4fa58a', .35, '#24433c', .12], peaks: ['#ff8a4a', .4, '#4a2016', .14], frost: ['#a8e4ff', .45, '#e8f6ff', .22], citadel: ['#7a5ad0', .45, '#1c1440', .2] };
 // streams that are not water: [edge, middle, glints]
-const RIVC = { goalrun: ['#1a6ac8', '#4ab8ff', '#ffffff'], goldvault: ['#8a5a08', '#ffc83a', '#fff6c0'], suddenkeep: ['#4a0820', '#d82a5a', '#ffc0d0'], dragonnest: ['#7a1a08', '#ff6a1e', '#ffe08a'], stampede: ['#2a6a8a', '#5ac0d8', '#f0ffff'], risingsun: ['#c84a6a', '#ff9a8a', '#fff0c0'], magicmarket: ['#4a1aa8', '#b86aff', '#ffd0ff'], herohall: ['#1a2a8a', '#5a8aff', '#fff0a8'], drafttable: ['#0a4a5a', '#2ab0b8', '#d8fff4'], geniepeak: ['#2a2a9a', '#6ad8ff', '#f0e8ff'], flagfield: ['#2a6ab0', '#5ab0f0', '#fff6d0'], borderfort: ['#2a4a5a', '#5a8a98', '#e0f0f0'], starhill: ['#10104a', '#4a50d8', '#fff4b0'], lampway: ['#5a1a4a', '#c84a8a', '#ffe08a'], trophywood: ['#0c3a34', '#2a9a7a', '#d0ffe8'], hourglass: ['#2a7a9a', '#6ad0e0', '#ffffff'], bloodring: ['#4a0a10', '#b8242c', '#ffc8a0'], luckyfair: ['#6a2ac0', '#c86af8', '#fff0a8'], titanland: ['#2a5a7a', '#6aa8c8', '#ffffff'], twintown: ['#4a3ab0', '#8ab0ff', '#ffffff'], nomagic: ['#20283a', '#56688a', '#d8e4ff'], lampglass: ['#2a9aa8', '#a0f8f0', '#ffffff'], fourbridge: ['#1a6aa8', '#4ac0f0', '#e8fbff'], turnvale: ['#3a1a7a', '#7ad0f8', '#f0e0ff'], grandfair: ['#7a1a3a', '#ff8a3a', '#fff0a8'], cardarena: ['#1a3a8a', '#4a8af0', '#fff0c0'], glassworks: ['#3a8ab8', '#a8ecff', '#ffffff'], runefield: ['#1a2a7a', '#5a7af8', '#e0e8ff'], soulcrypt: ['#0a3a34', '#2ab890', '#d8fff0'], library: ['#3a1a5a', '#8a4ac8', '#ffe0a8'], bloodmoon: ['#4a0818', '#c82040', '#ffc0b8'], sunflower: ['#1a7ac0', '#5ac8f8', '#ffffc8'], crystalmine: ['#2a1a6a', '#8a5af0', '#f8d8ff'], ghostship: ['#0a2a4a', '#2a8a9a', '#c8fff0'], chessland: ['#2a4a6a', '#6aa0c8', '#ffffff'], candytown: ['#c83a8a', '#ff9ad0', '#ffffff'], floatisle: ['#4a90e0', '#b0e0ff', '#ffffff'], goldcity: ['#8a5a08', '#f0b83a', '#fffbd0'], mushglow: ['#0a3a5a', '#2ac8c8', '#e0ffff'], dragonbone: ['#6a1a08', '#f0602a', '#ffe8a0'], clocktower: ['#3a3a5a', '#8a90b8', '#ffe8b0'], shadowfort: ['#120a30', '#5a2ab0', '#e0b8ff'], sealshrine: ['#7a2a1a', '#e08a4a', '#fff0b8'], cardking: ['#4a0a6a', '#c84af0', '#fff0a8'], cactus: ['#8a6a3a', '#d8b070', '#fff0c8'], orchard: ['#2a8ab0', '#7ad8f0', '#ffe0ee'], oldwood: ['#0a4a3a', '#2a9a6a', '#c8ffd8'], looking: ['#5aa8d8', '#d0f0ff', '#ffffff'], drill: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], terraces: ['#2a7a8a', '#7ad8c8', '#f0ffe0'], lanternst: ['#1a1450', '#5a3ab0', '#ffc88a'], pearl: ['#0a9ab0', '#5af0e0', '#ffffff'], thunder: ['#14205a', '#3a5ad0', '#fff8a0'], vineruin: ['#2a4a1a', '#6a9a3a', '#e0ffb0'], theatre: ['#5a0a20', '#c02a48', '#ffd890'], dinovale: ['#1a6a8a', '#3ac0c8', '#e8ffd0'], icehall: ['#6a90e0', '#c8dcff', '#ffffff'], sungate: ['#b05a08', '#ffb02a', '#fff4b0'], moonhall: ['#141a5a', '#5a6af0', '#f4f0ff'], lotus: ['#12806a', '#4fd8a8', '#ffe0f0'], warcamp: ['#5a4320', '#b08a4a', '#ffe8b0'], fogvale: ['#3a3a6a', '#8a88c8', '#eeeaff'], quarry: ['#4a4034', '#8f8472', '#f0e4c8'], temple: ['#0f6a8a', '#3fc0d8', '#fff0b0'], plum: ['#6a8ac0', '#c4e0ff', '#ffffff'], saltflat: ['#58b8c8', '#b8f4f0', '#ffffff'], jade: ['#04503a', '#18c88a', '#d0ffe8'], cinder: ['#5a1408', '#e0541a', '#ffc060'], cloudbridge: ['#8ab8f0', '#e8f4ff', '#ffffff'], roost: ['#8a1c08', '#ff7a1e', '#ffe08a'], necropolis: ['#2a2450', '#6a5ac0', '#e0d8ff'], deluge: ['#043a70', '#1890d8', '#e0f8ff'], summit: ['#1a5a9e', '#4ab0f0', '#fff4c0'],  coral: ['#0a7a9a', '#2fd8e0', '#e0ffff'], bamboo: ['#0f7a7a', '#3fd0c0', '#e0fff4'], market: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], pass: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], savanna: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], volcano: ['#8a1c08', '#ff7a1e', '#ffe08a'], inferno: ['#7a1004', '#ff5a14', '#ffd060'], bog: ['#3a5210', '#86b02a', '#dcff8a'], bloodcave: ['#4a0416', '#b01634', '#ff8aa0'], clockwork: ['#1c1814', '#4a4038', '#e0b070'], rift: ['#2a0a5a', '#9a3cff', '#f0c8ff'], starsea: ['#0a0c3a', '#3040c0', '#e8f0ff'], sunken: ['#04306a', '#18a0d8', '#d8fbff'], bronze: ['#0c4a44', '#2fb890', '#d0ffe8'], throne: ['#8a5a0c', '#ffc93a', '#fff8d0'] };
+const RIVC = { handclap: ['#8a3a10', '#ff9a4a', '#fff0c0'], twolocks: ['#1a1a6a', '#6a7aff', '#ffe08a'], twohues: ['#0a5a5a', '#35e8bb', '#ffd08a'], onepurse: ['#6a4208', '#f0b030', '#fff6c8'], ironcage: ['#1a2040', '#6a7ab0', '#e0e8ff'], ropebridge: ['#1a6a3a', '#5ad88a', '#f0ffd8'], lampescort: ['#6a1030', '#ff6a8a', '#ffe08a'], twinsouls: ['#2a0a5a', '#a05aff', '#ffc8f0'], backtoback: ['#1a4a8a', '#5ab8ff', '#ffe0c0'], cardpost: ['#8a2a5a', '#ff8ac0', '#fff6d0'], oneheart: ['#7a1040', '#ff5a8a', '#ffe0d0'], soulmates: ['#1a1a7a', '#7a7aff', '#ffc0e0'], goalrun: ['#1a6ac8', '#4ab8ff', '#ffffff'], goldvault: ['#8a5a08', '#ffc83a', '#fff6c0'], suddenkeep: ['#4a0820', '#d82a5a', '#ffc0d0'], dragonnest: ['#7a1a08', '#ff6a1e', '#ffe08a'], stampede: ['#2a6a8a', '#5ac0d8', '#f0ffff'], risingsun: ['#c84a6a', '#ff9a8a', '#fff0c0'], magicmarket: ['#4a1aa8', '#b86aff', '#ffd0ff'], herohall: ['#1a2a8a', '#5a8aff', '#fff0a8'], drafttable: ['#0a4a5a', '#2ab0b8', '#d8fff4'], geniepeak: ['#2a2a9a', '#6ad8ff', '#f0e8ff'], flagfield: ['#2a6ab0', '#5ab0f0', '#fff6d0'], borderfort: ['#2a4a5a', '#5a8a98', '#e0f0f0'], starhill: ['#10104a', '#4a50d8', '#fff4b0'], lampway: ['#5a1a4a', '#c84a8a', '#ffe08a'], trophywood: ['#0c3a34', '#2a9a7a', '#d0ffe8'], hourglass: ['#2a7a9a', '#6ad0e0', '#ffffff'], bloodring: ['#4a0a10', '#b8242c', '#ffc8a0'], luckyfair: ['#6a2ac0', '#c86af8', '#fff0a8'], titanland: ['#2a5a7a', '#6aa8c8', '#ffffff'], twintown: ['#4a3ab0', '#8ab0ff', '#ffffff'], nomagic: ['#20283a', '#56688a', '#d8e4ff'], lampglass: ['#2a9aa8', '#a0f8f0', '#ffffff'], fourbridge: ['#1a6aa8', '#4ac0f0', '#e8fbff'], turnvale: ['#3a1a7a', '#7ad0f8', '#f0e0ff'], grandfair: ['#7a1a3a', '#ff8a3a', '#fff0a8'], cardarena: ['#1a3a8a', '#4a8af0', '#fff0c0'], glassworks: ['#3a8ab8', '#a8ecff', '#ffffff'], runefield: ['#1a2a7a', '#5a7af8', '#e0e8ff'], soulcrypt: ['#0a3a34', '#2ab890', '#d8fff0'], library: ['#3a1a5a', '#8a4ac8', '#ffe0a8'], bloodmoon: ['#4a0818', '#c82040', '#ffc0b8'], sunflower: ['#1a7ac0', '#5ac8f8', '#ffffc8'], crystalmine: ['#2a1a6a', '#8a5af0', '#f8d8ff'], ghostship: ['#0a2a4a', '#2a8a9a', '#c8fff0'], chessland: ['#2a4a6a', '#6aa0c8', '#ffffff'], candytown: ['#c83a8a', '#ff9ad0', '#ffffff'], floatisle: ['#4a90e0', '#b0e0ff', '#ffffff'], goldcity: ['#8a5a08', '#f0b83a', '#fffbd0'], mushglow: ['#0a3a5a', '#2ac8c8', '#e0ffff'], dragonbone: ['#6a1a08', '#f0602a', '#ffe8a0'], clocktower: ['#3a3a5a', '#8a90b8', '#ffe8b0'], shadowfort: ['#120a30', '#5a2ab0', '#e0b8ff'], sealshrine: ['#7a2a1a', '#e08a4a', '#fff0b8'], cardking: ['#4a0a6a', '#c84af0', '#fff0a8'], cactus: ['#8a6a3a', '#d8b070', '#fff0c8'], orchard: ['#2a8ab0', '#7ad8f0', '#ffe0ee'], oldwood: ['#0a4a3a', '#2a9a6a', '#c8ffd8'], looking: ['#5aa8d8', '#d0f0ff', '#ffffff'], drill: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], terraces: ['#2a7a8a', '#7ad8c8', '#f0ffe0'], lanternst: ['#1a1450', '#5a3ab0', '#ffc88a'], pearl: ['#0a9ab0', '#5af0e0', '#ffffff'], thunder: ['#14205a', '#3a5ad0', '#fff8a0'], vineruin: ['#2a4a1a', '#6a9a3a', '#e0ffb0'], theatre: ['#5a0a20', '#c02a48', '#ffd890'], dinovale: ['#1a6a8a', '#3ac0c8', '#e8ffd0'], icehall: ['#6a90e0', '#c8dcff', '#ffffff'], sungate: ['#b05a08', '#ffb02a', '#fff4b0'], moonhall: ['#141a5a', '#5a6af0', '#f4f0ff'], lotus: ['#12806a', '#4fd8a8', '#ffe0f0'], warcamp: ['#5a4320', '#b08a4a', '#ffe8b0'], fogvale: ['#3a3a6a', '#8a88c8', '#eeeaff'], quarry: ['#4a4034', '#8f8472', '#f0e4c8'], temple: ['#0f6a8a', '#3fc0d8', '#fff0b0'], plum: ['#6a8ac0', '#c4e0ff', '#ffffff'], saltflat: ['#58b8c8', '#b8f4f0', '#ffffff'], jade: ['#04503a', '#18c88a', '#d0ffe8'], cinder: ['#5a1408', '#e0541a', '#ffc060'], cloudbridge: ['#8ab8f0', '#e8f4ff', '#ffffff'], roost: ['#8a1c08', '#ff7a1e', '#ffe08a'], necropolis: ['#2a2450', '#6a5ac0', '#e0d8ff'], deluge: ['#043a70', '#1890d8', '#e0f8ff'], summit: ['#1a5a9e', '#4ab0f0', '#fff4c0'],  coral: ['#0a7a9a', '#2fd8e0', '#e0ffff'], bamboo: ['#0f7a7a', '#3fd0c0', '#e0fff4'], market: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], pass: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], savanna: ['#1a4f9e', '#3a9cf0', '#dcf2ff'], volcano: ['#8a1c08', '#ff7a1e', '#ffe08a'], inferno: ['#7a1004', '#ff5a14', '#ffd060'], bog: ['#3a5210', '#86b02a', '#dcff8a'], bloodcave: ['#4a0416', '#b01634', '#ff8aa0'], clockwork: ['#1c1814', '#4a4038', '#e0b070'], rift: ['#2a0a5a', '#9a3cff', '#f0c8ff'], starsea: ['#0a0c3a', '#3040c0', '#e8f0ff'], sunken: ['#04306a', '#18a0d8', '#d8fbff'], bronze: ['#0c4a44', '#2fb890', '#d0ffe8'], throne: ['#8a5a0c', '#ffc93a', '#fff8d0'] };
 // small things that grow or stand on the grass of the far regions, one painter for each
 const DECO = {
   flagfield: (g, i) => { if (i % 3) { g.lineCap = 'round'; for (const x of [-.24, -.08, .1, .26]) { g.strokeStyle = '#b89a3a'; g.lineWidth = .05; ln(g, x * .6, .3, x, -.4 - Math.abs(x)); E(g, x, -.5 - Math.abs(x), .055, .18, '#fff4d0'); } g.strokeStyle = INK; } else { box(g, -.04, -.75, .08, 1.05, .03, WOOD); poly(g, [[.04, -.72], [.55, -.6], [.42, -.42], [.55, -.24], [.04, -.3]], i % 2 ? '#7ad84a' : '#ff8ac8'); } },
@@ -3489,7 +3666,7 @@ const DECO = {
   throne: (g, i) => { box(g, -.25, .12, .5, .2, .03, '#a8741a'); box(g, -.13, -.35, .26, .5, .04, '#e8b83a'); box(g, -.22, -.45, .44, .13, .04, '#ffd95a'); glow(g, 0, -.62, .6, '255,210,90', .75); poly(g, [[-.12, -.46], [-.06, -.7], [0, -.62], [.05, -.85], [.13, -.46]], '#ff9a2a', false); poly(g, [[-.05, -.46], [0, -.66], [.06, -.46]], '#fff2b0', false); },
 };
 // the fields of the party borrow what stands on the grass from places that look alike
-for (const [a, b] of [['goalrun', 'flagfield'], ['goldvault', 'grandfair'], ['suddenkeep', 'bloodring'], ['dragonnest', 'drybed'], ['stampede', 'fourbridge'], ['risingsun', 'lampway'], ['magicmarket', 'lampglass'], ['herohall', 'titanland'], ['drafttable', 'luckyfair'], ['geniepeak', 'starhill']]) DECO[a] = DECO[b];
+for (const [a, b] of [['goalrun', 'flagfield'], ['goldvault', 'grandfair'], ['suddenkeep', 'bloodring'], ['dragonnest', 'drybed'], ['stampede', 'fourbridge'], ['risingsun', 'lampway'], ['magicmarket', 'lampglass'], ['herohall', 'titanland'], ['drafttable', 'luckyfair'], ['geniepeak', 'starhill'], ['handclap', 'grandfair'], ['twolocks', 'borderfort'], ['twohues', 'lampglass'], ['onepurse', 'luckyfair'], ['ironcage', 'bloodring'], ['ropebridge', 'trophywood'], ['lampescort', 'lampway'], ['twinsouls', 'starhill'], ['backtoback', 'fourbridge'], ['cardpost', 'flagfield'], ['oneheart', 'twintown'], ['soulmates', 'starhill']]) DECO[a] = DECO[b];
 let bgReg = '';
 function drawBg() {
   const w = Math.round(FW * PX), h = Math.round(FH * PX);
@@ -3674,7 +3851,7 @@ function bossOut(x, y) {
   addShake(.8); addPunch(.06); screenFlash(.3); pop(U('bossDown'), FW / 2, 12.4, '#ffd25e', 1.7, 2); noise(.9, .6); [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .35, 'triangle', .07, 1, i * .09));
 }
 // the weather of each region, drawn without keeping any particles
-const SKY = { goalrun: 'petal', goldvault: 'glim', suddenkeep: 'ember', dragonnest: 'ember', stampede: 'sand', risingsun: 'cloud', magicmarket: 'wisp', herohall: 'glim', drafttable: 'leaf', geniepeak: 'star', flagfield: 'leaf', borderfort: 'sand', starhill: 'star', lampway: 'glim', trophywood: 'leaf', hourglass: 'sand', bloodring: 'ember', luckyfair: 'petal', titanland: 'cloud', twintown: 'glim', nomagic: 'mote', lampglass: 'glim', drybed: 'sand', fourbridge: 'bubble', turnvale: 'void', grandfair: 'petal', cardarena: 'glim', glassworks: 'glim', runefield: 'wisp', soulcrypt: 'wisp', library: 'glim', bloodmoon: 'mote', sunflower: 'petal', crystalmine: 'glim', ghostship: 'rain', chessland: 'cloud', candytown: 'petal', floatisle: 'cloud', goldcity: 'glim', mushglow: 'spore', dragonbone: 'ember', clocktower: 'ember', shadowfort: 'void', sealshrine: 'petal', cardking: 'star', cactus: 'sand', orchard: 'petal', oldwood: 'leaf', looking: 'glim', drill: 'sand', terraces: 'leaf', lanternst: 'glim', pearl: 'bubble', thunder: 'rain', vineruin: 'spore', theatre: 'glim', dinovale: 'leaf', icehall: 'flake', sungate: 'ember', moonhall: 'star', lotus: 'petal', warcamp: 'sand', fogvale: 'wisp', quarry: 'sand', temple: 'glim', palms: 'fly', plum: 'petal', saltflat: 'glim', jade: 'glim', cinder: 'ember', cloudbridge: 'cloud', roost: 'ember', necropolis: 'wisp', deluge: 'rain', summit: 'cloud',  coral: 'bubble', bamboo: 'leaf', volcano: 'ember', icefall: 'flake', market: 'glim', pass: 'sand', bog: 'spore', bloodcave: 'mote', clockwork: 'ember', savanna: 'sand', bronze: 'glim', rift: 'void', aurora: 'flake', sunken: 'bubble', inferno: 'ember', starsea: 'star', throne: 'glim', woods: 'fly', marsh: 'spore', peaks: 'ember', frost: 'flake', citadel: 'mote', sands: 'sand', jungle: 'spore', glacier: 'flake', graves: 'wisp', sky: 'cloud', hellforge: 'ember', void: 'void', storm: 'rain', delta: 'fly', tombs: 'sand', foxwood: 'petal', dragons: 'ember', heaven: 'cloud' };
+const SKY = { handclap: 'ember', twolocks: 'star', twohues: 'glim', onepurse: 'glim', ironcage: 'mote', ropebridge: 'leaf', lampescort: 'petal', twinsouls: 'wisp', backtoback: 'cloud', cardpost: 'petal', oneheart: 'petal', soulmates: 'star', goalrun: 'petal', goldvault: 'glim', suddenkeep: 'ember', dragonnest: 'ember', stampede: 'sand', risingsun: 'cloud', magicmarket: 'wisp', herohall: 'glim', drafttable: 'leaf', geniepeak: 'star', flagfield: 'leaf', borderfort: 'sand', starhill: 'star', lampway: 'glim', trophywood: 'leaf', hourglass: 'sand', bloodring: 'ember', luckyfair: 'petal', titanland: 'cloud', twintown: 'glim', nomagic: 'mote', lampglass: 'glim', drybed: 'sand', fourbridge: 'bubble', turnvale: 'void', grandfair: 'petal', cardarena: 'glim', glassworks: 'glim', runefield: 'wisp', soulcrypt: 'wisp', library: 'glim', bloodmoon: 'mote', sunflower: 'petal', crystalmine: 'glim', ghostship: 'rain', chessland: 'cloud', candytown: 'petal', floatisle: 'cloud', goldcity: 'glim', mushglow: 'spore', dragonbone: 'ember', clocktower: 'ember', shadowfort: 'void', sealshrine: 'petal', cardking: 'star', cactus: 'sand', orchard: 'petal', oldwood: 'leaf', looking: 'glim', drill: 'sand', terraces: 'leaf', lanternst: 'glim', pearl: 'bubble', thunder: 'rain', vineruin: 'spore', theatre: 'glim', dinovale: 'leaf', icehall: 'flake', sungate: 'ember', moonhall: 'star', lotus: 'petal', warcamp: 'sand', fogvale: 'wisp', quarry: 'sand', temple: 'glim', palms: 'fly', plum: 'petal', saltflat: 'glim', jade: 'glim', cinder: 'ember', cloudbridge: 'cloud', roost: 'ember', necropolis: 'wisp', deluge: 'rain', summit: 'cloud',  coral: 'bubble', bamboo: 'leaf', volcano: 'ember', icefall: 'flake', market: 'glim', pass: 'sand', bog: 'spore', bloodcave: 'mote', clockwork: 'ember', savanna: 'sand', bronze: 'glim', rift: 'void', aurora: 'flake', sunken: 'bubble', inferno: 'ember', starsea: 'star', throne: 'glim', woods: 'fly', marsh: 'spore', peaks: 'ember', frost: 'flake', citadel: 'mote', sands: 'sand', jungle: 'spore', glacier: 'flake', graves: 'wisp', sky: 'cloud', hellforge: 'ember', void: 'void', storm: 'rain', delta: 'fly', tombs: 'sand', foxwood: 'petal', dragons: 'ember', heaven: 'cloud' };
 function skyFx(g, reg, T) {
   const k = SKY[reg]; if (!k || k === 'fly') return; const n = Math.round(26 * FXQ), hz = (a, b, i) => ((Math.sin(i * a + b) * 43758.5) % 1 + 1) % 1; g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < n; i++) {
@@ -4223,6 +4400,22 @@ function addFx(e) {
   else if (e.k === 'cast') {
     if (e.c === 'rocket') { const lx = 9, ly = e.o === 2 ? 2.4 : FH - 3.6; fxAll.push({ k: 'glow', x: lx, y: ly, t: now, life: .4, r: 2.2, c: '255,190,90' }, { k: 'wave', x: lx, y: ly, t: now, life: .4, r: 1.8, c: '255,170,80' }); smoke(lx, ly, 8, .45, '170,160,170'); noise(1.3, .22); tone(180, 1.4, 'sawtooth', .04, 4.5); tone(420, 1.4, 'sine', .035, 3.4); addShake(.15); }
     if (e.o === myIdx()) fxAll.push({ k: 'comet', x: 9, y: FH + 2, x1: e.x, y1: e.y, t: now, life: .34, c: SPC[e.c] || '255,220,110' }); if (e.o !== 2) tone(760, .15, 'triangle', .05, 1.5); }
+  // ---- side by side
+  else if (e.k === 'link') { const mx = (e.x + e.x1) / 2, my = (e.y + e.y1) / 2; for (const [x, y, c] of [[e.x, e.y, '255,190,70'], [e.x1, e.y1, '63,232,187'], [mx, my, '255,140,200']]) { fxAll.push({ k: 'wave', x, y, t: now, life: .55, r: 2.6, c }, { k: 'pillar', x, y, t: now, life: .6, r: 1, c }); emit(12, () => ({ ...around(x, y, 1.5, 4.5, 1.2), ty: 'g', c, r: rnd(.08, .2), life: rnd(.4, .9), gr: 0 })); } const n = 14; emit(n, i => ({ x: e.x + (e.x1 - e.x) * i / n, y: e.y + (e.y1 - e.y) * i / n, vy: -.5, ty: 'g', c: i % 2 ? '255,230,140' : '255,150,210', r: .2, life: .8, gr: 0 })); addPunch(.03); pop(U('linkP') + (e.n > 1 ? ' ×' + e.n : ''), mx, my - 1.3, '#ffd0f0', 1.35, 1.3); [523, 659, 988].forEach((f, i) => tone(f, .2, 'triangle', .06, 1, i * .06)); }
+  else if (e.k === 'keyon') { const c = HUEC[e.o][1]; fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .6, r: 3.4, c }, { k: 'pillar', x: e.x, y: e.y, t: now, life: .9, r: 1.5, c }); emit(20, () => ({ ...around(e.x, e.y, 1, 4, 1.6), ty: 'g', c, r: rnd(.08, .2), life: rnd(.5, 1), gr: 0 })); pop('🗝️', e.x, e.y - 1, '#fff', 1.6, 1.2); tone(660, .14, 'square', .04); tone(1320, .3, 'triangle', .07, 1, .1); }
+  else if (e.k === 'keyopen') { addPunch(.07); addShake(.3); for (const x of [e.x0, e.x1]) for (let i = 0; i < 8; i++) { const q = i / 7; fxAll.push({ k: 'glow', x: x + (e.x - x) * q, y: KEYY + (e.y - KEYY) * q, t: now + q * .35, life: .4, r: .9, c: '255,225,120' }); } fxAll.push({ k: 'rays', x: e.x, y: e.y - .4, t: now + .3, life: 1.3, r: 6.5, c: '255,215,110' }, { k: 'wave', x: e.x, y: e.y, t: now + .3, life: .7, r: 4.4, c: '255,240,180' }); emit(26, i => ({ ...around(e.x, e.y - .4, 2, 6, 1.5), ty: i % 3 ? 'g' : 's', c: i % 3 ? '255,215,110' : '120,120,140', r: rnd(.1, .24), life: rnd(.5, 1.1), gr: 3 })); [196, 392, 587, 784, 1175].forEach((f, i) => tone(f, .28, i ? 'triangle' : 'sawtooth', .06, 1, i * .08)); }
+  else if (e.k === 'hue') { const c = HUEC[e.m][1]; fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .7, r: 3.6, c }, { k: 'pillar', x: e.x, y: e.y, t: now, life: .7, r: 1.7, c }); tone(e.m ? 740 : 554, .2, 'sine', .05); }
+  else if (e.k === 'offc') { pop('✕', e.x - .35, e.y - .5, '#ff9a9a', 1, .8); emit(3, () => ({ ...around(e.x, e.y, 1, 2.4, .6), ty: 'l', c: '#ffffff', r: .05, life: .25 })); }
+  else if (e.k === 'jail') { addShake(.3); fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now + .25, life: .5, r: 2.8, c: '200,205,230' }); smoke(e.x, e.y + .3, 6, .35, '150,150,170'); tone(140, .35, 'square', .07, .5); tone(95, .5, 'sawtooth', .06, .6, .2); const mine = e.o === myIdx() || e.o < 0; banners.push({ txt: e.o < 0 ? 'jailB1' : mine ? 'jailMe' : 'jailP', s: e.n, t: now }); if (navigator.vibrate && mine) try { navigator.vibrate(120); } catch (x) {} }
+  else if (e.k === 'free') { const c = e.m ? '255,225,120' : '170,170,190'; explode(e.x, e.y, 1.5, c, { chip: '#aab6cc' }); if (e.m) { fxAll.push({ k: 'rays', x: e.x, y: e.y - .4, t: now, life: 1, r: 4.5, c }, { k: 'pillar', x: e.x, y: e.y, t: now, life: .9, r: 1.4, c }); pop('+3 ⚡', e.x, e.y - 1, '#ffe27a', 1.3, 1.2); [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .06, 1, i * .07)); } }
+  else if (e.k === 'chn') { const n = Math.min(12, e.n), c = HUEC[e.o === 1 ? 1 : 0][1]; fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .45, r: 1.4 + n * .14, c }); emit(5 + n, () => ({ ...around(e.x, e.y - .2, 1.2, 3.6, 1), ty: 'g', c, r: rnd(.08, .18), life: rnd(.4, .8), gr: 0 })); pop('🔗 ×' + e.n, e.x, e.y - 1.2, '#ffe9a0', 1 + n * .05, 1); tone(392 * 2 ** (n / 12 * 1.5), .18, 'triangle', .07); }
+  else if (e.k === 'chx') { pop(U('chainX'), e.x, e.y - 1.2, '#ff9a9a', 1.1, 1.1); tone(240, .25, 'sawtooth', .05, .5); }
+  else if (e.k === 'golden') { fxAll.push({ k: 'rays', x: e.x, y: e.y, t: now, life: .8, r: 3.4, c: '255,214,90' }, { k: 'pillar', x: e.x, y: e.y, t: now, life: .7, r: 1.2, c: '255,230,140' }); emit(16, () => ({ ...around(e.x, e.y, 1.2, 4, 1.2), ty: 'g', c: '255,220,110', r: rnd(.08, .2), life: rnd(.4, .9), gr: 0 })); tone(880, .16, 'triangle', .06); tone(1319, .26, 'triangle', .06, 1, .08); }
+  else if (e.k === 'tune') { pop(U('tuneP'), e.x, e.y - 1.1, '#9ff5dd', 1.1, 1.1); tone(784, .12, 'triangle', .05); tone(1175, .18, 'triangle', .05, 1, .07); }
+  else if (e.k === 'pass') { const me = e.o === myIdx() || e.o < 0; tone(me ? 620 : 830, .12, 'triangle', .06, 1.5); tone(1240, .16, 'triangle', .05, 1, .09); toast(e.o < 0 ? U('passT1', { c: CNm(e.c) }) : U(me ? 'passT' : 'passR', { c: CNm(e.c), p: e.n })); }
+  else if (e.k === 'kneel') { addPunch(.05); explode(e.x, e.y, 1.7, '150,190,255', { chip: '#8a90a8' }); fxAll.push({ k: 'wave', x: e.x, y: e.y, t: now, life: .7, r: 3.4, c: '170,200,255' }); tone(220, .6, 'sawtooth', .06, .4); }
+  else if (e.k === 'rekin') { fxAll.push({ k: 'pillar', x: e.x, y: e.y, t: now, life: .9, r: 1.8, c: '255,90,90' }, { k: 'rays', x: e.x, y: e.y, t: now, life: 1, r: 4.4, c: '255,110,90' }); emit(18, () => ({ ...around(e.x, e.y, 1, 4, 1.6), ty: 'g', c: '255,110,90', r: rnd(.1, .22), life: rnd(.5, 1), gr: 0 })); tone(110, .7, 'sawtooth', .07, 3); }
+  else if (e.k === 'sides') { addFx({ k: 'ban', b: (e.m === myIdx()) ? 'sideL' : 'sideR' }); for (let i = 0; i < 7; i++) fxAll.push({ k: 'glow', x: 9, y: 17 + i * 1.9, t: now + i * .04, life: .4, r: 1.2, c: '255,255,255' }); tone(494, .14, 'triangle', .06); tone(740, .2, 'triangle', .06, 1, .1); }
   else if (e.k === 'ban') { const dl = e.dl || 0; banners.push({ txt: e.b, s: e.s, t: now + dl }); tone(e.b === 'ot' ? 330 : 520, .3, 'triangle', .07, 1.5, dl); tone(e.b === 'ot' ? 440 : 780, .35, 'triangle', .06, 1.2, .15 + dl); }
   else if (e.k === 'gift') { toast(U('giftT', { p: e.n })); tone(990, .12, 'triangle', .06); tone(1320, .14, 'triangle', .05, 1, .08); }
   else if (e.k === 'up') { toast(U('upT', { p: e.n, u: upName(e.u) })); tone(784, .14, 'triangle', .06); }
@@ -4412,6 +4605,54 @@ function resize() {
   drawBg(); barKey = '';
 }
 addEventListener('resize', resize);
+// ---- what the rules for two put on the field
+const HUEC = [['#ffb52e', '255,181,60'], ['#35e8bb', '63,232,187'], ['#f4f0ff', '235,230,255']];
+function padlock(g, x, y, z, T, c = GOLD) {
+  g.save(); g.translate(x, y + Math.sin(T * 2.4) * .06); g.scale(z, z); g.lineWidth = .07; g.strokeStyle = INK; g.lineJoin = 'round';
+  g.lineWidth = .3; g.beginPath(); g.arc(0, -.34, .3, Math.PI, 0); g.stroke(); g.strokeStyle = '#dfe6f2'; g.lineWidth = .17; g.beginPath(); g.arc(0, -.34, .3, Math.PI, 0); g.stroke(); g.strokeStyle = INK; g.lineWidth = .07;
+  box(g, -.48, -.34, .96, .76, .12, c); box(g, -.4, -.28, .8, .16, .06, 'rgba(255,255,255,.5)', false); E(g, 0, 0, .12, .12, INK, false); poly(g, [[-.06, .02], [.06, .02], [.09, .26], [-.09, .26]], INK, false); g.restore();
+}
+function keyIcon(g, x, y, z, a, c) { g.save(); g.translate(x, y); g.rotate(a); g.scale(z, z); g.strokeStyle = INK; g.lineWidth = .08; box(g, .1, -.07, .75, .14, .04, c); box(g, .6, .02, .1, .2, .03, c); box(g, .76, .02, .1, .26, .03, c); E(g, -.12, 0, .28, .28, c); E(g, -.12, 0, .11, .11, '#1b1430'); g.restore(); }
+function teamFloor(g, v, T) {
+  const q = v.md.tq, me = myIdx(), lit = (x, y, r, c, a) => { g.globalCompositeOperation = 'lighter'; glow(g, x, y, r, c, a); g.globalCompositeOperation = 'source-over'; };
+  if (q.cross) {    // your half, and the half your spells may reach
+    const mine = q.cross[0] === me ? 0 : 9, pu = Math.sin(T * 3) * .05, hot = q.two && q.cross[1] <= 3, k = selKey(v), sp = k && CARDS[k].kind === 'spell';
+    for (const s of [0, 1]) { const [c, rgb] = HUEC[q.two ? (s ? 1 - q.cross[0] : q.cross[0]) : 0], x0 = s * 9; if (!q.two && x0 !== mine) continue; g.fillStyle = `rgba(${rgb},${.13 + pu * .5})`; g.fillRect(x0, sp ? 0 : RIVER1, 9, FH - (sp ? 0 : RIVER1)); g.strokeStyle = c; g.lineWidth = .1; g.globalAlpha = .6; g.strokeRect(x0 + .1, RIVER1 + .1, 8.8, FH - RIVER1 - .2); g.globalAlpha = 1; }
+    g.strokeStyle = hot && Math.sin(T * 14) > 0 ? '#ff6a6a' : '#ffffff'; g.lineWidth = .14; g.setLineDash([.5, .35]); g.lineDashOffset = -T; ln(g, 9, RIVER1, 9, FH); g.setLineDash([]); g.lineDashOffset = 0;
+    if (k && (!sp || q.two)) { const no = sp ? mine : 9 - mine; g.fillStyle = 'rgba(5,6,14,.5)'; g.fillRect(no, sp ? 0 : RIVER1, 9, FH - (sp ? 0 : RIVER1)); }
+  }
+  if (q.keys && !(q.keys[3] > 0)) for (const i of [0, 1]) {    // two plates: a ring fills up while somebody of the right colour stands on it
+    const x = keyAt(i), f = q.keys[i], o = q.two ? i ^ q.keys[2] : 2, [c, rgb] = HUEC[o]; lit(x, KEYY, 2.9, rgb, .34 + .3 * f + .08 * Math.sin(T * 3 + i)); g.strokeStyle = INK; g.lineWidth = .1; g.globalAlpha = .9; E(g, x, KEYY, KEYR, KEYR * .78, '#2a2340'); E(g, x, KEYY, KEYR * .86, KEYR * .66, '#3c3360'); g.globalAlpha = 1;
+    rune(g, x, KEYY, KEYR * .74, rgb, .75, f >= 1 ? T * 2.5 : T, 7); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = .34; g.beginPath(); g.ellipse(x, KEYY, KEYR * .92, KEYR * .7, 0, 0, TAU); g.stroke();
+    if (f > 0) { g.strokeStyle = c; g.lineWidth = .24; g.beginPath(); g.ellipse(x, KEYY, KEYR * .92, KEYR * .7, 0, -Math.PI / 2, -Math.PI / 2 + TAU * f); g.stroke(); }
+    keyIcon(g, x - .3, KEYY + .02 - (f >= 1 ? .2 + Math.sin(T * 5) * .1 : 0), 1, f >= 1 ? T * 2 : -.5, c);
+  }
+  if (q.combo) for (let i = 1; i + 3 < q.combo.length + 0; i += 4) {    // here your partner has just put somebody down: join in
+    const [o, x, y, t] = q.combo.slice(i, i + 4), [c, rgb] = HUEC[o], k = t / TM.combo, mine = q.two && o === me; lit(x, y, TM.comboR, rgb, (mine ? .1 : .24) + .06 * Math.sin(T * 7)); g.strokeStyle = c; g.globalAlpha = mine ? .45 : .95; g.lineWidth = .1; g.setLineDash([.5, .3]); g.lineDashOffset = -T * 1.5; g.beginPath(); g.arc(x, y, TM.comboR, 0, TAU); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
+    g.lineWidth = .24; g.beginPath(); g.arc(x, y, TM.comboR - .25, -Math.PI / 2, -Math.PI / 2 + TAU * k); g.stroke(); g.globalAlpha = 1;
+  }
+  if (q.hue) for (const t of v.towers) if (t.team === 1 && !t.dead && !(bare && t.k !== 'M')) hueRing(g, t.x, t.y + .5, t.k === 'M' ? 2.2 : 1.7, t.k === 'L' ? 0 : t.k === 'R' ? 1 : q.hue[0], T);
+}
+// the colour of whoever can hurt this one
+function hueRing(g, x, y, r, c, T) { const [h, rgb] = HUEC[c]; g.globalCompositeOperation = 'lighter'; glow(g, x, y, r * 1.35, rgb, .5, r); g.globalCompositeOperation = 'source-over'; g.strokeStyle = INK; g.lineWidth = .2; g.beginPath(); g.ellipse(x, y, r, r * .62, 0, 0, TAU); g.stroke(); g.strokeStyle = h; g.lineWidth = .12; if (c) g.setLineDash([.28, .14]); g.lineDashOffset = -T * .6; g.beginPath(); g.ellipse(x, y, r, r * .62, 0, 0, TAU); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0; }
+function teamMark(g, u, r, T) {
+  if (u.hu === 0 || u.hu === 1) hueRing(g, u.x, u.y + .18, Math.max(.42, r * 1.02), u.hu, T);
+  if (u.bg) { g.globalCompositeOperation = 'lighter'; glow(g, u.x, u.y + .1, r * 1.9, '255,214,90', .6 + .12 * Math.sin(T * 6), r * 1.3); g.globalCompositeOperation = 'source-over'; rune(g, u.x, u.y + .15, r * 1.25, '255,225,120', .7, T * 1.4, 5); }
+  if (u.lk) {    // two rings that hold each other
+    g.globalCompositeOperation = 'lighter'; glow(g, u.x, u.y + .15, r * 1.6, '255,120,190', .42, r); g.globalCompositeOperation = 'source-over'; g.lineWidth = .09; for (const s of [0, 1]) { const a = T * 2 + s * Math.PI; g.strokeStyle = s ? HUEC[1][0] : HUEC[0][0]; g.beginPath(); g.ellipse(u.x + Math.cos(a) * .1, u.y + .18, r * 1.02, r * .6, 0, a, a + Math.PI * .95); g.stroke(); }
+  }
+}
+function teamOver(g, v, T) {
+  const q = v.md.tq, txt = (s, x, y, z, c) => { g.font = `800 ${z}px "Baloo 2", system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = z * .26; g.lineJoin = 'round'; g.strokeStyle = '#150a18'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); };
+  const M = v.towers[5];
+  if (q.keys && !M.dead) { if (q.keys[3] > 0) { const k = q.keys[3] / TM.open; g.globalCompositeOperation = 'lighter'; glow(g, M.x, M.y - .4, 3.4, '255,120,90', .4 + .15 * Math.sin(T * 8)); g.globalCompositeOperation = 'source-over'; g.strokeStyle = k < .25 && Math.sin(T * 14) > 0 ? '#ff5a5a' : '#ffe27a'; g.lineWidth = .2; g.beginPath(); g.arc(M.x, M.y - .3, 2.2, -Math.PI / 2, -Math.PI / 2 + TAU * k); g.stroke(); }
+    else { g.save(); g.strokeStyle = INK; g.lineWidth = .34; const a = Math.sin(T * 1.5) * .05; for (const p of [[-1.7, -1.9 + a, 1.7, .7], [-1.7, .7, 1.7, -1.9 - a]]) { g.strokeStyle = INK; g.lineWidth = .32; ln(g, M.x + p[0], M.y + p[1], M.x + p[2], M.y + p[3]); g.strokeStyle = '#aab6cc'; g.lineWidth = .17; g.setLineDash([.3, .13]); ln(g, M.x + p[0], M.y + p[1], M.x + p[2], M.y + p[3]); g.setLineDash([]); } g.restore(); padlock(g, M.x, M.y - .5, 1.25, T); } }
+  for (const u of v.units) {
+    if (u.k === 'jail' && u.dep <= 0 && q.cage && q.cage[0] >= 0) { const c = HUEC[q.cage[0]][0], t = q.cage[1]; g.strokeStyle = t <= 6 && Math.sin(T * 14) > 0 ? '#ff5a5a' : c; g.lineWidth = .16; g.beginPath(); g.arc(u.x, u.y - .2, 1.45, -Math.PI / 2, -Math.PI / 2 + TAU * t / TM.jail); g.stroke(); txt(t + 's', u.x, u.y + 1.5, .62, '#fff'); if (q.two) txt(q.cage[0] === myIdx() ? U('youT') : v.mate ? v.mate.n : '', u.x, u.y - 2.15, .62, c); }
+    if (u.kn && u.dep <= 0) { g.globalCompositeOperation = 'lighter'; glow(g, u.x, u.y, 2, '150,190,255', .6); g.globalCompositeOperation = 'source-over'; const n = Math.max(0, ...(q.bond || [0])); txt('💫 ' + n + 's', u.x, u.y - 2.1, .8, n <= 4 && Math.sin(T * 14) > 0 ? '#ff6a6a' : '#cfe4ff'); }
+    if (q.duet && u.k === 'lampcart' && u.dep <= 0) for (const i of [0, 1]) { const on = q.duet[i], x = u.x - .5 + i, y = u.y - 1.75, c = q.two ? HUEC[i] : HUEC[2]; if (on) { g.globalCompositeOperation = 'lighter'; glow(g, x, y, .8, c[1], .8); g.globalCompositeOperation = 'source-over'; } g.strokeStyle = INK; g.lineWidth = .08; E(g, x, y, .36, .36, on ? c[0] : '#3a3550'); g.strokeStyle = on ? INK : '#9a94b8'; g.lineWidth = .1; if (on) { ln(g, x - .15, y, x - .03, y + .14); ln(g, x - .03, y + .14, x + .17, y - .13); } else txt('?', x, y + .03, .46, c[0]); }
+  }
+}
 // what a goal puts on the field: a ring and a flag at every bridge, stars on their way down and lying there
 const TEAMC = [['#ffb52e', '255,190,70'], ['#b56cff', '190,120,255'], ['#e8ecf6', '225,232,250']];
 function goalFloor(g, G, T) {
@@ -4515,6 +4756,7 @@ function render(v, now) {
   // ground first, flyers on top
   g.lineWidth = .05;
   if (bare === 'dash') endZones(g, T);
+  const TQ = v.md && v.md.tq; if (TQ) teamFloor(g, v, T);
   if (gl) goalFloor(g, gl, T);
   if (RU.includes('shield') && shielded(v.towers) || gl && gl.k === 'hunt' && !v.towers[5].dead) { const t = v.towers[5]; g.globalCompositeOperation = 'lighter'; glow(g, t.x, t.y - .5, 3, '130,120,255', .4 + .1 * Math.sin(T * 3)); g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgba(200,190,255,.85)'; g.lineWidth = .1; g.beginPath(); g.arc(t.x, t.y - .4, 2.55, 0, TAU); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = .06; g.beginPath(); g.arc(t.x, t.y - .4, 2.3, T, T + 1.3); g.stroke(); }
   // a night stage: the computer's fighters only show near your own fighters and lanterns
@@ -4557,6 +4799,7 @@ function render(v, now) {
       if (u.bs && u.dep <= 0) rune(g, u.x, u.y + .15, d.r * vs * 1.5, '255,110,60', .7, T, 8);
       if (u.el && u.dep <= 0) { g.globalCompositeOperation = 'lighter'; glow(g, u.x, u.y + .15, d.r * vs * 1.7, '255,150,40', .5, d.r * vs * 1.1); g.globalCompositeOperation = 'source-over'; rune(g, u.x, u.y + .15, d.r * vs * 1.3, '255,205,80', .65, T, 5); g.globalAlpha = 1; if (u.iv) g.globalAlpha = .2; }
       if (u.bs) { g.globalAlpha = .55 + .2 * Math.sin(T * 5); g.strokeStyle = '#ffcf4a'; g.lineWidth = .12; g.beginPath(); g.ellipse(u.x, u.y + .15, d.r * vs * .9, d.r * vs * .55, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; if (u.dep > 0) g.globalAlpha = .55; }
+      if (TQ && u.dep <= 0) { const q = g.globalAlpha; teamMark(g, u, d.r * vs, T); g.globalAlpha = q; }
       let ux = u.x, uy = u.y - lift, sx = 1, sy = 1; const al = g.globalAlpha;
       if (u.dep > 0 && drops) { const q = Math.min(1, u.dep / .3); uy -= q * q * 2.4; if (q < 1) { sx = .92; sy = 1.1; } }
       const ld = (T - M.land) / .2; if (ld < 1) { const q = Math.sin((1 - ld) * Math.PI * .5); sx = 1 + .22 * q; sy = 1 - .24 * q; }
@@ -4632,6 +4875,7 @@ function render(v, now) {
   }
   uMem = mem2;
   if (gl && gl.s) for (const q of gl.s) starAt(g, q, T);
+  if (TQ) teamOver(g, v, T);
   if (v.md && v.md.eg) eggAt(g, v.md.eg, T);
   if (v.orb) { const O = v.orb, y = O.y - .35 + Math.sin(T * 3) * .12, a = O.t < 3 ? .55 + .45 * Math.sin(T * 14) : 1; g.save(); g.globalAlpha = a; glow(g, O.x, y, 1.7, '255,110,220', .7); g.save(); g.translate(O.x, y); g.rotate(T * .7); g.strokeStyle = 'rgba(255,230,250,.9)'; g.lineWidth = .06; g.setLineDash([.3, .24]); g.beginPath(); g.arc(0, 0, .78, 0, TAU); g.stroke(); g.setLineDash([]); g.restore(); g.strokeStyle = INK; g.lineWidth = .07; E(g, O.x, y, .46, .46, '#ff5ec8'); E(g, O.x - .13, y - .15, .17, .13, '#ffe6f8', false); g.fillStyle = '#fff'; g.strokeStyle = '#5a1048'; g.lineWidth = .1; g.font = '800 .46px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeText('+3', O.x, y + .04); g.fillText('+3', O.x, y + .04); g.restore(); }
   for (const c of v.casts) if (CARDS[c.k].dur && c.t <= 0) drawZone(g, c, CARDS[c.k], T, 1);
@@ -4800,7 +5044,7 @@ function render(v, now) {
 
 /* ------------------------------------------------------------------ the views both sides draw */
 const myIdx = () => role === 'guest' ? 1 : 0;
-const mdOf = () => ({ m: S.mode, st: S.stage, w: S.wave, wt: Math.max(0, Math.ceil(S.wt)), id: S.mid, eb: S.eb, g: S.gold, tm: S.towers.map(t => t.mh), at: S.at, gl: glPack(), eg: S.eg && S.eg.i >= 0 ? [S.eg.i, r2(S.eg.h[0] / S.eg.n), r2(S.eg.h[1] / S.eg.n)] : null });
+const mdOf = () => ({ m: S.mode, st: S.stage, w: S.wave, wt: Math.max(0, Math.ceil(S.wt)), id: S.mid, eb: S.eb, g: S.gold, tm: S.towers.map(t => t.mh), at: S.at, gl: glPack(), eg: S.eg && S.eg.i >= 0 ? [S.eg.i, r2(S.eg.h[0] / S.eg.n), r2(S.eg.h[1] / S.eg.n)] : null, tq: tqPack() });
 const glPack = () => { const G = S.gl || S.gn && { k: 'genie', a: S.gn[0], b: S.gn[1], n: genieN() }; if (!G) return null; const o = { k: G.k, a: r2(G.a), b: r2(G.b), n: G.n }; if (G.f) o.f = G.f.map(f => [f[0], r2(f[1])]); if (G.s) o.s = G.s.map(q => [q.x, q.y, r2(Math.max(0, q.d)), r2(q.t)]); return o; };
 // what a player is about to do: the card in their hand, where they aim it, and cards already dropped that wait for energy
 let mateAim = null, aimKey = '', aimT = 0;
@@ -4821,23 +5065,24 @@ function sendAim(now) {
   const q = aimPack(V), key = JSON.stringify(q); if (key === aimKey ? (!q.am && !q.w.length) || now - aimT < 1500 : now - aimT < (conn.relay ? 150 : 70)) return;
   if (backlog(conn) > 24000) return; aimKey = key; aimT = now; try { conn.send(Object.assign({ t: 'aim' }, q)); } catch (e) {}
 }
+const huePk = u => !S.R.hue ? -1 : u.team === 1 ? hueOf(u) : S.two || u.hc == null ? -1 : u.hc;
 const pickFor = o => S.pick && S.pick.o[o] ? { kd: S.pick.kd || '', n: S.pick.n || 0, o: S.pick.o[o], d: S.pick.d[o], t: Math.max(0, Math.ceil(S.pick.t)) } : null;
 function hostView() {
   const me = S.pl[0], mate = S.pl[1];
   return { left: S.left, ot: S.ot, dbl: S.dbl, tri: S.tri, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ais[0].st, as2: S.ais[1] ? S.ais[1].st : null, cr: S.cr,
-    towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 || u.dsh > 0, iv: hidden(u), pm: u.pm > 0 || u.qk > 0, hs: u.hs > 0, hz: u.hz > 0, cg: u.cg || 0, cu: u.cu > 0, cl: !!u.cl, gr: u.gr || 0, fl: u.fl, bs: u.boss, el: !!u.el, a2: u.a2, fs: !!u.fs, vn: u.vn > 0, en: u.en > 0, rv: u.rv || 0, br: u.br || 0, rf: u.rfx > S.t, fz: !!u.fz, fv: u.fv || 0, mc: u.mcT > 0, mk: u.mk > 0, sh: u.sh > 0 ? Math.max(1, Math.round(Math.min(1, u.sh / (u.sm || u.sh)) * 7)) : 0 })),
+    towers: S.towers, units: S.units.map(u => ({ id: u.id, k: u.k, x: u.x, y: u.y, hp: u.hp / u.mh, o: u.o, ang: u.ang, a: u.a, dep: u.dep, dep0: u.dep0, st: u.stun > 0, sl: u.slow > 0, ch: u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 || u.dsh > 0, iv: hidden(u) && !(u.kn > 0), hu: huePk(u), lk: !!u.lk, kn: u.kn > 0, bg: !!u.bg, pm: u.pm > 0 || u.qk > 0, hs: u.hs > 0, hz: u.hz > 0, cg: u.cg || 0, cu: u.cu > 0, cl: !!u.cl, gr: u.gr || 0, fl: u.fl, bs: u.boss, el: !!u.el, a2: u.a2, fs: !!u.fs, vn: u.vn > 0, en: u.en > 0, rv: u.rv || 0, br: u.br || 0, rf: u.rfx > S.t, fz: !!u.fz, fv: u.fv || 0, mc: u.mcT > 0, mk: u.mk > 0, sh: u.sh > 0 ? Math.max(1, Math.round(Math.min(1, u.sh / (u.sm || u.sh)) * 7)) : 0 })),
     orb: S.orb || null, md: mdOf(), pick: pickFor(0), pj: S.pj, casts: S.casts, me: { e: me.e, hand: me.hand, nx: me.q[0] }, mate: mate ? Object.assign({ n: mate.name, r: GROW[S.mode] ? mate.role : '', e: mate.e, off: role === 'host' && (!(conn && conn.open) || !!(mateP && mateP.aw)), aw: !!(conn && conn.open), hand: mate.hand, nx: mate.q[0] }, aimRead(conn && conn.open && mateAim && performance.now() - mateAim.at < 5000 ? mateAim : null, mate.hand)) : null };
 }
 function snap() {
   const Uu = [], PJ = [], C = [];
-  for (const u of S.units) Uu.push(u.id, CK.indexOf(u.k), r2(u.x), r2(u.y), Math.ceil(u.hp / u.mh * 100), u.o, Math.round(((u.ang % TAU) + TAU) % TAU / TAU * 32) & 31, (u.a > 0 ? 1 : 0) | (u.stun > 0 ? 2 : 0) | (u.fl > 0 ? 4 : 0) | (u.slow > 0 ? 128 : 0) | (u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 || u.dsh > 0 ? 256 : 0) | (u.pm > 0 || u.qk > 0 ? 4194304 : 0) | (u.hs > 0 ? 512 : 0) | (hidden(u) ? 1024 : 0) | (u.boss ? 2048 : 0) | (u.a2 ? 4096 : 0) | (u.hz > 0 ? 8192 : 0) | (Math.round((u.cg || 0) * 7) << 14) | (u.cu > 0 ? 131072 : 0) | ((Math.min(63, u.gr || 0) & 7) << 18) | ((Math.min(63, u.gr || 0) >> 3) << 28) | (u.cl ? 2097152 : 0) | (u.el ? 8388608 : 0) | ((u.sh > 0 ? Math.max(1, Math.round(Math.min(1, u.sh / (u.sm || u.sh)) * 7)) : 0) << 24) | (u.fs ? 134217728 : 0) | (u.dep > 0 ? Math.max(1, Math.round(u.dep / (u.dep0 || 1) * 15)) << 3 : 0), u.dep > 0 ? r2(u.dep0) : 0);
+  for (const u of S.units) Uu.push(u.id, CK.indexOf(u.k), r2(u.x), r2(u.y), Math.ceil(u.hp / u.mh * 100), u.o, Math.round(((u.ang % TAU) + TAU) % TAU / TAU * 32) & 31, (u.a > 0 ? 1 : 0) | (u.stun > 0 ? 2 : 0) | (u.fl > 0 ? 4 : 0) | (u.slow > 0 ? 128 : 0) | (u.run >= (CARDS[u.k].charge || 99) || u.jp > 0 || u.dsh > 0 ? 256 : 0) | (u.pm > 0 || u.qk > 0 ? 4194304 : 0) | (u.hs > 0 ? 512 : 0) | (hidden(u) && !(u.kn > 0) ? 1024 : 0) | (u.boss ? 2048 : 0) | (u.a2 ? 4096 : 0) | (u.hz > 0 ? 8192 : 0) | (Math.round((u.cg || 0) * 7) << 14) | (u.cu > 0 ? 131072 : 0) | ((Math.min(63, u.gr || 0) & 7) << 18) | ((Math.min(63, u.gr || 0) >> 3) << 28) | (u.cl ? 2097152 : 0) | (u.el ? 8388608 : 0) | ((u.sh > 0 ? Math.max(1, Math.round(Math.min(1, u.sh / (u.sm || u.sh)) * 7)) : 0) << 24) | (u.fs ? 134217728 : 0) | (u.dep > 0 ? Math.max(1, Math.round(u.dep / (u.dep0 || 1) * 15)) << 3 : 0), u.dep > 0 ? r2(u.dep0) : 0);
   for (const p of S.pj) PJ.push(p.id, PJK.indexOf(p.k), r2(p.x), r2(p.y), p.team);
   for (const c of S.casts) C.push(CK.indexOf(c.k), r2(c.x), r2(c.y), r2(c.t), c.team);
   const CD = S.casts.flatMap((c, i) => c.du && c.du !== CARDS[c.k].dur ? [i, r2(c.du)] : []);
-  const g = S.pl[1], h = S.pl[0], XS = []; for (const u of S.units) { const f = (u.vn > 0 ? 1 : 0) | (u.en > 0 ? 2 : 0) | (u.rv || 0) << 2 | (u.mk > 0 ? 16 : 0) | Math.min(3, u.br || 0) << 5 | (u.rfx > S.t ? 128 : 0) | (u.fz ? 256 : 0) | (u.mcT > 0 ? 512 : 0) | (u.fz ? Math.round((u.fv || 1.22) * 10) << 10 : 0); if (f) XS.push(u.id, f); }
+  const g = S.pl[1], h = S.pl[0], XS = []; for (const u of S.units) { const f = (u.vn > 0 ? 1 : 0) | (u.en > 0 ? 2 : 0) | (u.rv || 0) << 2 | (u.mk > 0 ? 16 : 0) | Math.min(3, u.br || 0) << 5 | (u.rfx > S.t ? 128 : 0) | (u.fz ? 256 : 0) | (u.mcT > 0 ? 512 : 0) | (u.fz ? Math.round((u.fv || 1.22) * 10) << 10 : 0) | huePk(u) + 1 << 15 | (u.lk ? 131072 : 0) | (u.kn > 0 ? 262144 : 0) | (u.bg ? 524288 : 0); if (f) XS.push(u.id, f); }
   return { t: 's', ak: hostSeq, hq: lastSeen ? Math.min(99, Math.round((Date.now() - lastSeen) / 100)) : 0, L: r2(S.left), ot: S.ot ? 1 : 0, db: S.tri ? 2 : S.dbl ? 1 : 0, ph: S.ph, pz: S.paused, res: S.res, df: S.df, as: S.ais[0].st, as2: S.ais[1] ? S.ais[1].st : null, cr: S.cr,
     tw: S.towers.map(t => t.dead ? -1 : Math.ceil(t.hp)), fl: S.towers.map(t => t.fl > 0 ? 1 : 0), ts: S.towers.some(t => t.sh > 0) ? S.towers.map(t => t.sh > 0 && !t.dead ? [Math.ceil(t.sh), t.sm] : 0) : 0, U: Uu, PJ, C, CD: CD.length ? CD : undefined, OB: S.orb ? [S.orb.x, S.orb.y, r2(S.orb.t)] : undefined, XS, FX: S.fxOut.slice(-40),
-    me: g ? { e: r2(g.e), h: g.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(g.q[0]), rg: r2(g.rg || 1) } : null, mate: Object.assign({ n: h.name, r: GROW[S.mode] ? ROLES.indexOf(h.role) : -1, e: r2(h.e), h: h.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(h.q[0]) }, aimPack(V)), md: mdOf(), pk: pickFor(1) };
+    me: g ? { e: r2(g.e), h: g.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(g.q[0]), rg: r2((g.rg || 1) + (S.ps != null ? h.rg || 1 : 0)) } : null, mate: Object.assign({ n: h.name, r: GROW[S.mode] ? ROLES.indexOf(h.role) : -1, e: r2(h.e), h: h.hand.map(k => CK.indexOf(k)), nx: CK.indexOf(h.q[0]) }, aimPack(V)), md: mdOf(), pk: pickFor(1) };
 }
 const mateOf = m => { const hand = Array.isArray(m.h) ? m.h.map(i => CK[i]) : null; return Object.assign({ n: m.n, r: ROLES[m.r] || '', e: m.e, hand, nx: CK[m.nx] }, aimRead(m, hand)); };
 const TW0 = mkTowers();
@@ -4845,7 +5090,7 @@ function decode(m) {
   const towers = TW0.map((t, i) => Object.assign({}, t, { hp: Math.max(0, m.tw[i]), mh: m.md && m.md.tm ? m.md.tm[i] : t.mh, dead: m.tw[i] < 0, fl: m.fl ? m.fl[i] : 0, sh: m.ts && m.ts[i] ? m.ts[i][0] : 0, sm: m.ts && m.ts[i] ? m.ts[i][1] : 0 }));
   const units = [], pj = [], casts = [];
   for (let i = 0; i < m.U.length; i += 9) { const f = m.U[i + 7], dq = (f >> 3) & 15, d0 = m.U[i + 8] || 1; units.push({ id: m.U[i], k: CK[m.U[i + 1]], x: m.U[i + 2], y: m.U[i + 3], hp: m.U[i + 4] / 100, o: m.U[i + 5], ang: m.U[i + 6] / 32 * TAU, a: f & 1 ? .15 : 0, st: !!(f & 2), sl: !!(f & 128), ch: !!(f & 256), hs: !!(f & 512), iv: !!(f & 1024), bs: !!(f & 2048), a2: !!(f & 4096), hz: !!(f & 8192), cg: ((f >> 14) & 7) / 7, cu: !!(f & 131072), gr: ((f >> 18) & 7) | (((f >> 28) & 7) << 3), cl: !!(f & 2097152), pm: !!(f & 4194304), sh: (f >> 24) & 7, fs: !!(f & 134217728), el: !!(f & 8388608), fl: f & 4 ? .1 : 0, dep: dq ? dq / 15 * d0 : 0, dep0: d0 }); }
-  if (m.XS && m.XS.length) { const q = new Map(units.map(u => [u.id, u])); for (let i = 0; i < m.XS.length; i += 2) { const u = q.get(m.XS[i]), f = m.XS[i + 1]; if (u) { u.vn = !!(f & 1); u.en = !!(f & 2); u.rv = f >> 2 & 3; u.mk = !!(f & 16); u.br = f >> 5 & 3; u.rf = !!(f & 128); u.fz = !!(f & 256); u.mc = !!(f & 512); u.fv = (f >> 10 & 31) / 10; } } }
+  if (m.XS && m.XS.length) { const q = new Map(units.map(u => [u.id, u])); for (let i = 0; i < m.XS.length; i += 2) { const u = q.get(m.XS[i]), f = m.XS[i + 1]; if (u) { u.vn = !!(f & 1); u.en = !!(f & 2); u.rv = f >> 2 & 3; u.mk = !!(f & 16); u.br = f >> 5 & 3; u.rf = !!(f & 128); u.fz = !!(f & 256); u.mc = !!(f & 512); u.fv = (f >> 10 & 31) / 10; u.hu = (f >> 15 & 3) - 1; u.lk = !!(f & 131072); u.kn = !!(f & 262144); u.bg = !!(f & 524288); } } }
   for (let i = 0; i < m.PJ.length; i += 5) pj.push({ id: m.PJ[i], k: PJK[m.PJ[i + 1]], x: m.PJ[i + 2], y: m.PJ[i + 3], team: m.PJ[i + 4] });
   for (let i = 0; i < m.C.length; i += 5) casts.push({ k: CK[m.C[i]], x: m.C[i + 1], y: m.C[i + 2], t: m.C[i + 3], team: m.C[i + 4] });
   if (m.CD) for (let i = 0; i < m.CD.length; i += 2) if (casts[m.CD[i]]) casts[m.CD[i]].du = m.CD[i + 1];
@@ -4883,12 +5128,35 @@ function goalHud(G) {
   goalEl.className = (race ? 'race' : '') + (G.k === 'rush' && G.a <= 20 ? ' hot' : ''); const bar = (n, c) => `<s class="${c}"><i style="transform:scaleX(${Math.min(1, n / G.n).toFixed(3)})"></i></s>`;
   goalEl.innerHTML = `<span aria-hidden="true">${RICO[G.k]}</span>` + (race ? `<b class="us">${a}</b>${bar(G.a, 'us')}<em>${G.n}</em>${bar(G.b, 'th')}<b class="th">${b}</b>` : `<em>${esc(U('gl_' + G.k))}</em>${bar(G.a, G.k === 'hunt' ? 'th' : 'us')}<b>${tm ? mmss(G.a) : G.k === 'hunt' ? Math.ceil(G.a) + '%' : a + '/' + G.n}</b>`);
 }
+// one line under the top bar for every rule: what to do, and whose turn it is
+const teamEl = $('#teamBar');
+function teamHud(v) {
+  const q = v.ph === 'play' && v.md && v.md.tq || null; if (teamEl.hidden === !!q) teamEl.hidden = !q; if (!q) { teamHud.k = ''; return; }
+  const me = myIdx(), p = v.mate ? v.mate.n : '', two = q.two, L = [], dot = c => `<u class="c${c}"></u>`, bar = (f, c) => `<s class="c${c}"><i style="transform:scaleX(${clamp(f, 0, 1).toFixed(2)})"></i></s>`, tx = (k, a) => esc(U(k, a)), add = (ic, h, hot) => L.push(`<p class="${hot ? 'hot' : ''}"><span aria-hidden="true">${ic}</span>${h}</p>`);
+  if (q.cage) { const [o, t, w] = q.cage, f = q.cage[3 + me]; if (o >= 0) add('⛓️', tx(!two ? 'hCage1' : o === me ? 'hCageMe' : 'hCageP', { p, t }), 1); else add('⛓️', tx(f ? 'hFree' : 'hCageW', { t: w }), f); }
+  if (q.combo) { let j = 0; for (let i = 1; i + 3 < q.combo.length; i += 4) if (!two || q.combo[i] !== me) j = Math.ceil(q.combo[i + 3]); const mine = two && q.combo.slice(1).some((x, i) => i % 4 === 0 && x === me); add('🤝', j ? tx(two ? 'hComboP' : 'hCombo2', { p, t: j }) : tx(mine ? 'hComboMe' : two ? 'hCombo' : 'hCombo1', { p }) + (q.combo[0] ? ` <b>×${q.combo[0]}</b>` : ''), j); }
+  if (q.keys) { const K = q.keys; if (K[3] > 0) add('🔓', tx('hKeysOn', { t: Math.ceil(K[3]) }), 1); else add('🗝️', bar(K[0], two ? K[2] : 2) + bar(K[1], two ? 1 - K[2] : 2) + tx(!two ? 'hKeys1' : (me === K[2]) ? 'hKeysL' : 'hKeysR')); }
+  if (q.hue) add('🎨', two ? dot(me) + tx('hHue') + ' · ' + tx('hHueM') + dot(q.hue[0]) + q.hue[1] + 's' : tx('hHue1') + dot(q.hue[2]) + ' · ' + tx('hHueM') + dot(q.hue[0]) + q.hue[1] + 's');
+  if (q.chain) { const [n, l, t] = q.chain, my = two ? l !== me : 1; add('🔗', n ? `<b>×${n}</b>` + bar(t / TM.chain, 2) + tx(!two ? l ? 'hChL' : 'hChR' : my ? 'hChMe' : 'hChP', { p }) : tx(two ? 'hChain' : 'hChain1'), n && my && two); }
+  if (q.cross) { const left = q.cross[0] === me; add('🔃', two ? tx(left ? 'hCrL' : 'hCrR') + ` <b>${q.cross[1]}s</b>` : tx(left ? 'hCr1L' : 'hCr1R'), two && q.cross[1] <= 5); }
+  if (q.bond) { const n = Math.max(0, ...q.bond); add('💞', tx(n ? 'hBondN' : 'hBond', { t: n }), n); }
+  if (q.duet) add('👫', two ? dot(0) + (q.duet[0] ? '✓' : '✗') + ' ' + dot(1) + (q.duet[1] ? '✓' : '✗') + ' ' + tx('hDuet') : tx('hDuet1', { n: q.duet[0] + q.duet[1] }), two && v.units.some(u => u.k === 'lampcart') && !q.duet[me]);
+  if (q.pass) { const P = q.pass[me] || [0], cd = P[0]; add('🔁', cd ? tx('hPassW', { t: cd }) : tx(sel >= 0 ? two ? 'hPassGo' : 'hPassGo1' : two ? 'hPass' : 'hPass1', { p }), sel >= 0 && !cd); }
+  if (q.purse) add('👛', tx(two ? 'hPurse' : 'hPurse1', { p }));
+  const h = L.join(''); if (teamHud.k !== h) { teamHud.k = h; teamEl.innerHTML = h; } const gt = goalEl.hidden ? '' : 'low'; if (teamEl.className !== gt) teamEl.className = gt;
+}
+// is this card of mine behind bars?
+const lockedUp = (v, i) => { const q = v && v.md && v.md.tq; return !!(q && q.cage && q.cage[0] === myIdx() && (q.two || i > 1)); };
+const passOn = v => !!(v && v.ph === 'play' && v.md && v.md.tq && v.md.tq.pass);
+// drop a card on your partner's hand, or pick it and tap there: it is theirs. Alone the place for it is "next"
+function tryPass() { const v = V; if (!passOn(v) || sel < 0 || !v.me || !v.me.hand[sel]) return false; const k = v.me.hand[sel]; sel = -1; aim = null; barKey = ''; waits = waits.filter(w => w.k !== k); act({ t: 'pass', k }); return true; }
+const passAt = e => { if (!passOn(V)) return false; const r = (V.md.tq.two ? mpEl : $('.nimg')).getBoundingClientRect(); return r.width > 0 && e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8; };
 let barKey = '', lastClock = '', lastCr = '', lastMate = '';
 function hud(v) {
   const L = Math.max(0, MATCH - v.left), m = Math.floor(L / 60), s = Math.floor(L % 60), ct = m + ':' + String(s).padStart(2, '0');
   if (ct !== lastClock) { if (!!v.ot !== lastClock.startsWith('+')) lastCr = ''; lastClock = ct; const c = $('#clock'); c.textContent = ct; c.className = v.tri ? 'ot' : v.dbl ? 'dbl' : ''; $('#bar').classList.toggle('x2', !!v.dbl); }
   const cr = v.cr.join() + LANG + v.df + !!v.as2; if (cr !== lastCr) { lastCr = cr; $('#crUs').textContent = v.cr[0]; $('#crThem').textContent = v.cr[1]; $('#aiTag').textContent = U(v.as2 ? 'aiTag2' : 'aiTag', { d: U('d_' + (v.df || 'normal')) }); $('#usTag').textContent = U(v.mate ? 'usTag2' : 'usTag'); $('#clockL').textContent = U(v.ot ? 'otL' : 'timeL'); }
-  goalHud(v.md && v.ph === 'play' ? v.md.gl : null);
+  goalHud(v.md && v.ph === 'play' ? v.md.gl : null); teamHud(v);
   hud.wv = v.md && v.md.m === 'waves' && v.ph === 'play' ? v : null;
   const md = v.md, ml = !md || md.m === 'quick' ? '' : md.m === 'camp' ? U('stageN', { n: stNo(md.st) }) : U('waveN', { n: md.w, t: md.wt });
   if (ml + '|' + lastCr !== hud.ml) { hud.ml = ml + '|' + lastCr; $('#clockL').textContent = ml || U(v.ot ? 'otL' : 'timeL'); }
@@ -4908,6 +5176,8 @@ function hud(v) {
     me.hand.forEach((k, i) => { const b = cardEls[i]; b.classList.toggle('unk', !k); b.classList.toggle('sel', i === sel && !!k); b.classList.toggle('wait', waits.some(w => w.k === k)); b.classList.toggle('p1', o === 1); b.querySelector('img').src = k ? portrait(k, o) : ''; b.querySelector('img').style.visibility = k ? '' : 'hidden'; b.classList.toggle('cat', isCat(k)); b.querySelector('b').textContent = k ? costL(k) : ''; b.querySelector('.nm').textContent = k ? CNm(k) : ''; b.title = k ? CNm(k) : ''; b.dataset.kind = k ? CARDS[k].kind : ''; b.dataset.rar = k ? rarOf(k) : ''; });
     const ni = $('#nextImg'); ni.src = me.nx ? portrait(me.nx, o) : portrait('fire', o); ni.classList.toggle('unk', !me.nx);
   }
+  const PQ = passOn(v), pg = PQ ? (v.md.tq.pass[o] || []).slice(1) : [], tqk = [v.md && v.md.tq && v.md.tq.cage ? [0, 1, 2, 3].map(i => lockedUp(v, i) ? 1 : 0).join('') : '', pg.join(), PQ ? sel + '' + v.md.tq.two : '', v.md && v.md.tq && v.md.tq.cage ? v.md.tq.cage[3 + o] : 0].join('|') + me.hand.join();
+  if (hud.tq !== tqk) { hud.tq = tqk; const all = v.md && v.md.tq && v.md.tq.cage && v.md.tq.cage[3 + o]; me.hand.forEach((k, i) => { cardEls[i].classList.toggle('locked', lockedUp(v, i)); cardEls[i].classList.toggle('gilt', !!k && (!!all || pg.includes(CK.indexOf(k)))); }); $('.nimg').classList.toggle('gilt', !!me.nx && pg.includes(CK.indexOf(me.nx))); mpEl.classList.toggle('give', PQ && !!v.md.tq.two && sel >= 0); $('.nimg').classList.toggle('give', PQ && !v.md.tq.two && sel >= 0); mpEl._p = PQ; }
   me.hand.forEach((k, i) => { const b = cardEls[i], c = k && !CARDS[k].echo ? CARDS[k].c : 99, f = c > me.e ? (1 - me.e / c) * 100 : 0, fs = f.toFixed(0) + '%'; if (b._f !== fs) { b._f = fs; b.querySelector('i').style.height = fs; b.classList.toggle('poor', f > 0); b.classList.toggle('ready', !!k && f === 0); } });
   $('#pausePane').hidden = !(v.pz && v.ph === 'play');
   if (v.pz) { const t = U('pausedBy', { p: v.pz }); if ($('#pauseBy').textContent !== t) $('#pauseBy').textContent = t; }
@@ -4928,7 +5198,7 @@ const mpK = [...mpEl.querySelectorAll('.mpk')], mpN = mpEl.querySelector('.mpe b
 function matePanel(m, ph) {
   const on = !!(m && m.hand && ph === 'play'); if (mpEl.hidden === on) mpEl.hidden = !on; if (!on) return;
   const o = 1 - myIdx(), key = m.hand.join() + '|' + o + LANG + (m.off ? 1 : 0) + m.r + m.n, st = (m.am ? m.am.k : '') + '|' + m.w.map(w => w.k);
-  if (mpEl._k !== key) { mpEl._k = key; mpEl._s = null; mpEl.className = (o ? 'p1' : 'p0') + (m.off ? ' off' : ''); if (m.r) mpEl.dataset.ro = ROICO[m.r]; else delete mpEl.dataset.ro; mpEl.setAttribute('aria-label', (m.r ? U('r_' + m.r) + '. ' : '') + U('mateHand', { p: m.n, c: m.hand.filter(Boolean).map(CNm).join(', ') })); m.hand.forEach((k, i) => { const b = mpK[i], im = b.firstChild; im.style.visibility = k ? '' : 'hidden'; if (k) im.src = portrait(k, o); b.classList.toggle('cat', isCat(k)); b.children[1].textContent = k ? costL(k) : ''; b._f = null; }); }
+  if (mpEl._k !== key) { mpEl._k = key; mpEl._s = null; mpEl.className = (o ? 'p1' : 'p0') + (m.off ? ' off' : ''); hud.tq = ''; if (m.r) mpEl.dataset.ro = ROICO[m.r]; else delete mpEl.dataset.ro; mpEl.setAttribute('aria-label', (m.r ? U('r_' + m.r) + '. ' : '') + U('mateHand', { p: m.n, c: m.hand.filter(Boolean).map(CNm).join(', ') })); m.hand.forEach((k, i) => { const b = mpK[i], im = b.firstChild; im.style.visibility = k ? '' : 'hidden'; if (k) im.src = portrait(k, o); b.classList.toggle('cat', isCat(k)); b.children[1].textContent = k ? costL(k) : ''; b._f = null; }); }
   if (mpEl._s !== st) { mpEl._s = st; m.hand.forEach((k, i) => { mpK[i].classList.toggle('held', !!k && !!m.am && m.am.k === k); mpK[i].classList.toggle('wait', !!k && m.w.some(w => w.k === k)); }); }
   const n = String(Math.floor(m.e)); if (mpN.textContent !== n) mpN.textContent = n; mpF.style.width = (m.e / EMAX * 100).toFixed(1) + '%';
   m.hand.forEach((k, i) => { const c = k && !CARDS[k].echo ? CARDS[k].c : 99, f = c > m.e ? Math.round((1 - m.e / c) * 100) : 0; if (mpK[i]._f !== f) { mpK[i]._f = f; mpK[i].lastChild.style.height = f + '%'; mpK[i].classList.toggle('ready', !!k && !f); } });
@@ -4948,7 +5218,7 @@ function pickCard(i) {
 }
 function tryPlay(p) {
   const v = V; if (!v || !v.me || sel < 0 || v.ph !== 'play') return;
-  const k = v.me.hand[sel]; if (!k) return;
+  const k = v.me.hand[sel]; if (!k) return; if (lockedUp(v, sel)) { tone(160, .1, 'square', .04); return toast(U('no_jail'), true); }
   if (CARDS[k].echo) { sel = -1; aim = null; barKey = ''; tone(160, .1, 'square', .04); return toast(U('no_echo'), true); }
   if (v.pz) return toast(U('no_paused'), true);
   const q = nearOk(v.towers, k, p.x, p.y); if (!q) { toast(U('no_zone'), true); tone(160, .1, 'square', .04); return; }
@@ -4963,7 +5233,7 @@ function playWait(w) { const h = V.me.hand, i = h.indexOf(w.k); if (i < 0) retur
 function tickWait(v) {
   if (!waits.length) return; if (v.ph !== 'play' || !v.me) { waits = []; barKey = ''; return; }
   const n = performance.now(), w0 = waits.length; waits = waits.filter(w => v.me.hand.includes(w.k) || n - w.t0 < 1500); if (waits.length !== w0) barKey = '';
-  const w = waits.find(q => v.me.hand.includes(q.k)); if (!w || v.pz || n - (w.hold || -9e9) < 350 || v.me.e < Math.min(EMAX, CARDS[w.k].c + (role === 'guest' ? .1 : 0))) return;
+  const w = waits.find(q => v.me.hand.includes(q.k) && !lockedUp(v, v.me.hand.indexOf(q.k))); if (!w || v.pz || n - (w.hold || -9e9) < 350 || v.me.e < Math.min(EMAX, CARDS[w.k].c + (role === 'guest' ? .1 : 0))) return;
   const q = nearOk(v.towers, w.k, w.x, w.y); waits = waits.filter(o => o !== w); barKey = ''; if (q) playWait(Object.assign(w, { x: r2(q.x), y: r2(q.y), t0: n }));
 }
 let drag = null, hold = null;
@@ -4973,7 +5243,7 @@ function selInfo(k) {
   const el = $('#sinfo'); if (!k) { el.hidden = true; return; }
   const A = abilities(k, nowF(k)).slice(0, 2), bits = tipBits(k);
   el.innerHTML = `<b><span class="cost">${costL(k)}</span>${esc(CNm(k))}</b><span>${esc((CN[LANG][baseOf(k)] || CN.en[baseOf(k)])[1])}</span>${bits.length ? `<em>${bits.map(esc).join(' · ')}</em>` : ''}${A.length ? `<i>${A.map(esc).join(' · ')}</i>` : ''}`;
-  el.style.top = ($('#top').getBoundingClientRect().bottom + 6) + 'px'; el.hidden = false;
+  el.style.top = ((teamEl.hidden ? $('#top') : teamEl).getBoundingClientRect().bottom + 6) + 'px'; el.hidden = false;
 }
 function tipBits(k) {
   const d = CARDS[k], f = nowF(k), s = cstat(k, f), bits = [];
@@ -5011,7 +5281,7 @@ addEventListener('pointermove', e => {
 addEventListener('pointerup', e => {
   if (hold && e.pointerId === hold.id) endHold();
   if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (d.off && !d.moved) { sel = -1; aim = null; barKey = ''; }
-  if (d.moved) { const p = toTile(e.clientX, e.clientY); if (e.clientY < $('#bar').getBoundingClientRect().top) tryPlay(p); aim = null; }
+  if (d.moved && passAt(e) && tryPass()) return; if (d.moved) { const p = toTile(e.clientX, e.clientY); if (e.clientY < $('#bar').getBoundingClientRect().top) tryPlay(p); aim = null; }
 });
 addEventListener('pointercancel', () => { drag = null; endHold(); });
 cv.addEventListener('pointerdown', e => {
@@ -5031,7 +5301,8 @@ $('#againBtn').onclick = () => act({ t: 'again' });
 $('#nextBtn').onclick = () => act({ t: 'next' });
 // back to the lobby without loading the page again: that would hang up on your partner
 document.querySelectorAll('#pausePane a, #endPane a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toLobby(); }));
-$('#mate').onclick = () => act({ t: 'gift' });
+$('#mate').onclick = () => tryPass() || act({ t: 'gift' });
+mpEl.addEventListener('pointerdown', e => { e.stopPropagation(); tryPass(); }); $('.nimg').addEventListener('pointerdown', () => { if (passOn(V) && !V.md.tq.two) tryPass(); });
 
 /* ------------------------------------------------------------------ actions (local or over the wire) */
 // the guest's plays are numbered and sent again until a snapshot says the host has them (ak)
@@ -5051,7 +5322,8 @@ function hostAct(i, a) {
     // the guest's tap left its phone a while ago: let its critters land sooner so the wait feels the same
     const r = playCard(i, a.s | 0, String(a.k), +a.x, +a.y, i === 1 ? Math.max(.4, 1 - RTT / 2000) : 1);
     if (r) { if (i === 0) toast(U('no_' + r), true); else if (conn && conn.open) try { conn.send({ t: 'no', r }); } catch (e) {} }
-  } else if (a.t === 'pause') { if (S.ph === 'play') S.paused = S.paused ? null : (S.pl[i] || {}).name || '?'; }
+  } else if (a.t === 'pass') { const r = passCard(i, String(a.k)); if (r) { if (i === 0) toast(U('no_' + r), true); else if (conn && conn.open) try { conn.send({ t: 'no', r }); } catch (e) {} } }
+  else if (a.t === 'pause') { if (S.ph === 'play') S.paused = S.paused ? null : (S.pl[i] || {}).name || '?'; }
   else if (a.t === 'again' || a.t === 'next') { if (S.ph === 'over') { const c = Object.assign({}, S.cfg); if (a.t === 'next' && c.m === 'camp' && S.res === 'win') c.st = Math.min(NSTAGE - 1, c.st + 1); const L = S.pl.map(p => ({ n: p.name, deck: p.deck0 || p.deck, g: p.g, lv: p.lv, role: p.role, base: p.base })); newGame(role !== 'host' ? L : roomMate() ? [L[0], mateP] : [L[0]], S.df, c); if (roomMate()) mateP.aw = 0; } }
   else if (a.t === 'emo') sayEmo(i, a.e, a.c);
   else if (a.t === 'pick') { if (S.pick) doPick(i, a.i); }
@@ -5908,13 +6180,13 @@ function buildMode() {
   if (PROG.mode === 'camp') {
     const NR = REGIONS.length, rs = r => [0, 1, 2, 3, 4, 5].reduce((n, j) => n + (PROG.stars[r * 6 + j] | 0), 0); if (mapR == null || mapR >= NR) mapR = Math.floor(PROG.stage / 6);
     const r = mapR, R = REGIONS[r], st = stageOf(PROG.stage), sc = secOf(r), [lo, hi] = SECS[sc], chOf = n => Math.floor((n - lo) / CHAP), won = q => { const [a, b] = SECS[q]; let n = 0; for (let i = a * 6; i < b * 6; i++) if ((PROG.stars[i] | 0) > 0) n++; return n ? n + '/' + (b - a) * 6 : esc(U('newT')); };
-    h += `<div class="mtabs" role="tablist">${[['tabCamp', ''], ['tabTrial', '🎪 '], ['tabParty', '🎉 ']].map(([k, e], q) => `<button type="button" role="tab" data-w="${q}" aria-selected="${sc === q}">${e}${esc(U(k))}${q ? `<small>${won(q)}</small>` : ''}</button>`).join('')}</div>`;
-    h += `<div class="map"><div class="reg g-${R.id}"><div class="rnav"><button type="button" data-g="-1" aria-label="${esc(U('regPrev'))}" ${r > lo ? '' : 'disabled'}>‹</button><div><small>${esc(U('regN', { a: r - lo + 1, b: hi - lo }))} · ★ ${rs(r)}/18</small><b>${esc(U('reg_' + R.id))}</b></div><button type="button" data-g="1" aria-label="${esc(U('regNext'))}" ${r < hi - 1 ? '' : 'disabled'}>›</button></div>${sc === 2 && r !== Math.floor(PROG.stage / 6) ? `<p class="rwhat">${RICO[PARTY[r - lo]]} ${esc(U('mod_' + PARTY[r - lo], { c: CNm(superOf({ deck: myDeck.length ? myDeck : DEF_DECK }) || 'giant') }))}</p>` : ''}
+    h += `<div class="mtabs" role="tablist">${[['tabCamp', ''], ['tabTrial', '🎪 '], ['tabParty', '🎉 '], ['tabTeam', '🤝 ']].map(([k, e], q) => `<button type="button" role="tab" data-w="${q}" aria-selected="${sc === q}">${e}${esc(U(k))}${q ? `<small>${won(q)}</small>` : ''}</button>`).join('')}</div>`;
+    h += `<div class="map"><div class="reg g-${R.id}"><div class="rnav"><button type="button" data-g="-1" aria-label="${esc(U('regPrev'))}" ${r > lo ? '' : 'disabled'}>‹</button><div><small>${esc(U('regN', { a: r - lo + 1, b: hi - lo }))} · ★ ${rs(r)}/18</small><b>${esc(U('reg_' + R.id))}</b></div><button type="button" data-g="1" aria-label="${esc(U('regNext'))}" ${r < hi - 1 ? '' : 'disabled'}>›</button></div>${sc === 3 && r !== Math.floor(PROG.stage / 6) ? `<p class="rwhat">${TEAM[r - lo] ? RICO[TEAM[r - lo]] + ' ' + esc(U('mod_' + TEAM[r - lo], { q: TWINS[0].map(CNm).join(' + ') })) : '🤝 ' + esc(U('teamMix'))}</p>` : ''}${sc === 2 && r !== Math.floor(PROG.stage / 6) ? `<p class="rwhat">${RICO[PARTY[r - lo]]} ${esc(U('mod_' + PARTY[r - lo], { c: CNm(superOf({ deck: myDeck.length ? myDeck : DEF_DECK }) || 'giant') }))}</p>` : ''}
       <div class="stg">${[0, 1, 2, 3, 4, 5].map(j => { const i = r * 6 + j, s = PROG.stars[i] | 0, op = stageOpen(i);
       return `<button type="button" data-s="${i}" class="${i === PROG.stage ? 'sel' : ''} ${op ? '' : 'lock'} ${j === 5 ? 'boss' : ''}" ${op ? '' : 'aria-disabled="true"'}><span>${op ? stNo(i) : '🔒'}</span><em>${stageOf(i, 0).ru.map(k => RICO[k] || '').join('')}</em><i>${'★'.repeat(s)}${'☆'.repeat(op ? 3 - s : 0)}</i></button>`; }).join('')}</div>
       <div class="chaps">${Array.from({ length: Math.ceil((hi - lo) / CHAP) }, (_, c) => { const i0 = (lo + c * CHAP) * 6, a = stNo(i0), b = stNo(Math.min(hi, lo + (c + 1) * CHAP) * 6 - 1), op = stageOpen(i0); return `<button type="button" data-c="${c}" class="${chOf(r) === c ? 'on' : ''} ${op ? '' : 'lock'}" aria-label="${esc(U('chap', { n: c + 1, a, b }))}">${a}–${b}</button>`; }).join('')}</div>
       <div class="rdots">${REGIONS.map((x, n) => n < lo || n >= hi || chOf(n) !== chOf(r) ? '' : `<button type="button" data-d="${n}" class="${n === r ? 'on' : ''} ${rs(n) >= 18 ? 'full' : stageOpen(n * 6) ? 'open' : ''}" aria-label="${esc(U('reg_' + x.id))}"><i></i></button>`).join('')}</div></div></div>`;
-    h += `<div class="sinfo2"><b>${esc(U('stageInfo', { n: stNo(st.i), r: U('reg_' + REGIONS[st.r].id), l: st.lv, s: U('st_' + st.st) }))}</b><ul class="rules">${(st.ru.length ? st.ru : ['none']).map(k => `<li><span>${RICO[k] || '🏮'}</span>${esc(U('mod_' + k, { n: mirN(st.mir, myDeck.length || DMAX) + '/' + (myDeck.length || DMAX), b: st.boss ? CNm(st.boss) : '', b2: st.boss2 ? CNm(st.boss2) : '', k: killN(st.em), c: CNm(superOf({ deck: myDeck.length ? myDeck : DEF_DECK }) || 'giant'), q: st.hb ? st.hb.map(CNm).join(' + ') : '' }))}</li>`).join('')}${st.sp ? `<li><span>${secOf(st.r) > 1 ? '🎉' : '🎪'}</span>${esc(U('trialInfo', { n: st.at + 1 }))}</li>` : ''}${st.cas ? `<li><span>🏯</span>${esc(U('aiCas', { n: st.cas, e: nf(Math.round(st.em * 10) / 10), l: Math.round(BASE.lamp * 100 * st.cas), h: Math.round(AIHUNT * 100 * st.cas) }))}</li>` : ''}${st.at >= HUNT_AT ? `<li><span>🎯</span>${esc(U('huntInfo'))}</li>` : ''}${bareOf(st.ru) ? '' : `<li><span>💠</span>${esc(U('wakeInfo', { p: WAKE.p * 100, t: WAKE.t, n: WAKE.n }))}</li>`}<li><span>👥</span>${esc(U('duoInfo', { n: duoOf(st.at).n, t: duoOf(st.at).t }))}</li></ul>${st.cas && Math.min(...Object.keys(BASE).map(k => PROG.base[k])) < st.cas - 2 ? `<span class="low">${esc(U('recC', { n: st.cas }))}</span><br>` : ''}<span class="${deckLv() + .5 >= recLv(st.at) ? 'ok' : 'low'}">${esc(U('recL', { n: recLv(st.at), m: nf(deckLv()) }))}${st.boss ? ' · ' + esc(U('recB')) : ''}</span></div>`;
+    h += `<div class="sinfo2"><b>${esc(U('stageInfo', { n: stNo(st.i), r: U('reg_' + REGIONS[st.r].id), l: st.lv, s: U('st_' + st.st) }))}</b><ul class="rules">${(st.ru.length ? st.ru : ['none']).map(k => `<li><span>${RICO[k] || '🏮'}</span><div>${esc(U('mod_' + k, { n: mirN(st.mir, myDeck.length || DMAX) + '/' + (myDeck.length || DMAX), b: st.boss ? CNm(st.boss) : '', b2: st.boss2 ? CNm(st.boss2) : '', k: killN(st.em), c: CNm(superOf({ deck: myDeck.length ? myDeck : DEF_DECK }) || 'giant'), q: st.hb ? st.hb.map(CNm).join(' + ') : '' }))}${TEAM.includes(k) ? ` <i class="solo1">${esc(U('rulOne', { t: U('one_' + k) }))}</i>` : ''}</div></li>`).join('')}${secOf(st.r) > 2 ? `<li class="duo2"><span>🤝</span>${esc(U('teamInfo'))}</li>` : ''}${st.sp ? `<li><span>${['', '🎪', '🎉', '🤝'][secOf(st.r)]}</span>${esc(U('trialInfo', { n: st.at + 1 }))}</li>` : ''}${st.cas ? `<li><span>🏯</span>${esc(U('aiCas', { n: st.cas, e: nf(Math.round(st.em * 10) / 10), l: Math.round(BASE.lamp * 100 * st.cas), h: Math.round(AIHUNT * 100 * st.cas) }))}</li>` : ''}${st.at >= HUNT_AT ? `<li><span>🎯</span>${esc(U('huntInfo'))}</li>` : ''}${bareOf(st.ru) ? '' : `<li><span>💠</span>${esc(U('wakeInfo', { p: WAKE.p * 100, t: WAKE.t, n: WAKE.n }))}</li>`}<li><span>👥</span>${esc(U('duoInfo', { n: duoOf(st.at).n, t: duoOf(st.at).t }))}</li></ul>${st.cas && Math.min(...Object.keys(BASE).map(k => PROG.base[k])) < st.cas - 2 ? `<span class="low">${esc(U('recC', { n: st.cas }))}</span><br>` : ''}<span class="${deckLv() + .5 >= recLv(st.at) ? 'ok' : 'low'}">${esc(U('recL', { n: recLv(st.at), m: nf(deckLv()) }))}${st.boss ? ' · ' + esc(U('recB')) : ''}</span></div>`;
   } else h += `<p class="sinfo2">${esc(U('wavesInfo', { b: PROG.best | 0 }))}</p>`;
   h += `<p class="phint">${esc(U('progHint'))}</p>` + earn;
   box.innerHTML = h; wire();
@@ -6041,5 +6313,5 @@ setSound(); applyLang(); resize();
 })();
 if (q.get('gift')) { redeem(q.get('gift')); q.delete('gift'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); }
 if (typeof DualPeer === 'undefined') lobbyMsg('libErr', true);
-window.__ll = { doPick, volley, PARTY, superOf, secOf, lastSt, stageOpen, TRIAL, GOAL, NC, REGIONS, stNo, refAt, get BR() { return BR; }, warm, hud, tuneFx, sBuf, get fxMs() { return fxMs; }, set fxMs(x) { fxMs = x; }, get RES() { return RES; }, get DPR() { return DPR; }, get sWk() { return sWk; }, SPR, GLOWS, get FXQ() { return FXQ; }, set FXQ(x) { FXQ = x; }, SND, SPS, SFX, sMake, snd, sDep, sHit, sFall, SBUF, get AC() { return AC; }, get sOut() { return sOut(); }, get sLive() { return sLive; }, ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get peer() { return peer; }, get RM() { return RM; }, get mateP() { return mateP; }, toLobby, leaveRoom, startRoom, wakeUp, get bench() { return bench; }, autoRoom, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
+window.__ll = { TEAM, TM, TWINS, NT, passCard, jailed, hueOf, sideOk, tqPack, damage, teamHud, get HX() { return HX; }, doPick, volley, PARTY, superOf, secOf, lastSt, stageOpen, TRIAL, GOAL, NC, REGIONS, stNo, refAt, get BR() { return BR; }, warm, hud, tuneFx, sBuf, get fxMs() { return fxMs; }, set fxMs(x) { fxMs = x; }, get RES() { return RES; }, get DPR() { return DPR; }, get sWk() { return sWk; }, SPR, GLOWS, get FXQ() { return FXQ; }, set FXQ(x) { FXQ = x; }, SND, SPS, SFX, sMake, snd, sDep, sHit, sFall, SBUF, get AC() { return AC; }, get sOut() { return sOut(); }, get sLive() { return sLive; }, ROLES, RO, roleFits, WAKE, DUO, duoOf, HUNT_AT, get mateAim() { return mateAim; }, aimRead, CHATS, nearOk, drawSay, get waits() { return waits; }, emoFig, EMOS, get emos() { return emos; }, TUNE, playCard, guestView, snap2: () => decode(JSON.parse(JSON.stringify(snap()))), render, hostView, fx, get parts() { return parts; }, get fxAll() { return fxAll; }, PROG, stageOf, doPick, grant, settle, get S() { return S; }, get V() { return V; }, get G() { return G; }, act, hostAct, step, snap: () => snap(), get role() { return role; }, get conn() { return conn; }, get peer() { return peer; }, get RM() { return RM; }, get mateP() { return mateP; }, toLobby, leaveRoom, startRoom, wakeUp, get bench() { return bench; }, autoRoom, get pend() { return pend; }, canPlace, CARDS, spawn, sprite, newGame, STYLES, aiDeck };   // for debugging in the console
 })();
